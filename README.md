@@ -1,0 +1,130 @@
+# UmzugTresor
+
+100 % offline Android-App (Flutter/Dart) für Übergabeprotokolle,
+Umzugsorganisation und einen lokalen Dokumenten-Tresor. Kein Backend,
+kein Konto, keine Werbung, kein Tracking — und **keine
+Internet-Berechtigung** im Release-Build.
+
+Module: **Übergabe** (Protokoll mit Hashkette + Unterschriften) ·
+**Umzug** (Kartons mit QR, Checkliste mit Fristen, Kostenbuch) ·
+**Tresor & Fristen** (Dokumente, Abos, Notfallkarte, PDF-Werkzeuge mit
+echter Raster-Schwärzung). Verbindliche Spezifikation inkl.
+Architektur-Übersicht: `docs/SPEC.md` (Anhang D).
+
+## Voraussetzungen
+
+- Flutter 3.35.x (CI pinnt 3.35.1), Dart ≥ 3.9
+- Android SDK mit API 36, Java 17
+- Für lokale Release-Builds: ein Upload-Keystore (s. u.)
+
+## Entwicklung
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run                 # Debug-Build auf Gerät/Emulator
+```
+
+Hinweis: Nur die Debug-/Profile-Manifeste enthalten `INTERNET` (für
+Flutter-Tooling/Hot-Reload). Das **Release**-Manifest entfernt
+`INTERNET` und `ACCESS_NETWORK_STATE` per `tools:node="remove"` — die CI
+prüft das finale Release-APK mit `aapt2 dump permissions` und lässt den
+Build fehlschlagen, falls eine der Permissions (oder
+`MANAGE_EXTERNAL_STORAGE`) auftaucht.
+
+## Release bauen (lokal)
+
+```bash
+# android/key.properties anlegen (Vorlage: android/key.properties.example,
+# Datei ist gitignored) — oder die ENV-Variablen wie in der CI setzen:
+export KEYSTORE_FILE=/pfad/upload-keystore.jks
+export KEYSTORE_PASSWORD=... KEY_ALIAS=upload KEY_PASSWORD=...
+export APP_VERSION_NAME=1.0.0 APP_VERSION_CODE=1
+
+flutter build apk --release        # signierte APK
+flutter build appbundle --release  # signierte AAB für Google Play
+```
+
+## Release bauen (CI)
+
+`.github/workflows/android_release.yml`:
+
+- Push auf `main` / Pull Request: `pub get`, `analyze`, `test`,
+  Debug-Build.
+- Tag `v*` (z. B. `git tag v1.0.0 && git push origin v1.0.0`):
+  zusätzlich signierte APK + AAB, Permission-Gate, GitHub Release mit
+  beiden Artefakten.
+- versionName kommt aus dem Tag (`v1.2.3` → `1.2.3`), versionCode aus
+  der (monoton steigenden) Run-Nummer des Workflows.
+- Kein automatischer Play-Upload in v1 — die Einreichung ist ein
+  manueller Schritt (`docs/PLAY_STORE_SUBMISSION.md`).
+
+## Keystore & Secrets
+
+### 1. Upload-Keystore erstellen (einmalig, lokal)
+
+```bash
+keytool -genkeypair -v \
+  -keystore upload-keystore.jks \
+  -keyalg RSA -keysize 4096 -validity 10000 \
+  -alias upload
+base64 -w0 upload-keystore.jks > keystore.b64
+```
+
+### 2. Sicher verwahren
+
+- Keystore-Datei und Passwörter **offline** sichern (Passwortmanager +
+  zweiter Ort). Niemals ins Repository committen (`*.jks`, `*.keystore`,
+  `keystore.b64` und `android/key.properties` sind gitignored).
+- **Play App Signing von Anfang an aktivieren:** Der Keystore ist dann
+  nur der Upload-Schlüssel; ein Verlust ist über Google behebbar
+  (aufwendig). Ohne Play App Signing beendet ein Keystore-Verlust die
+  App-Identität endgültig.
+
+### 3. GitHub Secrets anlegen
+
+Repository → Settings → Secrets and variables → Actions:
+
+| Secret | Inhalt |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Inhalt von `keystore.b64` |
+| `KEYSTORE_PASSWORD` | Keystore-Passwort |
+| `KEY_ALIAS` | `upload` |
+| `KEY_PASSWORD` | Schlüssel-Passwort |
+
+### 4. Google Play
+
+- AAB aus dem GitHub Release in der Play Console hochladen.
+- Vollständige Checkliste (Data Safety „keine Daten erhoben“,
+  Zielgruppe, Inhaltsbewertung, App-Zugriff „kein Login nötig“,
+  12 Tester / 14 Tage geschlossener Test für neue Entwicklerkonten):
+  `docs/PLAY_STORE_SUBMISSION.md`.
+- Store-Texte: `fastlane/metadata/android/de-DE/`.
+- Datenschutzerklärung: `docs/privacy-policy.html` — per GitHub Pages
+  veröffentlichen und die URL in der Play Console eintragen.
+  **GitHub Pages muss einmalig manuell aktiviert werden:** im Repository
+  unter **Settings → Pages → Source: Branch `main`, Folder `/docs`**
+  auswählen und speichern. Erst danach ist die Seite unter
+  `https://fouaadai.github.io/umzugtresor/privacy-policy.html`
+  erreichbar.
+
+## Plattform-Grenzen (ehrlich)
+
+- Zeitstempel stammen von der **Geräteuhr** und sind nicht
+  fälschungssicher. Die Hashkette macht nachträgliche Änderungen
+  **erkennbar**, verhindert sie aber nicht.
+- Unterschriften sind einfache elektronische Signaturen, **keine**
+  qualifizierte Signatur nach eIDAS. Keine Rechtsberatung.
+- **Kein Live-Sync, keine Cloud:** Gerätewechsel nur per verschlüsseltem
+  Backup. Passwort verloren = Backup verloren (kein Reset möglich).
+- Die Datenbank ist in v1 **nicht** zusätzlich verschlüsselt (Schutz
+  durch App-Sandbox + Gerätesperre); Backups dagegen schon
+  (AES-256-GCM).
+- Mit den PDF-Werkzeugen bearbeitete Seiten sind **Bildseiten ohne
+  Textlayer** (nicht durchsuchbar) — der Preis für echte Schwärzung.
+- **Keine automatische OCR** in v1 (kein Modell-Download im
+  Offline-Konzept); Dokumenten liegt ein manuelles Textfeld bei, das
+  die Suche indexiert.
+- Erinnerungen nutzen ungenaue Alarme (ca. 09:00 Uhr); Hersteller-
+  Akkuoptimierungen können sie verzögern.

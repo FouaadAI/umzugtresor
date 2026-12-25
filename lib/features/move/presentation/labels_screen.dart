@@ -1,0 +1,173 @@
+/// QR-Etikettenbogen: Auswahl der Kartons (alle oder nur ungedruckte),
+/// PDF-Vorschau, Teilen/Speichern. Nach dem Export werden die Kartons
+/// als gedruckt markiert.
+library;
+
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:printing/printing.dart';
+
+import '../../../app/providers.dart';
+import '../../../app/widgets.dart';
+import '../../../core/database/database.dart';
+import '../../../core/export/saf_export.dart';
+import '../../../core/pdf/qr_sheet_pdf.dart';
+import 'boxes_screen.dart';
+
+class LabelsScreen extends ConsumerStatefulWidget {
+  const LabelsScreen({super.key, required this.moveId});
+
+  final String moveId;
+
+  @override
+  ConsumerState<LabelsScreen> createState() => _LabelsScreenState();
+}
+
+class _LabelsScreenState extends ConsumerState<LabelsScreen> {
+  bool _onlyUnprinted = true;
+  Future<Uint8List>? _pdfFuture;
+  List<String> _includedBoxIds = const [];
+
+  Future<Uint8List> _buildPdf(List<BoxRow> boxes) async {
+    final labels = boxes
+        .map((b) => QrLabelData(
+              qrPayload: b.qrPayload,
+              boxNumber: b.boxNumber,
+              label: b.label,
+              targetRoom: b.room,
+            ))
+        .toList();
+    return buildQrLabelSheetPdf(labels);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final boxes = ref.watch(boxesProvider(widget.moveId));
+    return Scaffold(
+      appBar: AppBar(title: const Text('QR-Etikettenbogen')),
+      body: AsyncValueView(
+        value: boxes,
+        emptyText: 'Keine Kartons vorhanden.',
+        data: (items) {
+          final included = _onlyUnprinted
+              ? items.where((b) => b.labelPrintedAt == null).toList()
+              : items;
+          return Column(
+            children: [
+              SwitchListTile(
+                value: _onlyUnprinted,
+                onChanged: (v) => setState(() {
+                  _onlyUnprinted = v;
+                  _pdfFuture = null;
+                }),
+                title: const Text('Nur noch nicht gedruckte Etiketten'),
+                subtitle: Text(
+                  '${included.length} von ${items.length} Kartons auf dem Bogen',
+                ),
+              ),
+              Expanded(
+                child: included.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'Keine ungedruckten Etiketten. Schalter aus, um '
+                          'alle Etiketten erneut zu drucken.',
+                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    : PdfPreview(
+                        build: (_) {
+                          _includedBoxIds =
+                              included.map((b) => b.id).toList();
+                          _pdfFuture ??= _buildPdf(included);
+                          return _pdfFuture!;
+                        },
+                        canChangePageFormat: false,
+                        canChangeOrientation: false,
+                        canDebug: false,
+                        pdfFileName: 'qr-etiketten.pdf',
+                      ),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: included.isEmpty
+                              ? null
+                              : () async {
+                                  final bytes = await (_pdfFuture ??
+                                      _buildPdf(included));
+                                  final mediaStore =
+                                      ref.read(mediaStoreProvider);
+                                  final file = await mediaStore.writeAtomic(
+                                    'exports/qr-etiketten-${widget.moveId}.pdf',
+                                    bytes,
+                                  );
+                                  await shareFile(file.path,
+                                      subject: 'QR-Etiketten');
+                                  await _markPrinted();
+                                },
+                          icon: const Icon(Icons.share_outlined),
+                          label: const Text('Teilen'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: included.isEmpty
+                              ? null
+                              : () async {
+                                  final bytes = await (_pdfFuture ??
+                                      _buildPdf(included));
+                                  final mediaStore =
+                                      ref.read(mediaStoreProvider);
+                                  final file = await mediaStore.writeAtomic(
+                                    'exports/qr-etiketten-${widget.moveId}.pdf',
+                                    bytes,
+                                  );
+                                  final outcome = await exportBytesViaSaf(
+                                    fileName: 'qr-etiketten.pdf',
+                                    bytes: bytes,
+                                    fallbackSharePath: file.path,
+                                  );
+                                  await _markPrinted();
+                                  if (context.mounted) {
+                                    showMessage(
+                                      context,
+                                      switch (outcome) {
+                                        ExportOutcome.saved =>
+                                          'Etikettenbogen gespeichert.',
+                                        ExportOutcome.shared =>
+                                          'Etikettenbogen wurde geteilt.',
+                                        ExportOutcome.cancelled =>
+                                          'Export abgebrochen.',
+                                      },
+                                    );
+                                  }
+                                },
+                          icon: const Icon(Icons.save_alt_outlined),
+                          label: const Text('Speichern'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _markPrinted() async {
+    final dao = ref.read(moveDaoProvider);
+    for (final id in _includedBoxIds) {
+      await dao.markLabelPrinted(id);
+    }
+  }
+}

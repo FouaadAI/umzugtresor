@@ -1,0 +1,1047 @@
+# UmzugTresor — Master-Implementierungsplan, Master-Prompt & Spickzettel
+
+**Version:** 1.1 · **Plattform:** Android (Flutter/Dart) · **Prinzip:** 100 % offline, kein Backend, kein Konto, keine Werbung, kein Tracking, **keine `INTERNET`-Permission**
+
+> Dieses Dokument ist die verbindliche Spezifikation. Teil A beschreibt das Produkt und die Architektur, Teil B ist der kopierbare Master-Prompt für einen Coding-Agenten, Teil C enthält Spickzettel, Checklisten und Vorlagen. Wo dieses Dokument und eine spätere Idee sich widersprechen, gilt: erst die Nicht-Verhandelbar-Liste (§1), dann der Scope-Schnitt (§3), dann der Rest.
+
+> **Konsolidierung (25.12.2026):** Diese Datei (`docs/SPEC.md`) ist die **einzige verbindliche Spezifikationsquelle** im Repository. Sie vereint den Master-Plan (Teil A–C) mit der früheren `docs/ARCHITECTURE.md`, deren Inhalt als **Anhang D** übernommen wurde; die separate Datei wurde entfernt, damit keine widersprüchlichen Doppelquellen entstehen. Daneben existieren nur noch Auslieferungsdokumente, keine weiteren Spezifikationen: `docs/privacy-policy.html` (Datenschutzerklärung) und `docs/PLAY_STORE_SUBMISSION.md` (Play-Einreichung).
+>
+> **Änderungen in Version 1.1 (Spec-Patches, 25.12.2026):** Sechs bestätigte Lücken geschlossen und im Code umgesetzt (DB-Schema-Version 2): (1) `boxes.label_printed_at` in §6.2 nachgetragen (im Code bereits vorhanden); (2) globaler UNIQUE-Index auf `boxes.qr_payload` (§6.2); (3) `handovers.tenant_sig_sha256`/`landlord_sig_sha256` als eigene Spalten (§6.2/§9.2); (4) `handovers.supersedes_handover_id` mit FK ON DELETE SET NULL (§6.2/§9.3); (5) `vault_documents.status`/`cancelled_at` (§6.2/§12); (6) GitHub-Pages-Aktivierung als Pflichtschritt dokumentiert (§17.1).
+
+## Inhaltsverzeichnis
+
+- [1. Nicht verhandelbar](#1-nicht-verhandelbar)
+- [2. Produktdefinition](#2-produktdefinition)
+- [3. Scope-Schnitt: v1, v1.1, v2, nie](#3-scope-schnitt-v1-v11-v2-nie)
+- [4. Architektur](#4-architektur)
+- [5. Projektstruktur](#5-projektstruktur)
+- [6. Datenbankschema (Drift/SQLite)](#6-datenbankschema-driftsqlite)
+- [7. Medien-Pipeline](#7-medien-pipeline)
+- [8. Kryptografie & Backup (.utvault)](#8-kryptografie--backup-utvault)
+- [9. Hashkette des Übergabeprotokolls](#9-hashkette-des-übergabeprotokolls)
+- [10. PDF-Engine](#10-pdf-engine)
+- [11. UI, Navigation, Barrierefreiheit](#11-ui-navigation-barrierefreiheit)
+- [12. Benachrichtigungen](#12-benachrichtigungen)
+- [13. Berechtigungen](#13-berechtigungen)
+- [14. Android-Konfiguration](#14-android-konfiguration)
+- [15. CI/CD mit GitHub Actions](#15-cicd-mit-github-actions)
+- [16. Tests & Qualitätssicherung](#16-tests--qualitätssicherung)
+- [17. Google Play: Einreichung & Compliance](#17-google-play-einreichung--compliance)
+- [18. Sicherheit, Datenschutz, Recht](#18-sicherheit-datenschutz-recht)
+- [19. Akzeptanzkriterien (Definition of Done)](#19-akzeptanzkriterien-definition-of-done)
+- [20. Risiken, offene Entscheidungen, Fallbacks](#20-risiken-offene-entscheidungen-fallbacks)
+- [Teil B: Master-Prompt (Copy & Paste)](#teil-b-master-prompt-copy--paste)
+- [Teil C: Spickzettel](#teil-c-spickzettel)
+- [Anhang: Seed-Daten](#anhang-seed-daten)
+- [Anhang D: Architektur-Übersicht](#anhang-d-architektur-übersicht)
+
+---
+
+# Teil A — Spezifikation
+
+## 1. Nicht verhandelbar
+
+Diese Punkte sind Abnahmekriterien, keine Wünsche. Ein Build, der einen davon verletzt, ist fehlerhaft — auch wenn alles andere funktioniert.
+
+| # | Regel | Prüfmethode |
+|---|---|---|
+| N1 | Kein Backend, keine Server-API, keine Cloud-DB, kein Sync | Code-Review: kein HTTP-Client im Dependency-Graph |
+| N2 | Keine `INTERNET`- und keine `ACCESS_NETWORK_STATE`-Permission, auch nicht durch Plugins eingeschleust | CI: `aapt2 dump permissions` auf der Release-APK, Build bricht bei Treffer ab |
+| N3 | Kein Login, keine Registrierung, kein Konto | UI-Review |
+| N4 | Keine Analytics-, Crash-Reporting-, Ad- oder Attribution-SDKs | `pubspec.lock`-Review gegen Allowlist (§4.3) |
+| N5 | Keine Werbung, keine In-App-Käufe, keine Paywall, keine Limits (Kartons, Dokumente, PDFs unbegrenzt) | Produkt-Review |
+| N6 | Voll funktionsfähig im Flugmodus, ab dem ersten Start, ohne Modell-Download | Manueller Test: frische Installation im Flugmodus |
+| N7 | Alle Exporte nur über Storage Access Framework (SAF) oder Share-Sheet; kein `MANAGE_EXTERNAL_STORAGE`, kein breiter Speicherzugriff | Manifest-Review |
+| N8 | Keine Platzhalter, keine Stubs, keine `TODO` in Kernpfaden | `grep -rn "TODO\|FIXME\|UnimplementedError" lib/` muss leer sein (Ausnahmen nur mit Issue-Nummer im Kommentar) |
+| N9 | Kein falsches Rechtsversprechen: keine „fälschungssichere" Signatur, keine eIDAS-Behauptung, keine Rechtsberatung | Text-Review aller UI-/PDF-/Store-Texte |
+| N10 | Datenverlust ist der schlimmste Fehler: jede destruktive Aktion braucht Bestätigung + Undo oder Backup-Hinweis | QA-Checkliste §16.4 |
+
+**Konsequenz von N2/N6, oft übersehen:** Jede Abhängigkeit, die zur Laufzeit etwas herunterlädt (ML-Modelle, Fonts, Kartenkacheln, Remote-Config), ist verboten. Fonts werden als Assets gebündelt, OCR-Modelle ebenfalls oder OCR entfällt (siehe §4.3 und §20). Google-Fonts-Paket mit Runtime-Fetch ist verboten; Schriftdateien liegen in `assets/fonts/`.
+
+## 2. Produktdefinition
+
+### 2.1 Ein Satz
+
+UmzugTresor begleitet einen Wohnungswechsel von der Kündigung bis zur Kaution und bleibt danach als lokales Miet-, Dokumenten- und Fristenbuch nützlich — komplett auf dem Gerät, ohne Konto und ohne Internet-Berechtigung.
+
+### 2.2 Die drei Module
+
+| Modul | Kernfrage | Kernobjekte | Hauptexport |
+|---|---|---|---|
+| **Übergabe** | „Was war der Zustand bei Ein-/Auszug?" | Übergabe, Räume, Mängel, Zähler, Schlüssel, Signaturen, Ledger | Übergabeprotokoll-PDF mit Hashkette |
+| **Umzug** | „Wo ist was, was ist noch zu tun, was hat es gekostet?" | Umzug, Kartons, Gegenstände, Checkliste, Kosten | QR-Etikettenbogen (A4), Versicherungsinventar-PDF, CSV |
+| **Tresor & Fristen** | „Welche Verträge/Dokumente laufen wann aus?" | Dokumente, Abos/Verträge, Notfallkarte | Notfallkarten-PDF, geschwärztes PDF, CSV |
+
+Gemeinsame Basis: eine SQLite-Datenbank, ein Medienordner, ein Ledger, eine Suche, ein verschlüsseltes Backup. Die Module sind keine drei Apps in einer Hülle — ein Umzug verknüpft seine Übergaben, Kartons, Checkliste und Kosten; ein Vertrag verknüpft sein Dokument und seine Ledger-Einträge.
+
+### 2.3 Zielpersonen und ihre Jobs
+
+- **Mieterin/Mieter beim Wechsel** (primär): Protokoll mit Vermieter vor Ort ausfüllen, Fotos machen, beide unterschreiben, PDF sofort teilen — ohne Konto, auch im Keller ohne Empfang.
+- **Person mit vielen Verträgen** (sekundär): Kündigungsfristen sehen, bevor sie verstreichen; Monatsbelastung durch Abos kennen.
+- **Datenschutzbewusste Nutzer** (differenzierend): Sie prüfen Berechtigungen. „Keine Internet-Berechtigung" ist das stärkste Verkaufsargument und muss in Store-Text und Onboarding stehen.
+
+### 2.4 Kern-Journeys (müssen ohne Hilfe gelingen)
+
+1. **Übergabe in 15 Minuten:** App öffnen → Übergabe anlegen (Typ, Adresse, Namen) → Räume durchgehen, Mängel + Fotos → Zählerstände + Fotos → Schlüssel → beide unterschreiben → PDF erzeugen → per Share-Sheet an Vermieter senden. Kein Schritt darf Netz, Konto oder Zahlung verlangen.
+2. **Karton packen:** Karton anlegen (Nummer automatisch) → Gegenstände erfassen → QR-Etikett drucken/kleben → später scannen → Karton öffnet sich direkt.
+3. **Frist retten:** Vertrag mit Enddatum + Kündigungsfrist erfassen → App zeigt „kündigen bis"-Datum → lokale Erinnerung X Tage vorher → Kündigung vermerken.
+4. **Gerätewechsel:** Backup mit Passwort exportieren → auf neuem Gerät importieren → alle Daten inkl. Fotos vorhanden, Integrität geprüft.
+
+### 2.5 Was die App bewusst nicht ist
+
+Kein Zahlungsdienst, kein Banking (keine IBAN-Pflicht, kein Kontozugriff), kein Cloud-Speicher, kein Messenger, keine Rechtsberatung, kein Ersatz für eine qualifizierte elektronische Signatur, keine Hausverwaltung für Vermieter mit vielen Einheiten (v1 ist mieterseitig; Vermieter unterschreibt nur mit).
+
+## 3. Scope-Schnitt: v1, v1.1, v2, nie
+
+Der größte Projektrisikofaktor ist Umfang, nicht Technik. Deshalb wird in dieser Reihenfolge gebaut und jede Stufe ist für sich veröffentlichbar.
+
+### 3.1 v1.0 — der veröffentlichbare Kern
+
+- Übergabe komplett: Räume, Mängel mit Fotos, Zähler mit Plausibilitätswarnung, Schlüssel, Signatur-Canvas (Mieter + Vermieter), Protokoll-PDF mit Hashkette und Rechtshinweis.
+- Kartons unbegrenzt mit Gegenständen, QR-Generierung, QR-Scanner, A4-Etikettenbogen, Inventar-PDF + CSV.
+- DE-Checkliste mit relativen Fristen, eigene Aufgaben.
+- Kosten-/Kautions-Ledger mit Budgetbalken und Belegfotos.
+- Dokumenten-Vault (Import per SAF, Kategorien, Fristen, Erinnerungen), Abo-Übersicht mit Hochrechnung, Notfallkarte + PDF.
+- Volltextsuche (FTS5) über Titel, Notizen, OCR-Text (falls OCR aktiv), Gegenstandsnamen.
+- PDF-Werkzeuge: Merge, echte Raster-Redaction, Signatur einbetten. Komprimieren nur, wenn es ohne Qualitätslüge geht (siehe §10.5).
+- Verschlüsseltes Backup/Restore (`.utvault`), CSV-Exporte.
+- Einstellungen: Speicherverbrauch, Backup, Rechtstexte, App-Version.
+- GitHub-Actions-CI mit Permission-Gate, signierte APK + AAB, Play-Store-Material.
+
+### 3.2 v1.1 — nach erstem Feedback
+
+- OCR-Indexierung (nur gebündeltes Modell, siehe §4.3), Dokumenten-Scan mit Kantenerkennung falls offline möglich.
+- Mehrere Umzüge parallel archivieren/klonen, Vorlagen für Räume.
+- Englische Lokalisierung zusätzlich zu Deutsch.
+- Widget „nächste Frist" (lokal, ohne Netz).
+
+### 3.3 v2 — nur bei nachgewiesener Nachfrage
+
+- Verschlüsselung der lokalen DB/Medien at rest mit Geräte-Keystore-Schlüssel (siehe §18.2 — bewusst nicht v1, weil Schlüsselverlust = Datenverlust).
+- NFC-Etiketten als QR-Alternative, Drucker-Direktdruck.
+
+### 3.4 Nie (Scope-Grenze, auch bei Nutzeranfragen)
+
+Cloud-Sync, Konten, Teilen über Server, Werbung/IAP, Banking-Anbindung, Vermieter-Portal, KI-Chat mit Cloud-Modell, Standort-Tracking. Begründung steht in Anhang D, damit die Grenze nicht bei jeder Anfrage neu verhandelt wird.
+
+### 3.5 Reihenfolge der Umsetzung (Milestones)
+
+| MS | Inhalt | Fertig, wenn |
+|---|---|---|
+| M0 | Projektgerüst, Manifest ohne INTERNET, CI mit Permission-Gate, leere App baut signiert | CI grün, APK installierbar |
+| M1 | Drift-Schema + DAOs + Seed + Migrationstest | CRUD-Tests grün |
+| M2 | Core: Krypto-Vault, Hashkette, Bild-Pipeline, CSV | Roundtrip-Tests grün |
+| M3 | Modul Übergabe inkl. PDF | Journey 1 manuell durchspielbar |
+| M4 | Modul Umzug inkl. QR + Etiketten | Journey 2 durchspielbar |
+| M5 | Modul Tresor inkl. Redaction + Erinnerungen | Journey 3 durchspielbar |
+| M6 | Backup/Restore, Suche, Einstellungen, Politur, A11y | Journey 4 durchspielbar |
+| M7 | Store-Material, Privacy Policy, Release-Build, Tester-Phase | §17-Checkliste abgehakt |
+
+Jeder Milestone endet mit einem Commit und einem kurzen Statusbericht (was geht, was fehlt, welche Tests laufen). Nicht alles auf einmal bauen und am Ende debuggen.
+
+## 4. Architektur
+
+### 4.1 Schichten
+
+```text
+UI (Screens, Widgets)            lib/features/<modul>/presentation/
+  │  liest State, sendet Intents
+State (Riverpod-Provider)        lib/features/<modul>/application/
+  │  orchestriert, validiert Eingaben
+Domain (Modelle, Regeln)         lib/features/<modul>/domain/ + lib/core/
+  │  reine Dart-Logik, ohne Flutter/IO wo möglich
+Daten (Drift-DAOs, Dateien)      lib/core/database/, lib/core/media/
+```
+
+Regeln:
+
+- Widgets rufen nie direkt DAOs oder Dateien auf — immer über Provider/Services.
+- Domain-Logik (Plausibilität, Fristenrechnung, Hochrechnung, Hashkette, CSV-Escaping) ist reines Dart und ohne Widget-Testbar.
+- Jeder schreibende Vorgang, der DB + Datei betrifft, läuft als ein Service-Aufruf mit definierter Fehlerbehandlung (§7.3).
+- Kein globaler Singleton-Zoo: Abhängigkeiten kommen aus Riverpod-Providern, in Tests überschreibbar (`ProviderScope(overrides: …)`).
+
+### 4.2 Navigation
+
+`go_router` mit deklarativen Routen, Deep-Link-fähigen Pfaden (für QR-Öffnung und Benachrichtigungs-Taps), Shell-Route mit Bottom-Navigation für die vier Bereiche: **Übergabe · Umzug · Tresor · Mehr** (Suche, Einstellungen, Backup). Routentabelle in §11.2. Zurück-Verhalten: Formulare mit ungespeicherten Änderungen zeigen einen Verwerfen-Dialog; nie still verwerfen.
+
+### 4.3 Abhängigkeiten (Allowlist)
+
+Jede Abhängigkeit muss drei Fragen bestehen: Braucht sie Netz? Bringt sie Tracking mit? Wird sie gepflegt? Versionen werden beim Bauen auf die dann aktuelle stabile Version gepinnt und `pubspec.lock` eingecheckt; keine `any`-Constraints in Kernpaketen.
+
+| Zweck | Kandidat | Anmerkung / Risiko |
+|---|---|---|
+| State/DI | `flutter_riverpod` | Standard, offline unkritisch |
+| Routing | `go_router` | — |
+| DB | `drift` + `sqlite3_flutter_libs` + `path_provider` | FTS5 muss in der gebündelten SQLite enthalten sein — per Test verifizieren, nicht annehmen |
+| Codegen | `drift_dev`, `build_runner` (dev) | Generierte Dateien einchecken, damit CI ohne Codegen-Überraschung baut |
+| IDs | `uuid` | UUIDv4 für alle Entitäten |
+| Krypto | `cryptography` (AES-GCM, PBKDF2) oder `pointycastle` | Argon2id-Verfügbarkeit prüfen; Entscheidung in §8.2 |
+| Hash | `crypto` (SHA-256) | — |
+| PDF erzeugen | `pdf` + `printing` (nur Vorschau/Teilen) | Fonts als Assets einbetten |
+| PDF lesen/rendern | `pdfrx` oder `pdfx` | Für Redaction-Rasterung; Lizenz und Wartung prüfen |
+| QR erzeugen | `qr_flutter` | — |
+| QR scannen | `mobile_scanner` | Kamera-Permission nur beim Scannen; prüft, ob es INTERNET einschleust → CI-Gate |
+| Bilder | `image` (reines Dart, Isolate-tauglich) | Kompression/Thumbnail/EXIF-Strip |
+| Auswahl/Export | `file_picker` (SAF) + `share_plus` | Kein breiter Speicherzugriff |
+| Erinnerungen | `flutter_local_notifications` + `timezone` | Inexact alarms, kein `SCHEDULE_EXACT_ALARM` (§12) |
+| Signatur | eigene Canvas-Implementierung | Kein Paket nötig; Punkte → SVG-Pfad (§10.6) |
+| OCR (v1.1) | nur gebündeltes Modell | **Warnung:** ML-Kit-Varianten über Play Services laden Modelle nach → verletzt N2/N6. Entweder Modell als Asset bündeln (APK-Größe!) oder OCR streichen. Niemals stillschweigend einbauen. |
+| Formatierung | `intl` (de_DE) | Datum/Währung; keine Netz-Locale |
+
+Verboten: `http`, `dio`, Firebase jeglicher Art, `google_fonts` (Runtime-Fetch), Analytics/Crash-Pakete, Werbe-SDKs, `geolocator`, Kontakte-/Kalender-Pakete.
+
+### 4.4 Fehler- und Ladezustände
+
+Jeder Screen kennt vier Zustände: Laden (Skeleton/Spinner nur bei > 300 ms), Inhalt, Leer (mit Erklärung + primärer Aktion), Fehler (verständlicher Text + Wiederholen + Details für Bugreport). Fehlertexte auf Deutsch, ohne Stacktrace für Nutzer; technische Details nur in einem kopierbaren Diagnosebereich in den Einstellungen (kein automatisches Senden — es gibt kein Netz).
+
+### 4.5 Lokalisierung und Formate
+
+v1: Deutsch (`de-DE`) vollständig, alle Strings in ARB-Dateien (`flutter_localizations`), keine hartcodierten UI-Texte. Währung EUR, Beträge intern immer **Cent als Integer** (nie `double` für Geld), Anzeige `1.234,56 €`. Datum `TT.MM.JJJJ`, intern ISO-8601 UTC in der DB, Anzeige in Geräte-Zeitzone. Dezimaltrennzeichen bei Zählerständen: Komma und Punkt beide akzeptieren, normalisiert speichern.
+
+## 5. Projektstruktur
+
+```text
+umzugtresor/
+├── .github/workflows/
+│   ├── ci.yml                    # Push/PR: analyze, test, Debug-Build, Permission-Gate
+│   └── android_release.yml       # Tag v*: signierte APK + AAB, GitHub Release
+├── android/
+│   ├── app/build.gradle.kts      # Target API 36, Min SDK 24, R8, Signing via ENV
+│   ├── app/src/main/AndroidManifest.xml
+│   ├── app/src/main/res/xml/file_paths.xml
+│   └── key.properties.example
+├── assets/fonts/                 # gebündelte Schriften (Lizenzdatei daneben)
+├── docs/
+│   ├── SPEC.md                   # DIE verbindliche Spezifikation (Teil A–C + Anhang D)
+│   ├── privacy-policy.html       # GitHub Pages, Pflicht-URL für Play Console
+│   └── PLAY_STORE_SUBMISSION.md
+├── fastlane/metadata/android/de-DE/
+│   ├── title.txt  short_description.txt  full_description.txt
+│   ├── changelogs/default.txt
+│   └── images/                   # Icon, Feature-Grafik, Screenshots
+├── lib/
+│   ├── main.dart                 # Bootstrap: DB öffnen, ProviderScope, Fehlerzone
+│   ├── app/                      # router.dart, theme.dart, app.dart
+│   ├── core/
+│   │   ├── crypto/               # kdf.dart, vault_packer.dart, hash_chain.dart
+│   │   ├── database/             # database.dart, tables.dart, daos/, seed.dart, migrations
+│   │   ├── media/                # image_pipeline.dart, media_store.dart, exif.dart
+│   │   ├── pdf/                  # handover_pdf.dart, qr_sheet_pdf.dart, emergency_pdf.dart,
+│   │   │                         # inventory_pdf.dart, pdf_merge.dart, pdf_redaction.dart
+│   │   ├── ocr/                  # v1.1, sonst leer/entfernt — kein Stub
+│   │   ├── notifications/        # reminder_scheduler.dart
+│   │   ├── export/               # csv_exporter.dart, saf_export.dart
+│   │   └── utils/                # money.dart, dates.dart, validation.dart
+│   ├── features/
+│   │   ├── handover/             # presentation/ application/ domain/
+│   │   ├── move/
+│   │   ├── vault/
+│   │   ├── search/
+│   │   └── settings/
+│   └── l10n/                     # app_de.arb
+├── test/                         # unit/, widget/, golden/ (sparsam)
+├── integration_test/             # Journey-Tests auf Emulator
+├── analysis_options.yaml         # strenge Lints, keine Warnungen im CI
+├── pubspec.yaml / pubspec.lock
+└── README.md
+```
+
+Konventionen: Dateinamen `snake_case`, ein öffentlicher Typ pro Datei (Ausnahmen: kleine zusammengehörige Modelle), generierte Drift-Dateien `*.g.dart` eingecheckt und per `.gitattributes` als generiert markiert. Keine Datei über ~600 Zeilen ohne Begründung — große Dateien waren die Wartungsfalle; lieber früh teilen.
+
+## 6. Datenbankschema (Drift/SQLite)
+
+### 6.1 Grundsätze
+
+- Primärschlüssel überall UUID (Text). Zeitstempel ISO-8601 UTC (Text) oder Unix-Millis — eine Konvention wählen und durchhalten: **Unix-Millis (Integer)** für Sortierung, Anzeige formatiert.
+- Geld: `*_cents` Integer. Booleans: Integer 0/1 via Drift-Bool.
+- Dateien (Fotos, PDFs, Signaturen) **nicht** als BLOB in SQLite, sondern im App-Dateisystem unter `media/<uuid>.<ext>`, referenziert über relativen Pfad + SHA-256. Thumbnails unter `media/thumbs/<uuid>.jpg`.
+- Fremdschlüssel mit `ON DELETE CASCADE` dort, wo Kinder ohne Eltern sinnlos sind (Räume→Übergabe, Gegenstände→Karton); `SET NULL` bei optionalen Verknüpfungen (Dokument↔Abo).
+- Jede Tabelle mit `created_at`/`updated_at`, wo Bearbeitung möglich ist.
+- Indizes auf alle FK-Spalten und auf `entry_date`, `next_renewal_date`, `contract_end_date`, `target_date`.
+
+### 6.2 Tabellen
+
+**moves** — `id`, `title`, `target_date` (Millis, nullable bis festgelegt), `old_address`, `new_address`, `budget_cents` (nullable), `currency` (Default `EUR`), `status` (`planning|active|done|archived`), `created_at`, `updated_at`
+
+**boxes** — `id`, `move_id` FK, `box_number` (Integer, eindeutig je Umzug: Unique-Index `(move_id, box_number)`), `label`, `room` (Zielraum, Freitext mit Vorschlägen), `status` (`packing|sealed|transit|unpacked`), `qr_payload` (`UT1:<uuid>:<box_number>`), `label_printed_at` (Integer Unix-Millis, nullable — Zeitpunkt des letzten Etikettendrucks, vgl. §10.2), `notes`, `created_at`, `updated_at`. **Globaler UNIQUE-Index auf `qr_payload`**: Der Payload enthält die Karton-UUID und ist damit weltweit eindeutig; der Index macht die Scanner-Suche zu einem direkten Lookup — der Offline-QR-Scanner findet einen Karton sofort und ohne vorherige Umzugsauswahl und öffnet ihn in seinem eigenen Umzug.
+
+**box_items** — `id`, `box_id` FK, `name`, `quantity` (Default 1), `estimated_value_cents` (nullable), `photo_path` (nullable), `notes`, `created_at`, `updated_at`
+
+**checklist_items** — `id`, `move_id` FK, `title`, `description`, `category` (`admin|contracts|home|finance|other`), `days_offset` (Integer relativ zu `target_date`, z. B. −14, 0, +14), `due_date_override` (nullable, schlägt Offset), `is_done`, `done_at`, `is_custom`, `sort_order`
+
+**handovers** — `id`, `move_id` FK nullable, `type` (`move_in|move_out`), `property_address`, `handover_date`, `landlord_name`, `tenant_name`, `tenant_sig_path`, `landlord_sig_path` (SVG-Dateien im Medienordner), `tenant_sig_sha256`, `landlord_sig_sha256` (Text, nullable — SHA-256 der Signaturdateien, beim Unterschreiben berechnet und eingefroren, analog `photo_sha256` bei defect_photos/meter_readings, §9.2), `signed_at` (nullable), `prev_hash`, `chain_hash`, `supersedes_handover_id` (Text, nullable, FK auf `handovers.id`, ON DELETE SET NULL — Verweis auf die ersetzte Version, §9.3), `notes`, `created_at`, `updated_at`
+> Signaturen als Datei statt Inline-SVG-Text: hält die DB klein, Hash über Dateibytes ist eindeutig. Nach dem Unterschreiben ist die Übergabe **gesperrt** (read-only); Änderungen erzeugen eine neue Version mit neuer Hashkette, die alte bleibt erhalten (siehe §9.3).
+
+**handover_rooms** — `id`, `handover_id` FK, `name`, `condition` (`ok|defect|uninspected`), `notes`, `sort_order`
+
+**handover_defects** — `id`, `room_id` FK, `title`, `description`, `severity` (`minor|major`), `created_at` · Fotos über **defect_photos** (`id`, `defect_id` FK, `photo_path`, `photo_sha256`, `caption`, `sort_order`) statt JSON-Liste — abfragbar, löschbar, integritätsprüfbar.
+
+**meter_readings** — `id`, `handover_id` FK, `type` (`electricity|gas|water_cold|water_warm|heating`), `meter_number`, `previous_value` (Real, nullable), `current_value` (Real), `unit` (`kWh|m3`), `photo_path`, `photo_sha256`, `warning_acknowledged` (Bool), `notes`
+
+**keys_inventory** — `id`, `handover_id` FK, `key_type` (Freitext + Vorschläge: Wohnung, Haustür, Briefkasten, Keller, Garage), `quantity`, `label`, `handed_over` (Bool)
+
+**ledger_entries** — `id`, `scope` (`move|deposit|rent|subscription|other`), `ref_id` (nullable, lose Referenz ohne FK, weil polymorph), `title`, `amount_cents` (negativ = Ausgabe, positiv = Eingang), `entry_date`, `receipt_path` (nullable), `notes`, `created_at`, `updated_at`
+
+**vault_documents** — `id`, `title`, `category` (`contract|insurance|id_copy|invoice|warranty|other`), `file_path`, `file_sha256`, `mime_type`, `file_size_bytes`, `is_encrypted` (Bool, v1 immer false — Feld für v2 reserviert, UI verspricht nichts), `ocr_text` (nullable), `status` (`active|cancelled|archived`, Default `active`), `cancelled_at` (Integer Unix-Millis, nullable — Kündigungszeitpunkt, gesetzt nur bei `status = cancelled`), `contract_end_date` (nullable), `notice_period_days` (nullable), `reminder_enabled` (Bool), `notes`, `created_at`, `updated_at`. Nur Dokumente mit `status = active` lösen Erinnerungen aus; gekündigte/archivierte Verträge bleiben ohne weitere Benachrichtigungen (§12).
+
+**subscriptions** — `id`, `provider`, `title`, `amount_cents`, `billing_cycle` (`monthly|quarterly|yearly`), `next_renewal_date`, `notice_period_days` (nullable), `linked_document_id` FK nullable, `is_cancelled`, `cancelled_at`, `notes`, `created_at`, `updated_at`
+
+**emergency_card** — Singleton (`id` = `singleton`), `full_name`, `blood_type`, `allergies`, `medications`, `emergency_contact_1`, `emergency_contact_2`, `health_insurance`, `policy_number`, `notes`, `updated_at`
+
+**app_settings** — `key` (PK), `value` (Text): Theme, Erinnerungs-Vorlauf, EXIF-Strip-Default, Onboarding-gesehen, Schema-/Seed-Version. Keine Secrets hier ablegen.
+
+### 6.3 Volltextsuche (FTS5)
+
+Virtuelle Tabelle `search_index` (FTS5) über: Dokumenttitel + OCR-Text + Notizen, Gegenstandsname, Kartonlabel/-raum, Checklisten-Titel, Ledger-Titel. Synchronisation per Drift-Triggern oder explizit im DAO bei jedem Schreibvorgang — explizit ist testbarer; dann aber konsequent in einer Transaktion mit dem Hauptdatensatz. Suche mit `MATCH` + Prefix (`wort*`), Treffer nach Typ gruppiert anzeigen, Tippen öffnet das Objekt. Diakritika: FTS5-Tokenizer `unicode61 remove_diacritics 2`, damit „Kündigung" auch über „Kundigung" gefunden wird. **Testpflicht:** Ein Integrationstest beweist, dass FTS5 in der gebündelten SQLite auf dem Zielgerät existiert; falls nicht, Fallback `LIKE`-Suche (langsamer, aber funktional) statt Absturz.
+
+### 6.4 Migrationen
+
+`schemaVersion` startet bei 1. Jede Änderung: Version +1, Migrationsschritt, Test mit alter DB-Datei (Fixture) → neue Version, Daten bleiben. Nie Tabellen droppen ohne Backup-Pfad. Vor jeder Migration (ab v2) automatisches DB-Backup in `backups/pre-migration-<version>.db`, aufbewahrt für die letzten 2 Migrationen. **Aktueller Stand: Version 2** — v2 ergänzt den globalen UNIQUE-Index auf `boxes.qr_payload`, die Signatur-Hash-Spalten (`tenant_sig_sha256`/`landlord_sig_sha256`) und `supersedes_handover_id` inkl. FK an `handovers` (Spaltenumbenennung `previous_version_id` → `supersedes_handover_id` plus Tabellen-Rebuild, weil SQLite FKs nicht per ALTER an bestehende Spalten hängen kann) sowie `status`/`cancelled_at` an `vault_documents`; der Migrationstest migriert eine echte v1-Fixture-DB und prüft Datenerhalt, Index und FK-Verhalten (ON DELETE SET NULL).
+
+### 6.5 Seed-Daten
+
+Beim Anlegen eines Umzugs: Checkliste aus Anhang A (mit Offsets), Standardräume für Übergaben (Anhang B). Seed ist Code (`seed.dart`), keine externe Datei, und wird nur einmal je Umzug/Übergabe eingefügt — danach gehört er dem Nutzer (änder-/löschbar, kein Re-Seed bei App-Update).
+
+## 7. Medien-Pipeline
+
+### 7.1 Import
+
+Quellen: Kamera (über System-Kamera-App per Intent oder In-App-Vorschau nur für QR), Galerie/SAF-Picker, Dokumenten-Import (PDF/Bild). Verarbeitung immer in einem Isolate (`compute`), nie auf dem UI-Thread:
+
+1. Datei in App-Ordner kopieren (Original wird nie verändert).
+2. Bilder: EXIF-Orientierung anwenden, auf max. **1600 px** längste Kante verkleinern, JPEG-Qualität ~82, **EXIF entfernen** (Default an, in Einstellungen abschaltbar — Standortdaten in Übergabefotos sind ein echtes Risiko beim Teilen). Thumbnail **300 px** erzeugen.
+3. SHA-256 über die gespeicherte Datei berechnen und in der DB ablegen.
+4. PDFs unverändert übernehmen, aber Seitenzahl/Größe prüfen; beschädigte PDFs mit klarer Fehlermeldung ablehnen statt später abzustürzen.
+
+Grenzen: Einzeldatei max. 50 MB (darüber: Hinweis, kein Absturz), Warnung bei < 200 MB freiem Speicher, Anzeige des Gesamtverbrauchs in den Einstellungen. 50+ Fotos in einer Übergabe dürfen weder OOM noch Ruckeln verursachen: Listen zeigen nur Thumbnails, Vollbilder lazy.
+
+### 7.2 Anzeige und Teilen
+
+Vollbild-Ansicht mit Zoom, Wischen zwischen Fotos eines Mangels. Teilen einzelner Fotos/PDFs über Share-Sheet mit `FileProvider`-URI (nie `file://`). Vor dem Teilen eines Protokolls: Vorschau des fertigen PDFs, damit der Nutzer sieht, was er sendet.
+
+### 7.3 Konsistenz DB ↔ Dateien
+
+- Schreiben: erst Datei vollständig schreiben (Temp-Datei + atomares Rename), dann DB-Eintrag in Transaktion. Schlägt die DB fehl, Temp-Datei löschen.
+- Löschen: erst DB-Eintrag, dann Datei; verwaiste Dateien findet ein Aufräum-Lauf in den Einstellungen („Speicher prüfen": verwaiste Dateien, fehlende Dateien, Hash-Abweichungen melden, Löschen nur nach Bestätigung).
+- Integritätsprüfung: Hash-Abgleich für Protokollfotos vor PDF-Erzeugung; Abweichung = deutliche Warnung im PDF-Vorlauf und in der UI, kein stilles Weiterarbeiten.
+
+## 8. Kryptografie & Backup (.utvault)
+
+### 8.1 Bedrohungsmodell (ehrlich)
+
+Das Backup schützt vor: Mitlesen der exportierten Datei (Cloud-Ablage des Nutzers, verlorener USB-Stick, weitergeleitete Datei). Es schützt **nicht** vor: entsperrtem Gerät, Malware auf dem Gerät, schwachem Passwort (Brute Force offline möglich — deshalb starke KDF), vergessenem Passwort (**keine Wiederherstellung möglich** — das muss die UI vor dem Export unmissverständlich sagen, mit Bestätigungs-Checkbox).
+
+### 8.2 Verfahren
+
+- **KDF:** Argon2id bevorzugt (Speicher ≥ 64 MiB, Iterationen ≥ 3, Parallelität 1, Salt 16 Byte zufällig), falls die gewählte Library es auf Android zuverlässig liefert; sonst PBKDF2-HMAC-SHA256 mit **≥ 210.000** Iterationen (höher, wenn die Geräteperformance es erlaubt; Ziel: ~0,5–1 s Ableitungszeit auf Mittelklasse-Gerät). Entscheidung + Parameter werden im Manifest gespeichert, damit künftige Versionen alte Backups lesen können.
+- **Verschlüsselung:** AES-256-GCM, Schlüssel 32 Byte aus KDF, Nonce 12 Byte zufällig je Backup (nie wiederverwenden), Auth-Tag 16 Byte. Zusätzliche authentifizierte Daten (AAD) = Manifest-Header, damit Metadaten nicht unbemerkt geändert werden können.
+- **Zufall:** ausschließlich kryptografisch sicherer Zufall (`Random.secure()` / Library-Standard), nie `Random()` ohne Seed-Sicherheit.
+- **Passwort:** Mindestlänge 10 Zeichen, Stärkemesser, keine Speicherung des Passworts oder Schlüssels auf dem Gerät, Schlüssel nach Gebrauch aus dem Speicher verwerfen (soweit Dart es zulässt — keine falschen Versprechen über Memory-Wiping in GC-Sprachen).
+
+### 8.3 Dateiformat
+
+```text
+.utvault  =  [Header-Manifest als JSON, UTF-8, längenpräfixiert]
+             [AES-256-GCM-Ciphertext des ZIP-Payloads inkl. Tag]
+ZIP-Payload enthält:
+  manifest.json     schema_version, app_version, created_at (ISO-8601),
+                    kdf {type, salt_b64, iterations/memory}, nonce_b64,
+                    payload_sha256 (über unverschlüsseltes ZIP), counts {…}
+  database.sqlite   konsistenter Snapshot (VACUUM INTO / Backup-API)
+  media/…           alle Mediendateien mit relativen Pfaden
+```
+
+Der Snapshot muss konsistent sein: keine halb geschriebene DB sichern (Drift-Transaktion/`VACUUM INTO` verwenden, nicht die Live-Datei kopieren, während geschrieben wird). Dateiname-Vorschlag: `umzugtresor-backup-2026-12-22.utvault`.
+
+### 8.4 Restore (atomar, mit Rollback)
+
+1. Datei wählen (SAF), Manifest lesen, Version prüfen (neuere `schema_version` als App → abbrechen mit Update-Hinweis, nichts anfassen).
+2. Passwort abfragen, Schlüssel ableiten, entschlüsseln; GCM-Tag-Fehler = „Passwort falsch oder Datei beschädigt" (nicht unterscheiden — das wäre ein Orakel).
+3. `payload_sha256` und Dateihashes prüfen, ZIP auf Path-Traversal prüfen (keine `../`-Einträge, keine absoluten Pfade, Größenlimits gegen Zip-Bomben).
+4. In ein **Temp-Verzeichnis** entpacken, DB dort öffnen und Integrität prüfen (`PRAGMA integrity_check`, erwartete Tabellen).
+5. Erst dann: aktuelle Daten in `backups/pre-restore-<zeitstempel>/` sichern, Temp als neue Datenbasis übernehmen, App-Zustand neu laden.
+6. Bei jedem Fehler vor Schritt 5: Temp löschen, Bestand unverändert, verständliche Fehlermeldung.
+7. UI warnt vorher: „Restore ersetzt alle aktuellen Daten." Mit Anzeige, was im Backup ist (Datum, Anzahl Umzüge/Dokumente/Fotos) und was aktuell vorhanden ist.
+
+Zusätzlich: unverschlüsselter CSV-Export je Bereich (Ledger, Kartons/Inventar, Abos) für Tabellenkalkulation — klar als unverschlüsselt gekennzeichnet. CSV: UTF-8 mit BOM (Excel), Semikolon-Trenner für deutsches Excel, korrektes Quoting (Testfälle §16), Beträge als Dezimal mit Komma plus separate Cent-Spalte für Maschinenlesbarkeit.
+
+## 9. Hashkette des Übergabeprotokolls
+
+### 9.1 Zweck und Grenze
+
+Die Hashkette macht nachträgliche Änderungen am Protokoll **erkennbar**, sie macht das Protokoll nicht fälschungssicher und ersetzt keine qualifizierte elektronische Signatur nach eIDAS. Genau so steht es im PDF und in der App (N9). Zeitstempel stammen von der Geräteuhr und können falsch sein — auch das steht im PDF.
+
+### 9.2 Kanonische Berechnung
+
+Damit ein Hash reproduzierbar ist, wird exakt definiert, was gehasht wird:
+
+```text
+kanonisch(übergabe) = JSON mit sortierten Schlüsseln, UTF-8, ohne Leerzeichen,
+  Felder: id, type, property_address, handover_date, landlord_name, tenant_name,
+          räume[] (name, condition, notes, mängel[] (title, description, severity,
+          foto_sha256[] sortiert)), zähler[] (type, meter_number, previous, current,
+          unit, foto_sha256), schlüssel[] (key_type, quantity, label, handed_over),
+          signatur_sha256_mieter, signatur_sha256_vermieter, signed_at
+chain_hash = SHA-256( prev_hash_bytes || UTF-8(kanonisch) )
+```
+
+- `signatur_sha256_mieter`/`signatur_sha256_vermieter` sind die Werte der Spalten `tenant_sig_sha256`/`landlord_sig_sha256` (§6.2): Sie werden beim Unterschreiben aus den Signaturdateien berechnet, als Spalten eingefroren und von der Verifikation bevorzugt aus der Spalte gelesen (Nachberechnung aus der Datei nur für Altbestand ohne Spaltenwert) — exakt wie `foto_sha256` bei Mängeln und Zählern.
+- `prev_hash` = `chain_hash` der vorherigen unterschriebenen Übergabe desselben Umzugs (Einzug → Auszug), sonst 32 Nullbytes.
+- Zahlen kanonisch formatieren (feste Dezimaldarstellung), `null` explizit, keine Locale-Formatierung im Hash-Input.
+- Der Hash wird beim Unterschreiben berechnet und eingefroren; das PDF zeigt ihn vollständig (monospace, umbrechbar) plus einen QR-Code mit `UT-HASH:<chain_hash>`, damit ein Ausdruck gegen die App geprüft werden kann.
+- Verifikation in der App: „Protokoll prüfen" berechnet neu und zeigt Übereinstimmung oder Abweichung je Bereich (Fotos, Zähler, Text) — Abweichung wird erklärt, nicht nur rot markiert.
+
+### 9.3 Versionierung statt Überschreiben
+
+Unterschriebene Übergaben sind unveränderlich. Korrektur = „Neue Version erstellen": kopiert Inhalte, verweist auf Vorgänger (`prev_hash` = Hash der Vorgängerversion, `supersedes_handover_id` = ID der Vorgängerversion als echter Fremdschlüssel auf `handovers.id` mit ON DELETE SET NULL — wird der Vorgänger gelöscht, bleibt die neue Version bestehen und der Verweis leert sich), alte Version bleibt lesbar und exportierbar. Anzeige in der App: „Ersetzt Version vom …" mit Datum der Vorgängerversion. So bleibt die Kette lückenlos und niemand kann behaupten, die App habe still etwas geändert.
+
+## 10. PDF-Engine
+
+Alle PDFs: A4, eingebettete Schrift, Seitenzahlen „Seite X von Y", Erstellungsdatum, App-Name in der Fußzeile. Erzeugung in einem Isolate bei großen Protokollen mit Fortschrittsanzeige; Abbruch möglich.
+
+### 10.1 Übergabeprotokoll
+
+Deckblatt (Typ Ein-/Auszug, Adresse, Datum, Parteien), Raumübersicht als Tabelle (Raum, Zustand, Mängelanzahl), je Raum Mängel mit Fotos (max. 2 pro Seite, Bildunterschrift mit Raum + Mangel), Zählertabelle (Typ, Nummer, alt, neu, Einheit, Foto-Verweis; übernommene Plausibilitätswarnung wird ausgewiesen), Schlüsselverzeichnis, Ledger-Auszug (Kaution/Miete, falls vorhanden), Signaturseite (beide Unterschriften als Bild, Name, Datum), letzte Seite: Hashkette (prev/chain), QR-Code, Rechtshinweis-Block (§18.3). Leere Bereiche werden als „keine Einträge" ausgewiesen, nicht weggelassen — ein Protokoll darf keine stillen Lücken haben.
+
+### 10.2 QR-Etikettenbogen
+
+A4, Raster z. B. 3 × 7 Etiketten (70 × 40 mm) oder 2 × 4 groß; je Etikett: QR (`UT1:<uuid>:<box_number>`), große Kartonnummer, Label, Zielraum, Schneidemarkierungen. Auswahl: alle Kartons eines Umzugs oder nur noch nicht gedruckte (Flag `label_printed_at` an `boxes` ergänzen). QR-Fehlerkorrekturstufe M, Mindestgröße 25 mm, damit billige Scanner und schlechtes Licht noch funktionieren.
+
+### 10.3 Versicherungsinventar & Notfallkarte
+
+Inventar: je Karton Gegenstände mit Menge und Schätzwert, Summen je Karton und gesamt, Fotos als Anhang optional, Hinweis „Schätzwerte des Nutzers, keine Bewertung". Notfallkarte: eine Seite (plus optional Scheckkarten-Format 85 × 55 mm doppelt auf A4), große Schrift, nur ausgefüllte Felder, Warnhinweis, dass die Karte sensible Daten enthält.
+
+### 10.4 Echte Redaction (Schwärzen)
+
+Ablauf, ohne Abkürzung:
+
+1. PDF öffnen, Seite als Bild rendern (mind. 200 dpi, bei kleinen Schriften 300 dpi).
+2. Nutzer zieht Rechtecke über die Seite (Touch, mit Zoom, Rechtecke verschieb-/löschbar, Liste der Bereiche).
+3. In den Rechtecken werden die Pixel dauerhaft schwarz gesetzt — auf dem Bitmap, nicht als Overlay.
+4. Gerasterte Seite wird als neue PDF-Seite **ohne Textlayer** gespeichert; nicht bearbeitete Seiten dürfen ihren Text behalten, aber Metadaten (Titel, Autor, XMP) werden aus dem Ergebnis entfernt.
+5. Ergebnis als neue Datei speichern (Original nie überschreiben), Dateiname mit Suffix `-geschwaerzt`.
+6. UI erklärt den Unterschied zu bloßem Übermalen in einem Satz und warnt: geschwärzte Bereiche sind unwiderruflich weg, Rest der Seite ist ein Bild (nicht durchsuchbar).
+
+Testpflicht: Nach Redaction darf der geschwärzte Text weder per Textextraktion noch per Suche im Ergebnis auffindbar sein; ein Test mit bekanntem Geheimtext beweist das.
+
+### 10.5 Merge, Signatur einbetten, Komprimieren
+
+Merge: Reihenfolge per Drag-and-Drop, Seitenzahl je Quelle anzeigen, Ergebnis prüfen. Signatur einbetten: gespeicherte Signatur als Bild auf gewählter Seite/Position platzieren, mit Hinweis, dass das keine qualifizierte Signatur ist. Komprimieren: nur als ehrliche Bild-Neukodierung gerasterter Seiten mit Qualitätswahl und Vorher/Nachher-Größe; wenn das Ergebnis größer wird, das sagen und das Original behalten. Keine Funktion versprechen, die die Library nicht hergibt — lieber streichen als vortäuschen.
+
+### 10.6 Signatur-Canvas
+
+Freihand-Zeichnen mit Strichglättung, Rückgängig, Löschen, Linienbreite konstant. Export als SVG (Pfaddaten, skalierbar) + PNG-Rendering fürs PDF. Leere Signatur kann nicht gespeichert werden; Mindeststrichlänge gegen versehentliches Tippen. Signatur wird mit Zeitstempel und Name verknüpft und geht in die Hashkette ein (§9.2).
+
+## 11. UI, Navigation, Barrierefreiheit
+
+### 11.1 Design
+
+Material 3, hell + dunkel (Systemeinstellung folgen, manuell überschreibbar), Kontraste WCAG AA (Text ≥ 4,5:1), Touch-Ziele ≥ 48 dp, keine Information nur über Farbe (Zustand immer auch als Text/Icon), Schriftgrößen respektieren System-Skalierung bis 200 % ohne abgeschnittene Buttons. Statusfarben sparsam: ok/defekt/ungeprüft mit Icon + Wort.
+
+### 11.2 Routen
+
+```text
+/                         Dashboard (nächste Fristen, aktiver Umzug, Schnellaktionen)
+/handover                 Liste          /handover/new        /handover/:id
+/handover/:id/rooms       /handover/:id/meters   /handover/:id/keys
+/handover/:id/sign        /handover/:id/pdf
+/move                     Liste          /move/new            /move/:id
+/move/:id/boxes           /move/:id/boxes/:boxId   /move/:id/scan
+/move/:id/checklist       /move/:id/costs          /move/:id/labels
+/vault                    Dokumente      /vault/doc/:id       /vault/subs
+/vault/emergency          /vault/tools   (Merge/Redaction/Signatur)
+/search                   globale Suche
+/settings                 /settings/backup   /settings/storage   /settings/legal
+```
+
+QR-Scan mit gültiger `UT1:`-Payload navigiert direkt zum Karton; unbekannte/fremde QR-Codes zeigen den Inhalt als Text und tun sonst nichts (kein automatisches Öffnen von URLs — es gibt kein Netz, aber auch keine Überraschungen).
+
+### 11.3 Formularregeln
+
+Pflichtfelder markiert, Validierung beim Verlassen des Feldes und beim Speichern, Fehlermeldung am Feld (nicht nur Toast), Eingaben bleiben bei Fehler erhalten. Geld-Eingabe mit Cent-genauer Maske, Zählerstände mit Dezimaltastatur. Löschen immer mit Bestätigung, die benennt, was mitgelöscht wird („Karton 7 mit 12 Gegenständen löschen?"). Undo-Snackbar (5 s) für Einzel-Löschungen, wo technisch ehrlich machbar.
+
+### 11.4 Onboarding
+
+Maximal 3 Seiten, überspringbar: (1) „Alles bleibt auf deinem Gerät — keine Internet-Berechtigung, kein Konto." (2) Die drei Module in je einem Satz. (3) „Erstelle ein Backup mit Passwort, sonst sind deine Daten bei Geräteverlust weg." Keine Berechtigungsanfragen im Onboarding; Kamera/Benachrichtigungen erst im Moment der Nutzung mit Begründung davor.
+
+### 11.5 Dashboard
+
+Aktiver Umzug mit Countdown und Checklisten-Fortschritt, nächste 3 Fristen (Kündigung/Ablauf), letzte Übergabe, Backup-Erinnerung, wenn noch nie oder seit > 30 Tagen kein Backup erstellt wurde (lokal vermerkt, abschaltbar). Kein Dashboard-Element darf Netz brauchen.
+
+## 12. Benachrichtigungen
+
+- Nur lokale Erinnerungen: Kündigungsfrist (Standard 14 und 3 Tage vorher, einstellbar), Vertragsende, Checklisten-Fälligkeiten (optional, Standard aus, sonst Spam), Backup-Erinnerung (optional).
+- Dokumente/Verträge mit `status` ≠ `active` (gekündigt oder archiviert, §6.2) lösen **keine** Erinnerungen aus; beim Setzen des Status werden bereits geplante Erinnerungen storniert.
+- `POST_NOTIFICATIONS` wird erst angefragt, wenn der Nutzer die erste Erinnerung aktiviert, mit Erklärung davor. Ablehnung wird respektiert; Fristen bleiben in der App sichtbar (Dashboard + Badges), Benachrichtigung ist Komfort, nicht Voraussetzung.
+- **Inexact alarms** verwenden, kein `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM` — für Fristen reicht „ungefähr morgens", und exakte Alarme sind eine Play-Review-Falle. Uhrzeit Standard 09:00 lokale Zeit.
+- Nach Neustart des Geräts und nach Restore: alle künftigen Erinnerungen neu planen (`BOOT_COMPLETED`-Receiver nur dafür). Zeitzonenwechsel: neu planen.
+- Benachrichtigungstext enthält keine sensiblen Details auf dem Sperrbildschirm, wenn der Nutzer das so einstellt (Standard: Titel ja, Beträge/Notfalldaten nie).
+- Tap öffnet das konkrete Objekt (Deep Link), nicht nur die App.
+
+## 13. Berechtigungen
+
+| Permission | Wofür | Wann gefragt | Wenn abgelehnt |
+|---|---|---|---|
+| `CAMERA` | QR-Scan, Fotoaufnahme in der App | Beim ersten Scan/Foto | Galerie-/SAF-Import bleibt möglich; Hinweis mit Weg zu Einstellungen |
+| `POST_NOTIFICATIONS` | Fristen-Erinnerungen | Beim Aktivieren der ersten Erinnerung | Fristen nur in der App |
+| `RECEIVE_BOOT_COMPLETED` | Erinnerungen nach Neustart neu planen | Installation (normal) | — |
+| `FOREGROUND_SERVICE` | nur falls lange PDF-/Backup-Jobs es brauchen | Installation | Jobs laufen im Vordergrund mit Fortschritt |
+
+**Verboten:** `INTERNET`, `ACCESS_NETWORK_STATE`, `MANAGE_EXTERNAL_STORAGE`, `READ_MEDIA_*` als Dauerzugriff (Picker statt Permission), `ACCESS_FINE_LOCATION`, `READ_CONTACTS`, `SCHEDULE_EXACT_ALARM`, `QUERY_ALL_PACKAGES`, `SYSTEM_ALERT_WINDOW`. Jede neue Permission braucht Begründung in Anhang D und Play-Declaration (§17).
+
+## 14. Android-Konfiguration
+
+### 14.1 AndroidManifest.xml (Kern)
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Zero-Network-Garantie: auch plugin-eingeschleuste Permissions entfernen -->
+    <uses-permission android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <application
+        android:label="UmzugTresor"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
+        ...>
+        <!-- FileProvider für Share-Sheet, queries nur für Share-Ziele -->
+    </application>
+</manifest>
+```
+
+Begründungen: `allowBackup="false"`, damit Android-Cloud-Backup keine Tresordaten kopiert (Nutzer-Backup ist der `.utvault`-Export; diese Entscheidung in Privacy Policy erklären). Kamera `required="false"`, damit Geräte ohne Kamera die App installieren können. Debug-/Profile-Manifeste dürfen INTERNET für Flutter-Tooling enthalten, aber das **Release-Manifest** ist das, was CI prüft — und genau diese Unterscheidung wird in der README erklärt, damit niemand „zur Sicherheit" INTERNET ins Main-Manifest schreibt.
+
+### 14.2 build.gradle.kts
+
+- `compileSdk`/`targetSdk` **36** (Android 16), `minSdk` **24**. Vor jedem Store-Release prüfen, ob Google die Target-Anforderung erhöht hat — Wert ist eine Vorgabe zum Bauzeitpunkt, keine Naturkonstante.
+- `applicationId` einmal festlegen und nie ändern (z. B. umgekehrte eigene Domain; Platzhalter vor erstem Upload ersetzen — nach Veröffentlichung unveränderlich).
+- Release: R8/Minify + Resource-Shrinking an, ProGuard-Regeln für Drift/Krypto/PDF testen (Release-Build muss dieselben Journey-Tests bestehen wie Debug; R8-Fehler zeigen sich sonst erst beim Nutzer).
+- Signing: lokal über `android/key.properties` (gitignored, Vorlage `key.properties.example`), in CI über Umgebungsvariablen aus Secrets. Kein Keystore, kein Passwort im Repository — auch nicht „temporär".
+- Versionierung: `versionName` aus Git-Tag (`v1.2.3` → `1.2.3`), `versionCode` monoton steigend (z. B. aus Tag abgeleitet oder CI-Laufnummer mit festem Schema); Schema in README dokumentieren, nie einen `versionCode` wiederverwenden.
+- APK-Splits/ABI: AAB für Play (Play liefert passende APKs), universelle signierte APK für GitHub Releases/Sideload.
+
+### 14.3 key.properties.example
+
+```properties
+# Kopieren nach key.properties (gitignored) und ausfuellen.
+storeFile=/pfad/zum/upload-keystore.jks
+storePassword=…
+keyAlias=upload
+keyPassword=…
+```
+
+## 15. CI/CD mit GitHub Actions
+
+### 15.1 Workflows
+
+**`ci.yml`** — bei Push auf `main` und Pull Requests: Checkout → Flutter (gepinnte Version) → `flutter pub get` → `dart analyze` (Warnungen = Fehler) → `flutter test` → Debug-APK bauen → Permission-Gate. Kein Deploy aus CI heraus.
+
+**`android_release.yml`** — nur bei Tag `v*`: wie CI, dann Release-APK + AAB signiert bauen → Permission-Gate auf der Release-APK → Artefakte hochladen → GitHub Release mit Changelog aus dem Tag. **Kein automatischer Play-Upload in v1** — Einreichung bleibt ein bewusster manueller Schritt, bis der Ablauf sitzt.
+
+Permission-Gate (Kernidee, an Runner-Tools anpassen):
+
+```bash
+aapt2 dump permissions app-release.apk > permissions.txt
+if grep -E "INTERNET|ACCESS_NETWORK_STATE|MANAGE_EXTERNAL_STORAGE" permissions.txt; then
+  echo "Verbotene Permission gefunden"; cat permissions.txt; exit 1
+fi
+```
+
+Zusätzliche Gates: `grep` auf verbotene Pakete in `pubspec.lock`, Testlauf muss grün sein, `versionCode` darf nicht kleiner/gleich dem letzten Release sein.
+
+### 15.2 Secrets und Härtung
+
+GitHub Secrets: `ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Keystore wird im Job in eine Temp-Datei dekodiert, danach gelöscht; Secrets nie in Logs ausgeben (`set +x` um Signing-Schritte). Third-Party-Actions auf **Commit-SHAs pinnen** (nicht auf Tags), `permissions:` im Workflow minimal setzen (`contents: read`, für Release zusätzlich `contents: write` nur im Release-Job). Dependabot für Actions + Pub aktivieren, Updates als PR mit CI statt blind mergen.
+
+### 15.3 Upload-Keystore erzeugen (einmalig)
+
+```bash
+keytool -genkeypair -v \
+  -keystore upload-keystore.jks \
+  -keyalg RSA -keysize 4096 -validity 10000 \
+  -alias upload
+# Fuer GitHub Secret base64-kodieren (eine Zeile):
+base64 -w0 upload-keystore.jks > keystore.b64
+```
+
+Keystore + Passwörter zusätzlich **offline** sichern (Passwortmanager + zweiter Ort). Bei Play App Signing ist dies der Upload-Key; Verlust ist über Google rücksetzbar, aber mühsam. Ohne Play App Signing wäre Verlust das Ende der App-Identität — deshalb Play App Signing von Anfang an aktivieren.
+
+## 16. Tests & Qualitätssicherung
+
+### 16.1 Testpyramide
+
+| Ebene | Was | Beispiele |
+|---|---|---|
+| Unit (viel) | Domain-Logik, Krypto, Formate | KDF/AES-Roundtrip, falsches Passwort, manipuliertes Byte, Hashkette, Zähler-Plausibilität, Fristenrechnung, Abo-Hochrechnung, CSV-Escaping, Geld-Parsing |
+| DB | Drift in-memory | CRUD je DAO, Kaskaden-Löschung, FTS5-Suche inkl. Diakritika, Migration v(n)→v(n+1) mit Fixture |
+| Widget | Screens mit Fake-Providern | Leerzustand, Formularvalidierung, Lösch-Bestätigung, gesperrte Übergabe |
+| Integration (wenig) | Journeys auf Emulator | Übergabe anlegen→PDF, Karton→QR→Scan-Simulation, Backup→Restore |
+| Manuell | Gerät, Flugmodus, große Datenmengen | §16.4-Checkliste vor jedem Release |
+
+### 16.2 Pflicht-Testfälle (nicht verhandelbar)
+
+- Krypto: Roundtrip ok; falsches Passwort schlägt fehl; ein geflipptes Byte im Ciphertext schlägt fehl (GCM-Tag); manipuliertes Manifest schlägt fehl (AAD); Restore mit neuerer Schema-Version bricht ab, Bestand unverändert; ZIP mit `../`-Eintrag wird abgelehnt.
+- Hashkette: gleiche Eingabe → gleicher Hash; eine geänderte Foto-Datei → Verifikation schlägt fehl; Einzug→Auszug-Kette verknüpft korrekt.
+- Zähler: `current < previous` → Warnung, Speichern nur mit ausdrücklicher Bestätigung, Warnung erscheint im PDF.
+- Redaction: Geheimtext nach Schwärzung per Textextraktion nicht auffindbar; Original unverändert.
+- CSV: Semikolon, Anführungszeichen, Zeilenumbruch im Feld, Umlaute, negativer Betrag.
+- Fristen: Kündigungsdatum über Monats-/Jahresgrenze, Schaltjahr, Frist bereits verstrichen → Anzeige „verstrichen" statt negativer Tage.
+- Geld: keine Float-Fehler (3 × 0,10 € = 0,30 €), große Beträge, Null.
+- Permission-Gate: CI schlägt fehl, wenn INTERNET testweise hinzugefügt wird (einmalig manuell verifizieren).
+
+### 16.3 Performance-Budgets
+
+Kaltstart < 2 s auf Mittelklasse-Gerät, Listen mit 500 Gegenständen ruckelfrei (Thumbnails), Protokoll-PDF mit 50 Fotos < 30 s mit Fortschritt, Backup mit 500 MB Medien ohne OOM (streamen statt alles in den Speicher). Messen statt hoffen; Budgets in README festhalten.
+
+### 16.4 Manuelle Release-Checkliste
+
+Frische Installation im Flugmodus; alle vier Journeys (§2.4); Berechtigungen verweigern und App bleibt nutzbar; dunkles Theme + 200 % Schrift; kleines Gerät / schmaler Bildschirm; Android-Versionen minSdk und aktuell; Release-Build (R8) statt nur Debug; Restore auf zweitem Gerät/Emulator; PDF auf echtem Drucker lesbar (Etiketten!); TalkBack-Grunddurchlauf der Haupt-Screens.
+
+## 17. Google Play: Einreichung & Compliance
+
+### 17.1 Voraussetzungen
+
+Entwicklerkonto (einmalige Gebühr, Identitätsprüfung), Play App Signing aktiv, Privacy-Policy-URL öffentlich erreichbar (GitHub Pages aus `docs/`), Support-E-Mail, Zielgruppe 18+ bzw. „nicht für Kinder" (Verträge/Finanzen), Content-Rating-Fragebogen ehrlich ausfüllen (keine Gewalt etc. → niedrigste Stufe zu erwarten, aber Ergebnis ist Googles Entscheidung).
+
+**GitHub Pages einmalig manuell aktivieren (Pflichtschritt, sonst bleibt die Privacy-Policy-URL tot):** Im GitHub-Repository unter **Settings → Pages → Source: Branch `main`, Folder `/docs`** auswählen und speichern. Erst danach ist `docs/privacy-policy.html` unter `https://fouaadai.github.io/umzugtresor/privacy-policy.html` erreichbar; diese URL wird in der Play Console als Datenschutzerklärung eingetragen.
+
+### 17.2 Data-Safety-Formular (Antworten für diese App)
+
+| Frage | Antwort |
+|---|---|
+| Erhebt oder teilt die App Nutzerdaten? | **Nein** |
+| Werden Daten verschlüsselt übertragen? | Entfällt (keine Übertragung); falls Pflichtfeld: keine Datenübertragung |
+| Können Nutzer Daten löschen lassen? | Entfällt serverseitig; lokal: App-Daten löschen / Deinstallation entfernt alles |
+| Konto erforderlich? | Nein (App-Zugriff: „Alle Funktionen ohne Login nutzbar") |
+| Werbung? | Nein |
+| Datenarten (Standort, Kontakte, Fotos …) | Keine erhoben — Fotos bleiben auf dem Gerät und werden nur auf Nutzeraktion geteilt |
+
+Achtung: „Erhoben" heißt bei Google „vom Gerät übertragen". Lokale Speicherung allein ist keine Erhebung. Trotzdem jede Antwort gegen den tatsächlichen Build prüfen (SDKs!), nicht aus dieser Tabelle abschreiben, falls sich etwas geändert hat. Berechtigungs-Deklarationen: Kamera (QR/Fotos), Benachrichtigungen; keine sensiblen Permissions aus §13-Verbotsliste → keine zusätzlichen Deklarationsformulare zu erwarten.
+
+### 17.3 Geschlossener Test (neue Konten)
+
+Für neue persönliche Entwicklerkonten verlangt Google vor der Produktionsfreigabe einen geschlossenen Test mit **mindestens 12 Testern über 14 Tage** (Stand der Vorgabe beim Schreiben; in der Play Console den aktuellen Stand prüfen). Plan: Tester früh rekrutieren (Freunde, Community), Test-Track mit AAB, Feedback-Kanal (E-Mail), 14 Tage einplanen statt am Ende überrascht werden. In dieser Zeit: echte Übergabe mit Testern durchspielen, nicht nur installieren lassen.
+
+### 17.4 Store-Texte (Entwürfe, Längen einhalten)
+
+- **Titel** (max. 30 Zeichen): `UmzugTresor: Offline Umzug` (26 Zeichen)
+- **Kurzbeschreibung** (max. 80 Zeichen): `Übergabe, Kartons & Fristen – 100 % offline, ohne Konto und Werbung.` (68 Zeichen)
+- **Vollbeschreibung** (`full_description.txt`): sachlich, Module als Liste, ausdrücklich: keine Internet-Berechtigung, kein Konto, keine Werbung/IAP, Daten nur auf dem Gerät, verschlüsseltes Backup, Rechtshinweis (keine qualifizierte Signatur, keine Rechtsberatung). Keine Superlative, keine fremden Markennamen, keine Downloadzahlen, keine „Nr. 1"-Behauptungen.
+- **Screenshots:** echte App mit Beispieldaten (als solche erkennbar, keine echten Personendaten), Reihenfolge: Dashboard, Übergabe, Zähler, Karton/QR, Fristen, Backup. Feature-Grafik ohne Text, der in klein unleserlich wird.
+- **Changelog** je Release in `changelogs/default.txt`, nutzerverständlich, keine internen Ticketnummern.
+
+### 17.5 Einreichungs-Ablauf
+
+AAB aus Tag-Build → interner Test → geschlossener Test (12/14) → Produktions-Release mit gestaffeltem Rollout (z. B. 20 % → 50 % → 100 %) → Bewertungen/Absturzberichte beobachten (Play Console liefert aggregierte Berichte ohne SDK in der App). Rollback: vorheriges AAB kann nicht „zurückgerollt" werden — Fix als neue Version mit höherem `versionCode`; deshalb gestaffelt ausrollen.
+
+## 18. Sicherheit, Datenschutz, Recht
+
+### 18.1 Datenschutz durch Architektur
+
+Stärkstes Argument: Was nie übertragen wird, kann nicht geleakt werden. Keine Server, keine SDKs, keine Identifier. Privacy Policy (`docs/privacy-policy.html`, deutsch, mit Datum und Kontakt) sagt genau das: keine Erhebung, lokale Speicherung, Exporte nur auf Nutzeraktion, Berechtigungen mit Zweck, Löschung durch Deinstallation/App-Daten, keine Weitergabe an Dritte, Hinweis auf Backup-Verantwortung. Sie muss zur App passen — jede neue Permission/Funktion aktualisiert sie.
+
+### 18.2 Lokale Daten at rest
+
+v1: App-Sandbox + `allowBackup="false"` + Gerätesperre des Nutzers. Bewusst **keine** eigene DB-Verschlüsselung in v1, weil Schlüsselverwaltung (Keystore, Gerätewechsel, Passwort vergessen) sonst Datenverlust-Risiken schafft, die größer sind als der Gewinn für die Zielgruppe. Diese Grenze wird in Anhang D und in der App (Einstellungen → Sicherheit) ehrlich benannt, inklusive Empfehlung: starke Gerätesperre, Backup-Passwort. v2-Option in §3.3.
+
+### 18.3 Rechtshinweise (Wortlaut-Bausteine)
+
+Im Übergabe-PDF und in der App:
+
+> Dieses Protokoll wurde lokal auf dem Gerät erstellt. Zeitangaben stammen von der Geräteuhr und sind nicht fälschungssicher. Die Unterschriften sind einfache elektronische Signaturen und keine qualifizierte elektronische Signatur nach eIDAS. Die Hashkette macht nachträgliche Änderungen erkennbar, verhindert sie aber nicht. Diese App bietet keine Rechtsberatung.
+
+Checklisten-Fristen (z. B. Ummeldung) als „übliche Fristen, bitte örtlich prüfen" kennzeichnen — Fristen unterscheiden sich je Kommune und ändern sich; die App gibt Orientierung, keine Garantie. Notfallkarte: Hinweis, dass sie sensible Gesundheitsdaten enthält und nur bewusst geteilt werden sollte.
+
+### 18.4 Missbrauchs- und Fehlerfälle
+
+Fremde QR-Codes werden nur angezeigt, nie ausgeführt. Importierte PDFs/Bilder gelten als feindlich: Größenlimits, Parser-Fehler abfangen, keine Ausführung eingebetteter Inhalte. Backup-Restore ist der gefährlichste Import → §8.4 vollständig umsetzen. Signaturfotos und Protokolle sind personenbezogene Daten: Teilen immer mit Vorschau und bewusster Aktion.
+
+## 19. Akzeptanzkriterien (Definition of Done)
+
+Eine Funktion ist fertig, wenn alle zutreffenden Punkte erfüllt sind:
+
+- [ ] Funktioniert im Flugmodus, ohne Konto, ohne neue Permission (oder Permission begründet + dokumentiert)
+- [ ] Leer-, Lade- und Fehlerzustand vorhanden und verständlich
+- [ ] Deutsche Texte in ARB, keine Platzhalter, keine Rechtsversprechen
+- [ ] Unit-/Widget-Tests für neue Logik, alle Tests grün, `dart analyze` ohne Warnungen
+- [ ] Daten überleben App-Neustart; Löschen fragt nach und benennt Folgen
+- [ ] Export (falls betroffen) über SAF/Share, Datei öffnet in Fremd-App (PDF-Reader/Excel)
+- [ ] Dunkles Theme + große Schrift geprüft, TalkBack-Labels an Icon-Buttons
+- [ ] Doku aktualisiert (README/SPEC/Privacy, falls betroffen)
+- [ ] Commit mit aussagekräftiger Nachricht, CI grün inkl. Permission-Gate
+
+Modul-Abnahme zusätzlich über die Journeys in §2.4 und die Pflicht-Testfälle in §16.2.
+
+## 20. Risiken, offene Entscheidungen, Fallbacks
+
+| Risiko / Entscheidung | Auswirkung | Fallback / Vorgehen |
+|---|---|---|
+| OCR nur mit Modell-Download verfügbar | Verletzt N2/N6 | OCR streichen oder Modell bündeln und APK-Größe akzeptieren; nie heimlich nachladen |
+| FTS5 fehlt in gebündelter SQLite | Suche bricht | Integrationstest früh (M1); Fallback `LIKE`-Suche |
+| PDF-Library kann Seiten nicht rasterbar rendern | Redaction unmöglich | In M0 Spike: Test-PDF rendern + schwärzen + Textextraktion prüfen, bevor UI gebaut wird |
+| `mobile_scanner` schleust INTERNET ein | CI-Gate schlägt fehl | `tools:node="remove"` + Gate; sonst alternative Scanner-Library |
+| Argon2id auf Android langsam/inkonsistent | Backup-UX leidet | PBKDF2 ≥ 210k, Parameter im Manifest, auf Mittelklasse-Gerät messen |
+| Play-Target-API steigt | Release blockiert | Vor jedem Release Anforderung prüfen, `targetSdk` anheben + testen |
+| 12-Tester-Regel verzögert Launch | Zeitplan | Tester in M3 rekrutieren, nicht in M7 |
+| Keystore-Verlust | Kein Update möglich | Play App Signing + Offline-Sicherung (§15.3) |
+| Umfang wächst (Feature-Wünsche) | Nie fertig | §3-Schnitt verteidigen; Wünsche in v1.1-Liste, nicht in v1 |
+| `applicationId`/App-Name kollidiert | Store-Ablehnung | Vor M7 Namen + Paket-ID final prüfen |
+
+**Offene Entscheidungen vor M0:** finale `applicationId`, App-Name final, Schriftwahl (Lizenz!), Farbschema, ob OCR in v1.1 oder gar nicht, KDF-Wahl nach Spike.
+
+---
+# Teil B — Master-Prompt (Copy & Paste)
+
+Den folgenden Block unverändert an den Coding-Agenten geben. Er ist so geschrieben, dass der Agent in Milestones arbeitet, nach jedem Milestone berichtet und bei Widersprüchen stoppt statt zu raten.
+
+````markdown
+Du bist ein Principal Android/Flutter Engineer, Security-Architekt und
+Release-Manager. Erstelle das vollständige, produktionsreife GitHub-Repository
+für „UmzugTresor" — eine 100 % offlinefähige Local-First-Android-App
+(Flutter/Dart) ohne Backend, ohne Konto, ohne Werbung, ohne Tracking/Analytics
+und OHNE `INTERNET`-Permission im Release-AndroidManifest.
+
+## HARTE REGELN (Verstoß = Fehler, auch wenn der Rest läuft)
+1. Kein Backend, keine Server-API, kein HTTP-Client, kein Firebase,
+   keine Analytics-/Crash-/Ad-SDKs, keine Runtime-Downloads (Fonts/Modelle
+   als Assets bündeln oder Funktion streichen).
+2. `INTERNET` und `ACCESS_NETWORK_STATE` per `tools:node="remove"` entfernen;
+   CI prüft die gebaute Release-APK per `aapt2 dump permissions` und bricht
+   bei Treffer ab. Ebenso verboten: `MANAGE_EXTERNAL_STORAGE`,
+   `SCHEDULE_EXACT_ALARM`, Standort, Kontakte.
+3. Kein Login, keine IAP/Paywall/Limits. Exporte nur über SAF/Share-Sheet.
+4. Keine Platzhalter/Stubs/TODOs in Kernpfaden. Keine erfundenen
+   Rechtsversprechen (keine fälschungssichere/eIDAS-Signatur, keine
+   Rechtsberatung). Geldbeträge als Integer-Cent, nie double.
+5. Arbeite in den Milestones M0–M7 (unten). Nach jedem Milestone: Tests
+   laufen lassen, committen, kurz berichten (fertig / offen / Testergebnis).
+   Bei Widerspruch oder fehlender Library-Fähigkeit: stoppen und melden,
+   nicht vortäuschen.
+
+## PRODUKT (3 Module, eine lokale Datenbasis)
+- Übergabe: Räume, Mängel mit Fotos (EXIF-Strip Default), Zähler
+  (Strom/Gas/Kalt-/Warmwasser/Heizung, Nummer, Foto, Warnung bei
+  current < previous nur mit Bestätigung speicherbar), Schlüssel,
+  Kautions-/Miet-Ledger (keine IBAN-Pflicht), Signatur-Canvas Mieter +
+  Vermieter (SVG+PNG), Protokoll-PDF mit SHA-256-Hashkette
+  (prev_hash → chain_hash über kanonisches JSON + Foto-/Signatur-Hashes)
+  und Rechtshinweis (Geräteuhr, keine qualifizierte Signatur, keine
+  Rechtsberatung). Unterschriebene Übergaben sind read-only; Korrektur =
+  neue Version mit Hash-Verweis auf den Vorgänger.
+- Umzug: unbegrenzte Kartons (Nummer je Umzug eindeutig), QR-Payload
+  `UT1:<uuid>:<box_number>`, A4-Etikettenbogen-PDF mit Schneidemarken,
+  Offline-QR-Scanner öffnet Karton direkt, Gegenstände mit Schätzwert,
+  Versicherungsinventar-PDF + CSV, DE-Checkliste mit days_offset relativ
+  zum Umzugstag plus eigene Aufgaben, Kosten-Ledger mit Budgetbalken.
+- Tresor & Fristen: Dokumenten-Vault (SAF-Import, Kategorien, Ablauf-/
+  Kündigungsfristen, lokale Erinnerungen mit inexact alarms), Abo-Übersicht
+  mit Monats-/Jahres-Hochrechnung, Notfallkarte + PDF, FTS5-Volltextsuche
+  (unicode61 remove_diacritics), PDF-Tools: Merge, Signatur einbetten,
+  echtes Schwärzen durch Rasterung (mind. 200 dpi, Pixel schwarz ersetzen,
+  neue Seite ohne Textlayer, Metadaten entfernen, Original unverändert).
+
+## TECHNIK
+- Flutter + Riverpod + go_router, Material 3 hell/dunkel, WCAG AA,
+  deutsche Lokalisierung über ARB, intl de_DE.
+- Drift/SQLite: Tabellen moves, boxes, box_items, checklist_items,
+  handovers, handover_rooms, handover_defects, defect_photos,
+  meter_readings, keys_inventory, ledger_entries, vault_documents,
+  subscriptions, emergency_card (Singleton), app_settings.
+  UUID-PKs, FKs mit CASCADE/SET NULL, Indizes auf FKs und Datumsfelder,
+  Dateien im App-Dateisystem (relativer Pfad + SHA-256), keine BLOBs.
+  Migrationen versioniert und mit Fixture getestet. FTS5-Verfügbarkeit per
+  Test beweisen, sonst LIKE-Fallback.
+- Bilder per Isolate: max. 1600 px, JPEG ~82, 300-px-Thumbnails,
+  EXIF-Orientierung anwenden und EXIF entfernen. DB/Datei-Schreibreihenfolge
+  konsistent (Temp + Rename, dann Transaktion).
+- Backup `.utvault`: AES-256-GCM, Nonce 12 Byte zufällig, KDF Argon2id
+  (≥64 MiB, ≥3 Iterationen) oder PBKDF2-HMAC-SHA256 ≥210.000 Iterationen,
+  Salt 16 Byte, Manifest (schema_version, app_version, created_at,
+  KDF-Parameter, payload_sha256) als AAD. Payload = ZIP mit konsistentem
+  DB-Snapshot + media/. Restore atomar: erst in Temp prüfen
+  (Version, Tag, Hashes, Zip-Slip, integrity_check), Bestand sichern,
+  dann übernehmen; bei Fehler Bestand unverändert. Passwortverlust =
+  Datenverlust, UI warnt ausdrücklich.
+- Android: targetSdk/compileSdk 36, minSdk 24, R8 + Resource-Shrinking,
+  allowBackup=false, FileProvider, Signing lokal via key.properties
+  (gitignored, .example vorhanden), in CI via Secrets
+  (ANDROID_KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD).
+  versionName aus Tag v*, versionCode monoton.
+- Abhängigkeiten nur von der Allowlist der Spezifikation; Versionen pinnen,
+  pubspec.lock einchecken. OCR nur mit gebündeltem Modell, sonst weglassen
+  und melden — niemals Modell-Download.
+
+## MILESTONES
+M0 Gerüst + Manifest + CI mit Permission-Gate, signierte leere App.
+M1 Drift-Schema + DAOs + Seed (DE-Checkliste, Standardräume) + DB-Tests.
+M2 Core: Vault-Krypto, Hashkette, Bild-Pipeline, CSV + Roundtrip-Tests
+   (falsches Passwort, manipuliertes Byte, Zip-Slip, CSV-Escaping).
+M3 Modul Übergabe inkl. Signatur + Protokoll-PDF + Verifikation.
+M4 Modul Umzug inkl. QR-Erzeugung/-Scan, Etiketten, Inventar.
+M5 Modul Tresor inkl. Fristen/Erinnerungen, Notfallkarte, PDF-Tools/Redaction
+   (Test: geschwärzter Text nicht extrahierbar).
+M6 Backup/Restore-UI, globale Suche, Einstellungen, A11y-Politur.
+M7 GitHub-Actions-Release (Tag v*: signierte APK + AAB, Actions auf SHAs
+   gepinnt), docs/privacy-policy.html,
+   docs/PLAY_STORE_SUBMISSION.md (Data Safety „keine Daten erhoben",
+   12-Tester/14-Tage-Checkliste), fastlane-Texte de-DE
+   (Titel ≤30, Kurztext ≤80 Zeichen), README mit Build-/Release-Befehlen
+   und Keystore-Anleitung.
+
+## QUALITÄT
+Tests: Unit (Krypto, Hashkette, Plausibilität, Fristen inkl. Schaltjahr,
+Hochrechnung, Geld), DB (CRUD, Kaskaden, FTS5, Migration), Widget
+(Leer-/Fehlerzustand, Validierung), Integration für die 4 Kern-Journeys.
+`dart analyze` ohne Warnungen. Jeder Screen: Laden/Inhalt/Leer/Fehler.
+Löschen nur mit Bestätigung, die Folgen benennt.
+
+## ABSCHLUSSBERICHT
+Liste aller erzeugten Dateien, Testergebnisse, bekannte Plattformgrenzen
+(Geräteuhr-Zeitstempel, keine Sync, Passwortverlust), offene Entscheidungen,
+genauer Ablauf für Upload-Keystore + GitHub Secrets + Play-Einreichung.
+````
+
+**So benutzt du den Prompt:** In einem leeren Repository starten, Spezifikation (Teil A) als `docs/SPEC.md` mit ins Repo legen und im ersten Auftrag darauf verweisen. Nach jedem Milestone den Bericht prüfen, App selbst im Flugmodus testen, erst dann „weiter mit M(n+1)" geben. Nicht alle Milestones in einem Rutsch abnicken.
+
+---
+# Teil C — Spickzettel
+
+## C1. Befehle: Entwicklung
+
+```bash
+flutter pub get                 # Abhängigkeiten holen
+dart run build_runner build --delete-conflicting-outputs   # Drift-Codegen
+flutter analyze                 # muss warnungsfrei sein
+flutter test                    # Unit + Widget
+flutter test integration_test/  # braucht Emulator/Gerät
+flutter run                     # Debug auf Gerät
+flutter build apk --release     # signierte APK (key.properties nötig)
+flutter build appbundle --release   # AAB für Play
+```
+
+## C2. Befehle: Prüfen wie CI
+
+```bash
+# Permissions der Release-APK (der wichtigste Check der App)
+aapt2 dump permissions build/app/outputs/flutter-apk/app-release.apk
+# Erwartung: KEIN INTERNET, KEIN ACCESS_NETWORK_STATE
+
+grep -rn "TODO\|FIXME\|UnimplementedError" lib/        # muss leer sein
+grep -E "http|firebase|analytics" pubspec.lock         # muss leer sein
+adb shell cmd appops get <applicationId>               # Berechtigungen am Gerät
+```
+
+## C3. Befehle: Release
+
+```bash
+# 1. Version/Changelog pflegen, alles committen, CI grün abwarten
+git tag v1.0.0
+git push origin v1.0.0        # startet android_release.yml
+# 2. GitHub Release prüfen: APK installieren, Flugmodus-Test
+# 3. AAB in Play Console: interner Test → geschlossener Test → Produktion
+```
+
+## C4. Checkliste: Vor jedem Release
+
+- [ ] `flutter analyze` + alle Tests grün, CI inkl. Permission-Gate grün
+- [ ] Release-Build (R8) auf echtem Gerät, Flugmodus, 4 Journeys
+- [ ] Backup erstellt und Restore auf zweitem Gerät/Emulator getestet
+- [ ] `versionCode` erhöht, Changelog geschrieben (deutsch, nutzerverständlich)
+- [ ] Privacy Policy + Data-Safety-Antworten passen noch zum Build
+- [ ] Screenshots aktuell, falls UI geändert
+- [ ] Keystore/Secrets unverändert, keine Secrets im Repo (`git log -p` Stichprobe / Secret-Scan)
+
+## C5. Fehlerbilder und erste Diagnose
+
+| Symptom | Wahrscheinliche Ursache | Erster Check |
+|---|---|---|
+| CI-Gate: INTERNET gefunden | Plugin schleust Permission ein | `aapt2 dump permissions`, dann `tools:node="remove"`, merged Manifest ansehen |
+| Release stürzt ab, Debug läuft | R8 entfernt benötigte Klassen | ProGuard-Regeln, Release-Log `adb logcat`, Mapping-Datei sichern |
+| Restore schlägt fehl | Passwort, Version oder Datei beschädigt | Manifest-Version vs. App-Version, Datei-Hash, Test-Backup |
+| Suche findet nichts | FTS5-Index leer/nicht synchron | Index-Neuaufbau in Einstellungen, DAO-Schreibpfad prüfen |
+| PDF-Fotos fehlen | Datei gelöscht/Hash-Abweichung | Speicher-Prüfung (§7.3), Pfade relativ? |
+| Erinnerung kommt nicht | Permission verweigert / Akku-Optimierung | `POST_NOTIFICATIONS` erteilt? Dashboard-Frist als Fallback |
+| QR wird nicht erkannt | Etikett zu klein/Glanz/ Licht | ≥25 mm, Fehlerkorrektur M, mattes Papier |
+
+## C6. Entscheidungen, die du einmal triffst und dokumentierst
+
+`applicationId` · App-Name · Schrift + Lizenz · Farbschema · KDF (Argon2id/PBKDF2) · OCR ja/nein · `versionCode`-Schema · Support-E-Mail · Privacy-Policy-URL. Jede Entscheidung mit Datum und Begründung in Anhang D dieser Spezifikation — Future-You wird es danken.
+
+## C7. Formeln und Konstanten
+
+- Kündigen-bis-Datum = `contract_end_date − notice_period_days`
+- Monatsbelastung Abo = Betrag ÷ Zyklusmonate (monthly 1, quarterly 3, yearly 12); Jahreswert = Monatsbelastung × 12; Anzeige gerundet, intern Cent-genau mit Restbehandlung dokumentiert
+- Budget-Fortschritt = |Summe negativer Ledger-Einträge im Scope| ÷ `budget_cents`
+- Kartonnummer = `max(box_number) + 1` je Umzug, nie wiederverwenden
+- QR-Payload = `UT1:<box-uuid>:<box_number>` · Hash-QR = `UT-HASH:<chain_hash>`
+- Bild: 1600 px / JPEG 82 / Thumbnail 300 px · Redaction: ≥ 200 dpi · Backup-KDF: §8.2
+
+---
+# Anhang — Seed-Daten
+
+## Anhang A: DE-Umzugscheckliste (Seed, editierbar)
+
+Offsets relativ zum Umzugstag (`target_date`). Fristen sind Orientierung, örtlich prüfen (§18.3).
+
+| Offset | Kategorie | Aufgabe |
+|---:|---|---|
+| −90 | contracts | Mietvertrag neue Wohnung unterschrieben, Kaution geklärt |
+| −90 | admin | Alte Wohnung fristgerecht kündigen (Frist im Vertrag prüfen) |
+| −60 | contracts | Umzugsfirma/Transport buchen oder Helfer organisieren |
+| −30 | contracts | Strom/Gas: Abmeldung alt, Anmeldung neu (Zählerstände notieren) |
+| −30 | contracts | Internet/Telefon ummelden oder neu abschließen |
+| −30 | admin | Nachsendeauftrag bei der Post einrichten |
+| −21 | home | Kartons, Verpackung, Etiketten besorgen; Ausmisten |
+| −14 | admin | Arbeitgeber, Krankenkasse, Bank über neue Adresse informieren |
+| −14 | finance | Daueraufträge und Abos auf neue Adresse/Kosten prüfen |
+| −7 | home | Schlüsselübergabe-Termine alt/neu vereinbaren |
+| −7 | home | Kühlschrank abtauen, Gefriergut verbrauchen |
+| −1 | home | Zählerstände alte Wohnung fotografieren (Übergabe-Modul) |
+| 0 | home | Umzugstag: Kartons zählen, QR-Scan beim Einladen/Ausladen |
+| 0 | home | Übergabeprotokoll alte und neue Wohnung mit Fotos + Signatur |
+| +3 | home | Namensschilder Klingel/Briefkasten, Wohnung auf Mängel prüfen |
+| +7 | admin | Ummeldung Bürgeramt (übliche Frist 14 Tage nach Einzug, örtlich prüfen) |
+| +7 | admin | Rundfunkbeitrag ummelden |
+| +14 | admin | Kfz ummelden (falls vorhanden), Versicherungen Adresse ändern |
+| +30 | finance | Kautionsrückzahlung alte Wohnung verfolgen (Ledger) |
+| +30 | home | Alle Kartons ausgepackt? Inventar für Hausratversicherung exportieren |
+
+## Anhang B: Standardräume und Vorschlagslisten
+
+Räume: Flur, Wohnzimmer, Schlafzimmer, Kinderzimmer, Küche, Bad, WC, Balkon/Terrasse, Keller, Abstellraum, Garage/Stellplatz. Schlüsseltypen: Wohnung, Haustür, Briefkasten, Keller, Garage, Sonstige. Zähler: Strom (kWh), Gas (m³), Kaltwasser (m³), Warmwasser (m³), Heizung (Einheiten/kWh je Anlage — Einheit frei wählbar). Alle Listen sind Vorschläge; Freitext ist überall erlaubt.
+
+## Anhang C: Glossar
+
+- **SAF** — Storage Access Framework: Android-Systemdialog zum Öffnen/Speichern einzelner Dateien ohne Dauer-Permission.
+- **AAB** — Android App Bundle: Upload-Format für Google Play; Play erzeugt daraus gerätespezifische APKs.
+- **KDF** — Key Derivation Function: leitet aus dem Passwort langsam und salzgesichert den Schlüssel ab.
+- **GCM-Tag** — Prüfsumme der AES-GCM-Verschlüsselung; jede Manipulation lässt die Entschlüsselung fehlschlagen.
+- **Hashkette** — Jeder Protokoll-Hash enthält den vorherigen; Änderungen brechen die Kette und werden erkennbar.
+- **Redaction** — Echtes Entfernen von Inhalten (Rasterung + Pixel ersetzen) statt bloßem Übermalen.
+- **Inexact alarm** — Erinnerung „ungefähr zur Zeit", ohne Sonder-Permission und Akku-Nachteile exakter Alarme.
+
+---
+
+## Anhang D: Architektur-Übersicht
+
+> Dieser Anhang ist die frühere `docs/ARCHITECTURE.md`. Sie wurde bei der Konsolidierung am 25.12.2026 hierher übernommen, damit `docs/SPEC.md` die einzige verbindliche Quelle bleibt; die separate Datei wurde entfernt. Inhaltlich gilt im Zweifel Teil A dieser Spezifikation.
+
+### Architektur im Überblick
+
+Feature-first Clean Architecture mit Riverpod (State/DI), go_router
+(Navigation) und Drift/SQLite (Persistenz). Grundsatz: **Die App
+funktioniert vollständig offline — sie besitzt nicht einmal die
+Berechtigung für Internet oder Netzwerkstatus** (im Release-Manifest per
+`tools:node="remove"` entfernt, in der CI per aapt2-Gate verifiziert).
+
+## Schichten
+
+```
+lib/
+  app/            Bootstrap, Provider, Router, Theme, gemeinsame Widgets
+  core/
+    database/     Drift-Tabellen, DAOs, FTS5-Suche, Seed-Daten
+    crypto/       Hashkette (SHA-256), .utvault-Packer, ZIP-Archiv
+    media/        Dateibasierte Medienablage, Bild-Pipeline (Isolate)
+    pdf/          PDF-Erzeugung (Protokoll, Etiketten, Notfallkarte,
+                  Inventar) und Raster-Werkzeuge
+    export/       CSV-Export, SAF-/Share-Exporte
+    notifications/ Lokale Erinnerungen (ungenau, 09:00 Uhr)
+    utils/        Geld (Integer-Cent), Daten/Fristen, Validierung, QR, Signatur-SVG
+  features/
+    dashboard/    Startbildschirm
+    handover/     Modul Übergabe (Service + Screens)
+    move/         Modul Umzug (Screens, DAOs in core)
+    vault/        Modul Tresor & Fristen (Abo-Projektion, PDF-Werkzeuge)
+    search/       Globale Suche
+    settings/     Einstellungen, Backup-Service, Speicher, Rechtliches
+```
+
+## Geltungsbereich („Niemals“-Liste)
+
+- Kein Backend, keine Cloud, kein Konto, kein Login
+- Keine Werbung, kein Tracking, keine Analytics, keine Crash-SDKs
+- Kein Internet-Zugriff (Permission entfernt, CI-Gate)
+- Kein `MANAGE_EXTERNAL_STORAGE`; Exporte nur über SAF/Share-Sheet
+- Keine Zahlung, keine IBAN, kein Zahlungsdienst (Kautionsbuch ist privat)
+- Fremde QR-Codes werden nur angezeigt, nie ausgeführt
+
+## Persistenz
+
+- Drift/SQLite, Schema-Version 2. Medien sind **Dateien** im
+  App-Verzeichnis (`media/`, Thumbnails `media/thumbs/`); die DB speichert
+  nur relative Pfade + SHA-256.
+- Geldbeträge sind Integer-Cent (keine Floats).
+- **Fremdschlüssel:** Drift erzeugt aus `.references()` nur die typisierte
+  Referenz-API, **keine** SQL-FK-Constraints. Alle Tabellen mit
+  Eltern-Kind-Beziehung deklarieren ihre FKs deshalb zusätzlich über
+  `customConstraints` (ON DELETE CASCADE / SET NULL); `PRAGMA
+  foreign_keys = ON` wird in `beforeOpen` gesetzt. Der DB-Test prüft
+  Kaskaden real.
+- **Kartonnummern** werden nie wiederverwendet: je Umzug ein persistenter
+  Zähler in `app_settings` (`box_counter_<moveId>`), Maximum der
+  vorhandenen Kartons als Untergrenze.
+- Volltextsuche: FTS5 (`unicode61 remove_diacritics 2`), explizite
+  Indexpflege in den Schreibpfaden, LIKE-Fallback, falls FTS5 fehlt.
+- Keine DB-Verschlüsselung at rest in v1 (bewusste Entscheidung, s. u.).
+
+## Sicherheit
+
+- **Hashkette:** chain_hash = SHA-256(prev_hash ‖ kanonisches JSON) über
+  alle Protokollinhalte inkl. Foto-Hashes. Macht Änderungen erkennbar,
+  verhindert sie nicht. Zeitstempel stammen von der Geräteuhr und sind
+  nicht fälschungssicher; Signaturen sind einfache elektronische
+  Signaturen, keine qualifizierte Signatur nach eIDAS.
+- **Backup (.utvault):** AES-256-GCM; Schlüssel per PBKDF2-HMAC-SHA256
+  (210.000 Iterationen, 16-Byte-Salt, 12-Byte-Nonce); Header ist AAD und
+  enthält u. a. schema_version, app_version, created_at, payload_sha256.
+  Argon2id wurde nicht verwendet, weil PBKDF2-HMAC-SHA256 mit den
+  eingesetzten, geprüften Dart-Bibliotheken ohne native Abhängigkeiten
+  verfügbar ist; die Iterationszahl liegt über der OWASP-Empfehlung für
+  PBKDF2-HMAC-SHA256. Restore validiert Passwort, Schema-Version und
+  Hashes **vor** jedem Überschreiben und arbeitet über ein
+  Staging-Verzeichnis mit Sicherungskopie des Bestands.
+- **Kein Passwort-Reset:** Passwort verloren = Backup verloren (wird in
+  der UI ausdrücklich bestätigt).
+
+## PDF-Werkzeuge (Raster-Entscheidung)
+
+Zusammenführen, Komprimieren, Signatur einbetten und Schwärzen arbeiten
+auf gerenderten Seiten-Bitmap (pdfx, 120–200 dpi):
+
+- **Echte Schwärzung:** Bereiche werden als Pixel ersetzt; das Ergebnis
+  hat keinen Textlayer — geschwärzte Inhalte sind nicht wiederherstellbar.
+- **Preis:** Ergebnis-PDFs sind Bild-PDFs: nicht durchsuchbar, keine
+  Textauswahl, Metadaten des Originals entfallen. Die UI sagt das offen,
+  Originale werden nie überschrieben.
+
+## OCR-Entscheidung
+
+v1 enthält **keine automatische OCR**: Ein Offline-OCR-Modell würde die
+App deutlich vergrößern; ein Modell-Download widerspräche dem
+Offline-Versprechen. Stattdessen gibt es je Dokument ein manuell
+gepflegtes OCR-/Inhaltsfeld, das die FTS5-Suche mitindexiert. Automatische
+Offline-OCR ist als spätere Version mit gebündeltem Modell vorgesehen.
+
+## Schrift
+
+Die App nutzt die Systemschrift (Roboto auf Android). Es werden keine
+Fonts gebündelt; `assets/fonts/` ist leer und enthält nur einen Hinweis.
+Das hält die APK klein und vermeidet Lizenzfragen.
+
+## Lokalisierung
+
+Deutsch ist die einzige Sprache in v1. Die ARB-Infrastruktur
+(`lib/l10n/app_de.arb`, `flutter gen-l10n`) liegt bereit; ein Teil der
+UI-Texte ist derzeit noch direkt im Code auf Deutsch hinterlegt und wird
+schrittweise in die ARB-Datei überführt.

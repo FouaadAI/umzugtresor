@@ -1,0 +1,68 @@
+/// „Mehr“-Tab: Einstieg zu Suche, Einstellungen, Backup, Speicher und
+/// Rechtlichem.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+class MoreScreen extends StatelessWidget {
+  const MoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Mehr')),
+      body: ListView(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.search),
+            title: const Text('Suche'),
+            subtitle: const Text('Alle Module durchsuchen (lokal, FTS5)'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/search'),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.settings_outlined),
+            title: const Text('Einstellungen'),
+            subtitle: const Text('Design, Erinnerungen, Foto-Import'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/settings'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.backup_outlined),
+            title: const Text('Backup & Wiederherstellung'),
+            subtitle: const Text('Verschlüsseltes .utvault-Backup erstellen '
+                'oder einspielen'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/settings/backup'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.storage_outlined),
+            title: const Text('Speicher & Integrität'),
+            subtitle:
+                const Text('Speicherverbrauch und Dateiprüfung ansehen'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/settings/storage'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.gavel_outlined),
+            title: const Text('Rechtliches & Hinweise'),
+            subtitle: const Text('Haftungshinweise, Fristen, Datenschutz'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/settings/legal'),
+          ),
+          const Divider(),
+          const ListTile(
+            leading: Icon(Icons.info_outline),
+            title: Text('UmzugTresor 1.0.0'),
+            subtitle: Text(
+              '100 % offline · kein Konto · keine Werbung · kein Tracking. '
+              'Alle Daten bleiben auf diesem Gerät.',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

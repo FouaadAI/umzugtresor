@@ -1,0 +1,422 @@
+/// Anwendungslogik Übergabe: Hashkette zusammenstellen, unterschreiben,
+/// verifizieren und PDF-Daten bauen (Spezifikation §9 und §10.1).
+/// Vor der PDF-Erzeugung werden die Foto-Hashes gegen die Dateien geprüft;
+/// eine Abweichung ist eine deutliche Warnung, kein stilles Weiterarbeiten.
+library;
+
+import 'dart:convert';
+import 'dart:typed_data';
+
+import '../../../core/crypto/hash_chain.dart';
+import '../../../core/database/daos/handover_dao.dart';
+import '../../../core/database/daos/ledger_dao.dart';
+import '../../../core/database/database.dart';
+import '../../../core/media/media_store.dart';
+import '../../../core/pdf/handover_pdf.dart';
+import '../../../core/utils/validation.dart';
+
+/// Ergebnis der Integritätsprüfung vor PDF/Signatur.
+class IntegrityReport {
+  const IntegrityReport({required this.mismatchedPaths});
+
+  /// Relativen Pfade, deren Datei-Hash nicht zum DB-Eintrag passt
+  /// (oder deren Datei fehlt).
+  final List<String> mismatchedPaths;
+
+  bool get isClean => mismatchedPaths.isEmpty;
+}
+
+class HandoverService {
+  HandoverService({
+    required this.dao,
+    required this.ledgerDao,
+    required this.mediaStore,
+  });
+
+  final HandoverDao dao;
+  final LedgerDao ledgerDao;
+  final MediaStore mediaStore;
+
+  /// Baut die kanonischen Hash-Daten einer Übergabe aus dem DB-Stand.
+  /// [signedAt] und Signatur-Hashes werden beim Unterschreiben gesetzt.
+  Future<HandoverChainData> buildChainData(
+    HandoverRow handover, {
+    String? tenantSignatureSha256,
+    String? landlordSignatureSha256,
+    DateTime? signedAt,
+  }) async {
+    final rooms = await dao.roomsOf(handover.id);
+    final roomMaps = <Map<String, Object?>>[];
+    for (final room in rooms) {
+      final defects = await dao.defectsOf(room.id);
+      final defectMaps = <Map<String, Object?>>[];
+      for (final defect in defects) {
+        final photos = await dao.photosOf(defect.id);
+        defectMaps.add(<String, Object?>{
+          'title': defect.title,
+          'description': defect.description,
+          'severity': defect.severity,
+          'photo_sha256': photos.map((p) => p.photoSha256).toList(),
+        });
+      }
+      roomMaps.add(<String, Object?>{
+        'name': room.name,
+        'condition': room.condition,
+        'notes': room.notes,
+        'defects': defectMaps,
+      });
+    }
+    final meters = await dao.metersOf(handover.id);
+    final meterMaps = meters
+        .map((m) => <String, Object?>{
+              'type': m.type,
+              'meter_number': m.meterNumber,
+              'previous': m.previousValue,
+              'current': m.currentValue,
+              'unit': m.unit,
+              'photo_sha256': m.photoSha256,
+            })
+        .toList();
+    final keys = await dao.keysOf(handover.id);
+    final keyMaps = keys
+        .map((k) => <String, Object?>{
+              'key_type': k.keyType,
+              'quantity': k.quantity,
+              'label': k.label,
+              'handed_over': k.handedOver,
+            })
+        .toList();
+
+    // Gespeicherte Signatur-Hashes (Spalten, §9.2) haben Vorrang; nur
+    // Altbestand ohne Spaltenwerte wird aus der Datei nachberechnet.
+    String? tenantHash = tenantSignatureSha256 ?? handover.tenantSigSha256;
+    String? landlordHash =
+        landlordSignatureSha256 ?? handover.landlordSigSha256;
+    if (tenantHash == null && handover.tenantSigPath != null) {
+      tenantHash = await mediaStore.sha256OfFile(handover.tenantSigPath!);
+    }
+    if (landlordHash == null && handover.landlordSigPath != null) {
+      landlordHash = await mediaStore.sha256OfFile(handover.landlordSigPath!);
+    }
+    final effectiveSignedAt = signedAt ??
+        (handover.signedAt != null
+            ? DateTime.fromMillisecondsSinceEpoch(handover.signedAt!,
+                isUtc: true)
+            : null);
+    return HandoverChainData(
+      id: handover.id,
+      type: handover.type,
+      propertyAddress: handover.propertyAddress,
+      handoverDateIso: DateTime.fromMillisecondsSinceEpoch(
+        handover.handoverDate,
+        isUtc: true,
+      ).toIso8601String(),
+      landlordName: handover.landlordName,
+      tenantName: handover.tenantName,
+      rooms: roomMaps,
+      meters: meterMaps,
+      keys: keyMaps,
+      tenantSignatureSha256: tenantHash,
+      landlordSignatureSha256: landlordHash,
+      signedAtIso: effectiveSignedAt?.toIso8601String(),
+    );
+  }
+
+  /// Prüft alle Foto-Dateien der Übergabe gegen ihre DB-Hashes.
+  Future<IntegrityReport> checkIntegrity(HandoverRow handover) async {
+    final mismatched = <String>[];
+    final rooms = await dao.roomsOf(handover.id);
+    for (final room in rooms) {
+      final defects = await dao.defectsOf(room.id);
+      for (final defect in defects) {
+        final photos = await dao.photosOf(defect.id);
+        for (final photo in photos) {
+          if (!await mediaStore.exists(photo.photoPath) ||
+              await mediaStore.sha256OfFile(photo.photoPath) !=
+                  photo.photoSha256) {
+            mismatched.add(photo.photoPath);
+          }
+        }
+      }
+    }
+    final meters = await dao.metersOf(handover.id);
+    for (final meter in meters) {
+      if (meter.photoPath != null && meter.photoSha256 != null) {
+        if (!await mediaStore.exists(meter.photoPath!) ||
+            await mediaStore.sha256OfFile(meter.photoPath!) !=
+                meter.photoSha256) {
+          mismatched.add(meter.photoPath!);
+        }
+      }
+    }
+    return IntegrityReport(mismatchedPaths: mismatched);
+  }
+
+  /// Unterschreibt die Übergabe: berechnet die Hashkette und sperrt den
+  /// Datensatz. prev_hash ist der chain_hash der vorherigen unterschriebenen
+  /// Übergabe desselben Umzugs bzw. der Vorgängerversion, sonst Genesis.
+  Future<HandoverRow> sign({
+    required HandoverRow handover,
+    required String tenantSignatureSvg,
+    required String landlordSignatureSvg,
+    Uint8List? tenantSignaturePng,
+    Uint8List? landlordSignaturePng,
+  }) async {
+    final integrity = await checkIntegrity(handover);
+    if (!integrity.isClean) {
+      throw StateError(
+        'Integritätsprüfung fehlgeschlagen: ${integrity.mismatchedPaths.length} '
+        'Foto(s) stimmen nicht mit dem gespeicherten Hash überein. '
+        'Das Protokoll wird nicht unterschrieben.',
+      );
+    }
+    final now = DateTime.now();
+    final tenantRelPath =
+        mediaStore.mediaRelativePath('${handover.id}-sig-tenant', 'svg');
+    final landlordRelPath =
+        mediaStore.mediaRelativePath('${handover.id}-sig-landlord', 'svg');
+    await mediaStore.writeAtomic(
+        tenantRelPath, utf8.encode(tenantSignatureSvg));
+    await mediaStore.writeAtomic(
+        landlordRelPath, utf8.encode(landlordSignatureSvg));
+    // PNG-Renderings daneben ablegen (das Protokoll-PDF bettet sie ein).
+    if (tenantSignaturePng != null) {
+      await mediaStore.writeAtomic(
+        tenantRelPath.replaceAll('.svg', '.png'),
+        tenantSignaturePng,
+      );
+    }
+    if (landlordSignaturePng != null) {
+      await mediaStore.writeAtomic(
+        landlordRelPath.replaceAll('.svg', '.png'),
+        landlordSignaturePng,
+      );
+    }
+    final tenantHash = await mediaStore.sha256OfFile(tenantRelPath);
+    final landlordHash = await mediaStore.sha256OfFile(landlordRelPath);
+
+    final prevHashBytes = await _resolvePrevHash(handover);
+    final chainData = await buildChainData(
+      handover,
+      tenantSignatureSha256: tenantHash,
+      landlordSignatureSha256: landlordHash,
+      signedAt: now.toUtc(),
+    );
+    final chainHash =
+        computeChainHash(prevHash: prevHashBytes, data: chainData);
+    await dao.markSigned(
+      handover: handover,
+      prevHashHex: hashToHex(prevHashBytes),
+      chainHashHex: hashToHex(chainHash),
+      signedAtMillis: now.millisecondsSinceEpoch,
+      tenantSigPath: tenantRelPath,
+      landlordSigPath: landlordRelPath,
+      tenantSigSha256: tenantHash,
+      landlordSigSha256: landlordHash,
+    );
+    return (await dao.getHandover(handover.id))!;
+  }
+
+  Future<Uint8List> _resolvePrevHash(HandoverRow handover) async {
+    if (handover.supersedesHandoverId != null) {
+      final previous = await dao.getHandover(handover.supersedesHandoverId!);
+      final hex = previous?.chainHash;
+      if (hex != null) {
+        final parsed = hashFromHex(hex);
+        if (parsed != null) return parsed;
+      }
+    }
+    if (handover.moveId != null) {
+      final all = await dao.watchHandovers().first;
+      final signedSiblings = all
+          .where((h) =>
+              h.moveId == handover.moveId &&
+              h.id != handover.id &&
+              h.chainHash != null &&
+              h.createdAt <= handover.createdAt)
+          .toList()
+        ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      if (signedSiblings.isNotEmpty) {
+        final parsed = hashFromHex(signedSiblings.last.chainHash!);
+        if (parsed != null) return parsed;
+      }
+    }
+    return genesisHash;
+  }
+
+  /// Verifiziert die gespeicherte Kette einer unterschriebenen Übergabe neu.
+  Future<ChainVerification> verify(HandoverRow handover) async {
+    if (handover.chainHash == null || handover.prevHash == null) {
+      throw StateError('Diese Übergabe ist nicht unterschrieben.');
+    }
+    final prevBytes = hashFromHex(handover.prevHash!) ?? genesisHash;
+    final data = await buildChainData(handover);
+    return verifyChain(
+      prevHash: prevBytes,
+      data: data,
+      storedChainHashHex: handover.chainHash!,
+    );
+  }
+
+  /// Baut die PDF-Daten inkl. Foto-Bytes und Signatur-PNGs.
+  /// Signatur-PNGs werden vom Aufrufer aus den SVG/PNG-Dateien bereitgestellt,
+  /// wenn vorhanden; das PDF zeigt sonst "nicht unterschrieben".
+  Future<HandoverPdfData> buildPdfData(
+    HandoverRow handover, {
+    Uint8List? tenantSignaturePng,
+    Uint8List? landlordSignaturePng,
+  }) async {
+    tenantSignaturePng ??=
+        await _loadSignaturePng(handover.tenantSigPath);
+    landlordSignaturePng ??=
+        await _loadSignaturePng(handover.landlordSigPath);
+    final rooms = await dao.roomsOf(handover.id);
+    final pdfRooms = <HandoverPdfRoom>[];
+    for (final room in rooms) {
+      final defects = await dao.defectsOf(room.id);
+      final pdfDefects = <HandoverPdfDefect>[];
+      for (final defect in defects) {
+        final photos = await dao.photosOf(defect.id);
+        final photoBytes = <Uint8List>[];
+        for (final photo in photos) {
+          if (await mediaStore.exists(photo.photoPath)) {
+            photoBytes.add(
+                Uint8List.fromList(await mediaStore.readBytes(photo.photoPath)));
+          }
+        }
+        pdfDefects.add(HandoverPdfDefect(
+          title: defect.title,
+          description: defect.description,
+          severityLabel: defect.severity == 'major' ? 'erheblich' : 'gering',
+          photoBytes: photoBytes,
+        ));
+      }
+      pdfRooms.add(HandoverPdfRoom(
+        name: room.name,
+        conditionLabel: _conditionLabel(room.condition),
+        notes: room.notes,
+        defects: pdfDefects,
+      ));
+    }
+    final meters = await dao.metersOf(handover.id);
+    final pdfMeters = <HandoverPdfMeter>[];
+    for (final meter in meters) {
+      Uint8List? photo;
+      if (meter.photoPath != null && await mediaStore.exists(meter.photoPath!)) {
+        photo =
+            Uint8List.fromList(await mediaStore.readBytes(meter.photoPath!));
+      }
+      pdfMeters.add(HandoverPdfMeter(
+        typeLabel: meterTypeLabel(meter.type),
+        meterNumber: meter.meterNumber,
+        previousValue:
+            meter.previousValue != null ? canonicalNumber(meter.previousValue!) : null,
+        currentValue: canonicalNumber(meter.currentValue),
+        unit: meter.unit,
+        warningAcknowledged: meter.warningAcknowledged,
+        photoBytes: photo,
+      ));
+    }
+    final keys = await dao.keysOf(handover.id);
+    final ledger = await ledgerDao.entries(
+      scope: 'deposit',
+      refId: handover.id,
+    );
+    final rentLedger = await ledgerDao.entries(
+      scope: 'rent',
+      refId: handover.id,
+    );
+    final allLedger = [...ledger, ...rentLedger]
+      ..sort((a, b) => a.entryDate.compareTo(b.entryDate));
+    return HandoverPdfData(
+      typeLabel: handover.type == 'move_in' ? 'Einzug' : 'Auszug',
+      propertyAddress: handover.propertyAddress,
+      handoverDate: DateTime.fromMillisecondsSinceEpoch(handover.handoverDate),
+      landlordName: handover.landlordName,
+      tenantName: handover.tenantName,
+      rooms: pdfRooms,
+      meters: pdfMeters,
+      keys: keys
+          .map((k) => HandoverPdfKey(
+                keyType: k.keyType,
+                quantity: k.quantity,
+                label: k.label,
+                handedOver: k.handedOver,
+              ))
+          .toList(),
+      ledgerEntries: allLedger
+          .map((e) => HandoverPdfLedgerEntry(
+                title: e.title,
+                amountCents: e.amountCents,
+                dateLabel: _dateLabel(e.entryDate),
+              ))
+          .toList(),
+      tenantSignaturePng: tenantSignaturePng,
+      landlordSignaturePng: landlordSignaturePng,
+      signedAt: handover.signedAt != null
+          ? DateTime.fromMillisecondsSinceEpoch(handover.signedAt!)
+          : null,
+      prevHashHex: handover.prevHash ?? hashToHex(genesisHash),
+      chainHashHex: handover.chainHash ?? '— (nicht unterschrieben)',
+      createdAt: DateTime.now(),
+      notes: handover.notes,
+    );
+  }
+
+  Future<Uint8List?> _loadSignaturePng(String? svgRelativePath) async {
+    if (svgRelativePath == null) return null;
+    final pngPath = svgRelativePath.replaceAll('.svg', '.png');
+    if (!await mediaStore.exists(pngPath)) return null;
+    return Uint8List.fromList(await mediaStore.readBytes(pngPath));
+  }
+
+  String _conditionLabel(String condition) {
+    switch (condition) {
+      case 'ok':
+        return 'in Ordnung';
+      case 'defect':
+        return 'Mängel';
+      default:
+        return 'nicht geprüft';
+    }
+  }
+
+  String _dateLabel(int millis) {
+    final d = DateTime.fromMillisecondsSinceEpoch(millis);
+    return '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+  }
+}
+
+/// Deutsche Bezeichnung eines Zählertyps.
+String meterTypeLabel(String type) {
+  switch (type) {
+    case 'electricity':
+      return 'Strom';
+    case 'gas':
+      return 'Gas';
+    case 'water_cold':
+      return 'Kaltwasser';
+    case 'water_warm':
+      return 'Warmwasser';
+    case 'heating':
+      return 'Heizung';
+    default:
+      return type;
+  }
+}
+
+/// Standard-Einheit eines Zählertyps.
+String meterDefaultUnit(String type) {
+  switch (type) {
+    case 'electricity':
+      return 'kWh';
+    case 'gas':
+    case 'water_cold':
+    case 'water_warm':
+      return 'm³';
+    case 'heating':
+      return 'Einheiten';
+    default:
+      return '';
+  }
+}

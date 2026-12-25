@@ -1,0 +1,7 @@
+# Kopiere diese Datei nach android/key.properties (ist gitignored) und fuelle sie aus.
+# NIEMALS echte Passwoerter oder den Keystore ins Repository committen.
+# Anleitung zur Keystore-Erstellung: siehe README.md, Abschnitt "Upload-Keystore erstellen".
+storeFile=/pfad/zum/upload-keystore.jks
+storePassword=HIER_STORE_PASSWORT_EINTRAGEN
+keyAlias=upload
+keyPassword=HIER_KEY_PASSWORT_EINTRAGEN

@@ -1,0 +1,346 @@
+/// Deklarative Routen (go_router, Spezifikation §11.2) mit Shell und
+/// Bottom-Navigation: Start · Übergabe · Umzug · Tresor · Mehr.
+/// QR-Scans mit UT1-Payload navigieren direkt zum Karton.
+library;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/handover/presentation/handover_detail_screen.dart';
+import '../features/handover/presentation/handover_form_screen.dart';
+import '../features/handover/presentation/handover_ledger_screen.dart';
+import '../features/handover/presentation/handover_list_screen.dart';
+import '../features/handover/presentation/handover_pdf_screen.dart';
+import '../features/handover/presentation/keys_screen.dart';
+import '../features/handover/presentation/meters_screen.dart';
+import '../features/handover/presentation/room_detail_screen.dart';
+import '../features/handover/presentation/rooms_screen.dart';
+import '../features/handover/presentation/sign_screen.dart';
+import '../features/move/presentation/box_detail_screen.dart';
+import '../features/move/presentation/boxes_screen.dart';
+import '../features/move/presentation/checklist_screen.dart';
+import '../features/move/presentation/costs_screen.dart';
+import '../features/move/presentation/inventory_screen.dart';
+import '../features/move/presentation/labels_screen.dart';
+import '../features/move/presentation/move_detail_screen.dart';
+import '../features/move/presentation/move_form_screen.dart';
+import '../features/move/presentation/move_list_screen.dart';
+import '../features/move/presentation/scan_screen.dart';
+import '../features/search/presentation/search_screen.dart';
+import '../features/settings/presentation/backup_screen.dart';
+import '../features/settings/presentation/legal_screen.dart';
+import '../features/settings/presentation/more_screen.dart';
+import '../features/settings/presentation/onboarding_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
+import '../features/settings/presentation/storage_screen.dart';
+import '../features/vault/presentation/document_form_screen.dart';
+import '../features/vault/presentation/emergency_card_screen.dart';
+import '../features/vault/presentation/pdf_tools_screen.dart';
+import '../features/vault/presentation/redact_screen.dart';
+import '../features/vault/presentation/subscription_form_screen.dart';
+import '../features/vault/presentation/subscriptions_screen.dart';
+import '../features/vault/presentation/vault_home_screen.dart';
+
+/// Ob das Onboarding gesehen wurde (in main() aus den Einstellungen gesetzt).
+final onboardingSeenProvider = StateProvider<bool>((ref) => true);
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    navigatorKey: _rootNavigatorKey,
+    initialLocation: '/',
+    redirect: (context, state) {
+      final seen = ref.read(onboardingSeenProvider);
+      final onOnboarding = state.matchedLocation == '/onboarding';
+      if (!seen && !onOnboarding) return '/onboarding';
+      if (seen && onOnboarding) return '/';
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
+      ShellRoute(
+        builder: (context, state, child) => AppShell(child: child),
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => const DashboardScreen(),
+          ),
+          // ---------------------------------------------------------- Übergabe
+          GoRoute(
+            path: '/handover',
+            builder: (context, state) => const HandoverListScreen(),
+            routes: [
+              GoRoute(
+                path: 'new',
+                builder: (context, state) => const HandoverFormScreen(),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    HandoverDetailScreen(id: state.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) => HandoverFormScreen(
+                        id: state.pathParameters['id']),
+                  ),
+                  GoRoute(
+                    path: 'rooms',
+                    builder: (context, state) =>
+                        RoomsScreen(handoverId: state.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: ':roomId',
+                        builder: (context, state) => RoomDetailScreen(
+                          handoverId: state.pathParameters['id']!,
+                          roomId: state.pathParameters['roomId']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'meters',
+                    builder: (context, state) =>
+                        MetersScreen(handoverId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'keys',
+                    builder: (context, state) =>
+                        KeysScreen(handoverId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'ledger',
+                    builder: (context, state) => HandoverLedgerScreen(
+                        handoverId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'sign',
+                    builder: (context, state) =>
+                        SignScreen(handoverId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'pdf',
+                    builder: (context, state) => HandoverPdfScreen(
+                        handoverId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          // ------------------------------------------------------------- Umzug
+          GoRoute(
+            path: '/move',
+            builder: (context, state) => const MoveListScreen(),
+            routes: [
+              GoRoute(
+                path: 'new',
+                builder: (context, state) => const MoveFormScreen(),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (context, state) =>
+                    MoveDetailScreen(id: state.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) =>
+                        MoveFormScreen(id: state.pathParameters['id']),
+                  ),
+                  GoRoute(
+                    path: 'boxes',
+                    builder: (context, state) =>
+                        BoxesScreen(moveId: state.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: ':boxId',
+                        builder: (context, state) => BoxDetailScreen(
+                          moveId: state.pathParameters['id']!,
+                          boxId: state.pathParameters['boxId']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'scan',
+                    builder: (context, state) =>
+                        ScanScreen(moveId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'checklist',
+                    builder: (context, state) => ChecklistScreen(
+                        moveId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'costs',
+                    builder: (context, state) =>
+                        CostsScreen(moveId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'labels',
+                    builder: (context, state) =>
+                        LabelsScreen(moveId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'inventory',
+                    builder: (context, state) => InventoryScreen(
+                        moveId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          // ------------------------------------------------------------ Tresor
+          GoRoute(
+            path: '/vault',
+            builder: (context, state) => const VaultHomeScreen(),
+            routes: [
+              GoRoute(
+                path: 'doc/new',
+                builder: (context, state) => const DocumentFormScreen(),
+              ),
+              GoRoute(
+                path: 'doc/:id',
+                builder: (context, state) => DocumentFormScreen(
+                    id: state.pathParameters['id']),
+              ),
+              GoRoute(
+                path: 'subs',
+                builder: (context, state) => const SubscriptionsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'new',
+                    builder: (context, state) =>
+                        const SubscriptionFormScreen(),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) => SubscriptionFormScreen(
+                        id: state.pathParameters['id']),
+                  ),
+                ],
+              ),
+              GoRoute(
+                path: 'emergency',
+                builder: (context, state) => const EmergencyCardScreen(),
+              ),
+              GoRoute(
+                path: 'tools',
+                builder: (context, state) => const PdfToolsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'redact',
+                    builder: (context, state) => const RedactScreen(),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          // ------------------------------------------------------------- Suche
+          GoRoute(
+            path: '/search',
+            builder: (context, state) => const SearchScreen(),
+          ),
+          // -------------------------------------------------------------- Mehr
+          GoRoute(
+            path: '/more',
+            builder: (context, state) => const MoreScreen(),
+          ),
+          GoRoute(
+            path: '/settings',
+            builder: (context, state) => const SettingsScreen(),
+            routes: [
+              GoRoute(
+                path: 'backup',
+                builder: (context, state) => const BackupScreen(),
+              ),
+              GoRoute(
+                path: 'storage',
+                builder: (context, state) => const StorageScreen(),
+              ),
+              GoRoute(
+                path: 'legal',
+                builder: (context, state) => const LegalScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+});
+
+/// Shell mit Bottom-Navigation; der aktive Tab folgt der aktuellen Route.
+class AppShell extends StatelessWidget {
+  const AppShell({super.key, required this.child});
+
+  final Widget child;
+
+  int _indexForLocation(String location) {
+    if (location.startsWith('/handover')) return 1;
+    if (location.startsWith('/move')) return 2;
+    if (location.startsWith('/vault')) return 3;
+    if (location.startsWith('/more') || location.startsWith('/settings')) {
+      return 4;
+    }
+    return 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final location = GoRouterState.of(context).uri.path;
+    final index = _indexForLocation(location);
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: index,
+        onDestinationSelected: (i) {
+          switch (i) {
+            case 0:
+              context.go('/');
+            case 1:
+              context.go('/handover');
+            case 2:
+              context.go('/move');
+            case 3:
+              context.go('/vault');
+            case 4:
+              context.go('/more');
+          }
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Start',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.key_outlined),
+            selectedIcon: Icon(Icons.key),
+            label: 'Übergabe',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.inventory_2_outlined),
+            selectedIcon: Icon(Icons.inventory_2),
+            label: 'Umzug',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.lock_outlined),
+            selectedIcon: Icon(Icons.lock),
+            label: 'Tresor',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.more_horiz),
+            selectedIcon: Icon(Icons.more_horiz),
+            label: 'Mehr',
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Nur fuer Flutter-Tooling im Debug-Modus (Hot Reload). Das Release-Manifest
+         (src/main) entfernt INTERNET explizit; der CI-Check prueft die Release-APK. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

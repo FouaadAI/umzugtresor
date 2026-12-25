@@ -1,0 +1,31 @@
+UmzugTresor organisiert Übergabe, Umzug und Fristen – vollständig offline auf deinem Gerät. Kein Konto, keine Cloud, keine Werbung, kein Tracking. Die App hat nicht einmal eine Internet-Berechtigung: Deine Daten bleiben, wo sie hingehören – bei dir.
+
+ÜBERGABE
+• Raum-für-Raum-Protokoll mit Standardräumen und eigenen Räumen
+• Mängel mit Schweregrad, Beschreibung und Fotos
+• Zählerstände (Strom, Gas, Kalt-/Warmwasser, Heizung) mit Plausibilitätsprüfung
+• Schlüsselverzeichnis und privates Kautions- und Mietbuch (rein lokal, keine Zahlung, keine IBAN nötig)
+• Unterschriften von Mieter und Vermieter direkt auf dem Gerät
+• Protokoll-PDF mit SHA-256-Hashkette, die nachträgliche Änderungen erkennbar macht
+
+UMZUG
+• Unbegrenzt Kartons mit QR-Code (UT1-Format) und druckbaren A4-Etikettenbögen mit Schnittmarken
+• Offline-QR-Scanner öffnet den Karton direkt
+• Inventar je Karton mit Schätzwerten und Versicherungs-Inventar als PDF
+• Deutsche Umzugs-Checkliste mit Fristen relativ zum Umzugstag (Ummeldung, Nachsendeauftrag, Strom, Internet, Rundfunkbeitrag u. v. m.) plus eigene Aufgaben
+• Kostenbuch mit Budget-Fortschrittsbalken und Belegfotos
+
+TRESOR & FRISTEN
+• Dokumenten-Tresor mit Kategorien, Vertragsenden und Kündigungsfristen
+• Abo- und Vertragsübersicht mit automatischer Monats- und Jahres-Hochrechnung
+• Lokale Erinnerungen an Fristen (keine Push-Server)
+• Notfallkarte als druckbares PDF
+• Volltextsuche über alle Inhalte (auf dem Gerät)
+• PDF-Werkzeuge auf dem Gerät: zusammenführen, komprimieren, Signatur einbetten und echt schwärzen (Rasterverfahren – geschwärzte Inhalte werden als Pixel entfernt, nicht nur übermalt)
+
+BACKUP
+• Verschlüsseltes Backup (.utvault, AES-256-GCM) mit deinem Passwort – speicher es, wo du willst
+• Wichtig: Es gibt keine Passwort-Wiederherstellung. Passwort verloren = Backup verloren.
+
+RECHTLICHER HINWEIS
+Zeitangaben stammen von der Geräteuhr und sind nicht fälschungssicher. Die Unterschriften sind einfache elektronische Signaturen und keine qualifizierte elektronische Signatur nach eIDAS. Die Hashkette macht Änderungen erkennbar, verhindert sie aber nicht. Die App bietet keine Rechtsberatung; Fristen in der Checkliste sind Orientierungswerte und örtlich zu prüfen.

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!--
+  PFLEGEHINWEIS (kein Seiteninhalt): Diese Datei wird über GitHub Pages
+  ausgeliefert. Pages muss einmalig manuell aktiviert werden, sonst ist
+  die Seite nicht erreichbar: im Repository unter
+  Settings → Pages → Source: Branch "main", Folder "/docs" auswählen
+  und speichern. Die veröffentlichte URL
+  (https://fouaadai.github.io/umzugtresor/privacy-policy.html) wird in
+  der Play Console als Datenschutzerklärung eingetragen (SPEC §17.1).
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenschutzerklärung – UmzugTresor</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.15rem; margin-top: 2rem; }
+  .stand { color: #666; font-size: 0.9rem; }
+  strong { font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Datenschutzerklärung für UmzugTresor</h1>
+<p class="stand">Stand: 25. Dezember 2026 · App-Version 1.0.0</p>
+
+<p>UmzugTresor ist eine vollständig offline arbeitende Android-App für
+Übergabeprotokolle, Umzugsorganisation und einen lokalen Dokumenten-Tresor.
+Diese Erklärung beschreibt ehrlich und vollständig, was die App mit Daten
+tut: <strong>Sie überträgt nichts.</strong></p>
+
+<h2>1. Keine Datenerhebung, keine Server</h2>
+<p>Die App erhebt keine personenbezogenen Daten, betreibt keine Server und
+sendet keine Daten an uns oder an Dritte. Sie enthält <strong>keine
+Internet-Berechtigung</strong> (android.permission.INTERNET ist im
+Release-Build ausdrücklich entfernt und wird in der CI per
+aapt2-Prüfung verifiziert), keine Analyse-, Tracking- oder Werbe-SDKs und
+keine Drittanbieter-Bibliotheken mit Netzfunktionen.</p>
+
+<h2>2. Lokale Speicherung</h2>
+<p>Alle von dir erfassten Inhalte (Übergabeprotokolle, Fotos, Kartons,
+Checklisten, Dokumente, Abos, Notfallkarte, Einstellungen) werden
+ausschließlich lokal auf deinem Gerät gespeichert: in der App-Datenbank
+(SQLite) und als Dateien im geschützten App-Verzeichnis. Die
+Android-Cloud-Sicherung ist für die App deaktiviert
+(allowBackup&nbsp;=&nbsp;false).</p>
+
+<h2>3. Exporte nur auf deine Aktion</h2>
+<p>Dateien verlassen das Gerät nur, wenn du es ausdrücklich auslöst: über
+den Android-Speicherdialog (Storage Access Framework) oder das
+Teilen-Menü. Die App greift nie selbstständig auf den Gerätespeicher
+außerhalb ihres App-Verzeichnisses zu und benötigt dafür keine breite
+Speicherberechtigung.</p>
+
+<h2>4. Berechtigungen und ihr Zweck</h2>
+<ul>
+  <li><strong>Kamera</strong> – QR-Codes auf Kartonetiketten scannen und
+      Fotos für Protokolle aufnehmen. Bilder werden nur lokal verarbeitet.</li>
+  <li><strong>Benachrichtigungen</strong> – lokale Erinnerungen an Fristen
+      (z.&nbsp;B. Kündigungsfristen). Sie werden auf dem Gerät geplant
+      (ungenau, ca. 09:00 Uhr); es gibt keine Push-Server.</li>
+  <li><strong>Startempfänger / Vibration</strong> – Erinnerungen nach einem
+      Geräteneustart neu planen bzw. Benachrichtigungen begleiten.</li>
+</ul>
+<p>Nicht verwendet werden u.&nbsp;a.: Standort, Kontakte, Mikrofon,
+Telefonstatus, Internet, Netzwerkstatus, breiter Speicherzugriff
+(MANAGE_EXTERNAL_STORAGE).</p>
+
+<h2>5. Backups</h2>
+<p>Du kannst ein verschlüsseltes Backup (.utvault, AES-256-GCM, Schlüssel
+per PBKDF2 mit 210.000 Iterationen aus deinem Passwort abgeleitet)
+erstellen und selbst verwahren. <strong>Es gibt keine
+Passwort-Wiederherstellung:</strong> Ohne Passwort ist das Backup nicht
+lesbar – auch nicht durch uns. Die Verantwortung für Backup-Datei und
+Passwort liegt bei dir.</p>
+
+<h2>6. Löschen</h2>
+<p>Es gibt keine serverseitigen Daten, die gelöscht werden müssten. Lokal
+löschst du alles durch „App-Daten löschen“ in den Android-Einstellungen
+oder durch Deinstallation der App. Exportierte Dateien (PDFs, Backups)
+löschst du an ihrem Speicherort selbst.</p>
+
+<h2>7. Weitergabe an Dritte</h2>
+<p>Es erfolgt keine Weitergabe von Daten an Dritte, keine Werbung, kein
+Verkauf von Daten und keine Profilbildung.</p>
+
+<h2>8. Kinder</h2>
+<p>Die App richtet sich an Erwachsene, die einen Umzug organisieren. Sie
+sammelt keine Daten von Kindern (sie sammelt überhaupt keine Daten).</p>
+
+<h2>9. Änderungen dieser Erklärung</h2>
+<p>Ändert eine neue App-Version etwas an Berechtigungen oder Funktionen
+mit Datenbezug, wird diese Erklärung vor der Veröffentlichung
+aktualisiert und das Datum oben angepasst.</p>
+
+<h2>10. Kontakt</h2>
+<p>Verantwortlich für die App und diese Erklärung ist der Anbieter, der im
+Google-Play-Eintrag der App als Entwickler genannt ist. Fragen zum
+Datenschutz bitte an die dort hinterlegte Kontaktadresse richten.</p>
+</body>
+</html>

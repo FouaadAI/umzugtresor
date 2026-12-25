@@ -1,0 +1,1 @@
+Erste Version: Übergabeprotokolle mit Hashkette und Unterschriften, Kartons mit QR-Etiketten und Offline-Scanner, Umzugs-Checkliste mit Fristen, Dokumenten-Tresor mit Abo-Hochrechnung, Notfallkarte, PDF-Werkzeuge mit echter Schwärzung und verschlüsseltes Offline-Backup.

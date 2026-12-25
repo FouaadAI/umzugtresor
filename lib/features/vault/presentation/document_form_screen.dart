@@ -1,0 +1,408 @@
+/// Dokument anlegen/bearbeiten: SAF-Import einer Datei (wird in den
+/// App-Ordner kopiert + Hash), Kategorie, Fristen und Erinnerung.
+/// Optional kann erkannter Text (OCR) hinterlegt werden — v1 enthält
+/// bewusst kein OCR-Modell (siehe docs/SPEC.md, Anhang D); das Feld nimmt
+/// Text auf, der z. B. aus einer anderen App eingefügt wird, und macht
+/// ihn über die Volltextsuche auffindbar.
+library;
+
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:path/path.dart' as p;
+
+import '../../../app/providers.dart';
+import '../../../app/widgets.dart';
+import '../../../core/database/daos/settings_dao.dart';
+import '../../../core/database/database.dart';
+import '../../../core/export/saf_export.dart';
+import '../../../core/notifications/reminder_scheduler.dart';
+import '../../../core/utils/dates.dart';
+import 'vault_home_screen.dart';
+
+class DocumentFormScreen extends ConsumerStatefulWidget {
+  const DocumentFormScreen({super.key, this.id});
+
+  final String? id;
+
+  @override
+  ConsumerState<DocumentFormScreen> createState() => _DocumentFormScreenState();
+}
+
+class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _title = TextEditingController();
+  final _notes = TextEditingController();
+  final _ocrText = TextEditingController();
+  final _noticeDays = TextEditingController();
+  String _category = 'other';
+  String _status = 'active';
+  DateTime? _contractEnd;
+  bool _reminder = false;
+  VaultDocumentRow? _existing;
+  String? _filePath;
+  String? _fileSha;
+  String _mimeType = '';
+  int _fileSize = 0;
+  bool _loaded = false;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (widget.id == null) {
+      setState(() => _loaded = true);
+      return;
+    }
+    final existing = await ref.read(vaultDaoProvider).getDocument(widget.id!);
+    if (!mounted) return;
+    if (existing == null) {
+      showMessage(context, 'Dokument nicht gefunden.');
+      context.go('/vault');
+      return;
+    }
+    _existing = existing;
+    _title.text = existing.title;
+    _notes.text = existing.notes;
+    _ocrText.text = existing.ocrText ?? '';
+    _noticeDays.text = existing.noticePeriodDays?.toString() ?? '';
+    _category = existing.category;
+    _status = existing.status;
+    _contractEnd = existing.contractEndDate != null
+        ? DateTime.fromMillisecondsSinceEpoch(existing.contractEndDate!)
+        : null;
+    _reminder = existing.reminderEnabled;
+    _filePath = existing.filePath;
+    _fileSha = existing.fileSha256;
+    _mimeType = existing.mimeType;
+    _fileSize = existing.fileSizeBytes;
+    setState(() => _loaded = true);
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _notes.dispose();
+    _ocrText.dispose();
+    _noticeDays.dispose();
+    super.dispose();
+  }
+
+  Future<void> _importFile() async {
+    final picked = await pickSingleFile(
+      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+    );
+    if (picked == null) return;
+    final source = File(picked);
+    final bytes = await source.readAsBytes();
+    const maxBytes = 50 * 1024 * 1024;
+    if (bytes.length > maxBytes) {
+      if (mounted) {
+        showMessage(context, 'Die Datei ist größer als 50 MB und wird nicht importiert.');
+      }
+      return;
+    }
+    final mediaStore = ref.read(mediaStoreProvider);
+    final ext = p.extension(picked).replaceFirst('.', '').toLowerCase();
+    final id = DateTime.now().millisecondsSinceEpoch.toString();
+    final relPath = mediaStore.mediaRelativePath('doc-$id', ext.isEmpty ? 'bin' : ext);
+    await mediaStore.writeAtomic(relPath, bytes);
+    setState(() {
+      _filePath = relPath;
+      _fileSha = sha256.convert(bytes).toString();
+      _fileSize = bytes.length;
+      _mimeType = ext == 'pdf'
+          ? 'application/pdf'
+          : ext.isEmpty
+              ? ''
+              : 'image/$ext';
+      if (_title.text.trim().isEmpty) {
+        _title.text = p.basenameWithoutExtension(picked);
+      }
+    });
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _saving = true);
+    final dao = ref.read(vaultDaoProvider);
+    final noticeDays = int.tryParse(_noticeDays.text.trim());
+    try {
+      VaultDocumentRow saved;
+      if (_existing == null) {
+        saved = await dao.addDocument(
+          title: _title.text.trim(),
+          category: _category,
+          filePath: _filePath,
+          fileSha256: _fileSha,
+          mimeType: _mimeType,
+          fileSizeBytes: _fileSize,
+          ocrText: _ocrText.text.trim().isEmpty ? null : _ocrText.text.trim(),
+          contractEndDate: _contractEnd,
+          noticePeriodDays: noticeDays,
+          reminderEnabled: _reminder,
+          notes: _notes.text.trim(),
+        );
+      } else {
+        // cancelled_at pflegen: beim Wechsel auf „gekündigt" jetzt
+        // setzen, bei bereits gekündigten den Zeitpunkt behalten,
+        // sonst leeren — gekündigte Verträge erinnern nicht mehr (§12).
+        final int? cancelledAt = _status != 'cancelled'
+            ? null
+            : (_existing!.status == 'cancelled' &&
+                    _existing!.cancelledAt != null)
+                ? _existing!.cancelledAt
+                : DateTime.now().millisecondsSinceEpoch;
+        saved = _existing!.copyWith(
+          title: _title.text.trim(),
+          category: _category,
+          status: _status,
+          cancelledAt: Value(cancelledAt),
+          filePath: Value(_filePath),
+          fileSha256: Value(_fileSha),
+          mimeType: _mimeType,
+          fileSizeBytes: _fileSize,
+          ocrText: Value(
+              _ocrText.text.trim().isEmpty ? null : _ocrText.text.trim()),
+          contractEndDate: Value(_contractEnd?.millisecondsSinceEpoch),
+          noticePeriodDays: Value(noticeDays),
+          reminderEnabled: _reminder,
+          notes: _notes.text.trim(),
+        );
+        await dao.updateDocument(saved);
+      }
+      await ref.read(searchDaoProvider).indexEntity(
+            entityType: 'document',
+            entityId: saved.id,
+            title: saved.title,
+            body: '${saved.notes} ${saved.ocrText ?? ''}',
+          );
+      await _syncReminder(saved);
+      if (mounted) context.go('/vault');
+    } catch (e) {
+      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _syncReminder(VaultDocumentRow doc) async {
+    final scheduler = ref.read(reminderSchedulerProvider);
+    final settings = ref.read(settingsDaoProvider);
+    final leadRaw = await settings.get(SettingKeys.reminderLeadDays) ?? '14,3';
+    final leadDays = leadRaw
+        .split(',')
+        .map((s) => int.tryParse(s.trim()))
+        .whereType<int>()
+        .toList();
+    await scheduler.cancelForEntity(
+      entityType: 'document',
+      entityId: doc.id,
+      leadDays: leadDays,
+    );
+    // Nur aktive Dokumente erinnern: gekündigte/archivierte Verträge
+    // wurden oben storniert und werden nicht neu geplant (§6.2/§12).
+    if (doc.status == 'active' &&
+        doc.reminderEnabled &&
+        doc.contractEndDate != null) {
+      final granted = await scheduler.requestPermission();
+      if (!granted) {
+        if (mounted) {
+          showMessage(
+            context,
+            'Benachrichtigungen sind nicht erlaubt — die Frist bleibt in '
+            'der App sichtbar, es kommt aber keine Erinnerung.',
+          );
+        }
+        return;
+      }
+      final end = DateTime.fromMillisecondsSinceEpoch(doc.contractEndDate!);
+      final deadline = doc.noticePeriodDays != null
+          ? noticeDeadline(
+              contractEnd: end,
+              noticePeriodDays: doc.noticePeriodDays!,
+            )
+          : end;
+      await scheduler.scheduleDeadline(
+        request: ReminderRequest(
+          entityType: 'document',
+          entityId: doc.id,
+          title: 'Frist: ${doc.title}',
+          body: doc.noticePeriodDays != null
+              ? 'Kündigungsfrist endet bald — jetzt prüfen.'
+              : 'Vertrag/Dokument läuft bald aus — jetzt prüfen.',
+          deadline: deadline,
+          payload: '/vault/doc/${doc.id}',
+        ),
+        leadDays: leadDays,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_loaded) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_existing == null ? 'Dokument hinzufügen' : 'Dokument'),
+        actions: [
+          if (_existing != null)
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              tooltip: 'Löschen',
+              onPressed: () async {
+                final confirmed = await showConfirmDialog(
+                  context,
+                  title: 'Dokument löschen?',
+                  message:
+                      'Das Dokument „${_existing!.title}“ und seine Datei '
+                      'werden aus dem Tresor gelöscht.',
+                );
+                if (!confirmed) return;
+                final path = _existing!.filePath;
+                await ref.read(vaultDaoProvider).deleteDocument(_existing!.id);
+                await ref
+                    .read(searchDaoProvider)
+                    .removeEntity(entityType: 'document', entityId: _existing!.id);
+                if (path != null) {
+                  await ref.read(mediaStoreProvider).deleteFile(path);
+                }
+                if (context.mounted) context.go('/vault');
+              },
+            ),
+        ],
+      ),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            OutlinedButton.icon(
+              onPressed: _importFile,
+              icon: const Icon(Icons.upload_file_outlined),
+              label: Text(_filePath == null
+                  ? 'Datei importieren (PDF/Bild, max. 50 MB)'
+                  : 'Datei ersetzt: ${_fileSize > 0 ? '${(_fileSize / 1024).toStringAsFixed(0)} KB' : ''}'),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _title,
+              decoration: const InputDecoration(labelText: 'Titel *'),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Bitte Titel eingeben' : null,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _category,
+              decoration: const InputDecoration(labelText: 'Kategorie'),
+              items: [
+                for (final c in documentCategories)
+                  DropdownMenuItem(
+                    value: c,
+                    child: Text(documentCategoryLabel(c)),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _category = v ?? _category),
+            ),
+            if (_existing != null) ...[
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: _status,
+                decoration: const InputDecoration(
+                  labelText: 'Status',
+                  helperText:
+                      'Gekündigte und archivierte Dokumente lösen keine '
+                      'Erinnerungen mehr aus.',
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'active', child: Text('Aktiv')),
+                  DropdownMenuItem(
+                      value: 'cancelled', child: Text('Gekündigt')),
+                  DropdownMenuItem(
+                      value: 'archived', child: Text('Archiviert')),
+                ],
+                onChanged: (v) => setState(() => _status = v ?? _status),
+              ),
+            ],
+            const SizedBox(height: 12),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Vertragsende / Ablaufdatum'),
+              subtitle: Text(formatDateLabel(_contractEnd)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_contractEnd != null)
+                    IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () => setState(() => _contractEnd = null),
+                    ),
+                  const Icon(Icons.calendar_month),
+                ],
+              ),
+              onTap: () async {
+                final picked =
+                    await pickDate(context, initial: _contractEnd);
+                if (picked != null) setState(() => _contractEnd = picked);
+              },
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _noticeDays,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Kündigungsfrist (Tage vor Vertragsende)',
+                helperText: 'Daraus berechnet die App „kündigen bis“.',
+              ),
+            ),
+            SwitchListTile(
+              value: _reminder,
+              onChanged: (v) => setState(() => _reminder = v),
+              title: const Text('Erinnerung aktivieren'),
+              subtitle: const Text(
+                'Lokale Benachrichtigung vor der Frist (Standard 14 und 3 '
+                'Tage vorher, in den Einstellungen änderbar).',
+              ),
+              contentPadding: EdgeInsets.zero,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _notes,
+              maxLines: 3,
+              decoration: const InputDecoration(labelText: 'Notizen'),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _ocrText,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: 'Erkannter Text (optional)',
+                helperText:
+                    'Text aus dem Dokument hier einfügen, damit die '
+                    'Volltextsuche ihn findet. Automatische Texterkennung '
+                    '(OCR) folgt in einer späteren Version — sie braucht '
+                    'ein mitgeliefertes Modell, weil die App kein Internet '
+                    'nutzen darf.',
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? 'Speichern …' : 'Speichern'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
