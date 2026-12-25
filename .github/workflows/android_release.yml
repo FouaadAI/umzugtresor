@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Java 17 einrichten
-        uses: actions/setup-java@c5195efecf7bdfc987ee8abad7a1759633ebda1d # v4.7.1
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
         with:
           distribution: temurin
           java-version: '17'
@@ -106,7 +106,7 @@ jobs:
 
       - name: GitHub Release erstellen
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@e7a8f85e4c7b31e17a26d5c35d5d07d4c5b81b74 # v2.0.8
+        uses: softprops/action-gh-release@c062e08bd532815e2082a85e87e3ef29c3e6d191 # v2.0.8
         with:
           files: |
             build/app/outputs/flutter-apk/app-release.apk
