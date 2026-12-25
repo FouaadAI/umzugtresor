@@ -56,10 +56,15 @@ class PdfToolsService {
         if (image == null) {
           throw StateError('Die Seite konnte nicht gerendert werden.');
         }
+        final widthPx = image.width;
+        final heightPx = image.height;
+        if (widthPx == null || heightPx == null) {
+          throw StateError('Die Seite konnte nicht gerendert werden.');
+        }
         return RenderedPage(
           pngBytes: image.bytes,
-          widthPx: image.width,
-          heightPx: image.height,
+          widthPx: widthPx,
+          heightPx: heightPx,
           dpi: dpi,
         );
       } finally {

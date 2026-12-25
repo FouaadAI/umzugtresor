@@ -71,7 +71,7 @@ img.Image _stripExif(img.Image src) {
   return img.Image.fromBytes(
     width: rgb.width,
     height: rgb.height,
-    bytes: rgb.getBytes(order: img.ChannelOrder.rgb),
+    bytes: rgb.getBytes(order: img.ChannelOrder.rgb).buffer,
     numChannels: 3,
   );
 }

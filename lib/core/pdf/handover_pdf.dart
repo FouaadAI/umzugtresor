@@ -346,12 +346,12 @@ Future<Uint8List> buildHandoverPdf(HandoverPdfData data) async {
         pw.Text('Vorheriger Hash (prev_hash):',
             style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
         pw.Text(data.prevHashHex,
-            style: const pw.TextStyle(fontSize: 8, font: pw.Font.courier())),
+            style: pw.TextStyle(fontSize: 8, font: pw.Font.courier())),
         pw.SizedBox(height: 4),
         pw.Text('Protokoll-Hash (chain_hash):',
             style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
         pw.Text(data.chainHashHex,
-            style: const pw.TextStyle(fontSize: 8, font: pw.Font.courier())),
+            style: pw.TextStyle(fontSize: 8, font: pw.Font.courier())),
         pw.SizedBox(height: 8),
         pw.Row(children: [
           pw.BarcodeWidget(
