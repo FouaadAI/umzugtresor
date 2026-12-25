@@ -1,0 +1,81 @@
+name: CI
+
+# CI auf jeden Push auf main und jeden Pull Request (SPEC §15.1):
+# Analyse, Tests, Debug-Build und das harte Permission-Gate auf einem
+# echten Release-APK. Das Gate läuft bewusst gegen das Release-APK
+# (nicht gegen das Debug-APK — dessen Manifest enthält für Flutter-
+# Tooling/Hot-Reload legitimerweise INTERNET, siehe src/debug).
+# Signiert wird dafür mit einem Wegwerf-Keystore, der im Job erzeugt
+# und nie gespeichert wird; echte Releases signiert android_release.yml
+# mit dem Upload-Keystore aus den Secrets.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Java einrichten
+        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Flutter einrichten (gepinnt)
+        uses: subosito/flutter-action@e931a41a3a2b7581d0636b1da19f49246c6e4db9 # v2.19.0
+        with:
+          flutter-version: 3.35.1
+          channel: stable
+          cache: true
+
+      - name: Dependencies laden
+        run: flutter pub get
+
+      - name: Analyse (Warnungen sind Fehler)
+        run: dart analyze
+
+      - name: Tests
+        run: flutter test
+
+      - name: Debug-Build (Smoke-Test, wird verworfen)
+        run: flutter build apk --debug
+
+      - name: Wegwerf-Keystore für den Gate-Build erzeugen
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/ci-upload.jks" \
+            -alias upload -keyalg RSA -keysize 2048 -validity 3650 \
+            -storepass ci-gate-password -keypass ci-gate-password \
+            -dname "CN=UmzugTresor CI Gate, O=CI, C=DE"
+
+      - name: Release-APK für das Permission-Gate bauen
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/ci-upload.jks
+          KEYSTORE_PASSWORD: ci-gate-password
+          KEY_ALIAS: upload
+          KEY_PASSWORD: ci-gate-password
+        run: flutter build apk --release
+
+      - name: "Permission-Gate (hart): keine Netzwerk-/Storage-Rechte im Release"
+        run: |
+          AAPT2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          PERMS="$("$AAPT2" dump permissions "$APK")"
+          echo "$PERMS"
+          for forbidden in \
+            android.permission.INTERNET \
+            android.permission.ACCESS_NETWORK_STATE \
+            android.permission.MANAGE_EXTERNAL_STORAGE; do
+            if echo "$PERMS" | grep -q "$forbidden"; then
+              echo "::error::Verbotene Permission im Release-APK: $forbidden"
+              exit 1
+            fi
+          done
+          echo "Permission-Gate bestanden: keine verbotenen Permissions."
