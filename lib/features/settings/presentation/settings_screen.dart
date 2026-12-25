@@ -116,7 +116,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 }
                 await dao.set(
                     SettingKeys.reminderLeadDays, cleaned.join(','));
-                if (mounted) {
+                if (context.mounted) {
                   showMessage(context, 'Vorlauf gespeichert.');
                 }
               },
