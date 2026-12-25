@@ -48,6 +48,11 @@ class _SignScreenState extends ConsumerState<SignScreen> {
       );
       return;
     }
+    // Canvas-Größe für das SVG aus dem Layout näherungsweise: Breite des
+    // Bildschirms minus Padding; Höhe entspricht der Pad-Höhe (180).
+    // Vor dem await gelesen, damit der Context nicht über die async-Lücke
+    // hinweg verwendet wird.
+    final width = MediaQuery.of(context).size.width - 32;
     final confirmed = await showConfirmDialog(
       context,
       title: 'Übergabe unterschreiben?',
@@ -60,9 +65,6 @@ class _SignScreenState extends ConsumerState<SignScreen> {
     if (!confirmed) return;
     setState(() => _signing = true);
     try {
-      // Canvas-Größe für das SVG aus dem Layout näherungsweise: Breite des
-      // Bildschirms minus Padding; Höhe entspricht der Pad-Höhe (180).
-      final width = MediaQuery.of(context).size.width - 32;
       final tenantSvg = _tenantPad.toSvg(width: width, height: 180);
       final landlordSvg = _landlordPad.toSvg(width: width, height: 180);
       final tenantPng = await _tenantPadKey.currentState?.toPngBytes();

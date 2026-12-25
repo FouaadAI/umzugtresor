@@ -351,16 +351,16 @@ CREATE TABLE vault_documents (
   updated_at INTEGER NOT NULL
 )''');
   db.execute(
-      "INSERT INTO handovers (id, type, handover_date, previous_version_id, created_at, updated_at) "
+      'INSERT INTO handovers (id, type, handover_date, previous_version_id, created_at, updated_at) '
       "VALUES ('h1', 'move_in', 1700000000000, NULL, 1, 1)");
   db.execute(
-      "INSERT INTO handovers (id, type, handover_date, previous_version_id, created_at, updated_at) "
+      'INSERT INTO handovers (id, type, handover_date, previous_version_id, created_at, updated_at) '
       "VALUES ('h2', 'move_in', 1700000100000, 'h1', 2, 2)");
   db.execute(
-      "INSERT INTO boxes (id, move_id, box_number, qr_payload, created_at, updated_at) "
+      'INSERT INTO boxes (id, move_id, box_number, qr_payload, created_at, updated_at) '
       "VALUES ('b1', 'm1', 1, 'UT1:b1:1', 1, 1)");
   db.execute(
-      "INSERT INTO vault_documents (id, title, created_at, updated_at) "
+      'INSERT INTO vault_documents (id, title, created_at, updated_at) '
       "VALUES ('d1', 'Altvertrag', 1, 1)");
   db.execute('PRAGMA user_version = 1');
 }

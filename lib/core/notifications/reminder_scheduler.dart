@@ -28,7 +28,7 @@ class ReminderRequest {
   /// Das Fristdatum (Tagesebene); erinnert wird [leadDays] Tage vorher.
   final DateTime deadline;
 
-  /// Deep-Link-Payload, z. B. "/vault/doc/<id>".
+  /// Deep-Link-Payload, z. B. `"/vault/doc/<id>"`.
   final String payload;
 
   /// Stabiler Benachrichtigungs-ID aus der Entität abgeleitet.

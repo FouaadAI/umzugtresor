@@ -3,6 +3,8 @@
 /// Bestätigung; die bestätigte Warnung erscheint später im PDF.
 library;
 
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,7 +68,8 @@ class MetersScreen extends ConsumerWidget {
                     : PopupMenuButton<String>(
                         onSelected: (action) async {
                           if (action == 'edit') {
-                            _showMeterDialog(context, ref, existing: m);
+                            unawaited(
+                                _showMeterDialog(context, ref, existing: m));
                           } else if (action == 'delete') {
                             final confirmed = await showConfirmDialog(
                               context,
@@ -236,6 +239,7 @@ class MetersScreen extends ConsumerWidget {
     var warningAcknowledged = existing?.warningAcknowledged ?? false;
     if (checkMeterReading(previousValue: previous, currentValue: current) ==
         MeterCheckResult.decreasedNeedsConfirmation) {
+      if (!context.mounted) return;
       final ack = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(

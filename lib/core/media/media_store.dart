@@ -1,5 +1,5 @@
 /// Medienablage im App-Dateisystem (Spezifikation §7): Dateien liegen unter
-/// media/<uuid>.<ext>, Thumbnails unter media/thumbs/. Die DB speichert nur
+/// `media/<uuid>.<ext>`, Thumbnails unter media/thumbs/. Die DB speichert nur
 /// relative Pfade + SHA-256, niemals BLOBs. Schreiben erfolgt atomar
 /// (Temp-Datei + Rename), damit kein halb geschriebenes Foto zurückbleibt.
 library;

@@ -10,7 +10,6 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
-import '../application/handover_service.dart';
 
 final handoverDetailProvider =
     StreamProvider.family<HandoverRow?, String>((ref, id) {

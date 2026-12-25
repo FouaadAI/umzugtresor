@@ -10,7 +10,6 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/money.dart';
-import 'move_list_screen.dart';
 
 class MoveFormScreen extends ConsumerStatefulWidget {
   const MoveFormScreen({super.key, this.id});

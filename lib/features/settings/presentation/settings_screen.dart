@@ -63,32 +63,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       body: ListView(
         children: [
           const SectionHeader('Darstellung'),
-          RadioListTile<String>(
-            value: 'system',
+          RadioGroup<String>(
             groupValue: _themeMode,
-            title: const Text('Systemstandard'),
             onChanged: (v) async {
-              setState(() => _themeMode = v!);
-              await dao.set(SettingKeys.themeMode, v!);
+              if (v == null) return;
+              setState(() => _themeMode = v);
+              await dao.set(SettingKeys.themeMode, v);
             },
-          ),
-          RadioListTile<String>(
-            value: 'light',
-            groupValue: _themeMode,
-            title: const Text('Hell'),
-            onChanged: (v) async {
-              setState(() => _themeMode = v!);
-              await dao.set(SettingKeys.themeMode, v!);
-            },
-          ),
-          RadioListTile<String>(
-            value: 'dark',
-            groupValue: _themeMode,
-            title: const Text('Dunkel'),
-            onChanged: (v) async {
-              setState(() => _themeMode = v!);
-              await dao.set(SettingKeys.themeMode, v!);
-            },
+            child: const Column(
+              children: [
+                RadioListTile<String>(
+                  value: 'system',
+                  title: Text('Systemstandard'),
+                ),
+                RadioListTile<String>(
+                  value: 'light',
+                  title: Text('Hell'),
+                ),
+                RadioListTile<String>(
+                  value: 'dark',
+                  title: Text('Dunkel'),
+                ),
+              ],
+            ),
           ),
           const SectionHeader('Erinnerungen'),
           Padding(
@@ -111,8 +108,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     .where((d) => d >= 0 && d <= 365)
                     .toList();
                 if (cleaned.isEmpty) {
-                  showMessage(context,
-                      'Bitte mindestens einen gültigen Vorlauf angeben.');
+                  if (context.mounted) {
+                    showMessage(context,
+                        'Bitte mindestens einen gültigen Vorlauf angeben.');
+                  }
                   return;
                 }
                 await dao.set(

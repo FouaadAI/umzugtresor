@@ -64,7 +64,7 @@ final storageReportProvider = FutureProvider<_StorageReport>((ref) async {
   // Signatur-PNGs liegen neben den SVGs gleichen Namens.
   for (final sig
       in referenced.where((r) => r.endsWith('.svg')).toList()) {
-    referenced.add('${sig}.png');
+    referenced.add('$sig.png');
   }
 
   final orphans = mediaPaths
