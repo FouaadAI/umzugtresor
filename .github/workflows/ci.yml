@@ -30,7 +30,7 @@ jobs:
           java-version: '17'
 
       - name: Flutter einrichten (gepinnt)
-        uses: subosito/flutter-action@e931a41a3a2b7581d0636b1da19f49246c6e4db9 # v2.19.0
+        uses: subosito/flutter-action@e938fdf56512cc96ef2f93601a5a40bde3801046 # v2.19.0
         with:
           flutter-version: 3.35.1
           channel: stable
