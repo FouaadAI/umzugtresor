@@ -1,6 +1,8 @@
-/// A4-QR-Etikettenbogen (Spezifikation §10.2): Raster 3 × 7 Etiketten
-/// (ca. 70 × 40 mm) mit Schneidemarkierungen, QR-Fehlerkorrekturstufe M,
-/// großer Kartonnummer, Label und Zielraum.
+/// A4-QR-Etikettenbogen (Spezifikation §10.2): drei Layouts — kompakt
+/// 3 × 7 (ca. 70 × 40 mm), groß 2 × 4 und Liste A4 (eine Zeile je
+/// Karton). Jedes Etikett trägt zusätzlich Klartext ohne App: große
+/// Kartonnummer, Label, Zielraum und die ersten Inhalte (gekürzt).
+/// QR-Fehlerkorrekturstufe M, Schneidemarkierungen im Raster-Layout.
 library;
 
 import 'dart:typed_data';
@@ -14,59 +16,125 @@ class QrLabelData {
     required this.boxNumber,
     required this.label,
     required this.targetRoom,
+    this.contents = const [],
   });
   final String qrPayload;
   final int boxNumber;
   final String label;
   final String targetRoom;
+
+  /// Namen der ersten Gegenstände im Karton (Klartext, Paket D5).
+  final List<String> contents;
 }
 
-const int _cols = 3;
-const int _rows = 7;
+/// Wählbare Bogen-Layouts (Spezifikation §10.2).
+enum QrSheetLayout {
+  /// Kompakt: 3 × 7 Etiketten je A4-Seite (Bestand).
+  compact,
 
-/// Erzeugt den Etikettenbogen für die übergebenen Kartons.
-Future<Uint8List> buildQrLabelSheetPdf(List<QrLabelData> labels) async {
+  /// Groß: 2 × 4 Etiketten je A4-Seite (Bestand).
+  large,
+
+  /// Liste: eine Zeile je Karton mit Inhalts-Klartext.
+  list,
+}
+
+/// Deutsche Bezeichnung eines Layouts für die Auswahl in der UI.
+String qrSheetLayoutLabel(QrSheetLayout layout) {
+  switch (layout) {
+    case QrSheetLayout.compact:
+      return 'Kompakt (3 × 7)';
+    case QrSheetLayout.large:
+      return 'Groß (2 × 4)';
+    case QrSheetLayout.list:
+      return 'Liste A4';
+  }
+}
+
+/// Baut den Klartext der ersten Inhalte eines Kartons: höchstens
+/// [maxItems] Namen, als Komma-Liste auf [maxLength] Zeichen gekürzt;
+/// weitere Gegenstände werden als „+N weitere" ausgewiesen.
+String labelContentsPreview(
+  List<String> contents, {
+  int maxItems = 3,
+  int maxLength = 60,
+}) {
+  final names = contents
+      .map((c) => c.trim())
+      .where((c) => c.isNotEmpty)
+      .toList();
+  if (names.isEmpty) return '';
+  final shown = names.take(maxItems).toList();
+  var text = shown.join(', ');
+  final remaining = names.length - shown.length;
+  if (remaining > 0) text = '$text +$remaining weitere';
+  if (text.length > maxLength) {
+    text = '${text.substring(0, maxLength - 1).trimRight()}…';
+  }
+  return text;
+}
+
+/// Erzeugt den Etikettenbogen für die übergebenen Kartons im gewählten
+/// [layout] (Standard: kompakt wie bisher).
+Future<Uint8List> buildQrLabelSheetPdf(
+  List<QrLabelData> labels, {
+  QrSheetLayout layout = QrSheetLayout.compact,
+}) async {
   final doc = pw.Document(
     title: 'UmzugTresor — QR-Etiketten',
     author: 'UmzugTresor',
     creator: 'UmzugTresor (lokal)',
   );
   if (labels.isEmpty) {
-    doc.addPage(pw.Page(
-      pageFormat: PdfPageFormat.a4,
-      build: (context) => pw.Center(
-        child: pw.Text('Keine Kartons ausgewählt.',
-            style: const pw.TextStyle(fontSize: 12)),
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.a4,
+        build: (context) => pw.Center(
+          child: pw.Text(
+            'Keine Kartons ausgewählt.',
+            style: const pw.TextStyle(fontSize: 12),
+          ),
+        ),
       ),
-    ));
+    );
     return doc.save();
   }
-  final pages = <List<QrLabelData>>[];
-  final perPage = _cols * _rows;
-  for (var i = 0; i < labels.length; i += perPage) {
-    pages.add(labels.sublist(
-        i, i + perPage > labels.length ? labels.length : i + perPage));
+  if (layout == QrSheetLayout.list) {
+    doc.addPage(_listPage(labels));
+    return doc.save();
   }
-  for (final pageLabels in pages) {
+  final cols = layout == QrSheetLayout.large ? 2 : 3;
+  final rows = layout == QrSheetLayout.large ? 4 : 7;
+  final perPage = cols * rows;
+  for (var i = 0; i < labels.length; i += perPage) {
+    final pageLabels = labels.sublist(
+      i,
+      i + perPage > labels.length ? labels.length : i + perPage,
+    );
     doc.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(24),
         build: (context) {
-          final rows = <pw.Widget>[];
-          for (var r = 0; r < _rows; r++) {
+          final rowWidgets = <pw.Widget>[];
+          for (var r = 0; r < rows; r++) {
             final cells = <pw.Widget>[];
-            for (var c = 0; c < _cols; c++) {
-              final idx = r * _cols + c;
-              cells.add(pw.Expanded(
-                child: idx < pageLabels.length
-                    ? _labelCell(pageLabels[idx])
-                    : pw.SizedBox(),
-              ));
+            for (var c = 0; c < cols; c++) {
+              final idx = r * cols + c;
+              cells.add(
+                pw.Expanded(
+                  child: idx < pageLabels.length
+                      ? _labelCell(
+                          pageLabels[idx],
+                          large: layout == QrSheetLayout.large,
+                        )
+                      : pw.SizedBox(),
+                ),
+              );
             }
-            rows.add(pw.Expanded(child: pw.Row(children: cells)));
+            rowWidgets.add(pw.Expanded(child: pw.Row(children: cells)));
           }
-          return pw.Column(children: rows);
+          return pw.Column(children: rowWidgets);
         },
       ),
     );
@@ -74,7 +142,102 @@ Future<Uint8List> buildQrLabelSheetPdf(List<QrLabelData> labels) async {
   return doc.save();
 }
 
-pw.Widget _labelCell(QrLabelData label) {
+/// Listenlayout: eine Zeile je Karton (Nummer, Raum, Label, Inhalte).
+pw.MultiPage _listPage(List<QrLabelData> labels) {
+  return pw.MultiPage(
+    pageFormat: PdfPageFormat.a4,
+    margin: const pw.EdgeInsets.all(36),
+    build: (context) => [
+      pw.Text(
+        'Kartonliste mit QR-Codes',
+        style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
+      ),
+      pw.SizedBox(height: 10),
+      pw.Table(
+        border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+        columnWidths: const {
+          0: pw.FixedColumnWidth(52),
+          1: pw.FixedColumnWidth(52),
+          2: pw.FlexColumnWidth(2),
+          3: pw.FlexColumnWidth(3),
+        },
+        children: [
+          pw.TableRow(
+            decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+            children: [
+              _listHeaderCell('QR'),
+              _listHeaderCell('Nr.'),
+              _listHeaderCell('Raum / Label'),
+              _listHeaderCell('Inhalte'),
+            ],
+          ),
+          for (final label in labels)
+            pw.TableRow(
+              verticalAlignment: pw.TableCellVerticalAlignment.middle,
+              children: [
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.BarcodeWidget(
+                    barcode: pw.Barcode.qrCode(
+                      errorCorrectLevel: pw.BarcodeQRCorrectionLevel.medium,
+                    ),
+                    data: label.qrPayload,
+                    width: 42,
+                    height: 42,
+                  ),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text(
+                    '${label.boxNumber}',
+                    style: pw.TextStyle(
+                      fontSize: 14,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
+                  ),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text(
+                    [
+                      if (label.targetRoom.isNotEmpty) label.targetRoom,
+                      if (label.label.isNotEmpty) label.label,
+                    ].join(' · '),
+                    style: const pw.TextStyle(fontSize: 9),
+                  ),
+                ),
+                pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text(
+                    labelContentsPreview(
+                      label.contents,
+                      maxItems: 5,
+                      maxLength: 90,
+                    ),
+                    style: const pw.TextStyle(fontSize: 9),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    ],
+  );
+}
+
+pw.Widget _listHeaderCell(String text) {
+  return pw.Padding(
+    padding: const pw.EdgeInsets.all(4),
+    child: pw.Text(
+      text,
+      style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
+    ),
+  );
+}
+
+pw.Widget _labelCell(QrLabelData label, {bool large = false}) {
+  final qrSize = large ? 96.0 : 62.0;
+  final contents = labelContentsPreview(label.contents);
   return pw.Container(
     margin: const pw.EdgeInsets.all(3),
     padding: const pw.EdgeInsets.all(6),
@@ -93,10 +256,11 @@ pw.Widget _labelCell(QrLabelData label) {
           children: [
             pw.BarcodeWidget(
               barcode: pw.Barcode.qrCode(
-                  errorCorrectLevel: pw.BarcodeQRCorrectionLevel.medium),
+                errorCorrectLevel: pw.BarcodeQRCorrectionLevel.medium,
+              ),
               data: label.qrPayload,
-              width: 62,
-              height: 62,
+              width: qrSize,
+              height: qrSize,
             ),
             pw.SizedBox(width: 8),
             pw.Expanded(
@@ -107,16 +271,33 @@ pw.Widget _labelCell(QrLabelData label) {
                   pw.Text(
                     'Karton ${label.boxNumber}',
                     style: pw.TextStyle(
-                        fontSize: 15, fontWeight: pw.FontWeight.bold),
+                      fontSize: large ? 19 : 15,
+                      fontWeight: pw.FontWeight.bold,
+                    ),
                   ),
                   if (label.label.isNotEmpty)
-                    pw.Text(label.label,
-                        style: const pw.TextStyle(fontSize: 10),
-                        maxLines: 2),
+                    pw.Text(
+                      label.label,
+                      style: pw.TextStyle(fontSize: large ? 12 : 10),
+                      maxLines: 2,
+                    ),
                   if (label.targetRoom.isNotEmpty)
-                    pw.Text('Ziel: ${label.targetRoom}',
-                        style: const pw.TextStyle(
-                            fontSize: 9, color: PdfColors.grey700)),
+                    pw.Text(
+                      'Ziel: ${label.targetRoom}',
+                      style: pw.TextStyle(
+                        fontSize: large ? 11 : 9,
+                        color: PdfColors.grey700,
+                      ),
+                    ),
+                  if (contents.isNotEmpty)
+                    pw.Text(
+                      'Inhalt: $contents',
+                      style: pw.TextStyle(
+                        fontSize: large ? 10 : 8,
+                        color: PdfColors.grey800,
+                      ),
+                      maxLines: 2,
+                    ),
                 ],
               ),
             ),

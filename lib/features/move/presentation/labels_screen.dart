@@ -27,8 +27,35 @@ class LabelsScreen extends ConsumerStatefulWidget {
 
 class _LabelsScreenState extends ConsumerState<LabelsScreen> {
   bool _onlyUnprinted = true;
+  QrSheetLayout _layout = QrSheetLayout.compact;
   Future<Uint8List>? _pdfFuture;
   List<String> _includedBoxIds = const [];
+  Map<String, List<String>> _contentsByBoxId = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadContents();
+  }
+
+  /// Lädt die Gegenstände aller Kartons des Umzugs für den
+  /// Inhalts-Klartext auf den Etiketten (Paket D5).
+  Future<void> _loadContents() async {
+    final items =
+        await ref.read(moveDaoProvider).itemsOfMove(widget.moveId);
+    if (!mounted) return;
+    final byBox = <String, List<String>>{};
+    for (final item in items) {
+      final name = item.quantity > 1
+          ? '${item.quantity}× ${item.name}'
+          : item.name;
+      byBox.putIfAbsent(item.boxId, () => []).add(name);
+    }
+    setState(() {
+      _contentsByBoxId = byBox;
+      _pdfFuture = null;
+    });
+  }
 
   Future<Uint8List> _buildPdf(List<BoxRow> boxes) async {
     final labels = boxes
@@ -37,9 +64,10 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
               boxNumber: b.boxNumber,
               label: b.label,
               targetRoom: b.room,
+              contents: _contentsByBoxId[b.id] ?? const [],
             ))
         .toList();
-    return buildQrLabelSheetPdf(labels);
+    return buildQrLabelSheetPdf(labels, layout: _layout);
   }
 
   @override
@@ -67,6 +95,32 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                   '${included.length} von ${items.length} Kartons auf dem Bogen',
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    const Text('Layout:'),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: SegmentedButton<QrSheetLayout>(
+                        segments: [
+                          for (final layout in QrSheetLayout.values)
+                            ButtonSegment(
+                              value: layout,
+                              label: Text(qrSheetLayoutLabel(layout)),
+                            ),
+                        ],
+                        selected: {_layout},
+                        onSelectionChanged: (selection) => setState(() {
+                          _layout = selection.first;
+                          _pdfFuture = null;
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
               Expanded(
                 child: included.isEmpty
                     ? const Center(
