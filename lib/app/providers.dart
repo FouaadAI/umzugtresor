@@ -11,6 +11,7 @@ import '../core/database/daos/move_dao.dart';
 import '../core/database/daos/search_dao.dart';
 import '../core/database/daos/settings_dao.dart';
 import '../core/database/daos/signature_dao.dart';
+import '../core/database/daos/template_dao.dart';
 import '../core/database/daos/vault_dao.dart';
 import '../core/database/database.dart';
 import '../core/media/media_store.dart';
@@ -56,6 +57,16 @@ final searchDaoProvider = Provider<SearchDao>(
 final signatureDaoProvider = Provider<SignatureDao>(
   (ref) => SignatureDao(ref.watch(databaseProvider)),
 );
+
+final templateDaoProvider = Provider<TemplateDao>(
+  (ref) => TemplateDao(ref.watch(databaseProvider)),
+);
+
+/// Gespeicherte Vorlagen-Dokumente (§10.10), neueste zuerst.
+final templateDocumentsProvider =
+    StreamProvider<List<TemplateDocumentRow>>((ref) {
+  return ref.watch(templateDaoProvider).watchDocuments();
+});
 
 final settingsDaoProvider = Provider<SettingsDao>(
   (ref) => SettingsDao(ref.watch(databaseProvider)),

@@ -15,6 +15,15 @@ class MoreScreen extends StatelessWidget {
       body: ListView(
         children: [
           ListTile(
+            leading: const Icon(Icons.article_outlined),
+            title: const Text('Vorlagen & Lebenslauf'),
+            subtitle: const Text('Lebenslauf, Kündigungen, Rechnung und '
+                'mehr — Design wählen, ausfüllen, als PDF speichern'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/templates'),
+          ),
+          const Divider(),
+          ListTile(
             leading: const Icon(Icons.search),
             title: const Text('Suche'),
             subtitle: const Text('Alle Module durchsuchen (lokal, FTS5)'),

@@ -48,6 +48,8 @@ import '../features/vault/presentation/redact_screen.dart';
 import '../features/vault/presentation/subscription_form_screen.dart';
 import '../features/vault/presentation/subscriptions_screen.dart';
 import '../features/vault/presentation/vault_home_screen.dart';
+import '../features/templates/presentation/template_flow_screen.dart';
+import '../features/templates/presentation/templates_home_screen.dart';
 
 /// Ob das Onboarding gesehen wurde (in main() aus den Einstellungen gesetzt).
 final onboardingSeenProvider = StateProvider<bool>((ref) => true);
@@ -274,6 +276,23 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => const PdfProScreen(),
                   ),
                 ],
+              ),
+            ],
+          ),
+          // --------------------------------------------------------- Vorlagen
+          GoRoute(
+            path: '/templates',
+            builder: (context, state) => const TemplatesHomeScreen(),
+            routes: [
+              GoRoute(
+                path: 'doc/:id',
+                builder: (context, state) =>
+                    TemplateDocScreen(id: state.pathParameters['id']!),
+              ),
+              GoRoute(
+                path: ':type',
+                builder: (context, state) => TemplateFlowScreen(
+                    typeId: state.pathParameters['type']!),
               ),
             ],
           ),
