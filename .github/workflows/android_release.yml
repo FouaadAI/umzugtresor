@@ -123,7 +123,7 @@ jobs:
           exit 1
                     fi
                   if echo "$PERMS" | grep -qE "android.permission.ACCESS_NETWORK_STATE|android.permission.MANAGE_EXTERNAL_STORAGE|android.permission.REQUEST_INSTALL_PACKAGES"; then
-        echo "::error::PERMISSION-GATE: verbotene Permission(s) im Release-APK gefunden: $(echo "$PERMS" | grep -oE "android.permission.(ACCESS_NETWORK_STATE|MANAGE_EXTERNAL_STORAGE|REQUEST_INSTALL_PACKAGES)" | sort -u | tr '\n' ' ')"
+            echo "::error::PERMISSION-GATE: verbotene Permission(s) im Release-APK gefunden: $(echo "$PERMS" | grep -oE "android.permission.(ACCESS_NETWORK_STATE|MANAGE_EXTERNAL_STORAGE|REQUEST_INSTALL_PACKAGES)" | sort -u | tr '\n' ' ')"
                                         exit 1
                                     fi
                     done
