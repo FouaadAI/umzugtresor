@@ -18,6 +18,7 @@ import '../../../core/export/saf_export.dart';
 import 'pdf_compose_screen.dart';
 import 'pdf_cover_screen.dart';
 import 'pdf_objects_screen.dart';
+import 'pdf_page_editor_screen.dart';
 import 'pdf_pages_screen.dart';
 import 'pdf_replace_text_screen.dart';
 import 'placement_screen.dart';
@@ -379,6 +380,21 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: _placeSavedSignature,
+          ),
+          ListTile(
+            leading: const Icon(Icons.edit_document),
+            title: const Text('Seite bearbeiten (Editor)'),
+            subtitle: const Text(
+              'Zeile antippen und ersetzen — oder Text, Bilder und '
+              'Signaturen auf die Seite legen',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            enabled: hasPdf && !_busy,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => PdfPageEditorScreen(pdfPath: _path!),
+              ),
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.find_replace_outlined),
