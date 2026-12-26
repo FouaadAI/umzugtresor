@@ -106,7 +106,7 @@ jobs:
         run: |
           flutter build apk --release --split-per-abi
           flutter build appbundle --release
-     - name: Permission-Gate  (INTERNET nur für Updates, keine weiteren Netzwerk-Rechte)
+     - name: Permission-Gate (INTERNET nur für Updates, keine weiteren Netzwerk-Rechte)
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
@@ -122,8 +122,8 @@ jobs:
             echo "::error::PERMISSION-GATE: INTERNET-Permission fehlt im Release-APK (wird für die Update-Prüfung gebraucht)."
           exit 1
                     fi
-                  if echo "$PERMS" | grep -qE "android.permission.ACCESS_NETWORK_STATE|android.permission.MANAGE_EXTERNAL_STORAGE|android.permission.REQUEST_INSTALL_PACKAGES"; then
-            echo "::error::PERMISSION-GATE: verbotene Permission(s) im Release-APK gefunden: $(echo "$PERMS" | grep -oE "android.permission.(ACCESS_NETWORK_STATE|MANAGE_EXTERNAL_STORAGE|REQUEST_INSTALL_PACKAGES)" | sort -u | tr '\n' ' ')"
+                if echo "$PERMS" | grep -qE "android.permission.ACCESS_NETWORK_STATE|android.permission.MANAGE_EXTERNAL_STORAGE|android.permission.REQUEST_INSTALL_PACKAGES"; then
+               echo "::error::PERMISSION-GATE: verbotene Permission(s) im Release-APK gefunden: $(echo "$PERMS" | grep -oE "android.permission.(ACCESS_NETWORK_STATE|MANAGE_EXTERNAL_STORAGE|REQUEST_INSTALL_PACKAGES)" | sort -u | tr '\n' ' ')"
                                         exit 1
                                     fi
                     done
