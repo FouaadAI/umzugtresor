@@ -15,6 +15,7 @@ import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 import '../../../core/media/media_store.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
+import '../../../core/pdf/pdf_search_index.dart';
 
 class PdfProService {
   PdfProService({required this.mediaStore});
@@ -82,8 +83,11 @@ class PdfProService {
     if (text.trim().isEmpty) {
       throw ArgumentError('Bitte einen Text eingeben.');
     }
-    if (fontSize < 6 || fontSize > 96) {
-      throw ArgumentError('Die Schriftgröße muss zwischen 6 und 96 liegen.');
+    // Keine Obergrenze (Nothing-limited-Regel, SPEC §10.7 v1.4):
+    // Die Editoren lassen bis 200 pt und mehr zu; geprüft wird nur,
+    // dass die Größe positiv ist.
+    if (fontSize <= 0) {
+      throw ArgumentError('Die Schriftgröße muss größer als 0 sein.');
     }
     final document = await _load(absolutePath);
     validatePageNumber(pageNumber, document.pages.count);
@@ -254,14 +258,89 @@ class PdfProService {
   // Bounds-Umrechnung stehen in core/pdf/pdf_pro_planner.dart.
   // ---------------------------------------------------------------------
 
-  /// Sucht [query] im ganzen Dokument und liefert alle Treffer mit
-  /// Bounds (angezeigter Seitenraum, Punkte), Schriftgröße und Stil.
-  /// Größe/Stil kommen aus der Wort-Ebene (`extractTextLines`), deren
-  /// Bounds den Treffer überlappen; ohne Wort-Treffer bleibt die Größe
-  /// 0 und der Aufrufer fällt auf die Trefferhöhe zurück.
-  Future<List<PdfTextHit>> findTextMatches({
+  /// Wandelt die Syncfusion-Extraktor-Typen einer Seite in die
+  /// reinen Datenklassen des Suchindex (core/pdf/pdf_search_index).
+  PdfPageTextData _pageTextData(PdfTextExtractor extractor, int pageIndex) {
+    final lines = extractor.extractTextLines(
+      startPageIndex: pageIndex,
+      endPageIndex: pageIndex,
+    );
+    PdfPointRect rectOf(Rect r) => PdfPointRect(
+          left: r.left,
+          top: r.top,
+          width: r.width,
+          height: r.height,
+        );
+    bool boldOf(List<PdfFontStyle> styles) =>
+        styles.contains(PdfFontStyle.bold);
+    bool italicOf(List<PdfFontStyle> styles) =>
+        styles.contains(PdfFontStyle.italic);
+    return PdfPageTextData(
+      pageNumber: pageIndex + 1,
+      lines: [
+        for (final line in lines)
+          PdfLineData(
+            text: line.text,
+            bounds: rectOf(line.bounds),
+            fontName: line.fontName,
+            fontSize: line.fontSize,
+            bold: boldOf(line.fontStyle),
+            italic: italicOf(line.fontStyle),
+            words: [
+              for (final word in line.wordCollection)
+                PdfWordData(
+                  text: word.text,
+                  bounds: rectOf(word.bounds),
+                  fontName: word.fontName,
+                  fontSize: word.fontSize,
+                  bold: boldOf(word.fontStyle),
+                  italic: italicOf(word.fontStyle),
+                  glyphs: [
+                    for (final glyph in word.glyphs)
+                      PdfGlyphData(
+                        text: glyph.text,
+                        bounds: rectOf(glyph.bounds),
+                        fontName: glyph.fontName,
+                        fontSize: glyph.fontSize,
+                        bold: boldOf(glyph.fontStyle),
+                        italic: italicOf(glyph.fontStyle),
+                      ),
+                  ],
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+
+  /// Extrahiert den Textlayer einer Seite als reine Daten (Zeilen,
+  /// Wörter, Glyphen) — Grundlage für Tap-a-Line im Seiten-Editor.
+  Future<PdfPageTextData> extractPageText({
+    required String absolutePath,
+    required int pageNumber,
+  }) async {
+    final document = await _load(absolutePath);
+    try {
+      validatePageNumber(pageNumber, document.pages.count);
+      return _pageTextData(PdfTextExtractor(document), pageNumber - 1);
+    } finally {
+      document.dispose();
+    }
+  }
+
+  /// Sucht [query] im ganzen Dokument — mit dem eigenen Suchindex
+  /// (v1.4, core/pdf/pdf_search_index.dart): Der Index verkettet den
+  /// Glyphen-Strom selbst und findet Phrasen auch über Fragment-
+  /// Grenzen hinweg, an denen `findText` scheitert (Skia/CID-Fall
+  /// „Hardware Notes", Recherchebericht 2026-12-26). `findText`
+  /// läuft als Gegenprobe mit; seine zusätzlichen Treffer werden
+  /// (dedupliziert über Bounds-Überlappung) übernommen. Das Ergebnis
+  /// benennt außerdem ehrlich die Seiten OHNE Textlayer — dort kann
+  /// nicht gesucht werden (Scan-Seiten, §10.7).
+  Future<PdfDocumentSearchResult> searchDocument({
     required String absolutePath,
     required String query,
+    bool caseSensitive = false,
   }) async {
     final needle = query.trim();
     if (needle.isEmpty) {
@@ -270,11 +349,47 @@ class PdfProService {
     final document = await _load(absolutePath);
     try {
       final extractor = PdfTextExtractor(document);
-      final matched = extractor.findText([needle]);
       final hits = <PdfTextHit>[];
-      // Wort-Ebene je Seite einmal laden (Stil-/Größen-Quelle).
+      final pagesWithoutTextLayer = <int>[];
+      for (var p = 0; p < document.pages.count; p++) {
+        final pageData = _pageTextData(extractor, p);
+        if (!pageData.hasTextLayer) {
+          pagesWithoutTextLayer.add(p + 1);
+          continue;
+        }
+        final index = PdfPageSearchIndex.build(pageData);
+        for (final match in index.search(needle, caseSensitive: caseSensitive)) {
+          hits.add(PdfTextHit(
+            pageNumber: match.pageNumber,
+            text: match.text,
+            bounds: match.bounds,
+            fontSize: match.fontSize,
+            fontName: match.fontName,
+            bold: match.bold,
+            italic: match.italic,
+            lineRects: match.lineRects,
+            lineBounds: match.lineRects.isEmpty ? null : match.lineRects.first,
+            lineIndex: match.lineIndices.isEmpty ? -1 : match.lineIndices.first,
+          ));
+        }
+      }
+      // Gegenprobe: findText-Treffer, die kein Index-Treffer auf
+      // derselben Seite nennenswert überlappt, werden mit der
+      // bisherigen Wort-Überlappungs-Anreicherung ergänzt.
+      final matched = extractor.findText([needle]);
       final wordsByPage = <int, List<TextWord>>{};
       for (final item in matched) {
+        final itemRect = PdfPointRect(
+          left: item.bounds.left,
+          top: item.bounds.top,
+          width: item.bounds.width,
+          height: item.bounds.height,
+        );
+        final covered = hits.any((hit) =>
+            hit.pageNumber == item.pageIndex + 1 &&
+            _overlapArea(hit.bounds, itemRect) >
+                0.25 * itemRect.width * itemRect.height);
+        if (covered) continue;
         final words = wordsByPage.putIfAbsent(item.pageIndex, () {
           final lines = extractor.extractTextLines(
             startPageIndex: item.pageIndex,
@@ -285,7 +400,15 @@ class PdfProService {
         TextWord? best;
         var bestOverlap = 0.0;
         for (final word in words) {
-          final overlap = _overlapArea(word.bounds, item.bounds);
+          final overlap = _overlapArea(
+            PdfPointRect(
+              left: word.bounds.left,
+              top: word.bounds.top,
+              width: word.bounds.width,
+              height: word.bounds.height,
+            ),
+            itemRect,
+          );
           if (overlap > bestOverlap) {
             bestOverlap = overlap;
             best = word;
@@ -294,12 +417,7 @@ class PdfProService {
         hits.add(PdfTextHit(
           pageNumber: item.pageIndex + 1,
           text: item.text,
-          bounds: PdfPointRect(
-            left: item.bounds.left,
-            top: item.bounds.top,
-            width: item.bounds.width,
-            height: item.bounds.height,
-          ),
+          bounds: itemRect,
           fontSize: best?.fontSize ?? 0,
           fontName: best?.fontName ?? '',
           bold: best?.fontStyle.contains(PdfFontStyle.bold) ?? false,
@@ -312,16 +430,35 @@ class PdfProService {
         final byTop = a.bounds.top.compareTo(b.bounds.top);
         return byTop != 0 ? byTop : a.bounds.left.compareTo(b.bounds.left);
       });
-      return hits;
+      return PdfDocumentSearchResult(
+        hits: hits,
+        pagesWithoutTextLayer: pagesWithoutTextLayer,
+        pageCount: document.pages.count,
+      );
     } finally {
       document.dispose();
     }
   }
 
-  double _overlapArea(Rect a, Rect b) {
-    final w = (a.right < b.right ? a.right : b.right) -
+  /// Kompatibilitäts-Fassade auf [searchDocument] (bisherige
+  /// Aufrufer erhalten nur die Trefferliste).
+  Future<List<PdfTextHit>> findTextMatches({
+    required String absolutePath,
+    required String query,
+  }) async {
+    final result =
+        await searchDocument(absolutePath: absolutePath, query: query);
+    return result.hits;
+  }
+
+  double _overlapArea(PdfPointRect a, PdfPointRect b) {
+    final aRight = a.left + a.width;
+    final bRight = b.left + b.width;
+    final aBottom = a.top + a.height;
+    final bBottom = b.top + b.height;
+    final w = (aRight < bRight ? aRight : bRight) -
         (a.left > b.left ? a.left : b.left);
-    final h = (a.bottom < b.bottom ? a.bottom : b.bottom) -
+    final h = (aBottom < bBottom ? aBottom : bBottom) -
         (a.top > b.top ? a.top : b.top);
     return (w <= 0 || h <= 0) ? 0 : w * h;
   }
@@ -363,8 +500,8 @@ class PdfProService {
           coverRect.left, coverRect.top, coverRect.width, coverRect.height),
     );
     final fontSize = hit.fontSize > 0 ? hit.fontSize : hit.bounds.height;
-    if (fontSize < 6 || fontSize > 96) {
-      throw ArgumentError('Die Schriftgröße muss zwischen 6 und 96 liegen.');
+    if (fontSize <= 0) {
+      throw ArgumentError('Die Schriftgröße muss größer als 0 sein.');
     }
     final styles = <PdfFontStyle>[
       if (hit.bold) PdfFontStyle.bold,
@@ -389,6 +526,119 @@ class PdfProService {
           drawRect.left, drawRect.top, textWidth, fontSize * 1.5),
     );
     return _saveDocument(document, 'pro-ersetzt');
+  }
+
+  /// Ersetzt eine ganze extrahierte Zeile VISUELL (Tap-a-Line,
+  /// v1.4): Die Zeile wird mit [coverColor] abgedeckt (Standard:
+  /// abgetastete Papierfarbe aus dem Raster, vom Aufrufer geliefert)
+  /// und der Ersatztext an der Zeilenposition neu gezeichnet — mit
+  /// der Schrift-Kategorie aus dem extrahierten Namen
+  /// ([fontFamily]), dem extrahierten Stil und [textColor]
+  /// (Standard: abgetastete Textfarbe oder Schwarz). Mehrzeiliger
+  /// Ersatz wird mit den Metriken der Ziel-Schrift umbrochen
+  /// ([wrapComposeText] + `measureString`) und zeilenweise unter der
+  /// Originalzeile fortgesetzt — Folgezeilen des Dokuments rücken
+  /// NICHT nach (kein Reflow, ehrliche Grenze §10.7). Der
+  /// Originaltext bleibt im Content-Stream enthalten.
+  Future<File> replaceLineVisually({
+    required String absolutePath,
+    required int pageNumber,
+    required PdfPointRect lineBounds,
+    required String replacement,
+    required Color coverColor,
+    required Color textColor,
+    required double fontSize,
+    required PdfComposeFontFamily fontFamily,
+    bool bold = false,
+    bool italic = false,
+  }) async {
+    if (replacement.trim().isEmpty) {
+      throw ArgumentError('Bitte einen Ersatztext eingeben.');
+    }
+    if (fontSize <= 0) {
+      throw ArgumentError('Die Schriftgröße muss größer als 0 sein.');
+    }
+    final document = await _load(absolutePath);
+    validatePageNumber(pageNumber, document.pages.count);
+    final page = document.pages[pageNumber - 1];
+    final coverRect = padAndClampRect(
+      lineBounds,
+      pageWidthPt: page.size.width,
+      pageHeightPt: page.size.height,
+    );
+    page.graphics.drawRectangle(
+      brush: PdfSolidBrush(_toPdfColor(coverColor)),
+      bounds: Rect.fromLTWH(
+          coverRect.left, coverRect.top, coverRect.width, coverRect.height),
+    );
+    final font = _composeFont(fontFamily, fontSize, bold: bold, italic: italic);
+    final availableWidth = page.size.width - lineBounds.left;
+    final wrapWidth = availableWidth > 0 ? availableWidth : lineBounds.width;
+    final lines = wrapComposeText(
+      text: replacement,
+      maxWidthPt: wrapWidth,
+      measure: (s) => font.measureString(s).width,
+    );
+    final lineHeight = fontSize * 1.25;
+    for (var i = 0; i < lines.length; i++) {
+      page.graphics.drawString(
+        lines[i],
+        font,
+        brush: PdfSolidBrush(_toPdfColor(textColor)),
+        bounds: Rect.fromLTWH(
+          lineBounds.left,
+          lineBounds.top + i * lineHeight,
+          wrapWidth,
+          lineHeight,
+        ),
+      );
+    }
+    return _saveDocument(document, 'pro-zeile-ersetzt');
+  }
+
+  /// Die Engine-Schrift zu einer Kompositions-Kategorie
+  /// (Standard-Schriften der Engine, Stil über multiStyle).
+  PdfFont _composeFont(
+    PdfComposeFontFamily family,
+    double fontSize, {
+    bool bold = false,
+    bool italic = false,
+  }) {
+    final engineFamily = switch (family) {
+      PdfComposeFontFamily.helvetica => PdfFontFamily.helvetica,
+      PdfComposeFontFamily.times => PdfFontFamily.timesRoman,
+      PdfComposeFontFamily.courier => PdfFontFamily.courier,
+    };
+    final styles = <PdfFontStyle>[
+      if (bold) PdfFontStyle.bold,
+      if (italic) PdfFontStyle.italic,
+    ];
+    return PdfStandardFont(
+      engineFamily,
+      fontSize,
+      style: styles.isEmpty ? PdfFontStyle.regular : null,
+      multiStyle: styles.isEmpty ? null : styles,
+    );
+  }
+
+  /// Bricht einen Kompositions-Text mit den Metriken der Ziel-
+  /// Schrift um — DER verbindliche Umbruch (Export-Parität): Die
+  /// Editor-Vorschau zeigt genau diese Zeilen, der Export zeichnet
+  /// sie identisch ([createPdf] nutzt dieselbe Funktion).
+  List<String> layoutComposeTextLines({
+    required String text,
+    required double fontSize,
+    required PdfComposeFontFamily family,
+    bool bold = false,
+    bool italic = false,
+    required double maxWidthPt,
+  }) {
+    final font = _composeFont(family, fontSize, bold: bold, italic: italic);
+    return wrapComposeText(
+      text: text,
+      maxWidthPt: maxWidthPt,
+      measure: (s) => font.measureString(s).width,
+    );
   }
 
   /// Deckt einen Bereich (Rechteck im gespeicherten Seitenraum, Punkte)
@@ -542,35 +792,111 @@ class PdfProService {
             '${size.width}×${size.height}) erzeugt.');
       }
       for (final element in spec.elements) {
-        final bounds = Rect.fromLTWH(element.rect.left, element.rect.top,
-            element.rect.width, element.rect.height);
-        final color = _pdfColorFromArgb(element.colorArgb);
-        switch (element.kind) {
-          case PdfComposeElementKind.text:
-            page.graphics.drawString(
-              element.text,
-              PdfStandardFont(PdfFontFamily.helvetica, element.fontSize),
-              brush: PdfSolidBrush(color),
-              bounds: bounds,
-            );
-          case PdfComposeElementKind.image:
-            page.graphics.drawImage(PdfBitmap(element.imageBytes!), bounds);
-          case PdfComposeElementKind.rectangle:
-            page.graphics.drawRectangle(
-              brush: PdfSolidBrush(color),
-              bounds: bounds,
-            );
-          case PdfComposeElementKind.line:
-            page.graphics.drawLine(
-              PdfPen(color, width: 1.5),
-              Offset(element.rect.left, element.rect.top),
-              Offset(element.rect.left + element.rect.width,
-                  element.rect.top + element.rect.height),
-            );
-        }
+        _drawComposeElement(page.graphics, element);
       }
     }
     return _saveDocument(document, 'pro-erstellt');
+  }
+
+  /// Zeichnet ein Kompositions-Element auf eine Seite — geteilt von
+  /// [createPdf] (neue Seiten) und [applyElementsToPage] (Overlay
+  /// auf bestehende Seiten im Seiten-Editor). Text wird mit den
+  /// Metriken der Ziel-Schrift umbrochen ([layoutComposeTextLines])
+  /// und zeilenweise gezeichnet; ausgeblendete Elemente entfallen.
+  void _drawComposeElement(PdfGraphics graphics, PdfComposeElement element) {
+    if (element.hidden) return;
+    final bounds = Rect.fromLTWH(element.rect.left, element.rect.top,
+        element.rect.width, element.rect.height);
+    final color = _pdfColorFromArgb(element.colorArgb);
+    switch (element.kind) {
+      case PdfComposeElementKind.text:
+        final font = _composeFont(
+          element.fontFamily,
+          element.fontSize,
+          bold: element.bold,
+          italic: element.italic,
+        );
+        final lines = wrapComposeText(
+          text: element.text,
+          maxWidthPt: element.rect.width,
+          measure: (s) => font.measureString(s).width,
+        );
+        final lineHeight = element.fontSize * 1.25;
+        for (var i = 0; i < lines.length; i++) {
+          graphics.drawString(
+            lines[i],
+            font,
+            brush: PdfSolidBrush(color),
+            bounds: Rect.fromLTWH(
+              element.rect.left,
+              element.rect.top + i * lineHeight,
+              element.rect.width,
+              lineHeight,
+            ),
+          );
+        }
+      case PdfComposeElementKind.image:
+      case PdfComposeElementKind.signature:
+        graphics.drawImage(PdfBitmap(element.imageBytes!), bounds);
+      case PdfComposeElementKind.rectangle:
+        graphics.drawRectangle(
+          brush: PdfSolidBrush(color),
+          bounds: bounds,
+        );
+      case PdfComposeElementKind.line:
+        graphics.drawLine(
+          PdfPen(color, width: 1.5),
+          Offset(element.rect.left, element.rect.top),
+          Offset(element.rect.left + element.rect.width,
+              element.rect.top + element.rect.height),
+        );
+    }
+  }
+
+  /// Zeichnet Kompositions-Elemente als Overlay auf eine bestehende
+  /// Seite (Seiten-Editor, Bearbeiten-Modus) und speichert das
+  /// Ergebnis als neue Datei. Die Elemente liegen in PDF-Punkten im
+  /// gespeicherten Seitenraum; sie müssen auf der Seite liegen.
+  Future<File> applyElementsToPage({
+    required String absolutePath,
+    required int pageNumber,
+    required List<PdfComposeElement> elements,
+  }) async {
+    if (elements.isEmpty) {
+      throw ArgumentError('Bitte mindestens ein Element platzieren.');
+    }
+    final document = await _load(absolutePath);
+    validatePageNumber(pageNumber, document.pages.count);
+    final page = document.pages[pageNumber - 1];
+    for (final element in elements) {
+      if (element.hidden) continue;
+      if (element.rect.width <= 0 || element.rect.height <= 0) {
+        throw ArgumentError('Ein Element hat keine gültige Größe.');
+      }
+      if (element.rect.left < 0 ||
+          element.rect.top < 0 ||
+          element.rect.left + element.rect.width > page.size.width + 0.001 ||
+          element.rect.top + element.rect.height > page.size.height + 0.001) {
+        throw ArgumentError('Ein Element liegt außerhalb der Seite.');
+      }
+      if (element.kind == PdfComposeElementKind.text) {
+        if (element.text.trim().isEmpty) {
+          throw ArgumentError('Ein Text-Element ist leer.');
+        }
+        if (element.fontSize <= 0) {
+          throw ArgumentError('Die Schriftgröße muss größer als 0 sein.');
+        }
+      }
+      if ((element.kind == PdfComposeElementKind.image ||
+              element.kind == PdfComposeElementKind.signature) &&
+          (element.imageBytes == null || element.imageBytes!.isEmpty)) {
+        throw ArgumentError('Ein Bild-Element hat keine Daten.');
+      }
+    }
+    for (final element in elements) {
+      _drawComposeElement(page.graphics, element);
+    }
+    return _saveDocument(document, 'pro-editor');
   }
 
   PdfColor _pdfColorFromArgb(int argb) {
@@ -605,6 +931,23 @@ class PdfProService {
       (color.b * 255).round(),
     );
   }
+}
+
+/// Ergebnis von [PdfProService.searchDocument]: Treffer plus die
+/// ehrliche Angabe, welche Seiten keinen durchsuchbaren Textlayer
+/// haben (dort liefert die Suche strukturell nichts).
+class PdfDocumentSearchResult {
+  const PdfDocumentSearchResult({
+    required this.hits,
+    required this.pagesWithoutTextLayer,
+    required this.pageCount,
+  });
+
+  final List<PdfTextHit> hits;
+
+  /// Seiten (1-basiert) ohne Textlayer, z. B. reine Scans.
+  final List<int> pagesWithoutTextLayer;
+  final int pageCount;
 }
 
 /// Eine Annotation eines PDFs (PDF Studio, „Objekte entfernen"):
