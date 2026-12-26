@@ -106,7 +106,7 @@ jobs:
         run: |
           flutter build apk --release --split-per-abi
           flutter build appbundle --release
-     - name: Permission-Gate (INTERNET nur für Updates, keine weiteren Netzwerk-Rechte)
+      - name: Permission-Gate (INTERNET nur für Updates, keine weiteren Netzwerk-Rechte)
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
