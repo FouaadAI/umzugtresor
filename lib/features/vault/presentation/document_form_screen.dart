@@ -42,6 +42,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
   final _noticeDays = TextEditingController();
   String _category = 'other';
   String _status = 'active';
+  String _noticeUnit = 'days';
   DateTime? _contractEnd;
   bool _reminder = false;
   VaultDocumentRow? _existing;
@@ -75,6 +76,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
     _notes.text = existing.notes;
     _ocrText.text = existing.ocrText ?? '';
     _noticeDays.text = existing.noticePeriodDays?.toString() ?? '';
+    _noticeUnit = existing.noticePeriodUnit;
     _category = existing.category;
     _status = existing.status;
     _contractEnd = existing.contractEndDate != null
@@ -164,6 +166,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
           ocrText: _ocrText.text.trim().isEmpty ? null : _ocrText.text.trim(),
           contractEndDate: _contractEnd,
           noticePeriodDays: noticeDays,
+          noticePeriodUnit: _noticeUnit,
           reminderEnabled: _reminder,
           notes: _notes.text.trim(),
         );
@@ -190,6 +193,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
               _ocrText.text.trim().isEmpty ? null : _ocrText.text.trim()),
           contractEndDate: Value(_contractEnd?.millisecondsSinceEpoch),
           noticePeriodDays: Value(noticeDays),
+          noticePeriodUnit: _noticeUnit,
           reminderEnabled: _reminder,
           notes: _notes.text.trim(),
         );
@@ -219,10 +223,20 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
         .map((s) => int.tryParse(s.trim()))
         .whereType<int>()
         .toList();
+    // Beide Reihen sauber abräumen: die einstellbare Reihe für das
+    // Enddatum (entityType 'document') und die gestaffelte Reihe für den
+    // Kündigungstag (entityType 'document_notice', §12) — so bleiben
+    // Benachrichtigungs-IDs kollisionfrei getrennt und Statuswechsel
+    // hinterlassen keine Alt-Erinnerungen.
     await scheduler.cancelForEntity(
       entityType: 'document',
       entityId: doc.id,
       leadDays: leadDays,
+    );
+    await scheduler.cancelForEntity(
+      entityType: 'document_notice',
+      entityId: doc.id,
+      leadDays: noticeLeadDaysStaggered,
     );
     // Nur aktive Dokumente erinnern: gekündigte/archivierte Verträge
     // wurden oben storniert und werden nicht neu geplant (§6.2/§12).
@@ -241,25 +255,38 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
         return;
       }
       final end = DateTime.fromMillisecondsSinceEpoch(doc.contractEndDate!);
-      final deadline = doc.noticePeriodDays != null
-          ? noticeDeadline(
-              contractEnd: end,
-              noticePeriodDays: doc.noticePeriodDays!,
-            )
-          : end;
+      // Einstellbare Reihe für das Enddatum (wie bisher).
       await scheduler.scheduleDeadline(
         request: ReminderRequest(
           entityType: 'document',
           entityId: doc.id,
           title: 'Frist: ${doc.title}',
-          body: doc.noticePeriodDays != null
-              ? 'Kündigungsfrist endet bald — jetzt prüfen.'
-              : 'Vertrag/Dokument läuft bald aus — jetzt prüfen.',
-          deadline: deadline,
+          body: 'Vertrag/Dokument läuft bald aus — jetzt prüfen.',
+          deadline: end,
           payload: '/vault/doc/${doc.id}',
         ),
         leadDays: leadDays,
       );
+      // Gestaffelte Reihe 90/60/30/14/7/1 Tage für den Kündigungstag,
+      // getrennt vom Enddatum geführt (§12).
+      if (doc.noticePeriodDays != null) {
+        final deadline = noticeDeadline(
+          contractEnd: end,
+          noticePeriodDays: doc.noticePeriodDays!,
+          noticePeriodUnit: doc.noticePeriodUnit,
+        );
+        await scheduler.scheduleDeadline(
+          request: ReminderRequest(
+            entityType: 'document_notice',
+            entityId: doc.id,
+            title: 'Kündigung spätestens: ${doc.title}',
+            body: 'Der letzte Kündigungstag rückt näher — jetzt prüfen.',
+            deadline: deadline,
+            payload: '/vault/doc/${doc.id}',
+          ),
+          leadDays: noticeLeadDaysStaggered,
+        );
+      }
     }
   }
 
@@ -415,14 +442,50 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
               },
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              controller: _noticeDays,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Kündigungsfrist (Tage vor Vertragsende)',
-                helperText: 'Daraus berechnet die App „kündigen bis“.',
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _noticeDays,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Kündigungsfrist',
+                      helperText:
+                          'Vor dem Vertragsende, in der gewählten Einheit.',
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 130,
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _noticeUnit,
+                    decoration: const InputDecoration(labelText: 'Einheit'),
+                    items: const [
+                      DropdownMenuItem(value: 'days', child: Text('Tage')),
+                      DropdownMenuItem(
+                          value: 'weeks', child: Text('Wochen')),
+                      DropdownMenuItem(
+                          value: 'months', child: Text('Monate')),
+                    ],
+                    onChanged: (v) =>
+                        setState(() => _noticeUnit = v ?? _noticeUnit),
+                  ),
+                ),
+              ],
             ),
+            if (_contractEnd != null &&
+                int.tryParse(_noticeDays.text.trim()) != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'Kündigung spätestens am: '
+                  '${formatDateLabel(noticeDeadline(contractEnd: _contractEnd!, noticePeriodDays: int.parse(_noticeDays.text.trim()), noticePeriodUnit: _noticeUnit))} '
+                  '(Vertragsende: ${formatDateLabel(_contractEnd)})',
+                ),
+              ),
             SwitchListTile(
               value: _reminder,
               onChanged: (v) => setState(() => _reminder = v),

@@ -75,6 +75,7 @@ class SubscriptionsScreen extends ConsumerWidget {
                             contractEnd: DateTime.fromMillisecondsSinceEpoch(
                                 s.nextRenewalDate!),
                             noticePeriodDays: s.noticePeriodDays!,
+                            noticePeriodUnit: s.noticePeriodUnit,
                           )
                         : null;
                     final overdueDeadline = deadline != null &&

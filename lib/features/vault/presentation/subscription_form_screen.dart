@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../domain/subscription_projection.dart';
 
@@ -31,6 +32,7 @@ class _SubscriptionFormScreenState
   final _noticeDays = TextEditingController();
   final _notes = TextEditingController();
   String _cycle = 'monthly';
+  String _noticeUnit = 'days';
   DateTime? _nextRenewal;
   SubscriptionRow? _existing;
   bool _loaded = false;
@@ -60,6 +62,7 @@ class _SubscriptionFormScreenState
     _provider.text = existing.provider;
     _amount.text = moneyControllerText(existing.amountCents);
     _noticeDays.text = existing.noticePeriodDays?.toString() ?? '';
+    _noticeUnit = existing.noticePeriodUnit;
     _notes.text = existing.notes;
     _cycle = existing.billingCycle;
     _nextRenewal = existing.nextRenewalDate != null
@@ -95,6 +98,7 @@ class _SubscriptionFormScreenState
           billingCycle: _cycle,
           nextRenewalDate: _nextRenewal,
           noticePeriodDays: noticeDays,
+          noticePeriodUnit: _noticeUnit,
           notes: _notes.text.trim(),
         );
       } else {
@@ -105,6 +109,7 @@ class _SubscriptionFormScreenState
           billingCycle: _cycle,
           nextRenewalDate: Value(_nextRenewal?.millisecondsSinceEpoch),
           noticePeriodDays: Value(noticeDays),
+          noticePeriodUnit: _noticeUnit,
           notes: _notes.text.trim(),
         );
         await dao.updateSubscription(saved);
@@ -238,14 +243,50 @@ class _SubscriptionFormScreenState
               },
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              controller: _noticeDays,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Kündigungsfrist (Tage)',
-                helperText: '„Kündigen bis“ = Verlängerung minus Frist.',
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _noticeDays,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Kündigungsfrist',
+                      helperText:
+                          '„Kündigen bis“ = Verlängerung minus Frist.',
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                SizedBox(
+                  width: 130,
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _noticeUnit,
+                    decoration: const InputDecoration(labelText: 'Einheit'),
+                    items: const [
+                      DropdownMenuItem(value: 'days', child: Text('Tage')),
+                      DropdownMenuItem(
+                          value: 'weeks', child: Text('Wochen')),
+                      DropdownMenuItem(
+                          value: 'months', child: Text('Monate')),
+                    ],
+                    onChanged: (v) =>
+                        setState(() => _noticeUnit = v ?? _noticeUnit),
+                  ),
+                ),
+              ],
             ),
+            if (_nextRenewal != null &&
+                int.tryParse(_noticeDays.text.trim()) != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  'Kündigung spätestens am: '
+                  '${formatDateLabel(noticeDeadline(contractEnd: _nextRenewal!, noticePeriodDays: int.parse(_noticeDays.text.trim()), noticePeriodUnit: _noticeUnit))} '
+                  '(Verlängerung: ${formatDateLabel(_nextRenewal)})',
+                ),
+              ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _notes,

@@ -37,6 +37,7 @@ class VaultDao {
     String? ocrText,
     DateTime? contractEndDate,
     int? noticePeriodDays,
+    String noticePeriodUnit = 'days',
     bool reminderEnabled = false,
     String notes = '',
   }) async {
@@ -53,6 +54,7 @@ class VaultDao {
           ocrText: Value(ocrText),
           contractEndDate: Value(contractEndDate?.millisecondsSinceEpoch),
           noticePeriodDays: Value(noticePeriodDays),
+          noticePeriodUnit: Value(noticePeriodUnit),
           reminderEnabled: Value(reminderEnabled),
           notes: Value(notes),
           createdAt: now,
@@ -123,6 +125,7 @@ class VaultDao {
     String billingCycle = 'monthly',
     DateTime? nextRenewalDate,
     int? noticePeriodDays,
+    String noticePeriodUnit = 'days',
     String? linkedDocumentId,
     String notes = '',
   }) async {
@@ -136,6 +139,7 @@ class VaultDao {
           billingCycle: Value(billingCycle),
           nextRenewalDate: Value(nextRenewalDate?.millisecondsSinceEpoch),
           noticePeriodDays: Value(noticePeriodDays),
+          noticePeriodUnit: Value(noticePeriodUnit),
           linkedDocumentId: Value(linkedDocumentId),
           notes: Value(notes),
           createdAt: now,

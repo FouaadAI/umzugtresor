@@ -19,13 +19,60 @@ DateTime checklistDueDate(DateTime movingDay, int daysOffset) {
   return DateTime(base.year, base.month, base.day + daysOffset);
 }
 
-/// Letzter Kündigungstermin: Vertragsende minus Kündigungsfrist in Tagen.
+/// Einheiten der Kündigungsfrist (Spalte `notice_period_unit`, Schema v3).
+const String noticeUnitDays = 'days';
+const String noticeUnitWeeks = 'weeks';
+const String noticeUnitMonths = 'months';
+
+/// Deutsche Bezeichnung einer Fristen-Einheit.
+String noticePeriodUnitLabel(String unit) {
+  switch (unit) {
+    case noticeUnitWeeks:
+      return 'Wochen';
+    case noticeUnitMonths:
+      return 'Monate';
+    default:
+      return 'Tage';
+  }
+}
+
+/// Gestaffelte Erinnerungsreihe für den Kündigungstag (Spezifikation §12):
+/// 90/60/30/14/7/1 Tage vorher — zusätzlich zur einstellbaren Reihe für
+/// das Enddatum.
+const List<int> noticeLeadDaysStaggered = [90, 60, 30, 14, 7, 1];
+
+/// Zieht [months] Kalendermonate von [date] ab: gleicher Tag im Zielmonat,
+/// fällt der Tag dort aus (z. B. 31. in einem kürzeren Monat), gilt der
+/// Monatsletzte. Negative Werte addieren Monate.
+DateTime subtractCalendarMonths(DateTime date, int months) {
+  final base = dateOnly(date);
+  final totalMonths = base.year * 12 + (base.month - 1) - months;
+  final year = totalMonths ~/ 12;
+  final month = totalMonths % 12 + 1;
+  final lastDay = DateTime(year, month + 1, 0).day;
+  final day = base.day <= lastDay ? base.day : lastDay;
+  return DateTime(year, month, day);
+}
+
+/// Letzter Kündigungstermin: Vertragsende minus Kündigungsfrist.
+/// [noticePeriodDays] ist der Zahlenwert der Frist, [noticePeriodUnit]
+/// ihre Einheit (`days`|`weeks`|`months`, Schema v3): Wochen zählen
+/// 7 × Tage, Monate rechnen kalendarisch (siehe [subtractCalendarMonths]).
+/// Ohne Einheiten-Angabe gilt wie bisher die Tagesfrist.
 DateTime noticeDeadline({
   required DateTime contractEnd,
   required int noticePeriodDays,
+  String noticePeriodUnit = noticeUnitDays,
 }) {
   final end = dateOnly(contractEnd);
-  return DateTime(end.year, end.month, end.day - noticePeriodDays);
+  switch (noticePeriodUnit) {
+    case noticeUnitWeeks:
+      return DateTime(end.year, end.month, end.day - noticePeriodDays * 7);
+    case noticeUnitMonths:
+      return subtractCalendarMonths(end, noticePeriodDays);
+    default:
+      return DateTime(end.year, end.month, end.day - noticePeriodDays);
+  }
 }
 
 /// Ob ein Datum (Tagesebene) bereits verstrichen ist.

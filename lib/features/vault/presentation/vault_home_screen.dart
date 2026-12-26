@@ -123,6 +123,7 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
                             contractEnd: DateTime.fromMillisecondsSinceEpoch(
                                 doc.contractEndDate!),
                             noticePeriodDays: doc.noticePeriodDays!,
+                            noticePeriodUnit: doc.noticePeriodUnit,
                           )
                         : null;
                     return Card(
