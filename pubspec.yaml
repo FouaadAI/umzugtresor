@@ -1,7 +1,7 @@
 name: umzugtresor
 description: "UmzugTresor – Übergabe, Umzug und Fristen. 100 % offline, ohne Konto, ohne Werbung, ohne Internet-Berechtigung."
 publish_to: "none"
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ">=3.9.0 <4.0.0"

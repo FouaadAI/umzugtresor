@@ -5,10 +5,18 @@ Umzugsorganisation und einen lokalen Dokumenten-Tresor. Kein Backend,
 kein Konto, keine Werbung, kein Tracking — und **keine
 Internet-Berechtigung** im Release-Build.
 
-Module: **Übergabe** (Protokoll mit Hashkette + Unterschriften) ·
-**Umzug** (Kartons mit QR, Checkliste mit Fristen, Kostenbuch) ·
-**Tresor & Fristen** (Dokumente, Abos, Notfallkarte, PDF-Werkzeuge mit
-echter Raster-Schwärzung). Verbindliche Spezifikation inkl.
+Module: **Übergabe** (Protokoll mit Hashkette + Unterschriften,
+Foto-Beweisregister, Einzug/Auszug-Vergleich mit Kautionsabrechnung,
+Wohnungsgeberbestätigung) ·
+**Umzug** (Kartons mit QR-Etiketten inkl. Inhalts-Klartext, Checkliste
+mit Fristen, Kostenbuch) ·
+**Tresor & Fristen** (Dokumente aller Dateitypen mit Viewer und
+Editoren für PDF/Markdown/Text/DOCX-Texte/Bilder, Abos mit
+Kündigungsfrist-Engine, Notfallkarte, PDF-Werkzeuge mit echter
+Raster-Schwärzung und PDF Pro mit Textlayer-Erhalt, gespeicherte
+Signaturen mit freier Platzierung) ·
+**Vorlagen** (Dokumentvorlagen mit Design-Auswahl, CV-Builder mit
+vier Lebenslauf-Designs). Verbindliche Spezifikation inkl.
 Architektur-Übersicht: `docs/SPEC.md` (Anhang D).
 
 ## Voraussetzungen
@@ -121,8 +129,10 @@ Repository → Settings → Secrets and variables → Actions:
 - Die Datenbank ist in v1 **nicht** zusätzlich verschlüsselt (Schutz
   durch App-Sandbox + Gerätesperre); Backups dagegen schon
   (AES-256-GCM).
-- Mit den PDF-Werkzeugen bearbeitete Seiten sind **Bildseiten ohne
+- Schwärzen und Komprimieren arbeiten auf **Bildseiten ohne
   Textlayer** (nicht durchsuchbar) — der Preis für echte Schwärzung.
+  PDF Pro (Platzieren, Seiten verwalten) erhält den Textlayer dagegen
+  strukturell; bestehenden Text inhaltlich ändern kann es nicht.
 - **Keine automatische OCR** in v1 (kein Modell-Download im
   Offline-Konzept); Dokumenten liegt ein manuelles Textfeld bei, das
   die Suche indexiert.
