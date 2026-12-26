@@ -38,6 +38,12 @@ jobs:
 
       - name: Dependencies laden
         run: flutter pub get
+ 
+    - name: Speicherplatz freigeben (Runner)
+      run: |
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+        docker images -q | xargs -r docker rmi -f || true
+        df -h /
 
       - name: Analyse (Warnungen sind Fehler)
         run: dart analyze
@@ -47,6 +53,11 @@ jobs:
 
       - name: Debug-Build (Smoke-Test, wird verworfen)
         run: flutter build apk --debug
+
+      - name: Debug-Artefakte löschen (Platz für Release-Build)
+        run: |
+          rm -rf build
+          df -h /
 
       - name: Wegwerf-Keystore für den Gate-Build erzeugen
         run: |
