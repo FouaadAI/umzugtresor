@@ -226,6 +226,9 @@ class PdfTextHit {
     required this.fontName,
     required this.bold,
     required this.italic,
+    this.lineRects = const [],
+    this.lineBounds,
+    this.lineIndex = -1,
   });
 
   /// Seite, 1-basiert.
@@ -237,13 +240,16 @@ class PdfTextHit {
   /// Bounds in PDF-Punkten im *gespeicherten* Seitenraum (Ursprung
   /// oben links, CropBox-relativ — siehe Kopfkommentar dieses
   /// Abschnitts). Das ist zugleich der Zeichenraum von `PdfGraphics`.
+  /// Bei mehrzeiligen Treffern die Union aller Zeilen-Rechtecke.
   final PdfPointRect bounds;
 
   /// Extrahierte Schriftgröße in Punkten (0, wenn unbekannt).
   final double fontSize;
 
-  /// Extrahierter Schriftname ('' wenn unbekannt). Nur Anzeige —
-  /// neu gezeichnet wird immer mit der Standardschrift Helvetica.
+  /// Extrahierter Schriftname ('' wenn unbekannt, Subset-Präfix
+  /// möglich). Anzeige + Kategorie-Matching fürs Neuzeichnen
+  /// ([composeFontFamilyForExtractedName]) — die Originalschrift
+  /// selbst ist ein Subset und nicht wiederverwendbar.
   final String fontName;
 
   /// Extrahierter Stil: fett enthalten.
@@ -251,6 +257,20 @@ class PdfTextHit {
 
   /// Extrahierter Stil: kursiv enthalten.
   final bool italic;
+
+  /// Ein Rechteck je berührter visueller Zeile (v1.4, eigener
+  /// Suchindex). Leer bei Treffern aus der `findText`-Gegenprobe —
+  /// dann gilt [bounds].
+  final List<PdfPointRect> lineRects;
+
+  /// Bounds der Primärzeile des Treffers (v1.4, Tap-a-Line): die
+  /// Zeile, die beim Ersetzen abgedeckt und neu beschrieben wird.
+  /// Null bei Gegenproben-Treffern ohne Zeilen-Kontext.
+  final PdfPointRect? lineBounds;
+
+  /// Index der Primärzeile in den extrahierten Seitenzeilen
+  /// (-1 = unbekannt).
+  final int lineIndex;
 }
 
 /// Größe der *angezeigten* Seite: Bei 90/270 Grad tauschen Breite und
@@ -317,6 +337,39 @@ PdfPointRect storedRectToDisplayRect({
       );
     default:
       // normalizeRotation lässt nur 0/90/180/270 durch.
+      throw StateError('Unerreichbare Rotation: $rotation');
+  }
+}
+
+/// Inverse von [storedRectToDisplayRect] für einen einzelnen Punkt:
+/// Rechnet einen Punkt des *angezeigten* Seitenraums (z. B. eine
+/// Tipp-Position auf der Vorschau) in den *gespeicherten* Seitenraum
+/// zurück — damit Tipp-Treffer gegen die Extraktor-Bounds (gespei-
+/// cherter Raum) geprüft werden können (Tap-a-Line, v1.4).
+({double x, double y}) displayPointToStoredPoint({
+  required double x,
+  required double y,
+  required double pageWidthPt,
+  required double pageHeightPt,
+  int rotationDegrees = 0,
+}) {
+  if (pageWidthPt <= 0 || pageHeightPt <= 0) {
+    throw ArgumentError('Die Seitengröße ist ungültig.');
+  }
+  final rotation = normalizeRotation(rotationDegrees);
+  switch (rotation) {
+    case 0:
+      return (x: x, y: y);
+    case 90:
+      // Anzeige (dx, dy) entstand aus gespeichert (l, t) mit
+      // dx = H − t, dy = l  →  l = dy, t = H − dx.
+      return (x: y, y: pageHeightPt - x);
+    case 180:
+      return (x: pageWidthPt - x, y: pageHeightPt - y);
+    case 270:
+      // dx = t, dy = W − l  →  l = W − dy, t = dx.
+      return (x: pageWidthPt - y, y: x);
+    default:
       throw StateError('Unerreichbare Rotation: $rotation');
   }
 }
@@ -397,8 +450,51 @@ PdfPointRect padAndClampRect(
 /// Seitenformat einer neu erstellten Seite.
 enum PdfComposeFormat { a4, letter }
 
-/// Elementarten der Komposition.
-enum PdfComposeElementKind { text, image, rectangle, line }
+/// Elementarten der Komposition. `signature` ist ein Bild-Element
+/// mit eigener Semantik (transparente Signatur-PNG, ehrlicher
+/// Hinweis in der UI: Bild, keine kryptografische Signatur).
+enum PdfComposeElementKind { text, image, rectangle, line, signature }
+
+/// Schrift-Kategorie der Komposition — die drei Standard-Schriften
+/// der Engine. Mehr gibt es bewusst nicht: Die App bündelt keine
+/// Schriften (assets/fonts/README.md), und eingebettete Original-
+/// Schriften eines PDFs sind Subsets, die nicht wiederverwendbar
+/// sind. Das Matching aus extrahierten Schriften läuft über
+/// [composeFontFamilyForExtractedName].
+enum PdfComposeFontFamily { helvetica, times, courier }
+
+/// Kategorie-Matching eines extrahierten Schriftnamens (Subset-
+/// Präfixe wie „BAAAAA+" werden ignoriert): Mono-Schriften →
+/// [PdfComposeFontFamily.courier], Serif-Schriften →
+/// [PdfComposeFontFamily.times], alles andere → Helvetica (Sans).
+PdfComposeFontFamily composeFontFamilyForExtractedName(String fontName) {
+  var name = fontName.toLowerCase();
+  final plus = name.lastIndexOf('+');
+  if (plus >= 0 && plus < name.length - 1) {
+    name = name.substring(plus + 1);
+  }
+  if (name.contains('mono') || name.contains('courier')) {
+    return PdfComposeFontFamily.courier;
+  }
+  if (name.contains('serif') ||
+      name.contains('times') ||
+      name.contains('roman') ||
+      name.contains('georgia') ||
+      name.contains('garamond') ||
+      name.contains('book')) {
+    return PdfComposeFontFamily.times;
+  }
+  return PdfComposeFontFamily.helvetica;
+}
+
+/// Anzeigename einer Schrift-Kategorie (UI + SPEC-Texte).
+String composeFontFamilyLabel(PdfComposeFontFamily family) {
+  return switch (family) {
+    PdfComposeFontFamily.helvetica => 'Sans (Helvetica)',
+    PdfComposeFontFamily.times => 'Serif (Times)',
+    PdfComposeFontFamily.courier => 'Mono (Courier)',
+  };
+}
 
 /// Ein Element einer Kompositions-Seite. [rect] liegt in PDF-Punkten
 /// im Seitenraum (Ursprung oben links, unrotiert — neue Seiten haben
@@ -411,6 +507,11 @@ class PdfComposeElement {
     this.fontSize = 14,
     this.colorArgb = 0xFF000000,
     this.imageBytes,
+    this.fontFamily = PdfComposeFontFamily.helvetica,
+    this.bold = false,
+    this.italic = false,
+    this.hidden = false,
+    this.locked = false,
   });
 
   final PdfComposeElementKind kind;
@@ -419,14 +520,36 @@ class PdfComposeElement {
   /// Nur für [PdfComposeElementKind.text].
   final String text;
 
-  /// Nur für [PdfComposeElementKind.text] (6..96 wie in PDF Pro).
+  /// Nur für [PdfComposeElementKind.text]. Bewusst ohne Obergrenze
+  /// (Nothing-limited-Regel): Geprüft wird nur > 0; ob der Text auf
+  /// die Seite passt, ist eine Layout-Warnung der UI, kein hartes
+  /// Verbot — der Export zeichnet auch übergroße Schrift wie
+  /// eingegeben. (Die frühere 6..96-Kappe widersprach SPEC v1.4,
+  /// die in den Editoren 200 pt erlaubt.)
   final double fontSize;
 
   /// Füll-/Text-/Linienfarbe als ARGB-Wert.
   final int colorArgb;
 
-  /// Nur für [PdfComposeElementKind.image]: PNG-/JPEG-Bytes.
+  /// Nur für [PdfComposeElementKind.image] und
+  /// [PdfComposeElementKind.signature]: PNG-/JPEG-Bytes.
   final Uint8List? imageBytes;
+
+  /// Nur für [PdfComposeElementKind.text]: Schrift-Kategorie.
+  final PdfComposeFontFamily fontFamily;
+
+  /// Nur für [PdfComposeElementKind.text].
+  final bool bold;
+
+  /// Nur für [PdfComposeElementKind.text].
+  final bool italic;
+
+  /// Ausgeblendete Elemente werden nicht exportiert (Editor-Zustand).
+  final bool hidden;
+
+  /// Gesperrte Elemente lassen sich im Editor nicht verschieben
+  /// oder skalieren (Editor-Zustand, kein Export-Effekt).
+  final bool locked;
 }
 
 /// Eine Seite der Komposition: Format, Ausrichtung, Elemente in
@@ -477,7 +600,9 @@ PdfPointRect clampRectToPage(
 /// Prüft eine Komposition vollständig, bevor die Engine sie schreibt:
 /// mindestens eine Seite, je Element ein gültiges, nicht leeres
 /// Rechteck auf der Seite, Text-Elemente mit Text und Schriftgröße
-/// 6..96, Bild-Elemente mit Bytes.
+/// > 0 (keine Obergrenze — siehe [PdfComposeElement.fontSize]),
+/// Bild-/Signatur-Elemente mit Bytes. Ausgeblendete Elemente werden
+/// nicht exportiert und deshalb nicht inhaltlich geprüft.
 void validateComposePages(List<PdfComposePageSpec> pages) {
   if (pages.isEmpty) {
     throw ArgumentError('Bitte mindestens eine Seite anlegen.');
@@ -497,17 +622,19 @@ void validateComposePages(List<PdfComposePageSpec> pages) {
         throw ArgumentError(
             'Ein Element auf Seite ${p + 1} liegt außerhalb der Seite.');
       }
+      if (element.hidden) continue;
       switch (element.kind) {
         case PdfComposeElementKind.text:
           if (element.text.trim().isEmpty) {
             throw ArgumentError(
                 'Ein Text-Element auf Seite ${p + 1} ist leer.');
           }
-          if (element.fontSize < 6 || element.fontSize > 96) {
+          if (element.fontSize <= 0) {
             throw ArgumentError(
-                'Die Schriftgröße muss zwischen 6 und 96 liegen.');
+                'Die Schriftgröße muss größer als 0 sein.');
           }
         case PdfComposeElementKind.image:
+        case PdfComposeElementKind.signature:
           if (element.imageBytes == null || element.imageBytes!.isEmpty) {
             throw ArgumentError(
                 'Ein Bild-Element auf Seite ${p + 1} hat keine Daten.');
@@ -517,5 +644,110 @@ void validateComposePages(List<PdfComposePageSpec> pages) {
           break;
       }
     }
+  }
+}
+
+/// Bricht [text] für einen Textblock der Breite [maxWidthPt] in
+/// Zeilen um. Die Breitenmessung liefert der Aufrufer als [measure]
+/// (im Export: `PdfFont.measureString` der Ziel-Schrift — dieser
+/// Umbruch ist der verbindliche; die Bildschirm-Vorschau zeigt
+/// dieselben Zeilen). Harte Zeilenumbrüche (\n) bleiben erhalten;
+/// Wörter, die allein breiter als der Block sind, werden zeichen-
+/// weise hart gebrochen, statt still überzulaufen. Mehrfache
+/// Leerzeichen zwischen Wörtern kollabieren zu einem (Wortumbruch-
+/// Semantik wie in Textverarbeitung üblich).
+List<String> wrapComposeText({
+  required String text,
+  required double maxWidthPt,
+  required double Function(String text) measure,
+}) {
+  if (maxWidthPt <= 0) {
+    throw ArgumentError('Die Blockbreite muss größer als 0 sein.');
+  }
+  final lines = <String>[];
+  for (final paragraph in text.split('\n')) {
+    final words = paragraph.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    var current = '';
+    void flush() {
+      lines.add(current);
+      current = '';
+    }
+
+    for (final word in words) {
+      final candidate = current.isEmpty ? word : '$current $word';
+      if (measure(candidate) <= maxWidthPt) {
+        current = candidate;
+        continue;
+      }
+      if (current.isNotEmpty) flush();
+      if (measure(word) <= maxWidthPt) {
+        current = word;
+        continue;
+      }
+      // Überlanges Wort zeichenweise brechen.
+      var rest = word;
+      while (rest.isNotEmpty && measure(rest) > maxWidthPt) {
+        var cut = 0;
+        for (var i = 1; i <= rest.length; i++) {
+          if (measure(rest.substring(0, i)) <= maxWidthPt) {
+            cut = i;
+          } else {
+            break;
+          }
+        }
+        if (cut == 0) cut = 1; // mindestens ein Zeichen pro Zeile
+        lines.add(rest.substring(0, cut));
+        rest = rest.substring(cut);
+      }
+      current = rest;
+    }
+    flush();
+  }
+  return lines;
+}
+
+/// Undo/Redo-Verlauf über unveränderlichen Zustands-Snapshots
+/// (PDF-Editor): Jede abgeschlossene Geste/Aktion legt einen
+/// Snapshot ab (nicht jeder Tastenschlag); Undo/Redo wandern in der
+/// Liste. Der Verlauf ist bewusst unbegrenzt — Snapshots sind
+/// kleine Wertobjekte der Elementlisten, eine Kappung würde
+/// Nutzerarbeit stillschweigend unumkehrbar machen.
+class EditorHistory<T> {
+  EditorHistory(T initial) : _present = initial;
+
+  final List<T> _past = [];
+  final List<T> _future = [];
+  T _present;
+
+  T get present => _present;
+  bool get canUndo => _past.isNotEmpty;
+  bool get canRedo => _future.isNotEmpty;
+
+  /// Legt [next] als neuen aktuellen Zustand ab (Redo-Zweig wird
+  /// verworfen — Standard-Semantik aller Editoren).
+  void push(T next) {
+    _past.add(_present);
+    _present = next;
+    _future.clear();
+  }
+
+  /// Ersetzt den aktuellen Zustand ohne Verlaufseintrag (für
+  /// Zwischenstände während einer laufenden Geste).
+  void replacePresent(T next) {
+    _present = next;
+  }
+
+  T? undo() {
+    if (!canUndo) return null;
+    _future.add(_present);
+    _present = _past.removeLast();
+    return _present;
+  }
+
+  T? redo() {
+    if (!canRedo) return null;
+    _past.add(_present);
+    _present = _future.removeLast();
+    return _present;
   }
 }
