@@ -1,0 +1,17 @@
+@page { margin: 15mm; }
+body { font-family: sans-serif; color: #1a1a1a; font-size: 11pt; line-height: 1.4; }
+h1 { font-size: 18pt; color: #1B5E7B; margin-bottom: 8pt; }
+h2 { font-size: 13pt; color: #1B5E7B; margin-top: 14pt; margin-bottom: 5pt; }
+table { margin-bottom: 10pt; }
+th { background-color: #E3EDF2; font-size: 10pt; padding: 4pt; text-align: left; }
+td { font-size: 10.5pt; padding: 4pt; }
+table.meta th { width: 18%; }
+.c-nr { width: 8%; }
+.c-wert { width: 16%; }
+.c-frist { width: 18%; }
+.c-status { width: 14%; }
+.klein { font-size: 8.5pt; color: #555555; }
+@media print {
+  h1, h2 { color: #000000; }
+  th { background-color: #EDEDED; }
+}

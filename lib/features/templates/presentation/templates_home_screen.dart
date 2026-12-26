@@ -8,6 +8,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
+import '../../html_templates/application/html_template_service.dart'
+    show htmlTemplateIdPrefix;
+import '../../html_templates/presentation/html_templates_section.dart';
 import '../domain/template_definitions.dart';
 
 /// Material-Icon zu einem Icon-Namen aus der Registry.
@@ -65,6 +68,8 @@ class TemplatesHomeScreen extends ConsumerWidget {
               'auf diesem Gerät.',
             ),
           ),
+          // HTML-Vorlagen-Engine (§10.12) mit eigenen Entwürfen.
+          const HtmlTemplatesSection(),
           for (final entry in categories.entries) ...[
             SectionHeader(entry.key),
             for (final def in entry.value)
@@ -83,7 +88,12 @@ class TemplatesHomeScreen extends ConsumerWidget {
           ],
           const SectionHeader('Meine Dokumente'),
           myDocs.when(
-            data: (docs) {
+            data: (allDocs) {
+              // Engine-Entwürfe (§10.12) erscheinen in der HTML-Sektion
+              // oben, nicht in dieser klassischen Liste.
+              final docs = allDocs
+                  .where((d) => !d.templateId.startsWith(htmlTemplateIdPrefix))
+                  .toList();
               if (docs.isEmpty) {
                 return const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16),

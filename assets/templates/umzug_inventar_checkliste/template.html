@@ -1,0 +1,33 @@
+<h1>Umzug: Inventar &amp; Checkliste</h1>
+<table class="meta">
+  <tbody>
+    <tr><th>Umzug</th><td>{{umzugstitel}}</td></tr>
+    <tr><th>Von</th><td>{{von_adresse}}</td></tr>
+    <tr><th>Nach</th><td>{{nach_adresse}}</td></tr>
+    <tr><th>Datum</th><td>{{umzugsdatum}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Kartons und Wertinventar</h2>
+<table class="daten">
+  <thead>
+    <tr><th class="c-nr">Nr.</th><th>Bezeichnung</th><th>Zielraum</th><th class="c-wert">Schätzwert</th></tr>
+  </thead>
+  <tbody data-repeat="kartons">
+    <tr><td>{{nr}}</td><td>{{bezeichnung}}</td><td>{{raum}}</td><td>{{wert}}</td></tr>
+  </tbody>
+</table>
+<p class="klein">Die Schätzwerte dienen der eigenen Übersicht und ggf. der Hausratversicherung. Sie sind keine Wertermittlung.</p>
+
+<h2>Checkliste und Fristen</h2>
+<table class="daten">
+  <thead>
+    <tr><th>Aufgabe</th><th class="c-frist">Frist</th><th class="c-status">Status</th></tr>
+  </thead>
+  <tbody data-repeat="aufgaben">
+    <tr><td>{{aufgabe}}</td><td>{{frist}}</td><td>{{status}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Bemerkungen</h2>
+<p>{{bemerkungen}}</p>

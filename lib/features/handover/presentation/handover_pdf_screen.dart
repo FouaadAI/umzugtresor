@@ -5,14 +5,20 @@ library;
 
 import 'dart:typed_data';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
+import '../../../core/database/database.dart';
 import '../../../core/pdf/handover_pdf.dart';
+import '../../html_templates/application/html_template_service.dart';
+import '../../html_templates/presentation/html_template_editor_screen.dart';
 import '../application/handover_service.dart';
 import 'handover_detail_screen.dart';
 
@@ -33,6 +39,45 @@ class _HandoverPdfScreenState extends ConsumerState<HandoverPdfScreen> {
   void initState() {
     super.initState();
     _prepare();
+  }
+
+  /// Öffnet das Protokoll in der HTML-Vorlagen-Engine (§10.12):
+  /// Vorlagenauswahl ist dort das Übergabeprotokoll-Paket, der Export
+  /// kann in Farbe oder strikt Schwarz-Weiß erfolgen. Es entsteht ein
+  /// neues, eigenständiges Dokument — ein unterschriebenes Protokoll
+  /// bleibt davon unberührt und gesperrt (neue Version nur über den
+  /// bestehenden Versionsweg mit neuer Hashkette, §9.3).
+  Future<void> _openAsHtmlTemplate(HandoverRow? handover) async {
+    if (handover == null) return;
+    final dao = ref.read(handoverDaoProvider);
+    final rooms = await dao.roomsOf(handover.id);
+    final defectsByRoomId = <String, List<HandoverDefectRow>>{};
+    for (final room in rooms) {
+      defectsByRoomId[room.id] = await dao.defectsOf(room.id);
+    }
+    final meters = await dao.metersOf(handover.id);
+    final keys = await dao.keysOf(handover.id);
+    if (!mounted) return;
+    if (handover.signedAt != null) {
+      showMessage(
+        context,
+        'Diese Übergabe ist unterschrieben und gesperrt. Die Vorlage '
+        'erzeugt ein neues Dokument; das Original bleibt unverändert.',
+      );
+    }
+    unawaited(context.push(
+      '/templates/html/uebergabe_protokoll',
+      extra: HtmlTemplatePrefill(
+        values: handoverTemplateValues(
+          handover: handover,
+          rooms: rooms,
+          defectsByRoomId: defectsByRoomId,
+          meters: meters,
+          keys: keys,
+        ),
+        title: 'Übergabeprotokoll – ${handover.propertyAddress}',
+      ),
+    ));
   }
 
   Future<void> _prepare() async {
@@ -58,6 +103,11 @@ class _HandoverPdfScreenState extends ConsumerState<HandoverPdfScreen> {
       appBar: AppBar(
         title: const Text('Protokoll-PDF'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.code_outlined),
+            tooltip: 'Als HTML-Vorlage öffnen (mit S/W-Export)',
+            onPressed: () => _openAsHtmlTemplate(handover.valueOrNull),
+          ),
           IconButton(
             icon: const Icon(Icons.share_outlined),
             tooltip: 'PDF teilen',

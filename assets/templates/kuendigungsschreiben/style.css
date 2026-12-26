@@ -1,0 +1,11 @@
+@page { margin: 20mm; }
+body { font-family: sans-serif; color: #1a1a1a; font-size: 11pt; line-height: 1.5; }
+h1 { font-size: 14pt; margin-top: 18pt; margin-bottom: 4pt; }
+.absender { font-size: 10pt; color: #444444; margin-bottom: 14pt; }
+.empfaenger { margin-bottom: 10pt; }
+.ortdatum { text-align: right; margin-bottom: 6pt; }
+.betreff { font-weight: bold; margin-bottom: 12pt; }
+.klein { font-size: 8.5pt; color: #555555; margin-top: 20pt; }
+@media print {
+  .absender, .klein { color: #000000; }
+}

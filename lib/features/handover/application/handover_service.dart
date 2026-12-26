@@ -328,11 +328,20 @@ class HandoverService {
     final landlordHash = await mediaStore.sha256OfFile(landlordRelPath);
 
     final prevHashBytes = await _resolvePrevHash(handover);
+    // signedAt wird in der DB als Millisekunden gespeichert; die
+    // Verifikation baut die ISO-Zeichenkette daraus neu auf. Deshalb
+    // hier auf Millisekunden runden — sonst trügen Mikrosekunden von
+    // DateTime.now() einen anderen Hash ein, als verify() je
+    // reproduzieren kann (Kette ließe sich nie verifizieren).
+    final signedAtUtc = DateTime.fromMillisecondsSinceEpoch(
+      now.millisecondsSinceEpoch,
+      isUtc: true,
+    );
     final chainData = await buildChainData(
       handover,
       tenantSignatureSha256: tenantHash,
       landlordSignatureSha256: landlordHash,
-      signedAt: now.toUtc(),
+      signedAt: signedAtUtc,
     );
     final chainHash =
         computeChainHash(prevHash: prevHashBytes, data: chainData);

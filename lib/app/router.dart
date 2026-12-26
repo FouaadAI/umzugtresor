@@ -50,6 +50,7 @@ import '../features/vault/presentation/redact_screen.dart';
 import '../features/vault/presentation/subscription_form_screen.dart';
 import '../features/vault/presentation/subscriptions_screen.dart';
 import '../features/vault/presentation/vault_home_screen.dart';
+import '../features/html_templates/presentation/html_template_editor_screen.dart';
 import '../features/templates/presentation/template_flow_screen.dart';
 import '../features/templates/presentation/templates_home_screen.dart';
 
@@ -301,6 +302,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'doc/:id',
                 builder: (context, state) =>
                     TemplateDocScreen(id: state.pathParameters['id']!),
+              ),
+              // HTML-Vorlagen-Engine (§10.12): neuer Entwurf zu einem
+              // Paket (Prefill per extra aus Übergabe/Umzug möglich)
+              // bzw. gespeicherter Entwurf weiterbearbeiten.
+              GoRoute(
+                path: 'html/:packageId',
+                builder: (context, state) => HtmlTemplateEditorScreen(
+                  packageId: state.pathParameters['packageId']!,
+                  prefill: state.extra as HtmlTemplatePrefill?,
+                ),
+              ),
+              GoRoute(
+                path: 'html-draft/:docId',
+                builder: (context, state) => HtmlTemplateEditorScreen(
+                  draftId: state.pathParameters['docId']!,
+                ),
               ),
               GoRoute(
                 path: ':type',

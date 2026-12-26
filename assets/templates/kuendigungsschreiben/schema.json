@@ -1,0 +1,20 @@
+{
+  "id": "kuendigungsschreiben",
+  "title": "Kündigungsschreiben",
+  "version": 1,
+  "description": "Sachliches Kündigungsschreiben für Mietvertrag, Abonnement oder Dienstleistung. Formulierungshilfe — keine Rechtsberatung.",
+  "category": "Briefe",
+  "fields": [
+    {"key": "absender_name", "label": "Absender: Name", "type": "text", "required": true},
+    {"key": "absender_adresse", "label": "Absender: Adresse", "type": "multiline"},
+    {"key": "empfaenger_name", "label": "Empfänger: Name / Firma", "type": "text", "required": true},
+    {"key": "empfaenger_adresse", "label": "Empfänger: Adresse", "type": "multiline"},
+    {"key": "ort", "label": "Ort", "type": "text"},
+    {"key": "datum", "label": "Datum", "type": "date", "required": true},
+    {"key": "vertragsart", "label": "Vertragsart", "type": "select", "options": ["Mietvertrag", "Abonnement", "Dienstleistung", "Sonstiger Vertrag"], "default": "Mietvertrag"},
+    {"key": "vertragsnummer", "label": "Vertrags-/Mitgliedsnummer", "type": "text"},
+    {"key": "kuendigungstermin", "label": "Gewünschtes Vertragsende", "type": "date"},
+    {"key": "zusatztext", "label": "Zusätzlicher Absatz (optional)", "type": "multiline"},
+    {"key": "unterschrift", "label": "Unterschrift", "type": "signature"}
+  ]
+}

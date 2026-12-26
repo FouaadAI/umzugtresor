@@ -1,0 +1,24 @@
+{
+  "id": "wohnungsbewerbung",
+  "title": "Wohnungsbewerbung",
+  "version": 1,
+  "description": "Anschreiben und Selbstauskunft für eine Wohnungsbewerbung — ohne IBAN- oder Kontodaten-Felder.",
+  "category": "Bewerbung & Beruf",
+  "fields": [
+    {"key": "name", "label": "Vollständiger Name", "type": "text", "required": true},
+    {"key": "geburtsdatum", "label": "Geburtsdatum", "type": "date"},
+    {"key": "adresse_aktuell", "label": "Aktuelle Adresse", "type": "multiline"},
+    {"key": "telefon", "label": "Telefon", "type": "text"},
+    {"key": "email", "label": "E-Mail", "type": "text"},
+    {"key": "beruf", "label": "Beruf", "type": "text"},
+    {"key": "arbeitgeber", "label": "Arbeitgeber", "type": "text"},
+    {"key": "nettoeinkommen", "label": "Monatliches Nettoeinkommen", "type": "number", "unit": "€"},
+    {"key": "personen", "label": "Einziehende Personen (Anzahl)", "type": "counter"},
+    {"key": "einzugstermin", "label": "Gewünschter Einzugstermin", "type": "date"},
+    {"key": "haustiere", "label": "Haustiere", "type": "text", "default": "Keine"},
+    {"key": "anschreiben", "label": "Anschreiben-Text", "type": "multiline", "default": "Sehr geehrte Damen und Herren, hiermit bewerbe ich mich um die von Ihnen angebotene Wohnung. Ich befinde mich in einem festen Arbeitsverhältnis und kann die Miete aus meinem regelmäßigen Einkommen bestreiten. Über eine Einladung zur Besichtigung freue ich mich."},
+    {"key": "ort", "label": "Ort", "type": "text"},
+    {"key": "datum", "label": "Datum", "type": "date"},
+    {"key": "unterschrift", "label": "Unterschrift", "type": "signature"}
+  ]
+}

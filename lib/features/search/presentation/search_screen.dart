@@ -33,6 +33,8 @@ String _typeLabel(String entityType) {
       return 'Abos & Verträge';
     case 'handover':
       return 'Übergaben';
+    case 'template_doc':
+      return 'Vorlagen-Entwürfe';
     default:
       return 'Sonstige';
   }
@@ -54,6 +56,8 @@ IconData _typeIcon(String entityType) {
       return Icons.subscriptions_outlined;
     case 'handover':
       return Icons.key_outlined;
+    case 'template_doc':
+      return Icons.article_outlined;
     default:
       return Icons.search;
   }
@@ -85,6 +89,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         context.go('/vault/subs/${hit.entityId}');
       case 'handover':
         context.go('/handover/${hit.entityId}');
+      case 'template_doc':
+        context.go('/templates/html-draft/${hit.entityId}');
       case 'box':
         final box = await moveDao.getBox(hit.entityId);
         if (box != null && mounted) {

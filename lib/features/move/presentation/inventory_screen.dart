@@ -2,8 +2,11 @@
 /// PDF-/CSV-Export für die Hausrat-/Umzugsversicherung.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
 import '../../../app/providers.dart';
@@ -12,6 +15,8 @@ import '../../../core/database/database.dart';
 import '../../../core/export/csv_exporter.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/inventory_pdf.dart';
+import '../../html_templates/application/html_template_service.dart';
+import '../../html_templates/presentation/html_template_editor_screen.dart';
 import '../../../core/utils/money.dart';
 import 'boxes_screen.dart';
 import 'move_list_screen.dart';
@@ -27,6 +32,34 @@ class InventoryScreen extends ConsumerStatefulWidget {
 
 class _InventoryScreenState extends ConsumerState<InventoryScreen> {
   bool _showPdf = false;
+
+  /// Öffnet Inventar + Checkliste in der HTML-Vorlagen-Engine
+  /// (§10.12) — dort mit Formular, Direkt-Bearbeitung und
+  /// Schwarz-Weiß-Druckansicht weiterbearbeitbar.
+  Future<void> _openAsHtmlTemplate() async {
+    final dao = ref.read(moveDaoProvider);
+    final move = await dao.getMove(widget.moveId);
+    if (move == null || !mounted) return;
+    final boxes = await dao.watchBoxes(widget.moveId).first;
+    final itemsByBoxId = <String, List<BoxItemRow>>{};
+    for (final box in boxes) {
+      itemsByBoxId[box.id] = await dao.watchItems(box.id).first;
+    }
+    final checklist = await dao.watchChecklist(widget.moveId).first;
+    if (!mounted) return;
+    unawaited(context.push(
+      '/templates/html/umzug_inventar_checkliste',
+      extra: HtmlTemplatePrefill(
+        values: moveTemplateValues(
+          move: move,
+          boxes: boxes,
+          itemsByBoxId: itemsByBoxId,
+          checklist: checklist,
+        ),
+        title: 'Inventar & Checkliste – ${move.title}',
+      ),
+    ));
+  }
 
   Future<InventoryData> _loadData() async {
     final dao = ref.read(moveDaoProvider);
@@ -63,6 +96,11 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
       appBar: AppBar(
         title: const Text('Versicherungsinventar'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.code_outlined),
+            tooltip: 'Als HTML-Vorlage öffnen (Inventar & Checkliste, S/W-Druck)',
+            onPressed: _openAsHtmlTemplate,
+          ),
           IconButton(
             icon: const Icon(Icons.table_view_outlined),
             tooltip: 'Als CSV exportieren',

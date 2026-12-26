@@ -1,0 +1,32 @@
+{
+  "id": "uebergabe_protokoll",
+  "title": "Übergabeprotokoll",
+  "version": 1,
+  "description": "Protokoll für Wohnungsübergabe bei Ein- oder Auszug: Räume, Zählerstände, Schlüssel und Unterschriften.",
+  "category": "Übergabe",
+  "fields": [
+    {"key": "art", "label": "Art der Übergabe", "type": "select", "options": ["Einzug", "Auszug"], "required": true, "default": "Einzug"},
+    {"key": "objekt_adresse", "label": "Objektadresse", "type": "text", "required": true},
+    {"key": "uebergabedatum", "label": "Datum der Übergabe", "type": "date", "required": true},
+    {"key": "mieter_name", "label": "Mieterin / Mieter", "type": "text", "required": true},
+    {"key": "vermieter_name", "label": "Vermieterin / Vermieter bzw. Vertretung", "type": "text"},
+    {"key": "raeume", "label": "Räume und Zustand", "type": "table", "columns": [
+      {"key": "raum", "label": "Raum"},
+      {"key": "zustand", "label": "Zustand"},
+      {"key": "anmerkungen", "label": "Anmerkungen / Mängel"}
+    ]},
+    {"key": "zaehler", "label": "Zählerstände", "type": "table", "columns": [
+      {"key": "art", "label": "Zählerart"},
+      {"key": "nummer", "label": "Zählernummer"},
+      {"key": "stand", "label": "Stand"},
+      {"key": "einheit", "label": "Einheit"}
+    ]},
+    {"key": "schluessel", "label": "Schlüssel", "type": "table", "columns": [
+      {"key": "bezeichnung", "label": "Bezeichnung"},
+      {"key": "anzahl", "label": "Anzahl"}
+    ]},
+    {"key": "notizen", "label": "Sonstige Vereinbarungen / Notizen", "type": "multiline"},
+    {"key": "unterschrift_mieter", "label": "Unterschrift Mieterin / Mieter", "type": "signature"},
+    {"key": "unterschrift_vermieter", "label": "Unterschrift Vermieterin / Vermieter", "type": "signature"}
+  ]
+}

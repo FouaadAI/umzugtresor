@@ -20,6 +20,7 @@ import '../core/media/photo_import_service.dart';
 import '../core/notifications/reminder_scheduler.dart';
 import '../core/update/update_service.dart';
 import '../features/handover/application/handover_service.dart';
+import '../features/html_templates/application/html_template_service.dart';
 import '../features/settings/application/backup_service.dart';
 import '../features/vault/application/document_file_service.dart';
 import '../features/vault/application/reminder_sync.dart';
@@ -73,6 +74,11 @@ final templateDocumentsProvider =
 
 final settingsDaoProvider = Provider<SettingsDao>(
   (ref) => SettingsDao(ref.watch(databaseProvider)),
+);
+
+/// HTML-Vorlagen-Engine (§10.12): Pakete, Entwürfe, FTS-Pflege.
+final htmlTemplateServiceProvider = Provider<HtmlTemplateService>(
+  (ref) => HtmlTemplateService(),
 );
 
 final handoverServiceProvider = Provider<HandoverService>(

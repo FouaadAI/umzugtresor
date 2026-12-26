@@ -1,0 +1,25 @@
+{
+  "id": "umzug_inventar_checkliste",
+  "title": "Umzug: Inventar & Checkliste",
+  "version": 1,
+  "description": "Kartons und Wertinventar eines Umzugs plus Checkliste mit Fristen — als Ausdruck oder PDF, auch in Schwarz-Weiß.",
+  "category": "Umzug",
+  "fields": [
+    {"key": "umzugstitel", "label": "Umzug (Bezeichnung)", "type": "text", "required": true},
+    {"key": "von_adresse", "label": "Von (alte Adresse)", "type": "text"},
+    {"key": "nach_adresse", "label": "Nach (neue Adresse)", "type": "text"},
+    {"key": "umzugsdatum", "label": "Umzugsdatum", "type": "date"},
+    {"key": "kartons", "label": "Kartons", "type": "table", "columns": [
+      {"key": "nr", "label": "Nr."},
+      {"key": "bezeichnung", "label": "Bezeichnung"},
+      {"key": "raum", "label": "Zielraum"},
+      {"key": "wert", "label": "Schätzwert"}
+    ]},
+    {"key": "aufgaben", "label": "Checkliste und Fristen", "type": "table", "columns": [
+      {"key": "aufgabe", "label": "Aufgabe"},
+      {"key": "frist", "label": "Frist"},
+      {"key": "status", "label": "Status"}
+    ]},
+    {"key": "bemerkungen", "label": "Bemerkungen", "type": "multiline"}
+  ]
+}
