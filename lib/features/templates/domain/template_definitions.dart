@@ -894,7 +894,7 @@ String generateDocumentText(TemplateDefinition def, Map<String, dynamic> d) {
       final isOffer = def.id == 'angebot';
       final buffer = StringBuffer()
         ..writeln(isOffer ? 'Angebot ${dataString(d, 'rechnungsnummer')}' : 'Rechnung ${dataString(d, 'rechnungsnummer')}')
-        ..writeln('${dataString(d, 'absender_name')}')
+        ..writeln(dataString(d, 'absender_name'))
         ..writeln(dataString(d, 'absender_adresse'))
         ..writeln()
         ..writeln('An: ${dataString(d, 'empfaenger_name')}')

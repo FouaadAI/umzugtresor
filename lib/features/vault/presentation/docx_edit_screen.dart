@@ -96,8 +96,9 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
         context.go('/vault/doc/${doc.id}/view');
       }
     } on DocxTextException catch (e) {
-      if (mounted)
+      if (mounted) {
         showMessage(context, 'Speichern fehlgeschlagen: ${e.message}');
+      }
     } catch (e) {
       if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
     } finally {

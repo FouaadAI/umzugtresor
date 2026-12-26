@@ -187,8 +187,9 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
     );
     final text = controller.text.trim();
     controller.dispose();
-    if (confirmed != true || text.isEmpty) {
-      if (confirmed == true && context.mounted) {
+    if (confirmed != true) return null;
+    if (text.isEmpty) {
+      if (context.mounted) {
         showMessage(context, 'Bitte einen Text eingeben.');
       }
       return null;

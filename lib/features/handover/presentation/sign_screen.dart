@@ -98,6 +98,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
       );
       if (proceed != true) return;
     }
+    if (!mounted) return;
     // Canvas-Größe für das SVG aus dem Layout näherungsweise: Breite des
     // Bildschirms minus Padding; Höhe entspricht der Pad-Höhe (180).
     // Vor dem await gelesen, damit der Context nicht über die async-Lücke

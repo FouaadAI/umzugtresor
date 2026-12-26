@@ -439,69 +439,74 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
 
   // -------------------------------------------------------------- Schritt 1
   Widget _buildDesignStep() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        const Text('Wähle zuerst ein Design. Du kannst es später mit '
-            'denselben Daten wechseln.'),
-        if (_def.legalHint) ...[
-          const SizedBox(height: 12),
-          const Card(
-            child: ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text(templateLegalHintText),
-            ),
-          ),
-        ],
-        const SizedBox(height: 12),
-        for (final design in _def.designs)
-          Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(
-                color: _designId == design.id
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.outlineVariant,
-                width: _designId == design.id ? 2 : 1,
+    return RadioGroup<String>(
+      groupValue: _designId,
+      onChanged: (v) {
+        if (v == null) return;
+        setState(() => _designId = v);
+      },
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text('Wähle zuerst ein Design. Du kannst es später mit '
+              'denselben Daten wechseln.'),
+          if (_def.legalHint) ...[
+            const SizedBox(height: 12),
+            const Card(
+              child: ListTile(
+                leading: Icon(Icons.info_outline),
+                title: Text(templateLegalHintText),
               ),
             ),
-            child: InkWell(
-              onTap: () => setState(() => _designId = design.id),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    DesignMiniature(designId: design.id, defId: _def.id),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(design.name,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.bold)),
-                          Text(design.description),
-                        ],
+          ],
+          const SizedBox(height: 12),
+          for (final design in _def.designs)
+            Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                  color: _designId == design.id
+                      ? Theme.of(context).colorScheme.primary
+                      : Theme.of(context).colorScheme.outlineVariant,
+                  width: _designId == design.id ? 2 : 1,
+                ),
+              ),
+              child: InkWell(
+                onTap: () => setState(() => _designId = design.id),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      DesignMiniature(designId: design.id, defId: _def.id),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(design.name,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.bold)),
+                            Text(design.description),
+                          ],
+                        ),
                       ),
-                    ),
-                    Radio<String>(
-                      value: design.id,
-                      groupValue: _designId,
-                      onChanged: (v) => setState(() => _designId = v!),
-                    ),
-                  ],
+                      Radio<String>(
+                        value: design.id,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
+          FilledButton(
+            onPressed: _nextFromDesign,
+            child: const Text('Weiter zum Formular'),
           ),
-        FilledButton(
-          onPressed: _nextFromDesign,
-          child: const Text('Weiter zum Formular'),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -655,7 +660,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
       case TemplateFieldType.select:
         final controller = _controllers[field.key]!;
         return DropdownButtonFormField<String>(
-          value: controller.text.isEmpty ? null : controller.text,
+          initialValue: controller.text.isEmpty ? null : controller.text,
           decoration: InputDecoration(
             labelText: field.required ? '${field.label} *' : field.label,
           ),
