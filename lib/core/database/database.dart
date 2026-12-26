@@ -46,6 +46,8 @@ const String createBoxQrIndexSql =
     LedgerEntries,
     VaultDocuments,
     Subscriptions,
+    SavedSignatures,
+    TemplateDocuments,
     EmergencyCards,
     AppSettings,
   ],
@@ -56,7 +58,7 @@ class AppDatabase extends _$AppDatabase {
   /// Aktuelle Schema-Version. Bei jeder Schemaänderung: +1, Migrationsschritt
   /// ergänzen und Migrationstest mit Fixture schreiben (Spezifikation §6.4).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -90,6 +92,19 @@ class AppDatabase extends _$AppDatabase {
           //   damit gekündigte Verträge keine Erinnerungen auslösen.
           await m.addColumn(vaultDocuments, vaultDocuments.status);
           await m.addColumn(vaultDocuments, vaultDocuments.cancelledAt);
+        }
+        if (from < 3) {
+          // v3 (Erweiterung v1.2, Spezifikation §3.6/§6.4):
+          // - Neue Tabellen saved_signatures und template_documents.
+          await m.createTable(savedSignatures);
+          await m.createTable(templateDocuments);
+          // - notice_period_unit (Default days) an vault_documents und
+          //   subscriptions für die Kündigungsfrist-Engine (§12).
+          await m.addColumn(vaultDocuments, vaultDocuments.noticePeriodUnit);
+          await m.addColumn(subscriptions, subscriptions.noticePeriodUnit);
+          // - repair_cost_cents (nullable) an handover_defects für die
+          //   Kautionsabrechnung (§10.1).
+          await m.addColumn(handoverDefects, handoverDefects.repairCostCents);
         }
       },
       beforeOpen: (details) async {

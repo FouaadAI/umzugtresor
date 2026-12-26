@@ -31,6 +31,13 @@ dependencies:
   mobile_scanner: ^6.0.11
   file_picker: ^8.3.7
   share_plus: ^10.1.4
+  # PDF Pro (§10.7): Version 35.2.12 ist laut pub.dev-API die neueste,
+  # deren environment sdk ^3.7.0 / flutter >=3.35.1 lautet — ab 35.2.13
+  # verlangt das Paket Dart ^3.12.0 / Flutter >=3.44.0, was die CI
+  # (Flutter 3.35.1 / Dart 3.9.0) nicht erfüllt. Exakter Pin ohne ^,
+  # damit die Auflösung nicht auf 35.2.13+ springt. >= 18.3, also ohne
+  # Lizenz-Key nutzbar (SPEC §4.3).
+  syncfusion_flutter_pdf: 35.2.12
   flutter_local_notifications: ^18.0.1
   timezone: ^0.10.1
 

@@ -1,21 +1,24 @@
 /// PDF-Werkzeuge: Zusammenführen, Komprimieren und Signatur einbetten.
 /// Alle Werkzeuge arbeiten lokal; Originale bleiben unverändert, die
-/// Ergebnisse sind neue Dateien, deren Seiten Bilder ohne Textlayer sind
-/// (das wird in der UI offen gesagt). Schwärzen hat einen eigenen Screen.
+/// Ergebnisse der Raster-Werkzeuge sind neue Dateien, deren Seiten
+/// Bilder ohne Textlayer sind (das wird in der UI offen gesagt).
+/// Schwärzen hat einen eigenen Screen, PDF Pro (mit Textlayer) ebenfalls.
 library;
 
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart' hide RelativeRect;
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
+import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
-import '../../../core/pdf/pdf_raster_tools.dart';
-import '../../handover/presentation/signature_pad.dart';
+import 'placement_screen.dart';
+import 'saved_signatures_screen.dart';
 
 class PdfToolsScreen extends ConsumerStatefulWidget {
   const PdfToolsScreen({super.key});
@@ -130,41 +133,11 @@ class _PdfToolsScreenState extends ConsumerState<PdfToolsScreen> {
             leading: const Icon(Icons.draw_outlined),
             title: const Text('Signatur einbetten'),
             subtitle: const Text(
-              'Unterschrift zeichnen und auf einer Seite platzieren '
-              '(keine qualifizierte Signatur)',
+              'Gespeicherte oder neue Signatur frei auf der Seite '
+              'platzieren (keine qualifizierte Signatur)',
             ),
             trailing: const Icon(Icons.chevron_right),
-            onTap: _busy
-                ? null
-                : () async {
-                    final file =
-                        await pickSingleFile(allowedExtensions: ['pdf']);
-                    if (file == null) return;
-                    if (!context.mounted) return;
-                    final signature = await _captureSignature(context);
-                    if (signature == null) return;
-                    final pageCount = await service.pageCount(file);
-                    if (!context.mounted) return;
-                    final page = await _askPage(context, pageCount);
-                    if (page == null) return;
-                    await _run(() async {
-                      final result = await service.embedSignature(
-                        absolutePath: file,
-                        pageNumber: page,
-                        signaturePng: signature,
-                        target: const RelativeRect(
-                          left: 0.55,
-                          top: 0.82,
-                          width: 0.35,
-                          height: 0.10,
-                        ),
-                      );
-                      await _exportResult(result.path, 'signiert.pdf');
-                      return 'Signatur auf Seite $page eingebettet '
-                          '(unten rechts). Hinweis: keine qualifizierte '
-                          'elektronische Signatur nach eIDAS.';
-                    });
-                  },
+            onTap: _busy ? null : _embedSignatureFlow,
           ),
           ListTile(
             leading: const Icon(Icons.format_color_fill),
@@ -174,6 +147,25 @@ class _PdfToolsScreenState extends ConsumerState<PdfToolsScreen> {
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/vault/tools/redact'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.edit_document),
+            title: const Text('PDF Pro'),
+            subtitle: const Text(
+              'Text, Stempel und Bilder platzieren, Seiten verwalten — '
+              'der Textlayer bleibt erhalten',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/vault/tools/pro'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.draw),
+            title: const Text('Gespeicherte Signaturen'),
+            subtitle: const Text(
+              'Signaturen einmal zeichnen und beliebig oft verwenden',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.go('/vault/signatures'),
           ),
           if (_busy) ...[
             const SizedBox(height: 16),
@@ -197,71 +189,73 @@ class _PdfToolsScreenState extends ConsumerState<PdfToolsScreen> {
     );
   }
 
-  Future<Uint8List?> _captureSignature(BuildContext context) async {
-    final controller = SignaturePadController();
-    final padKey = GlobalKey<SignaturePadState>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Unterschrift zeichnen'),
-        content: SizedBox(
-          width: 320,
-          child: SignaturePad(
-            key: padKey,
-            controller: controller,
-            label: 'Unterschrift',
-          ),
+  /// Flow „Signatur einbetten": PDF wählen -> gespeicherte Signatur
+  /// wählen oder neu zeichnen -> frei auf der Seiten-Vorschau platzieren
+  /// (Platzierungs-Screen, keine hart codierte Position mehr).
+  Future<void> _embedSignatureFlow() async {
+    final file = await pickSingleFile(allowedExtensions: ['pdf']);
+    if (file == null) return;
+    if (!mounted) return;
+    final signature = await _chooseSignature();
+    if (signature == null) return;
+    final bytes =
+        await ref.read(signatureServiceProvider).loadPngBytes(signature);
+    final aspect = await _imageAspect(bytes);
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => PlacementScreen(
+          pdfPath: file,
+          element: ImagePlacementElement(bytes: bytes, aspect: aspect),
+          target: PlacementTarget.rasterSignatur,
+          title: 'Signatur platzieren',
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Abbrechen'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Übernehmen'),
+      ),
+    );
+  }
+
+  Future<SavedSignatureRow?> _chooseSignature() async {
+    final saved = await ref.read(signatureDaoProvider).allSignatures();
+    if (!mounted) return null;
+    if (saved.isEmpty) {
+      return showCreateSignatureDialog(context, ref);
+    }
+    final action = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Signatur wählen'),
+        children: [
+          for (final sig in saved)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(context).pop('id:${sig.id}'),
+              child: Text(sig.name),
+            ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop('new'),
+            child: const Text('Neu zeichnen …'),
           ),
         ],
       ),
     );
-    if (confirmed != true || !controller.isValid) {
-      controller.dispose();
-      return null;
+    if (!mounted) return null;
+    if (action == 'new') {
+      return showCreateSignatureDialog(context, ref);
     }
-    final png = await padKey.currentState?.toPngBytes();
-    controller.dispose();
-    return png;
+    if (action != null && action.startsWith('id:')) {
+      final id = action.substring(3);
+      for (final sig in saved) {
+        if (sig.id == id) return sig;
+      }
+    }
+    return null;
   }
 
-  Future<int?> _askPage(BuildContext context, int pageCount) async {
-    var page = 1;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          title: const Text('Auf welcher Seite?'),
-          content: DropdownButton<int>(
-            value: page,
-            isExpanded: true,
-            items: [
-              for (var i = 1; i <= pageCount; i++)
-                DropdownMenuItem(value: i, child: Text('Seite $i')),
-            ],
-            onChanged: (v) => setState(() => page = v ?? page),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Weiter'),
-            ),
-          ],
-        ),
-      ),
-    );
-    return confirmed == true ? page : null;
+  Future<double> _imageAspect(Uint8List bytes) async {
+    final codec = await ui.instantiateImageCodec(bytes);
+    final frame = await codec.getNextFrame();
+    final aspect = frame.image.width / frame.image.height;
+    frame.image.dispose();
+    codec.dispose();
+    return aspect;
   }
 }

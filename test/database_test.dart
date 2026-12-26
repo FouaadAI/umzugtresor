@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:umzugtresor/core/database/daos/handover_dao.dart';
 import 'package:umzugtresor/core/database/daos/move_dao.dart';
 import 'package:umzugtresor/core/database/daos/search_dao.dart';
+import 'package:umzugtresor/core/database/daos/signature_dao.dart';
 import 'package:umzugtresor/core/database/daos/vault_dao.dart';
 import 'package:umzugtresor/core/database/database.dart';
 
@@ -48,12 +49,14 @@ void main() {
       'ledger_entries',
       'vault_documents',
       'subscriptions',
+      'saved_signatures',
+      'template_documents',
       'emergency_cards',
       'app_settings',
     ]) {
       expect(names, contains(expected), reason: 'Tabelle $expected fehlt');
     }
-    expect(db.schemaVersion, 2);
+    expect(db.schemaVersion, 3);
     // Globaler UNIQUE-Index auf boxes.qr_payload muss existieren (§6.2).
     final indexes = await db
         .customSelect(
@@ -237,6 +240,38 @@ void main() {
         reason: 'Gekündigte Verträge dürfen keine Erinnerungen auslösen');
   });
 
+  test('Gespeicherte Signaturen: anlegen, lesen, löschen (v3)', () async {
+    final dao = SignatureDao(db);
+    final sig = await dao.addSignature(
+      name: 'F. Beispiel',
+      svgPath: 'media/sig1.svg',
+      pngPath: 'media/sig1.png',
+      sha256: 'abcd1234',
+    );
+    expect(sig.name, 'F. Beispiel');
+    final all = await dao.allSignatures();
+    expect(all.length, 1);
+    expect(all.first.sha256, 'abcd1234');
+    await dao.deleteSignature(sig.id);
+    expect(await dao.allSignatures(), isEmpty);
+  });
+
+  test('template_documents: FK leert sich beim Löschen des Dokuments',
+      () async {
+    final doc = await vaultDao.addDocument(title: 'Vorlagen-PDF');
+    await db.customStatement(
+      'INSERT INTO template_documents '
+      '(id, template_id, design_id, title, data_json, vault_document_id, '
+      'created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      ['t1', 'cv', 'klassisch', 'Lebenslauf', '{}', doc.id, 1, 1],
+    );
+    await vaultDao.deleteDocument(doc.id);
+    final rows = await db.select(db.templateDocuments).get();
+    expect(rows.length, 1);
+    expect(rows.first.vaultDocumentId, isNull,
+        reason: 'ON DELETE SET NULL muss den Verweis leeren');
+  });
+
   test('Migration v1 -> v2 erhält Daten und ergänzt Spalten/Index/FK',
       () async {
     final dir = await Directory.systemTemp.createTemp('ut_migration_v1_');
@@ -279,6 +314,50 @@ void main() {
     expect(after!.supersedesHandoverId, isNull);
 
     await legacyDb.close();
+  });
+
+  test('Migration v2 -> v3 erhält Daten, Defaults und neue Tabellen',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('ut_migration_v2_');
+    addTearDown(() async {
+      if (await dir.exists()) await dir.delete(recursive: true);
+    });
+    final file = File(p.join(dir.path, 'v2.db'));
+    final migratedDb = AppDatabase(
+      NativeDatabase(file, setup: _createV2Fixture),
+    );
+    addTearDown(() async => migratedDb.close());
+
+    // Datenerhalt + neue Spalten-Defaults (§6.4).
+    final migratedVaultDao = VaultDao(migratedDb);
+    final doc = await migratedVaultDao.getDocument('d1');
+    expect(doc, isNotNull);
+    expect(doc!.title, 'Bestandsvertrag');
+    expect(doc.noticePeriodUnit, 'days');
+
+    final subs = await migratedDb.select(migratedDb.subscriptions).get();
+    expect(subs.length, 1);
+    expect(subs.first.title, 'Fitnessstudio');
+    expect(subs.first.noticePeriodUnit, 'days');
+
+    final defects = await migratedDb.select(migratedDb.handoverDefects).get();
+    expect(defects.length, 1);
+    expect(defects.first.title, 'Kratzer Parkett');
+    expect(defects.first.repairCostCents, isNull);
+
+    // Neue Tabellen existieren und sind leer.
+    final tables = await migratedDb
+        .customSelect(
+            "SELECT name FROM sqlite_master WHERE type='table'")
+        .get();
+    final names = tables.map((r) => r.read<String>('name')).toSet();
+    expect(names, contains('saved_signatures'));
+    expect(names, contains('template_documents'));
+    expect(await migratedDb.select(migratedDb.savedSignatures).get(),
+        isEmpty);
+    expect(await migratedDb.select(migratedDb.templateDocuments).get(),
+        isEmpty);
+    expect(migratedDb.schemaVersion, 3);
   });
 }
 
@@ -332,6 +411,45 @@ CREATE TABLE boxes (
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 )''');
+  // handover_rooms/handover_defects und subscriptions existierten in
+  // v1 bereits (die v3-Migration ergänzt dort nur Spalten).
+  db.execute('''
+CREATE TABLE handover_rooms (
+  id TEXT NOT NULL PRIMARY KEY,
+  handover_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  condition TEXT NOT NULL DEFAULT 'uninspected',
+  notes TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute('''
+CREATE TABLE handover_defects (
+  id TEXT NOT NULL PRIMARY KEY,
+  room_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  severity TEXT NOT NULL DEFAULT 'minor',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute('''
+CREATE TABLE subscriptions (
+  id TEXT NOT NULL PRIMARY KEY,
+  provider TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL,
+  billing_cycle TEXT NOT NULL DEFAULT 'monthly',
+  next_renewal_date INTEGER NULL,
+  notice_period_days INTEGER NULL,
+  linked_document_id TEXT NULL,
+  is_cancelled INTEGER NOT NULL DEFAULT 0,
+  cancelled_at INTEGER NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
   db.execute('''
 CREATE TABLE vault_documents (
   id TEXT NOT NULL PRIMARY KEY,
@@ -363,4 +481,106 @@ CREATE TABLE vault_documents (
       'INSERT INTO vault_documents (id, title, created_at, updated_at) '
       "VALUES ('d1', 'Altvertrag', 1, 1)");
   db.execute('PRAGMA user_version = 1');
+}
+
+/// Legt das v2-Schema (Stand nach den Spec-Patches, vor der Erweiterung
+/// v1.2) inkl. Fixture-Daten an und setzt user_version = 2, damit Drift
+/// beim Öffnen auf v3 migriert. Läuft als NativeDatabase-Setup vor den
+/// Migrationen.
+void _createV2Fixture(dynamic rawDb) {
+  final db = rawDb as dynamic;
+  db.execute('''
+CREATE TABLE handovers (
+  id TEXT NOT NULL PRIMARY KEY,
+  move_id TEXT NULL,
+  type TEXT NOT NULL,
+  property_address TEXT NOT NULL DEFAULT '',
+  handover_date INTEGER NOT NULL,
+  landlord_name TEXT NOT NULL DEFAULT '',
+  tenant_name TEXT NOT NULL DEFAULT '',
+  tenant_sig_path TEXT NULL,
+  landlord_sig_path TEXT NULL,
+  tenant_sig_sha256 TEXT NULL,
+  landlord_sig_sha256 TEXT NULL,
+  signed_at INTEGER NULL,
+  prev_hash TEXT NULL,
+  chain_hash TEXT NULL,
+  supersedes_handover_id TEXT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute('''
+CREATE TABLE handover_rooms (
+  id TEXT NOT NULL PRIMARY KEY,
+  handover_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  condition TEXT NOT NULL DEFAULT 'uninspected',
+  notes TEXT NOT NULL DEFAULT '',
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute('''
+CREATE TABLE handover_defects (
+  id TEXT NOT NULL PRIMARY KEY,
+  room_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  severity TEXT NOT NULL DEFAULT 'minor',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute('''
+CREATE TABLE vault_documents (
+  id TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'other',
+  file_path TEXT NULL,
+  file_sha256 TEXT NULL,
+  mime_type TEXT NOT NULL DEFAULT '',
+  file_size_bytes INTEGER NOT NULL DEFAULT 0,
+  is_encrypted INTEGER NOT NULL DEFAULT 0,
+  ocr_text TEXT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  cancelled_at INTEGER NULL,
+  contract_end_date INTEGER NULL,
+  notice_period_days INTEGER NULL,
+  reminder_enabled INTEGER NOT NULL DEFAULT 0,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute('''
+CREATE TABLE subscriptions (
+  id TEXT NOT NULL PRIMARY KEY,
+  provider TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL,
+  billing_cycle TEXT NOT NULL DEFAULT 'monthly',
+  next_renewal_date INTEGER NULL,
+  notice_period_days INTEGER NULL,
+  linked_document_id TEXT NULL,
+  is_cancelled INTEGER NOT NULL DEFAULT 0,
+  cancelled_at INTEGER NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute(
+      'INSERT INTO handovers (id, type, handover_date, created_at, updated_at) '
+      "VALUES ('h1', 'move_in', 1700000000000, 1, 1)");
+  db.execute(
+      'INSERT INTO handover_rooms (id, handover_id, name, created_at, updated_at) '
+      "VALUES ('r1', 'h1', 'Wohnzimmer', 1, 1)");
+  db.execute(
+      'INSERT INTO handover_defects (id, room_id, title, created_at, updated_at) '
+      "VALUES ('m1', 'r1', 'Kratzer Parkett', 1, 1)");
+  db.execute(
+      'INSERT INTO vault_documents (id, title, created_at, updated_at) '
+      "VALUES ('d1', 'Bestandsvertrag', 1, 1)");
+  db.execute(
+      'INSERT INTO subscriptions (id, title, amount_cents, created_at, updated_at) '
+      "VALUES ('s1', 'Fitnessstudio', 1999, 1, 1)");
+  db.execute('PRAGMA user_version = 2');
 }

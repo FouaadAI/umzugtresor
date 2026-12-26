@@ -1,0 +1,132 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:umzugtresor/core/pdf/pdf_pro_planner.dart';
+
+void main() {
+  group('relativeRectToPoints', () {
+    test('Rotation 0: direkte Skalierung auf A4', () {
+      final r = relativeRectToPoints(
+        relLeft: 0.5,
+        relTop: 0.25,
+        relWidth: 0.2,
+        relHeight: 0.1,
+        pageWidthPt: 595,
+        pageHeightPt: 842,
+      );
+      expect(r.left, closeTo(297.5, 0.001));
+      expect(r.top, closeTo(210.5, 0.001));
+      expect(r.width, closeTo(119, 0.001));
+      expect(r.height, closeTo(84.2, 0.001));
+    });
+
+    test('Rotation 180: Position spiegelt an beiden Achsen', () {
+      final r = relativeRectToPoints(
+        relLeft: 0.1,
+        relTop: 0.1,
+        relWidth: 0.2,
+        relHeight: 0.1,
+        pageWidthPt: 100,
+        pageHeightPt: 200,
+        rotationDegrees: 180,
+      );
+      expect(r.left, closeTo(70, 0.001));
+      expect(r.top, closeTo(160, 0.001));
+      expect(r.width, closeTo(20, 0.001));
+      expect(r.height, closeTo(20, 0.001));
+    });
+
+    test('Rotation 90: Achsen tauschen, Ecke oben links der Anzeige '
+        'landet oben rechts der Seite', () {
+      final r = relativeRectToPoints(
+        relLeft: 0,
+        relTop: 0,
+        relWidth: 0.5,
+        relHeight: 0.5,
+        pageWidthPt: 100,
+        pageHeightPt: 200,
+        rotationDegrees: 90,
+      );
+      // Anzeigehälfte links oben -> Seite: left=0, top=(1-0-0.5)*200=100,
+      // Breite = 0.5*100 = 50, Höhe = 0.5*200 = 100.
+      expect(r.left, closeTo(0, 0.001));
+      expect(r.top, closeTo(100, 0.001));
+      expect(r.width, closeTo(50, 0.001));
+      expect(r.height, closeTo(100, 0.001));
+    });
+
+    test('Rotation 270: Achsen tauschen gespiegelt', () {
+      final r = relativeRectToPoints(
+        relLeft: 0,
+        relTop: 0,
+        relWidth: 0.5,
+        relHeight: 0.5,
+        pageWidthPt: 100,
+        pageHeightPt: 200,
+        rotationDegrees: 270,
+      );
+      expect(r.left, closeTo(50, 0.001));
+      expect(r.top, closeTo(0, 0.001));
+      expect(r.width, closeTo(50, 0.001));
+      expect(r.height, closeTo(100, 0.001));
+    });
+
+    test('Ungültige Rotation wird abgelehnt', () {
+      expect(
+        () => relativeRectToPoints(
+          relLeft: 0,
+          relTop: 0,
+          relWidth: 0.1,
+          relHeight: 0.1,
+          pageWidthPt: 100,
+          pageHeightPt: 100,
+          rotationDegrees: 45,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  test('relativeHeightForAspect sperrt das Seitenverhältnis', () {
+    // Quadratisches Bild, relative Breite 0.4 auf A4 quer gedreht:
+    // Breite 0.4*842 = 336.8 pt, Höhe gleich -> relativ 336.8/595.
+    final h = relativeHeightForAspect(
+      relWidth: 0.4,
+      imageAspect: 1.0,
+      pageWidthPt: 842,
+      pageHeightPt: 595,
+    );
+    expect(h, closeTo(336.8 / 595, 0.001));
+  });
+
+  group('Seitenplanung', () {
+    test('Löschen erhält die Reihenfolge der übrigen Seiten', () {
+      expect(pageOrderAfterDelete(5, {2, 4}), [1, 3, 5]);
+    });
+
+    test('Alle Seiten löschen ist verboten', () {
+      expect(() => pageOrderAfterDelete(2, {1, 2}), throwsArgumentError);
+    });
+
+    test('Ungültige Seite beim Löschen wird abgelehnt', () {
+      expect(() => pageOrderAfterDelete(3, {4}), throwsArgumentError);
+    });
+
+    test('Umsortieren verlangt eine vollständige Permutation', () {
+      expect(validateReorder(3, [3, 1, 2]), [3, 1, 2]);
+      expect(() => validateReorder(3, [1, 1, 2]), throwsArgumentError);
+      expect(() => validateReorder(3, [1, 2]), throwsArgumentError);
+      expect(() => validateReorder(3, [1, 2, 4]), throwsArgumentError);
+    });
+
+    test('Bereich für Split wird geprüft', () {
+      expect(pagesInRange(6, 2, 4), [2, 3, 4]);
+      expect(() => pagesInRange(6, 4, 2), throwsArgumentError);
+      expect(() => pagesInRange(6, 0, 2), throwsArgumentError);
+    });
+
+    test('Rotation addiert sich normiert', () {
+      expect(rotationAfter(90, 90), 180);
+      expect(rotationAfter(270, 90), 0);
+      expect(() => rotationAfter(0, 45), throwsArgumentError);
+    });
+  });
+}

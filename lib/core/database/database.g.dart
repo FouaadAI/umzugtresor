@@ -4210,6 +4210,17 @@ class $HandoverDefectsTable extends HandoverDefects
     requiredDuringInsert: false,
     defaultValue: const Constant('minor'),
   );
+  static const VerificationMeta _repairCostCentsMeta = const VerificationMeta(
+    'repairCostCents',
+  );
+  @override
+  late final GeneratedColumn<int> repairCostCents = GeneratedColumn<int>(
+    'repair_cost_cents',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -4239,6 +4250,7 @@ class $HandoverDefectsTable extends HandoverDefects
     title,
     description,
     severity,
+    repairCostCents,
     createdAt,
     updatedAt,
   ];
@@ -4290,6 +4302,15 @@ class $HandoverDefectsTable extends HandoverDefects
         severity.isAcceptableOrUnknown(data['severity']!, _severityMeta),
       );
     }
+    if (data.containsKey('repair_cost_cents')) {
+      context.handle(
+        _repairCostCentsMeta,
+        repairCostCents.isAcceptableOrUnknown(
+          data['repair_cost_cents']!,
+          _repairCostCentsMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -4335,6 +4356,10 @@ class $HandoverDefectsTable extends HandoverDefects
         DriftSqlType.string,
         data['${effectivePrefix}severity'],
       )!,
+      repairCostCents: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repair_cost_cents'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -4361,6 +4386,11 @@ class HandoverDefectRow extends DataClass
 
   /// minor | major
   final String severity;
+
+  /// Geschätzte Reparaturkosten in Cent für die Kautionsabrechnung
+  /// (v1.2, Spezifikation §10.1). Null = noch nicht beziffert; die
+  /// Abrechnung weist das als „nicht beziffert" aus statt still 0 €.
+  final int? repairCostCents;
   final int createdAt;
   final int updatedAt;
   const HandoverDefectRow({
@@ -4369,6 +4399,7 @@ class HandoverDefectRow extends DataClass
     required this.title,
     required this.description,
     required this.severity,
+    this.repairCostCents,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -4380,6 +4411,9 @@ class HandoverDefectRow extends DataClass
     map['title'] = Variable<String>(title);
     map['description'] = Variable<String>(description);
     map['severity'] = Variable<String>(severity);
+    if (!nullToAbsent || repairCostCents != null) {
+      map['repair_cost_cents'] = Variable<int>(repairCostCents);
+    }
     map['created_at'] = Variable<int>(createdAt);
     map['updated_at'] = Variable<int>(updatedAt);
     return map;
@@ -4392,6 +4426,9 @@ class HandoverDefectRow extends DataClass
       title: Value(title),
       description: Value(description),
       severity: Value(severity),
+      repairCostCents: repairCostCents == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repairCostCents),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -4408,6 +4445,7 @@ class HandoverDefectRow extends DataClass
       title: serializer.fromJson<String>(json['title']),
       description: serializer.fromJson<String>(json['description']),
       severity: serializer.fromJson<String>(json['severity']),
+      repairCostCents: serializer.fromJson<int?>(json['repairCostCents']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
     );
@@ -4421,6 +4459,7 @@ class HandoverDefectRow extends DataClass
       'title': serializer.toJson<String>(title),
       'description': serializer.toJson<String>(description),
       'severity': serializer.toJson<String>(severity),
+      'repairCostCents': serializer.toJson<int?>(repairCostCents),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
     };
@@ -4432,6 +4471,7 @@ class HandoverDefectRow extends DataClass
     String? title,
     String? description,
     String? severity,
+    Value<int?> repairCostCents = const Value.absent(),
     int? createdAt,
     int? updatedAt,
   }) => HandoverDefectRow(
@@ -4440,6 +4480,9 @@ class HandoverDefectRow extends DataClass
     title: title ?? this.title,
     description: description ?? this.description,
     severity: severity ?? this.severity,
+    repairCostCents: repairCostCents.present
+        ? repairCostCents.value
+        : this.repairCostCents,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -4452,6 +4495,9 @@ class HandoverDefectRow extends DataClass
           ? data.description.value
           : this.description,
       severity: data.severity.present ? data.severity.value : this.severity,
+      repairCostCents: data.repairCostCents.present
+          ? data.repairCostCents.value
+          : this.repairCostCents,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -4465,6 +4511,7 @@ class HandoverDefectRow extends DataClass
           ..write('title: $title, ')
           ..write('description: $description, ')
           ..write('severity: $severity, ')
+          ..write('repairCostCents: $repairCostCents, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -4478,6 +4525,7 @@ class HandoverDefectRow extends DataClass
     title,
     description,
     severity,
+    repairCostCents,
     createdAt,
     updatedAt,
   );
@@ -4490,6 +4538,7 @@ class HandoverDefectRow extends DataClass
           other.title == this.title &&
           other.description == this.description &&
           other.severity == this.severity &&
+          other.repairCostCents == this.repairCostCents &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -4500,6 +4549,7 @@ class HandoverDefectsCompanion extends UpdateCompanion<HandoverDefectRow> {
   final Value<String> title;
   final Value<String> description;
   final Value<String> severity;
+  final Value<int?> repairCostCents;
   final Value<int> createdAt;
   final Value<int> updatedAt;
   final Value<int> rowid;
@@ -4509,6 +4559,7 @@ class HandoverDefectsCompanion extends UpdateCompanion<HandoverDefectRow> {
     this.title = const Value.absent(),
     this.description = const Value.absent(),
     this.severity = const Value.absent(),
+    this.repairCostCents = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -4519,6 +4570,7 @@ class HandoverDefectsCompanion extends UpdateCompanion<HandoverDefectRow> {
     required String title,
     this.description = const Value.absent(),
     this.severity = const Value.absent(),
+    this.repairCostCents = const Value.absent(),
     required int createdAt,
     required int updatedAt,
     this.rowid = const Value.absent(),
@@ -4533,6 +4585,7 @@ class HandoverDefectsCompanion extends UpdateCompanion<HandoverDefectRow> {
     Expression<String>? title,
     Expression<String>? description,
     Expression<String>? severity,
+    Expression<int>? repairCostCents,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
     Expression<int>? rowid,
@@ -4543,6 +4596,7 @@ class HandoverDefectsCompanion extends UpdateCompanion<HandoverDefectRow> {
       if (title != null) 'title': title,
       if (description != null) 'description': description,
       if (severity != null) 'severity': severity,
+      if (repairCostCents != null) 'repair_cost_cents': repairCostCents,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
@@ -4555,6 +4609,7 @@ class HandoverDefectsCompanion extends UpdateCompanion<HandoverDefectRow> {
     Value<String>? title,
     Value<String>? description,
     Value<String>? severity,
+    Value<int?>? repairCostCents,
     Value<int>? createdAt,
     Value<int>? updatedAt,
     Value<int>? rowid,
@@ -4565,6 +4620,7 @@ class HandoverDefectsCompanion extends UpdateCompanion<HandoverDefectRow> {
       title: title ?? this.title,
       description: description ?? this.description,
       severity: severity ?? this.severity,
+      repairCostCents: repairCostCents ?? this.repairCostCents,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
@@ -4589,6 +4645,9 @@ class HandoverDefectsCompanion extends UpdateCompanion<HandoverDefectRow> {
     if (severity.present) {
       map['severity'] = Variable<String>(severity.value);
     }
+    if (repairCostCents.present) {
+      map['repair_cost_cents'] = Variable<int>(repairCostCents.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
@@ -4609,6 +4668,7 @@ class HandoverDefectsCompanion extends UpdateCompanion<HandoverDefectRow> {
           ..write('title: $title, ')
           ..write('description: $description, ')
           ..write('severity: $severity, ')
+          ..write('repairCostCents: $repairCostCents, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -7135,6 +7195,18 @@ class $VaultDocumentsTable extends VaultDocuments
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _noticePeriodUnitMeta = const VerificationMeta(
+    'noticePeriodUnit',
+  );
+  @override
+  late final GeneratedColumn<String> noticePeriodUnit = GeneratedColumn<String>(
+    'notice_period_unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('days'),
+  );
   static const VerificationMeta _reminderEnabledMeta = const VerificationMeta(
     'reminderEnabled',
   );
@@ -7197,6 +7269,7 @@ class $VaultDocumentsTable extends VaultDocuments
     cancelledAt,
     contractEndDate,
     noticePeriodDays,
+    noticePeriodUnit,
     reminderEnabled,
     notes,
     createdAt,
@@ -7308,6 +7381,15 @@ class $VaultDocumentsTable extends VaultDocuments
         ),
       );
     }
+    if (data.containsKey('notice_period_unit')) {
+      context.handle(
+        _noticePeriodUnitMeta,
+        noticePeriodUnit.isAcceptableOrUnknown(
+          data['notice_period_unit']!,
+          _noticePeriodUnitMeta,
+        ),
+      );
+    }
     if (data.containsKey('reminder_enabled')) {
       context.handle(
         _reminderEnabledMeta,
@@ -7400,6 +7482,10 @@ class $VaultDocumentsTable extends VaultDocuments
         DriftSqlType.int,
         data['${effectivePrefix}notice_period_days'],
       ),
+      noticePeriodUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notice_period_unit'],
+      )!,
       reminderEnabled: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}reminder_enabled'],
@@ -7451,6 +7537,10 @@ class VaultDocumentRow extends DataClass
   final int? cancelledAt;
   final int? contractEndDate;
   final int? noticePeriodDays;
+
+  /// Einheit zu notice_period_days: days | weeks | months
+  /// (v1.2, Spezifikation §12). Default days wie bisheriges Verhalten.
+  final String noticePeriodUnit;
   final bool reminderEnabled;
   final String notes;
   final int createdAt;
@@ -7469,6 +7559,7 @@ class VaultDocumentRow extends DataClass
     this.cancelledAt,
     this.contractEndDate,
     this.noticePeriodDays,
+    required this.noticePeriodUnit,
     required this.reminderEnabled,
     required this.notes,
     required this.createdAt,
@@ -7502,6 +7593,7 @@ class VaultDocumentRow extends DataClass
     if (!nullToAbsent || noticePeriodDays != null) {
       map['notice_period_days'] = Variable<int>(noticePeriodDays);
     }
+    map['notice_period_unit'] = Variable<String>(noticePeriodUnit);
     map['reminder_enabled'] = Variable<bool>(reminderEnabled);
     map['notes'] = Variable<String>(notes);
     map['created_at'] = Variable<int>(createdAt);
@@ -7536,6 +7628,7 @@ class VaultDocumentRow extends DataClass
       noticePeriodDays: noticePeriodDays == null && nullToAbsent
           ? const Value.absent()
           : Value(noticePeriodDays),
+      noticePeriodUnit: Value(noticePeriodUnit),
       reminderEnabled: Value(reminderEnabled),
       notes: Value(notes),
       createdAt: Value(createdAt),
@@ -7562,6 +7655,7 @@ class VaultDocumentRow extends DataClass
       cancelledAt: serializer.fromJson<int?>(json['cancelledAt']),
       contractEndDate: serializer.fromJson<int?>(json['contractEndDate']),
       noticePeriodDays: serializer.fromJson<int?>(json['noticePeriodDays']),
+      noticePeriodUnit: serializer.fromJson<String>(json['noticePeriodUnit']),
       reminderEnabled: serializer.fromJson<bool>(json['reminderEnabled']),
       notes: serializer.fromJson<String>(json['notes']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
@@ -7585,6 +7679,7 @@ class VaultDocumentRow extends DataClass
       'cancelledAt': serializer.toJson<int?>(cancelledAt),
       'contractEndDate': serializer.toJson<int?>(contractEndDate),
       'noticePeriodDays': serializer.toJson<int?>(noticePeriodDays),
+      'noticePeriodUnit': serializer.toJson<String>(noticePeriodUnit),
       'reminderEnabled': serializer.toJson<bool>(reminderEnabled),
       'notes': serializer.toJson<String>(notes),
       'createdAt': serializer.toJson<int>(createdAt),
@@ -7606,6 +7701,7 @@ class VaultDocumentRow extends DataClass
     Value<int?> cancelledAt = const Value.absent(),
     Value<int?> contractEndDate = const Value.absent(),
     Value<int?> noticePeriodDays = const Value.absent(),
+    String? noticePeriodUnit,
     bool? reminderEnabled,
     String? notes,
     int? createdAt,
@@ -7628,6 +7724,7 @@ class VaultDocumentRow extends DataClass
     noticePeriodDays: noticePeriodDays.present
         ? noticePeriodDays.value
         : this.noticePeriodDays,
+    noticePeriodUnit: noticePeriodUnit ?? this.noticePeriodUnit,
     reminderEnabled: reminderEnabled ?? this.reminderEnabled,
     notes: notes ?? this.notes,
     createdAt: createdAt ?? this.createdAt,
@@ -7660,6 +7757,9 @@ class VaultDocumentRow extends DataClass
       noticePeriodDays: data.noticePeriodDays.present
           ? data.noticePeriodDays.value
           : this.noticePeriodDays,
+      noticePeriodUnit: data.noticePeriodUnit.present
+          ? data.noticePeriodUnit.value
+          : this.noticePeriodUnit,
       reminderEnabled: data.reminderEnabled.present
           ? data.reminderEnabled.value
           : this.reminderEnabled,
@@ -7685,6 +7785,7 @@ class VaultDocumentRow extends DataClass
           ..write('cancelledAt: $cancelledAt, ')
           ..write('contractEndDate: $contractEndDate, ')
           ..write('noticePeriodDays: $noticePeriodDays, ')
+          ..write('noticePeriodUnit: $noticePeriodUnit, ')
           ..write('reminderEnabled: $reminderEnabled, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
@@ -7708,6 +7809,7 @@ class VaultDocumentRow extends DataClass
     cancelledAt,
     contractEndDate,
     noticePeriodDays,
+    noticePeriodUnit,
     reminderEnabled,
     notes,
     createdAt,
@@ -7730,6 +7832,7 @@ class VaultDocumentRow extends DataClass
           other.cancelledAt == this.cancelledAt &&
           other.contractEndDate == this.contractEndDate &&
           other.noticePeriodDays == this.noticePeriodDays &&
+          other.noticePeriodUnit == this.noticePeriodUnit &&
           other.reminderEnabled == this.reminderEnabled &&
           other.notes == this.notes &&
           other.createdAt == this.createdAt &&
@@ -7750,6 +7853,7 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
   final Value<int?> cancelledAt;
   final Value<int?> contractEndDate;
   final Value<int?> noticePeriodDays;
+  final Value<String> noticePeriodUnit;
   final Value<bool> reminderEnabled;
   final Value<String> notes;
   final Value<int> createdAt;
@@ -7769,6 +7873,7 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
     this.cancelledAt = const Value.absent(),
     this.contractEndDate = const Value.absent(),
     this.noticePeriodDays = const Value.absent(),
+    this.noticePeriodUnit = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -7789,6 +7894,7 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
     this.cancelledAt = const Value.absent(),
     this.contractEndDate = const Value.absent(),
     this.noticePeriodDays = const Value.absent(),
+    this.noticePeriodUnit = const Value.absent(),
     this.reminderEnabled = const Value.absent(),
     this.notes = const Value.absent(),
     required int createdAt,
@@ -7812,6 +7918,7 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
     Expression<int>? cancelledAt,
     Expression<int>? contractEndDate,
     Expression<int>? noticePeriodDays,
+    Expression<String>? noticePeriodUnit,
     Expression<bool>? reminderEnabled,
     Expression<String>? notes,
     Expression<int>? createdAt,
@@ -7832,6 +7939,7 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
       if (cancelledAt != null) 'cancelled_at': cancelledAt,
       if (contractEndDate != null) 'contract_end_date': contractEndDate,
       if (noticePeriodDays != null) 'notice_period_days': noticePeriodDays,
+      if (noticePeriodUnit != null) 'notice_period_unit': noticePeriodUnit,
       if (reminderEnabled != null) 'reminder_enabled': reminderEnabled,
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
@@ -7854,6 +7962,7 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
     Value<int?>? cancelledAt,
     Value<int?>? contractEndDate,
     Value<int?>? noticePeriodDays,
+    Value<String>? noticePeriodUnit,
     Value<bool>? reminderEnabled,
     Value<String>? notes,
     Value<int>? createdAt,
@@ -7874,6 +7983,7 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
       cancelledAt: cancelledAt ?? this.cancelledAt,
       contractEndDate: contractEndDate ?? this.contractEndDate,
       noticePeriodDays: noticePeriodDays ?? this.noticePeriodDays,
+      noticePeriodUnit: noticePeriodUnit ?? this.noticePeriodUnit,
       reminderEnabled: reminderEnabled ?? this.reminderEnabled,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
@@ -7924,6 +8034,9 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
     if (noticePeriodDays.present) {
       map['notice_period_days'] = Variable<int>(noticePeriodDays.value);
     }
+    if (noticePeriodUnit.present) {
+      map['notice_period_unit'] = Variable<String>(noticePeriodUnit.value);
+    }
     if (reminderEnabled.present) {
       map['reminder_enabled'] = Variable<bool>(reminderEnabled.value);
     }
@@ -7958,6 +8071,7 @@ class VaultDocumentsCompanion extends UpdateCompanion<VaultDocumentRow> {
           ..write('cancelledAt: $cancelledAt, ')
           ..write('contractEndDate: $contractEndDate, ')
           ..write('noticePeriodDays: $noticePeriodDays, ')
+          ..write('noticePeriodUnit: $noticePeriodUnit, ')
           ..write('reminderEnabled: $reminderEnabled, ')
           ..write('notes: $notes, ')
           ..write('createdAt: $createdAt, ')
@@ -8049,6 +8163,18 @@ class $SubscriptionsTable extends Subscriptions
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _noticePeriodUnitMeta = const VerificationMeta(
+    'noticePeriodUnit',
+  );
+  @override
+  late final GeneratedColumn<String> noticePeriodUnit = GeneratedColumn<String>(
+    'notice_period_unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('days'),
+  );
   static const VerificationMeta _linkedDocumentIdMeta = const VerificationMeta(
     'linkedDocumentId',
   );
@@ -8127,6 +8253,7 @@ class $SubscriptionsTable extends Subscriptions
     billingCycle,
     nextRenewalDate,
     noticePeriodDays,
+    noticePeriodUnit,
     linkedDocumentId,
     isCancelled,
     cancelledAt,
@@ -8200,6 +8327,15 @@ class $SubscriptionsTable extends Subscriptions
         noticePeriodDays.isAcceptableOrUnknown(
           data['notice_period_days']!,
           _noticePeriodDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notice_period_unit')) {
+      context.handle(
+        _noticePeriodUnitMeta,
+        noticePeriodUnit.isAcceptableOrUnknown(
+          data['notice_period_unit']!,
+          _noticePeriodUnitMeta,
         ),
       );
     }
@@ -8289,6 +8425,10 @@ class $SubscriptionsTable extends Subscriptions
         DriftSqlType.int,
         data['${effectivePrefix}notice_period_days'],
       ),
+      noticePeriodUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notice_period_unit'],
+      )!,
       linkedDocumentId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}linked_document_id'],
@@ -8332,6 +8472,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
   final String billingCycle;
   final int? nextRenewalDate;
   final int? noticePeriodDays;
+
+  /// Einheit zu notice_period_days: days | weeks | months (v1.2, §12).
+  final String noticePeriodUnit;
   final String? linkedDocumentId;
   final bool isCancelled;
   final int? cancelledAt;
@@ -8346,6 +8489,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     required this.billingCycle,
     this.nextRenewalDate,
     this.noticePeriodDays,
+    required this.noticePeriodUnit,
     this.linkedDocumentId,
     required this.isCancelled,
     this.cancelledAt,
@@ -8367,6 +8511,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     if (!nullToAbsent || noticePeriodDays != null) {
       map['notice_period_days'] = Variable<int>(noticePeriodDays);
     }
+    map['notice_period_unit'] = Variable<String>(noticePeriodUnit);
     if (!nullToAbsent || linkedDocumentId != null) {
       map['linked_document_id'] = Variable<String>(linkedDocumentId);
     }
@@ -8393,6 +8538,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       noticePeriodDays: noticePeriodDays == null && nullToAbsent
           ? const Value.absent()
           : Value(noticePeriodDays),
+      noticePeriodUnit: Value(noticePeriodUnit),
       linkedDocumentId: linkedDocumentId == null && nullToAbsent
           ? const Value.absent()
           : Value(linkedDocumentId),
@@ -8419,6 +8565,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       billingCycle: serializer.fromJson<String>(json['billingCycle']),
       nextRenewalDate: serializer.fromJson<int?>(json['nextRenewalDate']),
       noticePeriodDays: serializer.fromJson<int?>(json['noticePeriodDays']),
+      noticePeriodUnit: serializer.fromJson<String>(json['noticePeriodUnit']),
       linkedDocumentId: serializer.fromJson<String?>(json['linkedDocumentId']),
       isCancelled: serializer.fromJson<bool>(json['isCancelled']),
       cancelledAt: serializer.fromJson<int?>(json['cancelledAt']),
@@ -8438,6 +8585,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       'billingCycle': serializer.toJson<String>(billingCycle),
       'nextRenewalDate': serializer.toJson<int?>(nextRenewalDate),
       'noticePeriodDays': serializer.toJson<int?>(noticePeriodDays),
+      'noticePeriodUnit': serializer.toJson<String>(noticePeriodUnit),
       'linkedDocumentId': serializer.toJson<String?>(linkedDocumentId),
       'isCancelled': serializer.toJson<bool>(isCancelled),
       'cancelledAt': serializer.toJson<int?>(cancelledAt),
@@ -8455,6 +8603,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     String? billingCycle,
     Value<int?> nextRenewalDate = const Value.absent(),
     Value<int?> noticePeriodDays = const Value.absent(),
+    String? noticePeriodUnit,
     Value<String?> linkedDocumentId = const Value.absent(),
     bool? isCancelled,
     Value<int?> cancelledAt = const Value.absent(),
@@ -8473,6 +8622,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     noticePeriodDays: noticePeriodDays.present
         ? noticePeriodDays.value
         : this.noticePeriodDays,
+    noticePeriodUnit: noticePeriodUnit ?? this.noticePeriodUnit,
     linkedDocumentId: linkedDocumentId.present
         ? linkedDocumentId.value
         : this.linkedDocumentId,
@@ -8499,6 +8649,9 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
       noticePeriodDays: data.noticePeriodDays.present
           ? data.noticePeriodDays.value
           : this.noticePeriodDays,
+      noticePeriodUnit: data.noticePeriodUnit.present
+          ? data.noticePeriodUnit.value
+          : this.noticePeriodUnit,
       linkedDocumentId: data.linkedDocumentId.present
           ? data.linkedDocumentId.value
           : this.linkedDocumentId,
@@ -8524,6 +8677,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           ..write('billingCycle: $billingCycle, ')
           ..write('nextRenewalDate: $nextRenewalDate, ')
           ..write('noticePeriodDays: $noticePeriodDays, ')
+          ..write('noticePeriodUnit: $noticePeriodUnit, ')
           ..write('linkedDocumentId: $linkedDocumentId, ')
           ..write('isCancelled: $isCancelled, ')
           ..write('cancelledAt: $cancelledAt, ')
@@ -8543,6 +8697,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
     billingCycle,
     nextRenewalDate,
     noticePeriodDays,
+    noticePeriodUnit,
     linkedDocumentId,
     isCancelled,
     cancelledAt,
@@ -8561,6 +8716,7 @@ class SubscriptionRow extends DataClass implements Insertable<SubscriptionRow> {
           other.billingCycle == this.billingCycle &&
           other.nextRenewalDate == this.nextRenewalDate &&
           other.noticePeriodDays == this.noticePeriodDays &&
+          other.noticePeriodUnit == this.noticePeriodUnit &&
           other.linkedDocumentId == this.linkedDocumentId &&
           other.isCancelled == this.isCancelled &&
           other.cancelledAt == this.cancelledAt &&
@@ -8577,6 +8733,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
   final Value<String> billingCycle;
   final Value<int?> nextRenewalDate;
   final Value<int?> noticePeriodDays;
+  final Value<String> noticePeriodUnit;
   final Value<String?> linkedDocumentId;
   final Value<bool> isCancelled;
   final Value<int?> cancelledAt;
@@ -8592,6 +8749,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.billingCycle = const Value.absent(),
     this.nextRenewalDate = const Value.absent(),
     this.noticePeriodDays = const Value.absent(),
+    this.noticePeriodUnit = const Value.absent(),
     this.linkedDocumentId = const Value.absent(),
     this.isCancelled = const Value.absent(),
     this.cancelledAt = const Value.absent(),
@@ -8608,6 +8766,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     this.billingCycle = const Value.absent(),
     this.nextRenewalDate = const Value.absent(),
     this.noticePeriodDays = const Value.absent(),
+    this.noticePeriodUnit = const Value.absent(),
     this.linkedDocumentId = const Value.absent(),
     this.isCancelled = const Value.absent(),
     this.cancelledAt = const Value.absent(),
@@ -8628,6 +8787,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Expression<String>? billingCycle,
     Expression<int>? nextRenewalDate,
     Expression<int>? noticePeriodDays,
+    Expression<String>? noticePeriodUnit,
     Expression<String>? linkedDocumentId,
     Expression<bool>? isCancelled,
     Expression<int>? cancelledAt,
@@ -8644,6 +8804,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       if (billingCycle != null) 'billing_cycle': billingCycle,
       if (nextRenewalDate != null) 'next_renewal_date': nextRenewalDate,
       if (noticePeriodDays != null) 'notice_period_days': noticePeriodDays,
+      if (noticePeriodUnit != null) 'notice_period_unit': noticePeriodUnit,
       if (linkedDocumentId != null) 'linked_document_id': linkedDocumentId,
       if (isCancelled != null) 'is_cancelled': isCancelled,
       if (cancelledAt != null) 'cancelled_at': cancelledAt,
@@ -8662,6 +8823,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     Value<String>? billingCycle,
     Value<int?>? nextRenewalDate,
     Value<int?>? noticePeriodDays,
+    Value<String>? noticePeriodUnit,
     Value<String?>? linkedDocumentId,
     Value<bool>? isCancelled,
     Value<int?>? cancelledAt,
@@ -8678,6 +8840,7 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
       billingCycle: billingCycle ?? this.billingCycle,
       nextRenewalDate: nextRenewalDate ?? this.nextRenewalDate,
       noticePeriodDays: noticePeriodDays ?? this.noticePeriodDays,
+      noticePeriodUnit: noticePeriodUnit ?? this.noticePeriodUnit,
       linkedDocumentId: linkedDocumentId ?? this.linkedDocumentId,
       isCancelled: isCancelled ?? this.isCancelled,
       cancelledAt: cancelledAt ?? this.cancelledAt,
@@ -8711,6 +8874,9 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
     }
     if (noticePeriodDays.present) {
       map['notice_period_days'] = Variable<int>(noticePeriodDays.value);
+    }
+    if (noticePeriodUnit.present) {
+      map['notice_period_unit'] = Variable<String>(noticePeriodUnit.value);
     }
     if (linkedDocumentId.present) {
       map['linked_document_id'] = Variable<String>(linkedDocumentId.value);
@@ -8746,10 +8912,941 @@ class SubscriptionsCompanion extends UpdateCompanion<SubscriptionRow> {
           ..write('billingCycle: $billingCycle, ')
           ..write('nextRenewalDate: $nextRenewalDate, ')
           ..write('noticePeriodDays: $noticePeriodDays, ')
+          ..write('noticePeriodUnit: $noticePeriodUnit, ')
           ..write('linkedDocumentId: $linkedDocumentId, ')
           ..write('isCancelled: $isCancelled, ')
           ..write('cancelledAt: $cancelledAt, ')
           ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SavedSignaturesTable extends SavedSignatures
+    with TableInfo<$SavedSignaturesTable, SavedSignatureRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedSignaturesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _svgPathMeta = const VerificationMeta(
+    'svgPath',
+  );
+  @override
+  late final GeneratedColumn<String> svgPath = GeneratedColumn<String>(
+    'svg_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pngPathMeta = const VerificationMeta(
+    'pngPath',
+  );
+  @override
+  late final GeneratedColumn<String> pngPath = GeneratedColumn<String>(
+    'png_path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
+  @override
+  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
+    'sha256',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    svgPath,
+    pngPath,
+    sha256,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_signatures';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedSignatureRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('svg_path')) {
+      context.handle(
+        _svgPathMeta,
+        svgPath.isAcceptableOrUnknown(data['svg_path']!, _svgPathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_svgPathMeta);
+    }
+    if (data.containsKey('png_path')) {
+      context.handle(
+        _pngPathMeta,
+        pngPath.isAcceptableOrUnknown(data['png_path']!, _pngPathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pngPathMeta);
+    }
+    if (data.containsKey('sha256')) {
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_sha256Meta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SavedSignatureRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedSignatureRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      svgPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}svg_path'],
+      )!,
+      pngPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}png_path'],
+      )!,
+      sha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sha256'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SavedSignaturesTable createAlias(String alias) {
+    return $SavedSignaturesTable(attachedDatabase, alias);
+  }
+}
+
+class SavedSignatureRow extends DataClass
+    implements Insertable<SavedSignatureRow> {
+  final String id;
+  final String name;
+  final String svgPath;
+  final String pngPath;
+  final String sha256;
+  final int createdAt;
+  const SavedSignatureRow({
+    required this.id,
+    required this.name,
+    required this.svgPath,
+    required this.pngPath,
+    required this.sha256,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['svg_path'] = Variable<String>(svgPath);
+    map['png_path'] = Variable<String>(pngPath);
+    map['sha256'] = Variable<String>(sha256);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  SavedSignaturesCompanion toCompanion(bool nullToAbsent) {
+    return SavedSignaturesCompanion(
+      id: Value(id),
+      name: Value(name),
+      svgPath: Value(svgPath),
+      pngPath: Value(pngPath),
+      sha256: Value(sha256),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SavedSignatureRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedSignatureRow(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      svgPath: serializer.fromJson<String>(json['svgPath']),
+      pngPath: serializer.fromJson<String>(json['pngPath']),
+      sha256: serializer.fromJson<String>(json['sha256']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'svgPath': serializer.toJson<String>(svgPath),
+      'pngPath': serializer.toJson<String>(pngPath),
+      'sha256': serializer.toJson<String>(sha256),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  SavedSignatureRow copyWith({
+    String? id,
+    String? name,
+    String? svgPath,
+    String? pngPath,
+    String? sha256,
+    int? createdAt,
+  }) => SavedSignatureRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    svgPath: svgPath ?? this.svgPath,
+    pngPath: pngPath ?? this.pngPath,
+    sha256: sha256 ?? this.sha256,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SavedSignatureRow copyWithCompanion(SavedSignaturesCompanion data) {
+    return SavedSignatureRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      svgPath: data.svgPath.present ? data.svgPath.value : this.svgPath,
+      pngPath: data.pngPath.present ? data.pngPath.value : this.pngPath,
+      sha256: data.sha256.present ? data.sha256.value : this.sha256,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedSignatureRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('svgPath: $svgPath, ')
+          ..write('pngPath: $pngPath, ')
+          ..write('sha256: $sha256, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, svgPath, pngPath, sha256, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedSignatureRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.svgPath == this.svgPath &&
+          other.pngPath == this.pngPath &&
+          other.sha256 == this.sha256 &&
+          other.createdAt == this.createdAt);
+}
+
+class SavedSignaturesCompanion extends UpdateCompanion<SavedSignatureRow> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> svgPath;
+  final Value<String> pngPath;
+  final Value<String> sha256;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const SavedSignaturesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.svgPath = const Value.absent(),
+    this.pngPath = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SavedSignaturesCompanion.insert({
+    required String id,
+    required String name,
+    required String svgPath,
+    required String pngPath,
+    required String sha256,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       svgPath = Value(svgPath),
+       pngPath = Value(pngPath),
+       sha256 = Value(sha256),
+       createdAt = Value(createdAt);
+  static Insertable<SavedSignatureRow> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? svgPath,
+    Expression<String>? pngPath,
+    Expression<String>? sha256,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (svgPath != null) 'svg_path': svgPath,
+      if (pngPath != null) 'png_path': pngPath,
+      if (sha256 != null) 'sha256': sha256,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SavedSignaturesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? svgPath,
+    Value<String>? pngPath,
+    Value<String>? sha256,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return SavedSignaturesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      svgPath: svgPath ?? this.svgPath,
+      pngPath: pngPath ?? this.pngPath,
+      sha256: sha256 ?? this.sha256,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (svgPath.present) {
+      map['svg_path'] = Variable<String>(svgPath.value);
+    }
+    if (pngPath.present) {
+      map['png_path'] = Variable<String>(pngPath.value);
+    }
+    if (sha256.present) {
+      map['sha256'] = Variable<String>(sha256.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedSignaturesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('svgPath: $svgPath, ')
+          ..write('pngPath: $pngPath, ')
+          ..write('sha256: $sha256, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $TemplateDocumentsTable extends TemplateDocuments
+    with TableInfo<$TemplateDocumentsTable, TemplateDocumentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $TemplateDocumentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _templateIdMeta = const VerificationMeta(
+    'templateId',
+  );
+  @override
+  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
+    'template_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _designIdMeta = const VerificationMeta(
+    'designId',
+  );
+  @override
+  late final GeneratedColumn<String> designId = GeneratedColumn<String>(
+    'design_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataJsonMeta = const VerificationMeta(
+    'dataJson',
+  );
+  @override
+  late final GeneratedColumn<String> dataJson = GeneratedColumn<String>(
+    'data_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('{}'),
+  );
+  static const VerificationMeta _vaultDocumentIdMeta = const VerificationMeta(
+    'vaultDocumentId',
+  );
+  @override
+  late final GeneratedColumn<String> vaultDocumentId = GeneratedColumn<String>(
+    'vault_document_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    templateId,
+    designId,
+    title,
+    dataJson,
+    vaultDocumentId,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'template_documents';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TemplateDocumentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('template_id')) {
+      context.handle(
+        _templateIdMeta,
+        templateId.isAcceptableOrUnknown(data['template_id']!, _templateIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_templateIdMeta);
+    }
+    if (data.containsKey('design_id')) {
+      context.handle(
+        _designIdMeta,
+        designId.isAcceptableOrUnknown(data['design_id']!, _designIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_designIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('data_json')) {
+      context.handle(
+        _dataJsonMeta,
+        dataJson.isAcceptableOrUnknown(data['data_json']!, _dataJsonMeta),
+      );
+    }
+    if (data.containsKey('vault_document_id')) {
+      context.handle(
+        _vaultDocumentIdMeta,
+        vaultDocumentId.isAcceptableOrUnknown(
+          data['vault_document_id']!,
+          _vaultDocumentIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TemplateDocumentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TemplateDocumentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      templateId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}template_id'],
+      )!,
+      designId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}design_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      dataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data_json'],
+      )!,
+      vaultDocumentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}vault_document_id'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $TemplateDocumentsTable createAlias(String alias) {
+    return $TemplateDocumentsTable(attachedDatabase, alias);
+  }
+}
+
+class TemplateDocumentRow extends DataClass
+    implements Insertable<TemplateDocumentRow> {
+  final String id;
+
+  /// Kennung der Vorlage, z. B. cv | kuendigung_wohnung.
+  final String templateId;
+
+  /// Gewähltes Design der Vorlage.
+  final String designId;
+  final String title;
+  final String dataJson;
+  final String? vaultDocumentId;
+  final int createdAt;
+  final int updatedAt;
+  const TemplateDocumentRow({
+    required this.id,
+    required this.templateId,
+    required this.designId,
+    required this.title,
+    required this.dataJson,
+    this.vaultDocumentId,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['template_id'] = Variable<String>(templateId);
+    map['design_id'] = Variable<String>(designId);
+    map['title'] = Variable<String>(title);
+    map['data_json'] = Variable<String>(dataJson);
+    if (!nullToAbsent || vaultDocumentId != null) {
+      map['vault_document_id'] = Variable<String>(vaultDocumentId);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  TemplateDocumentsCompanion toCompanion(bool nullToAbsent) {
+    return TemplateDocumentsCompanion(
+      id: Value(id),
+      templateId: Value(templateId),
+      designId: Value(designId),
+      title: Value(title),
+      dataJson: Value(dataJson),
+      vaultDocumentId: vaultDocumentId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vaultDocumentId),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory TemplateDocumentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TemplateDocumentRow(
+      id: serializer.fromJson<String>(json['id']),
+      templateId: serializer.fromJson<String>(json['templateId']),
+      designId: serializer.fromJson<String>(json['designId']),
+      title: serializer.fromJson<String>(json['title']),
+      dataJson: serializer.fromJson<String>(json['dataJson']),
+      vaultDocumentId: serializer.fromJson<String?>(json['vaultDocumentId']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'templateId': serializer.toJson<String>(templateId),
+      'designId': serializer.toJson<String>(designId),
+      'title': serializer.toJson<String>(title),
+      'dataJson': serializer.toJson<String>(dataJson),
+      'vaultDocumentId': serializer.toJson<String?>(vaultDocumentId),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  TemplateDocumentRow copyWith({
+    String? id,
+    String? templateId,
+    String? designId,
+    String? title,
+    String? dataJson,
+    Value<String?> vaultDocumentId = const Value.absent(),
+    int? createdAt,
+    int? updatedAt,
+  }) => TemplateDocumentRow(
+    id: id ?? this.id,
+    templateId: templateId ?? this.templateId,
+    designId: designId ?? this.designId,
+    title: title ?? this.title,
+    dataJson: dataJson ?? this.dataJson,
+    vaultDocumentId: vaultDocumentId.present
+        ? vaultDocumentId.value
+        : this.vaultDocumentId,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  TemplateDocumentRow copyWithCompanion(TemplateDocumentsCompanion data) {
+    return TemplateDocumentRow(
+      id: data.id.present ? data.id.value : this.id,
+      templateId: data.templateId.present
+          ? data.templateId.value
+          : this.templateId,
+      designId: data.designId.present ? data.designId.value : this.designId,
+      title: data.title.present ? data.title.value : this.title,
+      dataJson: data.dataJson.present ? data.dataJson.value : this.dataJson,
+      vaultDocumentId: data.vaultDocumentId.present
+          ? data.vaultDocumentId.value
+          : this.vaultDocumentId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TemplateDocumentRow(')
+          ..write('id: $id, ')
+          ..write('templateId: $templateId, ')
+          ..write('designId: $designId, ')
+          ..write('title: $title, ')
+          ..write('dataJson: $dataJson, ')
+          ..write('vaultDocumentId: $vaultDocumentId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    templateId,
+    designId,
+    title,
+    dataJson,
+    vaultDocumentId,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TemplateDocumentRow &&
+          other.id == this.id &&
+          other.templateId == this.templateId &&
+          other.designId == this.designId &&
+          other.title == this.title &&
+          other.dataJson == this.dataJson &&
+          other.vaultDocumentId == this.vaultDocumentId &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class TemplateDocumentsCompanion extends UpdateCompanion<TemplateDocumentRow> {
+  final Value<String> id;
+  final Value<String> templateId;
+  final Value<String> designId;
+  final Value<String> title;
+  final Value<String> dataJson;
+  final Value<String?> vaultDocumentId;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const TemplateDocumentsCompanion({
+    this.id = const Value.absent(),
+    this.templateId = const Value.absent(),
+    this.designId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.dataJson = const Value.absent(),
+    this.vaultDocumentId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TemplateDocumentsCompanion.insert({
+    required String id,
+    required String templateId,
+    required String designId,
+    required String title,
+    this.dataJson = const Value.absent(),
+    this.vaultDocumentId = const Value.absent(),
+    required int createdAt,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       templateId = Value(templateId),
+       designId = Value(designId),
+       title = Value(title),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<TemplateDocumentRow> custom({
+    Expression<String>? id,
+    Expression<String>? templateId,
+    Expression<String>? designId,
+    Expression<String>? title,
+    Expression<String>? dataJson,
+    Expression<String>? vaultDocumentId,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (templateId != null) 'template_id': templateId,
+      if (designId != null) 'design_id': designId,
+      if (title != null) 'title': title,
+      if (dataJson != null) 'data_json': dataJson,
+      if (vaultDocumentId != null) 'vault_document_id': vaultDocumentId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TemplateDocumentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? templateId,
+    Value<String>? designId,
+    Value<String>? title,
+    Value<String>? dataJson,
+    Value<String?>? vaultDocumentId,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return TemplateDocumentsCompanion(
+      id: id ?? this.id,
+      templateId: templateId ?? this.templateId,
+      designId: designId ?? this.designId,
+      title: title ?? this.title,
+      dataJson: dataJson ?? this.dataJson,
+      vaultDocumentId: vaultDocumentId ?? this.vaultDocumentId,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (templateId.present) {
+      map['template_id'] = Variable<String>(templateId.value);
+    }
+    if (designId.present) {
+      map['design_id'] = Variable<String>(designId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (dataJson.present) {
+      map['data_json'] = Variable<String>(dataJson.value);
+    }
+    if (vaultDocumentId.present) {
+      map['vault_document_id'] = Variable<String>(vaultDocumentId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TemplateDocumentsCompanion(')
+          ..write('id: $id, ')
+          ..write('templateId: $templateId, ')
+          ..write('designId: $designId, ')
+          ..write('title: $title, ')
+          ..write('dataJson: $dataJson, ')
+          ..write('vaultDocumentId: $vaultDocumentId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
@@ -9648,6 +10745,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LedgerEntriesTable ledgerEntries = $LedgerEntriesTable(this);
   late final $VaultDocumentsTable vaultDocuments = $VaultDocumentsTable(this);
   late final $SubscriptionsTable subscriptions = $SubscriptionsTable(this);
+  late final $SavedSignaturesTable savedSignatures = $SavedSignaturesTable(
+    this,
+  );
+  late final $TemplateDocumentsTable templateDocuments =
+      $TemplateDocumentsTable(this);
   late final $EmergencyCardsTable emergencyCards = $EmergencyCardsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
@@ -9668,6 +10770,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     ledgerEntries,
     vaultDocuments,
     subscriptions,
+    savedSignatures,
+    templateDocuments,
     emergencyCards,
     appSettings,
   ];
@@ -11648,6 +12752,7 @@ typedef $$HandoverDefectsTableCreateCompanionBuilder =
       required String title,
       Value<String> description,
       Value<String> severity,
+      Value<int?> repairCostCents,
       required int createdAt,
       required int updatedAt,
       Value<int> rowid,
@@ -11659,6 +12764,7 @@ typedef $$HandoverDefectsTableUpdateCompanionBuilder =
       Value<String> title,
       Value<String> description,
       Value<String> severity,
+      Value<int?> repairCostCents,
       Value<int> createdAt,
       Value<int> updatedAt,
       Value<int> rowid,
@@ -11695,6 +12801,11 @@ class $$HandoverDefectsTableFilterComposer
 
   ColumnFilters<String> get severity => $composableBuilder(
     column: $table.severity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repairCostCents => $composableBuilder(
+    column: $table.repairCostCents,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11743,6 +12854,11 @@ class $$HandoverDefectsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get repairCostCents => $composableBuilder(
+    column: $table.repairCostCents,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -11779,6 +12895,11 @@ class $$HandoverDefectsTableAnnotationComposer
 
   GeneratedColumn<String> get severity =>
       $composableBuilder(column: $table.severity, builder: (column) => column);
+
+  GeneratedColumn<int> get repairCostCents => $composableBuilder(
+    column: $table.repairCostCents,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -11829,6 +12950,7 @@ class $$HandoverDefectsTableTableManager
                 Value<String> title = const Value.absent(),
                 Value<String> description = const Value.absent(),
                 Value<String> severity = const Value.absent(),
+                Value<int?> repairCostCents = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -11838,6 +12960,7 @@ class $$HandoverDefectsTableTableManager
                 title: title,
                 description: description,
                 severity: severity,
+                repairCostCents: repairCostCents,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -11849,6 +12972,7 @@ class $$HandoverDefectsTableTableManager
                 required String title,
                 Value<String> description = const Value.absent(),
                 Value<String> severity = const Value.absent(),
+                Value<int?> repairCostCents = const Value.absent(),
                 required int createdAt,
                 required int updatedAt,
                 Value<int> rowid = const Value.absent(),
@@ -11858,6 +12982,7 @@ class $$HandoverDefectsTableTableManager
                 title: title,
                 description: description,
                 severity: severity,
+                repairCostCents: repairCostCents,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 rowid: rowid,
@@ -13066,6 +14191,7 @@ typedef $$VaultDocumentsTableCreateCompanionBuilder =
       Value<int?> cancelledAt,
       Value<int?> contractEndDate,
       Value<int?> noticePeriodDays,
+      Value<String> noticePeriodUnit,
       Value<bool> reminderEnabled,
       Value<String> notes,
       required int createdAt,
@@ -13087,6 +14213,7 @@ typedef $$VaultDocumentsTableUpdateCompanionBuilder =
       Value<int?> cancelledAt,
       Value<int?> contractEndDate,
       Value<int?> noticePeriodDays,
+      Value<String> noticePeriodUnit,
       Value<bool> reminderEnabled,
       Value<String> notes,
       Value<int> createdAt,
@@ -13165,6 +14292,11 @@ class $$VaultDocumentsTableFilterComposer
 
   ColumnFilters<int> get noticePeriodDays => $composableBuilder(
     column: $table.noticePeriodDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get noticePeriodUnit => $composableBuilder(
+    column: $table.noticePeriodUnit,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13263,6 +14395,11 @@ class $$VaultDocumentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get noticePeriodUnit => $composableBuilder(
+    column: $table.noticePeriodUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get reminderEnabled => $composableBuilder(
     column: $table.reminderEnabled,
     builder: (column) => ColumnOrderings(column),
@@ -13344,6 +14481,11 @@ class $$VaultDocumentsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get noticePeriodUnit => $composableBuilder(
+    column: $table.noticePeriodUnit,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get reminderEnabled => $composableBuilder(
     column: $table.reminderEnabled,
     builder: (column) => column,
@@ -13409,6 +14551,7 @@ class $$VaultDocumentsTableTableManager
                 Value<int?> cancelledAt = const Value.absent(),
                 Value<int?> contractEndDate = const Value.absent(),
                 Value<int?> noticePeriodDays = const Value.absent(),
+                Value<String> noticePeriodUnit = const Value.absent(),
                 Value<bool> reminderEnabled = const Value.absent(),
                 Value<String> notes = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
@@ -13428,6 +14571,7 @@ class $$VaultDocumentsTableTableManager
                 cancelledAt: cancelledAt,
                 contractEndDate: contractEndDate,
                 noticePeriodDays: noticePeriodDays,
+                noticePeriodUnit: noticePeriodUnit,
                 reminderEnabled: reminderEnabled,
                 notes: notes,
                 createdAt: createdAt,
@@ -13449,6 +14593,7 @@ class $$VaultDocumentsTableTableManager
                 Value<int?> cancelledAt = const Value.absent(),
                 Value<int?> contractEndDate = const Value.absent(),
                 Value<int?> noticePeriodDays = const Value.absent(),
+                Value<String> noticePeriodUnit = const Value.absent(),
                 Value<bool> reminderEnabled = const Value.absent(),
                 Value<String> notes = const Value.absent(),
                 required int createdAt,
@@ -13468,6 +14613,7 @@ class $$VaultDocumentsTableTableManager
                 cancelledAt: cancelledAt,
                 contractEndDate: contractEndDate,
                 noticePeriodDays: noticePeriodDays,
+                noticePeriodUnit: noticePeriodUnit,
                 reminderEnabled: reminderEnabled,
                 notes: notes,
                 createdAt: createdAt,
@@ -13508,6 +14654,7 @@ typedef $$SubscriptionsTableCreateCompanionBuilder =
       Value<String> billingCycle,
       Value<int?> nextRenewalDate,
       Value<int?> noticePeriodDays,
+      Value<String> noticePeriodUnit,
       Value<String?> linkedDocumentId,
       Value<bool> isCancelled,
       Value<int?> cancelledAt,
@@ -13525,6 +14672,7 @@ typedef $$SubscriptionsTableUpdateCompanionBuilder =
       Value<String> billingCycle,
       Value<int?> nextRenewalDate,
       Value<int?> noticePeriodDays,
+      Value<String> noticePeriodUnit,
       Value<String?> linkedDocumentId,
       Value<bool> isCancelled,
       Value<int?> cancelledAt,
@@ -13575,6 +14723,11 @@ class $$SubscriptionsTableFilterComposer
 
   ColumnFilters<int> get noticePeriodDays => $composableBuilder(
     column: $table.noticePeriodDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get noticePeriodUnit => $composableBuilder(
+    column: $table.noticePeriodUnit,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13653,6 +14806,11 @@ class $$SubscriptionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get noticePeriodUnit => $composableBuilder(
+    column: $table.noticePeriodUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get linkedDocumentId => $composableBuilder(
     column: $table.linkedDocumentId,
     builder: (column) => ColumnOrderings(column),
@@ -13722,6 +14880,11 @@ class $$SubscriptionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get noticePeriodUnit => $composableBuilder(
+    column: $table.noticePeriodUnit,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get linkedDocumentId => $composableBuilder(
     column: $table.linkedDocumentId,
     builder: (column) => column,
@@ -13785,6 +14948,7 @@ class $$SubscriptionsTableTableManager
                 Value<String> billingCycle = const Value.absent(),
                 Value<int?> nextRenewalDate = const Value.absent(),
                 Value<int?> noticePeriodDays = const Value.absent(),
+                Value<String> noticePeriodUnit = const Value.absent(),
                 Value<String?> linkedDocumentId = const Value.absent(),
                 Value<bool> isCancelled = const Value.absent(),
                 Value<int?> cancelledAt = const Value.absent(),
@@ -13800,6 +14964,7 @@ class $$SubscriptionsTableTableManager
                 billingCycle: billingCycle,
                 nextRenewalDate: nextRenewalDate,
                 noticePeriodDays: noticePeriodDays,
+                noticePeriodUnit: noticePeriodUnit,
                 linkedDocumentId: linkedDocumentId,
                 isCancelled: isCancelled,
                 cancelledAt: cancelledAt,
@@ -13817,6 +14982,7 @@ class $$SubscriptionsTableTableManager
                 Value<String> billingCycle = const Value.absent(),
                 Value<int?> nextRenewalDate = const Value.absent(),
                 Value<int?> noticePeriodDays = const Value.absent(),
+                Value<String> noticePeriodUnit = const Value.absent(),
                 Value<String?> linkedDocumentId = const Value.absent(),
                 Value<bool> isCancelled = const Value.absent(),
                 Value<int?> cancelledAt = const Value.absent(),
@@ -13832,6 +14998,7 @@ class $$SubscriptionsTableTableManager
                 billingCycle: billingCycle,
                 nextRenewalDate: nextRenewalDate,
                 noticePeriodDays: noticePeriodDays,
+                noticePeriodUnit: noticePeriodUnit,
                 linkedDocumentId: linkedDocumentId,
                 isCancelled: isCancelled,
                 cancelledAt: cancelledAt,
@@ -13863,6 +15030,505 @@ typedef $$SubscriptionsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $SubscriptionsTable, SubscriptionRow>,
       ),
       SubscriptionRow,
+      PrefetchHooks Function()
+    >;
+typedef $$SavedSignaturesTableCreateCompanionBuilder =
+    SavedSignaturesCompanion Function({
+      required String id,
+      required String name,
+      required String svgPath,
+      required String pngPath,
+      required String sha256,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$SavedSignaturesTableUpdateCompanionBuilder =
+    SavedSignaturesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> svgPath,
+      Value<String> pngPath,
+      Value<String> sha256,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+class $$SavedSignaturesTableFilterComposer
+    extends Composer<_$AppDatabase, $SavedSignaturesTable> {
+  $$SavedSignaturesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get svgPath => $composableBuilder(
+    column: $table.svgPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pngPath => $composableBuilder(
+    column: $table.pngPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SavedSignaturesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SavedSignaturesTable> {
+  $$SavedSignaturesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get svgPath => $composableBuilder(
+    column: $table.svgPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pngPath => $composableBuilder(
+    column: $table.pngPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SavedSignaturesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SavedSignaturesTable> {
+  $$SavedSignaturesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get svgPath =>
+      $composableBuilder(column: $table.svgPath, builder: (column) => column);
+
+  GeneratedColumn<String> get pngPath =>
+      $composableBuilder(column: $table.pngPath, builder: (column) => column);
+
+  GeneratedColumn<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$SavedSignaturesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SavedSignaturesTable,
+          SavedSignatureRow,
+          $$SavedSignaturesTableFilterComposer,
+          $$SavedSignaturesTableOrderingComposer,
+          $$SavedSignaturesTableAnnotationComposer,
+          $$SavedSignaturesTableCreateCompanionBuilder,
+          $$SavedSignaturesTableUpdateCompanionBuilder,
+          (
+            SavedSignatureRow,
+            BaseReferences<
+              _$AppDatabase,
+              $SavedSignaturesTable,
+              SavedSignatureRow
+            >,
+          ),
+          SavedSignatureRow,
+          PrefetchHooks Function()
+        > {
+  $$SavedSignaturesTableTableManager(
+    _$AppDatabase db,
+    $SavedSignaturesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedSignaturesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedSignaturesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedSignaturesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> svgPath = const Value.absent(),
+                Value<String> pngPath = const Value.absent(),
+                Value<String> sha256 = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavedSignaturesCompanion(
+                id: id,
+                name: name,
+                svgPath: svgPath,
+                pngPath: pngPath,
+                sha256: sha256,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String svgPath,
+                required String pngPath,
+                required String sha256,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SavedSignaturesCompanion.insert(
+                id: id,
+                name: name,
+                svgPath: svgPath,
+                pngPath: pngPath,
+                sha256: sha256,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SavedSignaturesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SavedSignaturesTable,
+      SavedSignatureRow,
+      $$SavedSignaturesTableFilterComposer,
+      $$SavedSignaturesTableOrderingComposer,
+      $$SavedSignaturesTableAnnotationComposer,
+      $$SavedSignaturesTableCreateCompanionBuilder,
+      $$SavedSignaturesTableUpdateCompanionBuilder,
+      (
+        SavedSignatureRow,
+        BaseReferences<_$AppDatabase, $SavedSignaturesTable, SavedSignatureRow>,
+      ),
+      SavedSignatureRow,
+      PrefetchHooks Function()
+    >;
+typedef $$TemplateDocumentsTableCreateCompanionBuilder =
+    TemplateDocumentsCompanion Function({
+      required String id,
+      required String templateId,
+      required String designId,
+      required String title,
+      Value<String> dataJson,
+      Value<String?> vaultDocumentId,
+      required int createdAt,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$TemplateDocumentsTableUpdateCompanionBuilder =
+    TemplateDocumentsCompanion Function({
+      Value<String> id,
+      Value<String> templateId,
+      Value<String> designId,
+      Value<String> title,
+      Value<String> dataJson,
+      Value<String?> vaultDocumentId,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$TemplateDocumentsTableFilterComposer
+    extends Composer<_$AppDatabase, $TemplateDocumentsTable> {
+  $$TemplateDocumentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get designId => $composableBuilder(
+    column: $table.designId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dataJson => $composableBuilder(
+    column: $table.dataJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get vaultDocumentId => $composableBuilder(
+    column: $table.vaultDocumentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$TemplateDocumentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $TemplateDocumentsTable> {
+  $$TemplateDocumentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get designId => $composableBuilder(
+    column: $table.designId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dataJson => $composableBuilder(
+    column: $table.dataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get vaultDocumentId => $composableBuilder(
+    column: $table.vaultDocumentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$TemplateDocumentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $TemplateDocumentsTable> {
+  $$TemplateDocumentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get designId =>
+      $composableBuilder(column: $table.designId, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get dataJson =>
+      $composableBuilder(column: $table.dataJson, builder: (column) => column);
+
+  GeneratedColumn<String> get vaultDocumentId => $composableBuilder(
+    column: $table.vaultDocumentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$TemplateDocumentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $TemplateDocumentsTable,
+          TemplateDocumentRow,
+          $$TemplateDocumentsTableFilterComposer,
+          $$TemplateDocumentsTableOrderingComposer,
+          $$TemplateDocumentsTableAnnotationComposer,
+          $$TemplateDocumentsTableCreateCompanionBuilder,
+          $$TemplateDocumentsTableUpdateCompanionBuilder,
+          (
+            TemplateDocumentRow,
+            BaseReferences<
+              _$AppDatabase,
+              $TemplateDocumentsTable,
+              TemplateDocumentRow
+            >,
+          ),
+          TemplateDocumentRow,
+          PrefetchHooks Function()
+        > {
+  $$TemplateDocumentsTableTableManager(
+    _$AppDatabase db,
+    $TemplateDocumentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$TemplateDocumentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$TemplateDocumentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$TemplateDocumentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> templateId = const Value.absent(),
+                Value<String> designId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> dataJson = const Value.absent(),
+                Value<String?> vaultDocumentId = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => TemplateDocumentsCompanion(
+                id: id,
+                templateId: templateId,
+                designId: designId,
+                title: title,
+                dataJson: dataJson,
+                vaultDocumentId: vaultDocumentId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String templateId,
+                required String designId,
+                required String title,
+                Value<String> dataJson = const Value.absent(),
+                Value<String?> vaultDocumentId = const Value.absent(),
+                required int createdAt,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => TemplateDocumentsCompanion.insert(
+                id: id,
+                templateId: templateId,
+                designId: designId,
+                title: title,
+                dataJson: dataJson,
+                vaultDocumentId: vaultDocumentId,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$TemplateDocumentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $TemplateDocumentsTable,
+      TemplateDocumentRow,
+      $$TemplateDocumentsTableFilterComposer,
+      $$TemplateDocumentsTableOrderingComposer,
+      $$TemplateDocumentsTableAnnotationComposer,
+      $$TemplateDocumentsTableCreateCompanionBuilder,
+      $$TemplateDocumentsTableUpdateCompanionBuilder,
+      (
+        TemplateDocumentRow,
+        BaseReferences<
+          _$AppDatabase,
+          $TemplateDocumentsTable,
+          TemplateDocumentRow
+        >,
+      ),
+      TemplateDocumentRow,
       PrefetchHooks Function()
     >;
 typedef $$EmergencyCardsTableCreateCompanionBuilder =
@@ -14364,6 +16030,10 @@ class $AppDatabaseManager {
       $$VaultDocumentsTableTableManager(_db, _db.vaultDocuments);
   $$SubscriptionsTableTableManager get subscriptions =>
       $$SubscriptionsTableTableManager(_db, _db.subscriptions);
+  $$SavedSignaturesTableTableManager get savedSignatures =>
+      $$SavedSignaturesTableTableManager(_db, _db.savedSignatures);
+  $$TemplateDocumentsTableTableManager get templateDocuments =>
+      $$TemplateDocumentsTableTableManager(_db, _db.templateDocuments);
   $$EmergencyCardsTableTableManager get emergencyCards =>
       $$EmergencyCardsTableTableManager(_db, _db.emergencyCards);
   $$AppSettingsTableTableManager get appSettings =>

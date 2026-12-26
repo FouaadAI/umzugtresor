@@ -144,6 +144,43 @@ class SignaturePadState extends State<SignaturePad> {
     );
   }
 
+  /// Rendert NUR die Striche auf transparentem Grund als PNG (v1.2,
+  /// Spezifikation §10.5/§10.6): kein weißer Kasten, damit die Signatur
+  /// beim Einbetten in PDFs und für gespeicherte Signaturen sauber über
+  /// dem Seiteninhalt liegt. Das Bild wird auf die Striche zugeschnitten
+  /// (plus Strichbreiten-Polster). Null bei leerer Signatur.
+  Future<Uint8List?> toTransparentPngBytes({double pixelRatio = 2.0}) async {
+    final strokes = widget.controller.strokes;
+    var minX = double.infinity;
+    var minY = double.infinity;
+    var maxX = double.negativeInfinity;
+    var maxY = double.negativeInfinity;
+    for (final stroke in strokes) {
+      for (final point in stroke) {
+        if (point.dx < minX) minX = point.dx;
+        if (point.dy < minY) minY = point.dy;
+        if (point.dx > maxX) maxX = point.dx;
+        if (point.dy > maxY) maxY = point.dy;
+      }
+    }
+    if (minX == double.infinity) return null;
+    const pad = 4.0;
+    final width = (maxX - minX) + pad * 2;
+    final height = (maxY - minY) + pad * 2;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.scale(pixelRatio);
+    canvas.translate(-minX + pad, -minY + pad);
+    drawSignatureStrokes(canvas, strokes);
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(
+      (width * pixelRatio).ceil(),
+      (height * pixelRatio).ceil(),
+    );
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    return byteData?.buffer.asUint8List();
+  }
+
   /// Rendert das Pad als PNG (für das Protokoll-PDF).
   Future<Uint8List?> toPngBytes() async {
     final boundary = _boundaryKey.currentContext?.findRenderObject()
@@ -155,38 +192,44 @@ class SignaturePadState extends State<SignaturePad> {
   }
 }
 
+/// Zeichnet die Striche mit der Pad-Strichlogik (Glättung per
+/// quadratischen Bézier-Kurven über die Mittelpunkte). Gemeinsam genutzt
+/// vom Painter und vom transparenten PNG-Rendering, damit beide Wege
+/// exakt dieselbe Signatur zeigen.
+void drawSignatureStrokes(Canvas canvas, List<List<Offset>> strokes) {
+  final paint = Paint()
+    ..color = Colors.black
+    ..strokeWidth = 2.5
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round
+    ..style = PaintingStyle.stroke;
+  for (final stroke in strokes) {
+    if (stroke.length < 2) {
+      if (stroke.length == 1) {
+        canvas.drawPoints(ui.PointMode.points, stroke, paint);
+      }
+      continue;
+    }
+    final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
+    for (var i = 1; i < stroke.length - 1; i++) {
+      final mid = Offset(
+        (stroke[i].dx + stroke[i + 1].dx) / 2,
+        (stroke[i].dy + stroke[i + 1].dy) / 2,
+      );
+      path.quadraticBezierTo(stroke[i].dx, stroke[i].dy, mid.dx, mid.dy);
+    }
+    path.lineTo(stroke.last.dx, stroke.last.dy);
+    canvas.drawPath(path, paint);
+  }
+}
+
 class _SignaturePainter extends CustomPainter {
   _SignaturePainter(this.strokes);
 
   final List<List<Offset>> strokes;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.black
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..style = PaintingStyle.stroke;
-    for (final stroke in strokes) {
-      if (stroke.length < 2) {
-        if (stroke.length == 1) {
-          canvas.drawPoints(ui.PointMode.points, stroke, paint);
-        }
-        continue;
-      }
-      final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
-      for (var i = 1; i < stroke.length - 1; i++) {
-        final mid = Offset(
-          (stroke[i].dx + stroke[i + 1].dx) / 2,
-          (stroke[i].dy + stroke[i + 1].dy) / 2,
-        );
-        path.quadraticBezierTo(stroke[i].dx, stroke[i].dy, mid.dx, mid.dy);
-      }
-      path.lineTo(stroke.last.dx, stroke.last.dy);
-      canvas.drawPath(path, paint);
-    }
-  }
+  void paint(Canvas canvas, Size size) => drawSignatureStrokes(canvas, strokes);
 
   @override
   bool shouldRepaint(_SignaturePainter oldDelegate) => true;

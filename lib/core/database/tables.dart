@@ -222,6 +222,11 @@ class HandoverDefects extends Table {
 
   /// minor | major
   TextColumn get severity => text().withDefault(const Constant('minor'))();
+
+  /// Geschätzte Reparaturkosten in Cent für die Kautionsabrechnung
+  /// (v1.2, Spezifikation §10.1). Null = noch nicht beziffert; die
+  /// Abrechnung weist das als „nicht beziffert" aus statt still 0 €.
+  IntColumn get repairCostCents => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
@@ -375,6 +380,11 @@ class VaultDocuments extends Table {
   IntColumn get cancelledAt => integer().nullable()();
   IntColumn get contractEndDate => integer().nullable()();
   IntColumn get noticePeriodDays => integer().nullable()();
+
+  /// Einheit zu notice_period_days: days | weeks | months
+  /// (v1.2, Spezifikation §12). Default days wie bisheriges Verhalten.
+  TextColumn get noticePeriodUnit =>
+      text().withDefault(const Constant('days'))();
   BoolColumn get reminderEnabled =>
       boolean().withDefault(const Constant(false))();
   TextColumn get notes => text().withDefault(const Constant(''))();
@@ -397,6 +407,10 @@ class Subscriptions extends Table {
   TextColumn get billingCycle => text().withDefault(const Constant('monthly'))();
   IntColumn get nextRenewalDate => integer().nullable()();
   IntColumn get noticePeriodDays => integer().nullable()();
+
+  /// Einheit zu notice_period_days: days | weeks | months (v1.2, §12).
+  TextColumn get noticePeriodUnit =>
+      text().withDefault(const Constant('days'))();
   TextColumn get linkedDocumentId => text()
       .nullable()
       .references(VaultDocuments, #id, onDelete: KeyAction.setNull)();
@@ -416,6 +430,59 @@ class Subscriptions extends Table {
   @override
   List<String> get customConstraints => [
         'FOREIGN KEY (linked_document_id) REFERENCES vault_documents (id) ON DELETE SET NULL',
+      ];
+}
+
+/// Gespeicherte, wiederverwendbare Signaturen des Nutzers (v1.2,
+/// Spezifikation §6.2/§10.5). Die Signatur liegt als SVG-Datei plus
+/// transparentem Strich-PNG im Medienordner; die DB hält nur Pfade und
+/// den SHA-256 der SVG-Datei. Das Übergabeprotokoll nutzt weiterhin
+/// seine eigenen, an die Übergabe gebundenen Signaturen (§10.6).
+@DataClassName('SavedSignatureRow')
+class SavedSignatures extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get svgPath => text()();
+  TextColumn get pngPath => text()();
+  TextColumn get sha256 => text()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Dokumente aus dem Vorlagen-System (v1.2, Spezifikation §6.2/§10.10).
+/// data_json hält die Formulardaten, damit das Dokument jederzeit
+/// weiterbearbeitet werden kann; vault_document_id verweist optional
+/// auf das erzeugte PDF im Tresor (SET NULL, wenn das Dokument gelöscht
+/// wird — der Vorlagen-Datensatz bleibt als Entwurf bestehen).
+@DataClassName('TemplateDocumentRow')
+class TemplateDocuments extends Table {
+  TextColumn get id => text()();
+
+  /// Kennung der Vorlage, z. B. cv | kuendigung_wohnung.
+  TextColumn get templateId => text()();
+
+  /// Gewähltes Design der Vorlage.
+  TextColumn get designId => text()();
+  TextColumn get title => text()();
+  TextColumn get dataJson => text().withDefault(const Constant('{}'))();
+  TextColumn get vaultDocumentId => text()
+      .nullable()
+      .references(VaultDocuments, #id, onDelete: KeyAction.setNull)();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  /// Echte SQL-Fremdschlüssel: Drift erzeugt aus `.references()` nur
+  /// die typisierte Referenz-API, keine FK-Constraints in der DDL —
+  /// CASCADE/SET NULL müssen daher hier stehen (mit PRAGMA
+  /// foreign_keys = ON in database.dart).
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (vault_document_id) REFERENCES vault_documents (id) ON DELETE SET NULL',
       ];
 }
 

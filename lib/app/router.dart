@@ -37,7 +37,9 @@ import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/storage_screen.dart';
 import '../features/vault/presentation/document_form_screen.dart';
 import '../features/vault/presentation/emergency_card_screen.dart';
+import '../features/vault/presentation/pdf_pro_screen.dart';
 import '../features/vault/presentation/pdf_tools_screen.dart';
+import '../features/vault/presentation/saved_signatures_screen.dart';
 import '../features/vault/presentation/redact_screen.dart';
 import '../features/vault/presentation/subscription_form_screen.dart';
 import '../features/vault/presentation/subscriptions_screen.dart';
@@ -230,12 +232,20 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const EmergencyCardScreen(),
               ),
               GoRoute(
+                path: 'signatures',
+                builder: (context, state) => const SavedSignaturesScreen(),
+              ),
+              GoRoute(
                 path: 'tools',
                 builder: (context, state) => const PdfToolsScreen(),
                 routes: [
                   GoRoute(
                     path: 'redact',
                     builder: (context, state) => const RedactScreen(),
+                  ),
+                  GoRoute(
+                    path: 'pro',
+                    builder: (context, state) => const PdfProScreen(),
                   ),
                 ],
               ),

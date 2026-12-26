@@ -10,6 +10,7 @@ import '../core/database/daos/ledger_dao.dart';
 import '../core/database/daos/move_dao.dart';
 import '../core/database/daos/search_dao.dart';
 import '../core/database/daos/settings_dao.dart';
+import '../core/database/daos/signature_dao.dart';
 import '../core/database/daos/vault_dao.dart';
 import '../core/database/database.dart';
 import '../core/media/media_store.dart';
@@ -18,6 +19,8 @@ import '../core/notifications/reminder_scheduler.dart';
 import '../features/handover/application/handover_service.dart';
 import '../features/settings/application/backup_service.dart';
 import '../features/vault/application/pdf_tools_service.dart';
+import '../features/vault/application/pdf_pro_service.dart';
+import '../features/vault/application/signature_service.dart';
 
 /// Die geöffnete App-Datenbank (wird in main() gesetzt).
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -49,6 +52,10 @@ final searchDaoProvider = Provider<SearchDao>(
   (ref) => SearchDao(ref.watch(databaseProvider)),
 );
 
+final signatureDaoProvider = Provider<SignatureDao>(
+  (ref) => SignatureDao(ref.watch(databaseProvider)),
+);
+
 final settingsDaoProvider = Provider<SettingsDao>(
   (ref) => SettingsDao(ref.watch(databaseProvider)),
 );
@@ -70,6 +77,17 @@ final backupServiceProvider = Provider<BackupService>(
 
 final pdfToolsServiceProvider = Provider<PdfToolsService>(
   (ref) => PdfToolsService(mediaStore: ref.watch(mediaStoreProvider)),
+);
+
+final pdfProServiceProvider = Provider<PdfProService>(
+  (ref) => PdfProService(mediaStore: ref.watch(mediaStoreProvider)),
+);
+
+final signatureServiceProvider = Provider<SignatureService>(
+  (ref) => SignatureService(
+    dao: ref.watch(signatureDaoProvider),
+    mediaStore: ref.watch(mediaStoreProvider),
+  ),
 );
 
 final photoImportServiceProvider = Provider<PhotoImportService>(
