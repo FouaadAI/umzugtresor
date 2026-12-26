@@ -112,7 +112,7 @@ class PdfProService {
     final document = await _load(absolutePath);
     validatePageNumber(pageNumber, document.pages.count);
     final page = document.pages[pageNumber - 1];
-    final color = red ? const PdfColor(178, 34, 34) : const PdfColor(90, 90, 90);
+    final color = red ? PdfColor(178, 34, 34) : PdfColor(90, 90, 90);
     final bounds = Rect.fromLTWH(rect.left, rect.top, rect.width, rect.height);
     page.graphics.drawRectangle(
       pen: PdfPen(color, width: 2),
@@ -229,7 +229,7 @@ class PdfProService {
     final day = date ?? DateTime.now();
     final dateText = '${day.day.toString().padLeft(2, '0')}.'
         '${day.month.toString().padLeft(2, '0')}.${day.year}';
-    final brush = PdfSolidBrush(const PdfColor(90, 90, 90));
+    final brush = PdfSolidBrush(PdfColor(90, 90, 90));
     final font = PdfStandardFont(PdfFontFamily.helvetica, 8);
     for (var i = 0; i < count; i++) {
       final page = document.pages[i];
