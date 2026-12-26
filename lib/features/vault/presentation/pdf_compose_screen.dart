@@ -1,12 +1,17 @@
-/// PDF Studio (Paket C, Spezifikation §10.7): PDF erstellen.
-/// Kompositions-Modus: Leere Seiten (A4/Letter, Hoch/Quer) mit
-/// Elementen (Textblock, Bild, Rechteck, Linie), die per Drag
-/// platziert und per Eckgriff skaliert werden (Muster aus §10.5).
-/// Elementliste je Seite (Reihenfolge ändern/Löschen), Seiten
-/// hinzufügen/entfernen/sortieren (Muster aus „Seiten verwalten").
-/// Der Export läuft über den PdfProService (neues PdfDocument) und
-/// wird als neues Dokument mit SHA-256 im Tresor abgelegt — dort ist
-/// es im Dokument-Viewer öffenbar.
+/// PDF Studio (Spezifikation §10.11; Editor-Ausbau v1.4):
+/// PDF erstellen — Erstellen-Modus des einheitlichen Editors
+/// (der Bearbeiten-Modus für bestehende Seiten ist der
+/// Seiten-Editor). Leere Seiten (A4/Letter, Hoch/Quer) mit
+/// Elementen (Textblock, Bild, Signatur, Rechteck, Linie), die per
+/// Drag platziert und per Eckgriff skaliert werden.
+/// Textblöcke sind mehrzeilig mit echtem Umbruch: Die Vorschau
+/// zeigt den Umbruch, der Export bricht mit den Metriken der
+/// Ziel-Schrift um (Syncfusion `measureString` über den
+/// PdfProService — dieser Umbruch ist verbindlich). Elemente haben
+/// Z-Reihenfolge, Sichtbarkeit, Sperre und es gibt Undo/Redo über
+/// unveränderliche Snapshots. Der Export läuft über den
+/// PdfProService und wird als neues Dokument mit SHA-256 im Tresor
+/// abgelegt — dort ist es im Dokument-Viewer öffenbar.
 library;
 
 import 'dart:io';
@@ -21,9 +26,12 @@ import 'package:uuid/uuid.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
+import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
+import '../application/pdf_pro_service.dart';
 import 'pdf_studio_color.dart';
+import 'saved_signatures_screen.dart';
 
 class _ElementDraft {
   _ElementDraft({
@@ -35,8 +43,13 @@ class _ElementDraft {
     this.text = '',
     this.fontSize = 14,
     this.colorArgb = 0xFF000000,
+    this.fontFamily = PdfComposeFontFamily.helvetica,
+    this.bold = false,
+    this.italic = false,
     this.imageBytes,
     this.imageAspect,
+    this.hidden = false,
+    this.locked = false,
   });
 
   final PdfComposeElementKind kind;
@@ -47,12 +60,36 @@ class _ElementDraft {
   String text;
   double fontSize;
   int colorArgb;
+  PdfComposeFontFamily fontFamily;
+  bool bold;
+  bool italic;
   Uint8List? imageBytes;
 
-  /// Breite/Höhe, nur für Bilder (Seitenverhältnis bleibt gesperrt).
+  /// Breite/Höhe, nur für Bilder/Signaturen (Seitenverhältnis
+  /// bleibt gesperrt).
   double? imageAspect;
+  bool hidden;
+  bool locked;
 
   Color get color => Color(colorArgb);
+
+  _ElementDraft copy() => _ElementDraft(
+        kind: kind,
+        relLeft: relLeft,
+        relTop: relTop,
+        relWidth: relWidth,
+        relHeight: relHeight,
+        text: text,
+        fontSize: fontSize,
+        colorArgb: colorArgb,
+        fontFamily: fontFamily,
+        bold: bold,
+        italic: italic,
+        imageBytes: imageBytes,
+        imageAspect: imageAspect,
+        hidden: hidden,
+        locked: locked,
+      );
 }
 
 class _PageDraft {
@@ -61,6 +98,12 @@ class _PageDraft {
   PdfComposeFormat format;
   bool landscape;
   final List<_ElementDraft> elements = [];
+
+  _PageDraft copy() {
+    final result = _PageDraft(format: format, landscape: landscape);
+    result.elements.addAll(elements.map((e) => e.copy()));
+    return result;
+  }
 }
 
 class PdfComposeScreen extends ConsumerStatefulWidget {
@@ -72,13 +115,20 @@ class PdfComposeScreen extends ConsumerStatefulWidget {
 
 class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
   final _titleController = TextEditingController(text: 'Neues PDF');
-  final List<_PageDraft> _pages = [_PageDraft()];
+  List<_PageDraft> _pages = [_PageDraft()];
+  late final EditorHistory<List<_PageDraft>> _history;
   int _pageIndex = 0;
   int? _selectedElement;
   bool _busy = false;
   String? _status;
   String? _createdPath;
   Size _canvasSize = Size.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _history = EditorHistory<List<_PageDraft>>(_copyPages(_pages));
+  }
 
   _PageDraft get _page => _pages[_pageIndex];
 
@@ -93,20 +143,42 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
         landscape: _page.landscape,
       );
 
-  // --- Element-Geometrie (Punkte <-> relativ, wie im PlacementScreen) ---
+  // --- Undo/Redo (Snapshots nach abgeschlossenen Aktionen) ---
+
+  List<_PageDraft> _copyPages(List<_PageDraft> source) =>
+      [for (final page in source) page.copy()];
+
+  void _commitHistory() {
+    _history.push(_copyPages(_pages));
+  }
+
+  void _restoreHistory(List<_PageDraft>? snapshot) {
+    if (snapshot == null) return;
+    setState(() {
+      _pages = _copyPages(snapshot);
+      if (_pageIndex >= _pages.length) _pageIndex = _pages.length - 1;
+      _selectedElement = null;
+    });
+  }
+
+  // --- Element-Geometrie ---
+
+  TextStyle _textStyleFor(_ElementDraft element, double scale) {
+    return TextStyle(
+      fontSize: element.fontSize * scale,
+      color: element.color,
+      fontWeight: element.bold ? FontWeight.bold : FontWeight.normal,
+      fontStyle: element.italic ? FontStyle.italic : FontStyle.normal,
+      fontFamily: switch (element.fontFamily) {
+        PdfComposeFontFamily.helvetica => null,
+        PdfComposeFontFamily.times => 'serif',
+        PdfComposeFontFamily.courier => 'monospace',
+      },
+    );
+  }
 
   double _elementWidthPt(_ElementDraft element) {
     final size = _pageSizePt;
-    if (element.kind == PdfComposeElementKind.text) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: element.text,
-          style: TextStyle(fontSize: element.fontSize),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      return painter.width + 4;
-    }
     return element.relWidth * size.width;
   }
 
@@ -114,8 +186,19 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
     final size = _pageSizePt;
     switch (element.kind) {
       case PdfComposeElementKind.text:
-        return element.fontSize * 1.5;
+        // Umbruch-Vorschau: TextPainter mit Blockbreite. Der
+        // verbindliche Umbruch kommt beim Export aus der Engine
+        // (measureString) — die Höhen können minimal abweichen.
+        final painter = TextPainter(
+          text: TextSpan(
+            text: element.text,
+            style: _textStyleFor(element, 1),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout(maxWidth: _elementWidthPt(element));
+        return painter.height;
       case PdfComposeElementKind.image:
+      case PdfComposeElementKind.signature:
         final aspect = element.imageAspect;
         if (aspect != null && aspect > 0) {
           return _elementWidthPt(element) / aspect;
@@ -127,74 +210,212 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
     }
   }
 
-  // --- Elemente hinzufügen ---
+  bool _textOverflowsPage(_ElementDraft element) {
+    if (element.kind != PdfComposeElementKind.text) return false;
+    final size = _pageSizePt;
+    final topPt = element.relTop * size.height;
+    return topPt + _elementHeightPt(element) > size.height + 0.5;
+  }
 
-  Future<void> _addText() async {
-    final controller = TextEditingController();
-    var fontSize = 14.0;
-    final confirmed = await showDialog<bool>(
+  // --- Elemente hinzufügen / bearbeiten ---
+
+  Future<({
+    String text,
+    double fontSize,
+    PdfComposeFontFamily family,
+    bool bold,
+    bool italic,
+    int colorArgb,
+  })?> _showTextDialog({
+    String initialText = '',
+    double initialFontSize = 14,
+    PdfComposeFontFamily initialFamily = PdfComposeFontFamily.helvetica,
+    bool initialBold = false,
+    bool initialItalic = false,
+    int initialColorArgb = 0xFF000000,
+  }) {
+    final textController = TextEditingController(text: initialText);
+    final sizeController =
+        TextEditingController(text: initialFontSize.toStringAsFixed(0));
+    var family = initialFamily;
+    var bold = initialBold;
+    var italic = initialItalic;
+    var color = Color(initialColorArgb);
+    return showDialog<
+        ({
+          String text,
+          double fontSize,
+          PdfComposeFontFamily family,
+          bool bold,
+          bool italic,
+          int colorArgb,
+        })>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Textblock hinzufügen'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: controller,
-                decoration: const InputDecoration(labelText: 'Text'),
-                autofocus: true,
-                maxLines: 3,
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Text('Größe: ${fontSize.round()}'),
-                  Expanded(
-                    child: Slider(
-                      value: fontSize,
-                      min: 8,
-                      max: 200,
-                      divisions: 192,
-                      onChanged: (v) => setState(() => fontSize = v),
-                    ),
+          title: const Text('Textblock'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: textController,
+                  decoration: const InputDecoration(
+                    labelText: 'Text (mehrzeilig möglich)',
+                    border: OutlineInputBorder(),
                   ),
-                ],
-              ),
-            ],
+                  minLines: 2,
+                  maxLines: 6,
+                  autofocus: true,
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    SizedBox(
+                      width: 100,
+                      child: TextField(
+                        controller: sizeController,
+                        decoration: const InputDecoration(
+                          labelText: 'Größe (pt)',
+                          border: OutlineInputBorder(),
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DropdownButton<PdfComposeFontFamily>(
+                        value: family,
+                        isExpanded: true,
+                        items: [
+                          for (final f in PdfComposeFontFamily.values)
+                            DropdownMenuItem(
+                              value: f,
+                              child: Text(composeFontFamilyLabel(f)),
+                            ),
+                        ],
+                        onChanged: (v) =>
+                            setState(() => family = v ?? family),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    FilterChip(
+                      label: const Text('Fett'),
+                      selected: bold,
+                      onSelected: (v) => setState(() => bold = v),
+                    ),
+                    const SizedBox(width: 8),
+                    FilterChip(
+                      label: const Text('Kursiv'),
+                      selected: italic,
+                      onSelected: (v) => setState(() => italic = v),
+                    ),
+                    const SizedBox(width: 12),
+                    PdfStudioColorSwatch(color: color),
+                    const SizedBox(width: 8),
+                    OutlinedButton(
+                      onPressed: () async {
+                        final picked = await showPdfStudioColorPicker(
+                          context,
+                          initial: color,
+                        );
+                        if (picked != null) {
+                          setState(() => color = picked);
+                        }
+                      },
+                      child: const Text('Farbe'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Der Text wird im Block umbrochen. Verbindlich ist '
+                  'der Umbruch der PDF-Schrift beim Export — die '
+                  'Vorschau kann minimal abweichen.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
+              onPressed: () => Navigator.of(context).pop(),
               child: const Text('Abbrechen'),
             ),
             FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Hinzufügen'),
+              onPressed: () {
+                final text = textController.text.trim();
+                final size = double.tryParse(
+                        sizeController.text.replaceAll(',', '.')) ??
+                    initialFontSize;
+                if (text.isEmpty || size <= 0) return;
+                Navigator.of(context).pop((
+                  text: text,
+                  fontSize: size,
+                  family: family,
+                  bold: bold,
+                  italic: italic,
+                  colorArgb: ((color.r * 255).round() << 16) |
+                      ((color.g * 255).round() << 8) |
+                      (color.b * 255).round() |
+                      0xFF000000,
+                ));
+              },
+              child: const Text('Übernehmen'),
             ),
           ],
         ),
       ),
     );
-    final text = controller.text.trim();
-    controller.dispose();
-    if (confirmed != true) return;
-    if (text.isEmpty) {
-      if (mounted) showMessage(context, 'Bitte einen Text eingeben.');
-      return;
-    }
+  }
+
+  Future<void> _addText() async {
+    final result = await _showTextDialog();
+    if (result == null || !mounted) return;
     setState(() {
       _page.elements.add(_ElementDraft(
         kind: PdfComposeElementKind.text,
         relLeft: 0.1,
         relTop: 0.1,
-        relWidth: 0.5,
-        relHeight: 0.05,
-        text: text,
-        fontSize: fontSize,
+        relWidth: 0.6,
+        relHeight: 0.08,
+        text: result.text,
+        fontSize: result.fontSize,
+        fontFamily: result.family,
+        bold: result.bold,
+        italic: result.italic,
+        colorArgb: result.colorArgb,
       ));
       _selectedElement = _page.elements.length - 1;
     });
+    _commitHistory();
+  }
+
+  Future<void> _editText(_ElementDraft element) async {
+    final result = await _showTextDialog(
+      initialText: element.text,
+      initialFontSize: element.fontSize,
+      initialFamily: element.fontFamily,
+      initialBold: element.bold,
+      initialItalic: element.italic,
+      initialColorArgb: element.colorArgb,
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      element.text = result.text;
+      element.fontSize = result.fontSize;
+      element.fontFamily = result.family;
+      element.bold = result.bold;
+      element.italic = result.italic;
+      element.colorArgb = result.colorArgb;
+    });
+    _commitHistory();
   }
 
   Future<double> _imageAspect(Uint8List bytes) async {
@@ -223,6 +444,59 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       ));
       _selectedElement = _page.elements.length - 1;
     });
+    _commitHistory();
+  }
+
+  Future<void> _addSignature() async {
+    final signatures = ref.read(savedSignaturesProvider).valueOrNull;
+    if (signatures == null || signatures.isEmpty) {
+      if (mounted) {
+        showMessage(context,
+            'Noch keine gespeicherte Signatur — lege zuerst eine unter '
+            '„Gespeicherte Signaturen" an.');
+      }
+      return;
+    }
+    final picked = await showModalBottomSheet<SavedSignatureRow>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text('Signatur wählen'),
+              subtitle: Text(
+                'Die Unterschrift wird als Bild eingefügt. Das ist '
+                'keine digitale (kryptografische) Signatur.',
+              ),
+            ),
+            for (final row in signatures)
+              ListTile(
+                leading: const Icon(Icons.draw_outlined),
+                title: Text(row.name),
+                onTap: () => Navigator.of(context).pop(row),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null) return;
+    final bytes =
+        await ref.read(signatureServiceProvider).loadPngBytes(picked);
+    final aspect = await _imageAspect(bytes);
+    setState(() {
+      _page.elements.add(_ElementDraft(
+        kind: PdfComposeElementKind.signature,
+        relLeft: 0.1,
+        relTop: 0.7,
+        relWidth: 0.35,
+        relHeight: 0.12,
+        imageBytes: bytes,
+        imageAspect: aspect,
+      ));
+      _selectedElement = _page.elements.length - 1;
+    });
+    _commitHistory();
   }
 
   void _addShape(PdfComposeElementKind kind) {
@@ -239,6 +513,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       ));
       _selectedElement = _page.elements.length - 1;
     });
+    _commitHistory();
   }
 
   // --- Seiten verwalten ---
@@ -252,6 +527,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       _pageIndex = _pages.length - 1;
       _selectedElement = null;
     });
+    _commitHistory();
   }
 
   Future<void> _deletePage() async {
@@ -269,6 +545,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       if (_pageIndex >= _pages.length) _pageIndex = _pages.length - 1;
       _selectedElement = null;
     });
+    _commitHistory();
   }
 
   void _movePage(int delta) {
@@ -280,6 +557,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       _pageIndex = target;
       _selectedElement = null;
     });
+    _commitHistory();
   }
 
   // --- Export ---
@@ -295,16 +573,20 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       _status = null;
     });
     try {
+      final service = ref.read(pdfProServiceProvider);
       final specs = <PdfComposePageSpec>[];
       for (final page in _pages) {
+        final elements = <PdfComposeElement>[];
+        for (final e in page.elements) {
+          elements.add(await _toSpecElement(service, page, e));
+        }
         specs.add(PdfComposePageSpec(
           format: page.format,
           landscape: page.landscape,
-          elements: [for (final e in page.elements) _toSpecElementFor(page, e)],
+          elements: elements,
         ));
       }
-      final file =
-          await ref.read(pdfProServiceProvider).createPdf(pages: specs);
+      final file = await service.createPdf(pages: specs);
       final bytes = await File(file.path).readAsBytes();
       final mediaStore = ref.read(mediaStoreProvider);
       final id = const Uuid().v4();
@@ -332,29 +614,32 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
     }
   }
 
-  /// Wie [_toSpecElement], aber mit der Seitengröße von [page]
-  /// (der Export läuft über alle Seiten, nicht nur die sichtbare).
-  PdfComposeElement _toSpecElementFor(_PageDraft page, _ElementDraft element) {
+  /// Baut das Planner-Element zu einem Entwurf. Die Texthöhe kommt
+  /// aus dem verbindlichen Export-Umbruch (Service, measureString).
+  Future<PdfComposeElement> _toSpecElement(
+    PdfProService service,
+    _PageDraft page,
+    _ElementDraft element,
+  ) async {
     final size = composePageSizePt(page.format, landscape: page.landscape);
-    final double widthPt;
+    final widthPt = element.relWidth * size.width;
     final double heightPt;
     if (element.kind == PdfComposeElementKind.text) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: element.text,
-          style: TextStyle(fontSize: element.fontSize),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      widthPt = painter.width + 4;
-      heightPt = element.fontSize * 1.5;
-    } else if (element.kind == PdfComposeElementKind.image &&
+      final lines = service.layoutComposeTextLines(
+        text: element.text,
+        fontSize: element.fontSize,
+        family: element.fontFamily,
+        bold: element.bold,
+        italic: element.italic,
+        maxWidthPt: widthPt,
+      );
+      heightPt = lines.length * element.fontSize * 1.25;
+    } else if ((element.kind == PdfComposeElementKind.image ||
+            element.kind == PdfComposeElementKind.signature) &&
         element.imageAspect != null &&
         element.imageAspect! > 0) {
-      widthPt = element.relWidth * size.width;
       heightPt = widthPt / element.imageAspect!;
     } else {
-      widthPt = element.relWidth * size.width;
       heightPt = element.relHeight * size.height;
     }
     final rect = PdfPointRect(
@@ -374,6 +659,10 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       fontSize: element.fontSize,
       colorArgb: element.colorArgb,
       imageBytes: element.imageBytes,
+      fontFamily: element.fontFamily,
+      bold: element.bold,
+      italic: element.italic,
+      hidden: element.hidden,
     );
   }
 
@@ -402,7 +691,25 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
   Widget build(BuildContext context) {
     final size = _pageSizePt;
     return Scaffold(
-      appBar: AppBar(title: const Text('PDF erstellen')),
+      appBar: AppBar(
+        title: const Text('PDF erstellen'),
+        actions: [
+          IconButton(
+            onPressed: _busy || !_history.canUndo
+                ? null
+                : () => _restoreHistory(_history.undo()),
+            icon: const Icon(Icons.undo),
+            tooltip: 'Rückgängig',
+          ),
+          IconButton(
+            onPressed: _busy || !_history.canRedo
+                ? null
+                : () => _restoreHistory(_history.redo()),
+            icon: const Icon(Icons.redo),
+            tooltip: 'Wiederholen',
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -485,7 +792,10 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                 ],
                 onChanged: _busy
                     ? null
-                    : (v) => setState(() => _page.format = v ?? _page.format),
+                    : (v) {
+                        setState(() => _page.format = v ?? _page.format);
+                        _commitHistory();
+                      },
               ),
               const SizedBox(width: 16),
               DropdownButton<bool>(
@@ -496,8 +806,11 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                 ],
                 onChanged: _busy
                     ? null
-                    : (v) =>
-                        setState(() => _page.landscape = v ?? _page.landscape),
+                    : (v) {
+                        setState(
+                            () => _page.landscape = v ?? _page.landscape);
+                        _commitHistory();
+                      },
               ),
             ],
           ),
@@ -515,6 +828,11 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                 onPressed: _busy ? null : _addImage,
                 icon: const Icon(Icons.image_outlined),
                 label: const Text('Bild'),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: _busy ? null : _addSignature,
+                icon: const Icon(Icons.draw_outlined),
+                label: const Text('Signatur'),
               ),
               FilledButton.tonalIcon(
                 onPressed: _busy
@@ -551,7 +869,9 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                 child: Stack(
                   children: [
                     for (var i = 0; i < _page.elements.length; i++)
-                      _buildElement(_page.elements[i], i, canvasW, canvasH, scale),
+                      if (!_page.elements[i].hidden)
+                        _buildElement(
+                            _page.elements[i], i, canvasW, canvasH, scale),
                   ],
                 ),
               );
@@ -577,34 +897,53 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
+                    icon: Icon(_page.elements[i].hidden
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined),
+                    tooltip: 'Ein-/Ausblenden (ausgeblendete Elemente '
+                        'werden nicht exportiert)',
+                    onPressed: () => setState(() {
+                      _page.elements[i].hidden = !_page.elements[i].hidden;
+                    }),
+                  ),
+                  IconButton(
                     icon: const Icon(Icons.arrow_upward),
                     tooltip: 'Nach oben (darüber zeichnen)',
                     onPressed: i == 0
                         ? null
-                        : () => setState(() {
+                        : () {
+                            setState(() {
                               final e = _page.elements.removeAt(i);
                               _page.elements.insert(i - 1, e);
                               _selectedElement = i - 1;
-                            }),
+                            });
+                            _commitHistory();
+                          },
                   ),
                   IconButton(
                     icon: const Icon(Icons.arrow_downward),
                     tooltip: 'Nach unten',
                     onPressed: i >= _page.elements.length - 1
                         ? null
-                        : () => setState(() {
+                        : () {
+                            setState(() {
                               final e = _page.elements.removeAt(i);
                               _page.elements.insert(i + 1, e);
                               _selectedElement = i + 1;
-                            }),
+                            });
+                            _commitHistory();
+                          },
                   ),
                   IconButton(
                     icon: const Icon(Icons.delete_outline),
                     tooltip: 'Element löschen',
-                    onPressed: () => setState(() {
-                      _page.elements.removeAt(i);
-                      _selectedElement = null;
-                    }),
+                    onPressed: () {
+                      setState(() {
+                        _page.elements.removeAt(i);
+                        _selectedElement = null;
+                      });
+                      _commitHistory();
+                    },
                   ),
                 ],
               ),
@@ -662,15 +1001,18 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       height: elemH,
       child: GestureDetector(
         onTap: () => setState(() => _selectedElement = index),
-        onPanUpdate: (d) {
-          setState(() {
-            element.relLeft = (element.relLeft + d.delta.dx / canvasW)
-                .clamp(0.0, math.max(0.0, 1.0 - elemW / canvasW));
-            element.relTop = (element.relTop + d.delta.dy / canvasH)
-                .clamp(0.0, math.max(0.0, 1.0 - elemH / canvasH));
-            _selectedElement = index;
-          });
-        },
+        onPanUpdate: element.locked
+            ? null
+            : (d) {
+                setState(() {
+                  element.relLeft = (element.relLeft + d.delta.dx / canvasW)
+                      .clamp(0.0, math.max(0.0, 1.0 - elemW / canvasW));
+                  element.relTop = (element.relTop + d.delta.dy / canvasH)
+                      .clamp(0.0, math.max(0.0, 1.0 - elemH / canvasH));
+                  _selectedElement = index;
+                });
+              },
+        onPanEnd: element.locked ? null : (_) => _commitHistory(),
         child: Stack(
           children: [
             Positioned.fill(
@@ -686,12 +1028,13 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                 child: _elementPreview(element, scale),
               ),
             ),
-            if (selected)
+            if (selected && !element.locked)
               Positioned(
                 right: 0,
                 bottom: 0,
                 child: GestureDetector(
                   onPanUpdate: (d) => _scaleElement(element, d.delta),
+                  onPanEnd: (_) => _commitHistory(),
                   child: Container(
                     width: 26,
                     height: 26,
@@ -716,17 +1059,21 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
   void _scaleElement(_ElementDraft element, Offset delta) {
     if (_canvasSize.width <= 0 || _canvasSize.height <= 0) return;
     setState(() {
+      final maxWidth = 1.0 - element.relLeft;
       if (element.kind == PdfComposeElementKind.text) {
-        // Wie im PlacementScreen: Text skaliert über die Schriftgröße,
-        // der Faktor kommt aus der Breitenänderung auf der Canvas.
-        final scale = _canvasSize.width / _pageSizePt.width;
-        final currentW = _elementWidthPt(element) * scale;
-        if (currentW <= 0) return;
-        final factor = (currentW + delta.dx) / currentW;
-        element.fontSize = (element.fontSize * factor).clamp(6.0, 200.0);
+        // Text: horizontal = Blockbreite, vertikal = Schriftgröße.
+        element.relWidth = (element.relWidth + delta.dx / _canvasSize.width)
+            .clamp(0.05, maxWidth < 0.05 ? 0.05 : maxWidth);
+        if (delta.dy != 0) {
+          final scale = _canvasSize.width / _pageSizePt.width;
+          final currentH = _elementHeightPt(element) * scale;
+          if (currentH > 0) {
+            final factor = (currentH + delta.dy) / currentH;
+            element.fontSize = (element.fontSize * factor).clamp(4.0, 400.0);
+          }
+        }
         return;
       }
-      final maxWidth = 1.0 - element.relLeft;
       element.relWidth = (element.relWidth + delta.dx / _canvasSize.width)
           .clamp(0.03, maxWidth < 0.03 ? 0.03 : maxWidth);
       if (element.kind == PdfComposeElementKind.rectangle ||
@@ -735,7 +1082,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
         element.relHeight = (element.relHeight + delta.dy / _canvasSize.height)
             .clamp(0.01, maxHeight < 0.01 ? 0.01 : maxHeight);
       }
-      // Bilder: Höhe folgt beim Export aus dem Seitenverhältnis.
+      // Bilder/Signaturen: Höhe folgt aus dem Seitenverhältnis.
     });
   }
 
@@ -744,12 +1091,11 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       case PdfComposeElementKind.text:
         return Text(
           element.text,
-          style: TextStyle(
-            fontSize: element.fontSize * scale,
-            color: element.color,
-          ),
+          style: _textStyleFor(element, scale),
+          softWrap: true,
         );
       case PdfComposeElementKind.image:
+      case PdfComposeElementKind.signature:
         return Image.memory(element.imageBytes!, fit: BoxFit.fill);
       case PdfComposeElementKind.rectangle:
         return Container(color: element.color);
@@ -762,6 +1108,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
   }
 
   Widget _buildElementControls(_ElementDraft element) {
+    final size = _pageSizePt;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -769,6 +1116,12 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Ausgewählt: ${_labelFor(element)}'),
+            Text(
+              'Position: ${(element.relLeft * size.width).round()} × '
+              '${(element.relTop * size.height).round()} pt · '
+              'Breite: ${(element.relWidth * size.width).round()} pt',
+              style: const TextStyle(fontSize: 12),
+            ),
             const SizedBox(height: 8),
             Row(
               children: [
@@ -788,10 +1141,40 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                               ((color.g * 255).round() << 8) |
                               (color.b * 255).round() |
                               0xFF000000);
+                      _commitHistory();
                     }
                   },
                   child: const Text('Farbwähler'),
                 ),
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: Icon(element.locked
+                      ? Icons.lock_outlined
+                      : Icons.lock_open_outlined),
+                  tooltip: element.locked ? 'Entsperren' : 'Sperren',
+                  onPressed: () =>
+                      setState(() => element.locked = !element.locked),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.copy_outlined),
+                  tooltip: 'Duplizieren',
+                  onPressed: () {
+                    setState(() {
+                      final copy = element.copy()
+                        ..relLeft = (element.relLeft + 0.03).clamp(0.0, 0.95)
+                        ..relTop = (element.relTop + 0.03).clamp(0.0, 0.95);
+                      _page.elements.add(copy);
+                      _selectedElement = _page.elements.length - 1;
+                    });
+                    _commitHistory();
+                  },
+                ),
+                if (element.kind == PdfComposeElementKind.text)
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined),
+                    tooltip: 'Text bearbeiten',
+                    onPressed: () => _editText(element),
+                  ),
               ],
             ),
             if (element.kind == PdfComposeElementKind.text) ...[
@@ -801,16 +1184,24 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                   Text('Größe: ${element.fontSize.round()}'),
                   Expanded(
                     child: Slider(
-                      value: element.fontSize,
+                      value: element.fontSize.clamp(6, 200),
                       min: 6,
                       max: 200,
                       divisions: 194,
                       onChanged: (v) =>
                           setState(() => element.fontSize = v),
+                      onChangeEnd: (_) => _commitHistory(),
                     ),
                   ),
                 ],
               ),
+              if (_textOverflowsPage(element))
+                const Text(
+                  'Warnung: Der Textblock läuft über den unteren '
+                  'Seitenrand hinaus. Der Export zeichnet ihn wie '
+                  'eingegeben — bitte Position oder Größe prüfen.',
+                  style: TextStyle(fontSize: 12),
+                ),
             ],
           ],
         ),
@@ -822,6 +1213,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
     return switch (kind) {
       PdfComposeElementKind.text => Icons.text_fields,
       PdfComposeElementKind.image => Icons.image_outlined,
+      PdfComposeElementKind.signature => Icons.draw_outlined,
       PdfComposeElementKind.rectangle => Icons.rectangle_outlined,
       PdfComposeElementKind.line => Icons.horizontal_rule,
     };
@@ -832,6 +1224,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       PdfComposeElementKind.text =>
         'Text: ${element.text.length > 24 ? '${element.text.substring(0, 24)}…' : element.text}',
       PdfComposeElementKind.image => 'Bild',
+      PdfComposeElementKind.signature => 'Signatur',
       PdfComposeElementKind.rectangle => 'Rechteck',
       PdfComposeElementKind.line => 'Linie',
     };
