@@ -5,6 +5,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/dates.dart';
 import '../core/utils/money.dart';
 
 /// Zeigt einen AsyncValue mit den vier Standardzuständen an.
@@ -179,15 +180,24 @@ String formatDateLabel(DateTime? date) {
 }
 
 /// Öffnet einen DatePicker und gibt das gewählte Datum zurück.
+/// Der wählbare Bereich folgt dem [profile] (siehe [DateRangeProfile]);
+/// ohne Profil gilt der weite Standardbereich. [initial] wird immer in
+/// den Bereich geklemmt, damit Altdaten außerhalb keinen Fehler auslösen.
 Future<DateTime?> pickDate(
   BuildContext context, {
   DateTime? initial,
+  DateRangeProfile? profile,
 }) {
   final now = DateTime.now();
+  final range = dateRangeForProfile(profile, now);
   return showDatePicker(
     context: context,
-    initialDate: initial ?? now,
-    firstDate: DateTime(now.year - 5),
-    lastDate: DateTime(now.year + 15),
+    initialDate: clampToDateRange(
+      initial ?? now,
+      range.firstDate,
+      range.lastDate,
+    ),
+    firstDate: range.firstDate,
+    lastDate: range.lastDate,
   );
 }

@@ -9855,6 +9855,481 @@ class TemplateDocumentsCompanion extends UpdateCompanion<TemplateDocumentRow> {
   }
 }
 
+class $CustomRemindersTable extends CustomReminders
+    with TableInfo<$CustomRemindersTable, CustomReminderRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CustomRemindersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  @override
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _offsetValueMeta = const VerificationMeta(
+    'offsetValue',
+  );
+  @override
+  late final GeneratedColumn<int> offsetValue = GeneratedColumn<int>(
+    'offset_value',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _offsetUnitMeta = const VerificationMeta(
+    'offsetUnit',
+  );
+  @override
+  late final GeneratedColumn<String> offsetUnit = GeneratedColumn<String>(
+    'offset_unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('days'),
+  );
+  static const VerificationMeta _anchorMeta = const VerificationMeta('anchor');
+  @override
+  late final GeneratedColumn<String> anchor = GeneratedColumn<String>(
+    'anchor',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('notice_deadline'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    entityType,
+    entityId,
+    offsetValue,
+    offsetUnit,
+    anchor,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'custom_reminders';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CustomReminderRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('offset_value')) {
+      context.handle(
+        _offsetValueMeta,
+        offsetValue.isAcceptableOrUnknown(
+          data['offset_value']!,
+          _offsetValueMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_offsetValueMeta);
+    }
+    if (data.containsKey('offset_unit')) {
+      context.handle(
+        _offsetUnitMeta,
+        offsetUnit.isAcceptableOrUnknown(data['offset_unit']!, _offsetUnitMeta),
+      );
+    }
+    if (data.containsKey('anchor')) {
+      context.handle(
+        _anchorMeta,
+        anchor.isAcceptableOrUnknown(data['anchor']!, _anchorMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CustomReminderRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CustomReminderRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      offsetValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}offset_value'],
+      )!,
+      offsetUnit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}offset_unit'],
+      )!,
+      anchor: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}anchor'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CustomRemindersTable createAlias(String alias) {
+    return $CustomRemindersTable(attachedDatabase, alias);
+  }
+}
+
+class CustomReminderRow extends DataClass
+    implements Insertable<CustomReminderRow> {
+  final String id;
+
+  /// subscription | document
+  final String entityType;
+  final String entityId;
+  final int offsetValue;
+
+  /// days | weeks | months (Einheiten wie notice_period_unit, §12).
+  final String offsetUnit;
+
+  /// notice_deadline | contract_end — Bezugspunkt des Offsets:
+  /// letzter Kündigungstag oder Vertragsende/Verlängerung.
+  final String anchor;
+  final int createdAt;
+  const CustomReminderRow({
+    required this.id,
+    required this.entityType,
+    required this.entityId,
+    required this.offsetValue,
+    required this.offsetUnit,
+    required this.anchor,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<String>(entityId);
+    map['offset_value'] = Variable<int>(offsetValue);
+    map['offset_unit'] = Variable<String>(offsetUnit);
+    map['anchor'] = Variable<String>(anchor);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  CustomRemindersCompanion toCompanion(bool nullToAbsent) {
+    return CustomRemindersCompanion(
+      id: Value(id),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      offsetValue: Value(offsetValue),
+      offsetUnit: Value(offsetUnit),
+      anchor: Value(anchor),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CustomReminderRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CustomReminderRow(
+      id: serializer.fromJson<String>(json['id']),
+      entityType: serializer.fromJson<String>(json['entityType']),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      offsetValue: serializer.fromJson<int>(json['offsetValue']),
+      offsetUnit: serializer.fromJson<String>(json['offsetUnit']),
+      anchor: serializer.fromJson<String>(json['anchor']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'entityType': serializer.toJson<String>(entityType),
+      'entityId': serializer.toJson<String>(entityId),
+      'offsetValue': serializer.toJson<int>(offsetValue),
+      'offsetUnit': serializer.toJson<String>(offsetUnit),
+      'anchor': serializer.toJson<String>(anchor),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  CustomReminderRow copyWith({
+    String? id,
+    String? entityType,
+    String? entityId,
+    int? offsetValue,
+    String? offsetUnit,
+    String? anchor,
+    int? createdAt,
+  }) => CustomReminderRow(
+    id: id ?? this.id,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    offsetValue: offsetValue ?? this.offsetValue,
+    offsetUnit: offsetUnit ?? this.offsetUnit,
+    anchor: anchor ?? this.anchor,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  CustomReminderRow copyWithCompanion(CustomRemindersCompanion data) {
+    return CustomReminderRow(
+      id: data.id.present ? data.id.value : this.id,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      offsetValue: data.offsetValue.present
+          ? data.offsetValue.value
+          : this.offsetValue,
+      offsetUnit: data.offsetUnit.present
+          ? data.offsetUnit.value
+          : this.offsetUnit,
+      anchor: data.anchor.present ? data.anchor.value : this.anchor,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomReminderRow(')
+          ..write('id: $id, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('offsetValue: $offsetValue, ')
+          ..write('offsetUnit: $offsetUnit, ')
+          ..write('anchor: $anchor, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    entityType,
+    entityId,
+    offsetValue,
+    offsetUnit,
+    anchor,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CustomReminderRow &&
+          other.id == this.id &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.offsetValue == this.offsetValue &&
+          other.offsetUnit == this.offsetUnit &&
+          other.anchor == this.anchor &&
+          other.createdAt == this.createdAt);
+}
+
+class CustomRemindersCompanion extends UpdateCompanion<CustomReminderRow> {
+  final Value<String> id;
+  final Value<String> entityType;
+  final Value<String> entityId;
+  final Value<int> offsetValue;
+  final Value<String> offsetUnit;
+  final Value<String> anchor;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const CustomRemindersCompanion({
+    this.id = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.offsetValue = const Value.absent(),
+    this.offsetUnit = const Value.absent(),
+    this.anchor = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CustomRemindersCompanion.insert({
+    required String id,
+    required String entityType,
+    required String entityId,
+    required int offsetValue,
+    this.offsetUnit = const Value.absent(),
+    this.anchor = const Value.absent(),
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       entityType = Value(entityType),
+       entityId = Value(entityId),
+       offsetValue = Value(offsetValue),
+       createdAt = Value(createdAt);
+  static Insertable<CustomReminderRow> custom({
+    Expression<String>? id,
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<int>? offsetValue,
+    Expression<String>? offsetUnit,
+    Expression<String>? anchor,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (offsetValue != null) 'offset_value': offsetValue,
+      if (offsetUnit != null) 'offset_unit': offsetUnit,
+      if (anchor != null) 'anchor': anchor,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CustomRemindersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? entityType,
+    Value<String>? entityId,
+    Value<int>? offsetValue,
+    Value<String>? offsetUnit,
+    Value<String>? anchor,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return CustomRemindersCompanion(
+      id: id ?? this.id,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      offsetValue: offsetValue ?? this.offsetValue,
+      offsetUnit: offsetUnit ?? this.offsetUnit,
+      anchor: anchor ?? this.anchor,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (offsetValue.present) {
+      map['offset_value'] = Variable<int>(offsetValue.value);
+    }
+    if (offsetUnit.present) {
+      map['offset_unit'] = Variable<String>(offsetUnit.value);
+    }
+    if (anchor.present) {
+      map['anchor'] = Variable<String>(anchor.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CustomRemindersCompanion(')
+          ..write('id: $id, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('offsetValue: $offsetValue, ')
+          ..write('offsetUnit: $offsetUnit, ')
+          ..write('anchor: $anchor, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $EmergencyCardsTable extends EmergencyCards
     with TableInfo<$EmergencyCardsTable, EmergencyCardRow> {
   @override
@@ -10750,6 +11225,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $TemplateDocumentsTable templateDocuments =
       $TemplateDocumentsTable(this);
+  late final $CustomRemindersTable customReminders = $CustomRemindersTable(
+    this,
+  );
   late final $EmergencyCardsTable emergencyCards = $EmergencyCardsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   @override
@@ -10772,6 +11250,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     subscriptions,
     savedSignatures,
     templateDocuments,
+    customReminders,
     emergencyCards,
     appSettings,
   ];
@@ -15531,6 +16010,256 @@ typedef $$TemplateDocumentsTableProcessedTableManager =
       TemplateDocumentRow,
       PrefetchHooks Function()
     >;
+typedef $$CustomRemindersTableCreateCompanionBuilder =
+    CustomRemindersCompanion Function({
+      required String id,
+      required String entityType,
+      required String entityId,
+      required int offsetValue,
+      Value<String> offsetUnit,
+      Value<String> anchor,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$CustomRemindersTableUpdateCompanionBuilder =
+    CustomRemindersCompanion Function({
+      Value<String> id,
+      Value<String> entityType,
+      Value<String> entityId,
+      Value<int> offsetValue,
+      Value<String> offsetUnit,
+      Value<String> anchor,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+class $$CustomRemindersTableFilterComposer
+    extends Composer<_$AppDatabase, $CustomRemindersTable> {
+  $$CustomRemindersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get offsetValue => $composableBuilder(
+    column: $table.offsetValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get offsetUnit => $composableBuilder(
+    column: $table.offsetUnit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get anchor => $composableBuilder(
+    column: $table.anchor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CustomRemindersTableOrderingComposer
+    extends Composer<_$AppDatabase, $CustomRemindersTable> {
+  $$CustomRemindersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get offsetValue => $composableBuilder(
+    column: $table.offsetValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get offsetUnit => $composableBuilder(
+    column: $table.offsetUnit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get anchor => $composableBuilder(
+    column: $table.anchor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CustomRemindersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CustomRemindersTable> {
+  $$CustomRemindersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<int> get offsetValue => $composableBuilder(
+    column: $table.offsetValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get offsetUnit => $composableBuilder(
+    column: $table.offsetUnit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get anchor =>
+      $composableBuilder(column: $table.anchor, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$CustomRemindersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CustomRemindersTable,
+          CustomReminderRow,
+          $$CustomRemindersTableFilterComposer,
+          $$CustomRemindersTableOrderingComposer,
+          $$CustomRemindersTableAnnotationComposer,
+          $$CustomRemindersTableCreateCompanionBuilder,
+          $$CustomRemindersTableUpdateCompanionBuilder,
+          (
+            CustomReminderRow,
+            BaseReferences<
+              _$AppDatabase,
+              $CustomRemindersTable,
+              CustomReminderRow
+            >,
+          ),
+          CustomReminderRow,
+          PrefetchHooks Function()
+        > {
+  $$CustomRemindersTableTableManager(
+    _$AppDatabase db,
+    $CustomRemindersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CustomRemindersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CustomRemindersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CustomRemindersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> entityType = const Value.absent(),
+                Value<String> entityId = const Value.absent(),
+                Value<int> offsetValue = const Value.absent(),
+                Value<String> offsetUnit = const Value.absent(),
+                Value<String> anchor = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CustomRemindersCompanion(
+                id: id,
+                entityType: entityType,
+                entityId: entityId,
+                offsetValue: offsetValue,
+                offsetUnit: offsetUnit,
+                anchor: anchor,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String entityType,
+                required String entityId,
+                required int offsetValue,
+                Value<String> offsetUnit = const Value.absent(),
+                Value<String> anchor = const Value.absent(),
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CustomRemindersCompanion.insert(
+                id: id,
+                entityType: entityType,
+                entityId: entityId,
+                offsetValue: offsetValue,
+                offsetUnit: offsetUnit,
+                anchor: anchor,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CustomRemindersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CustomRemindersTable,
+      CustomReminderRow,
+      $$CustomRemindersTableFilterComposer,
+      $$CustomRemindersTableOrderingComposer,
+      $$CustomRemindersTableAnnotationComposer,
+      $$CustomRemindersTableCreateCompanionBuilder,
+      $$CustomRemindersTableUpdateCompanionBuilder,
+      (
+        CustomReminderRow,
+        BaseReferences<_$AppDatabase, $CustomRemindersTable, CustomReminderRow>,
+      ),
+      CustomReminderRow,
+      PrefetchHooks Function()
+    >;
 typedef $$EmergencyCardsTableCreateCompanionBuilder =
     EmergencyCardsCompanion Function({
       required String id,
@@ -16034,6 +16763,8 @@ class $AppDatabaseManager {
       $$SavedSignaturesTableTableManager(_db, _db.savedSignatures);
   $$TemplateDocumentsTableTableManager get templateDocuments =>
       $$TemplateDocumentsTableTableManager(_db, _db.templateDocuments);
+  $$CustomRemindersTableTableManager get customReminders =>
+      $$CustomRemindersTableTableManager(_db, _db.customReminders);
   $$EmergencyCardsTableTableManager get emergencyCards =>
       $$EmergencyCardsTableTableManager(_db, _db.emergencyCards);
   $$AppSettingsTableTableManager get appSettings =>

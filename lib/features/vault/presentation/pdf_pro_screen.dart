@@ -15,7 +15,11 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
+import 'pdf_compose_screen.dart';
+import 'pdf_cover_screen.dart';
+import 'pdf_objects_screen.dart';
 import 'pdf_pages_screen.dart';
+import 'pdf_replace_text_screen.dart';
 import 'placement_screen.dart';
 import 'saved_signatures_screen.dart';
 
@@ -326,8 +330,10 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
               subtitle: Text(
                 'PDF Pro arbeitet strukturell: Vorhandener Text bleibt '
                 'erhalten und kopierbar. Ehrliche Grenze: Bestehenden '
-                'Text ändern geht nicht — dafür sind die Raster-Werkzeuge '
-                'und die DOCX-Textebene da. Das Original bleibt immer '
+                'Text kann man nur visuell ersetzen (abdecken und neu '
+                'schreiben) — der Originaltext bleibt dabei in der Datei '
+                'enthalten; endgültiges Entfernen geht nur über die '
+                'Raster-Schwärzung. Das Original bleibt immer '
                 'unverändert.',
               ),
             ),
@@ -373,6 +379,64 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: _placeSavedSignature,
+          ),
+          ListTile(
+            leading: const Icon(Icons.find_replace_outlined),
+            title: const Text('Text ersetzen (visuell)'),
+            subtitle: const Text(
+              'Text suchen, abdecken und neu schreiben — Originaltext '
+              'bleibt in der Datei enthalten',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            enabled: hasPdf && !_busy,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => PdfReplaceTextScreen(pdfPath: _path!),
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.format_color_fill_outlined),
+            title: const Text('Bereich abdecken'),
+            subtitle: const Text(
+              'Rechteck farbig abdecken, danach Text/Bild platzieren',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            enabled: hasPdf && !_busy,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => PdfCoverScreen(pdfPath: _path!),
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.delete_sweep_outlined),
+            title: const Text('Objekte entfernen'),
+            subtitle: const Text(
+              'Annotationen und Formularfelder auflisten und löschen',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            enabled: hasPdf && !_busy,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => PdfObjectsScreen(pdfPath: _path!),
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.note_add_outlined),
+            title: const Text('PDF erstellen'),
+            subtitle: const Text(
+              'Leere Seiten komponieren (Text, Bild, Formen) und im '
+              'Tresor speichern',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            enabled: !_busy,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => const PdfComposeScreen(),
+              ),
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.auto_stories_outlined),

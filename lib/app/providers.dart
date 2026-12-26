@@ -20,6 +20,7 @@ import '../core/notifications/reminder_scheduler.dart';
 import '../features/handover/application/handover_service.dart';
 import '../features/settings/application/backup_service.dart';
 import '../features/vault/application/document_file_service.dart';
+import '../features/vault/application/reminder_sync.dart';
 import '../features/vault/application/pdf_tools_service.dart';
 import '../features/vault/application/pdf_pro_service.dart';
 import '../features/vault/application/signature_service.dart';
@@ -115,6 +116,15 @@ final photoImportServiceProvider = Provider<PhotoImportService>(
 
 final reminderSchedulerProvider = Provider<ReminderScheduler>(
   (ref) => ReminderScheduler(FlutterLocalNotificationsPlugin()),
+);
+
+/// Gemeinsamer Erinnerungs-Abgleich für Dokumente und Abos (§12, v4).
+final reminderSyncProvider = Provider<ReminderSync>(
+  (ref) => ReminderSync(
+    scheduler: ref.watch(reminderSchedulerProvider),
+    vaultDao: ref.watch(vaultDaoProvider),
+    settingsDao: ref.watch(settingsDaoProvider),
+  ),
 );
 
 /// Theme-Modus aus den Einstellungen: system | light | dark.

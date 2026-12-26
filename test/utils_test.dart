@@ -54,6 +54,54 @@ void main() {
       );
     });
 
+    test('Datumsbereiche: Geburtsdatum 1998 in birthOrPast und Default', () {
+      final now = DateTime(2026, 12, 26);
+      final birth = dateRangeForProfile(DateRangeProfile.birthOrPast, now);
+      expect(birth.firstDate, DateTime(1900));
+      expect(birth.lastDate, DateTime(2026, 12, 26));
+      // Fouaads Geburtsdatum (vor dem alten −5-Jahre-Bereich) ist wählbar.
+      final geburtstag = DateTime(1998, 1, 10);
+      expect(geburtstag.isBefore(birth.firstDate), isFalse);
+      expect(geburtstag.isAfter(birth.lastDate), isFalse);
+      expect(clampToDateRange(geburtstag, birth.firstDate, birth.lastDate),
+          geburtstag);
+      // Seed-Geburtsdatum der Vorlagen (1990-05-12) ebenso.
+      final seed = DateTime(1990, 5, 12);
+      expect(clampToDateRange(seed, birth.firstDate, birth.lastDate), seed);
+      final standard = dateRangeForProfile(null, now);
+      expect(standard.firstDate, DateTime(1900));
+      expect(standard.lastDate, DateTime(2076, 12, 26));
+      expect(clampToDateRange(geburtstag, standard.firstDate, standard.lastDate),
+          geburtstag);
+    });
+
+    test('Datumsbereiche: Vertragsende 2075 liegt in contract (now=2026)',
+        () {
+      final range =
+          dateRangeForProfile(DateRangeProfile.contract, DateTime(2026, 6, 15));
+      expect(range.firstDate, DateTime(2000));
+      expect(range.lastDate, DateTime(2076, 6, 15));
+      final ende = DateTime(2075, 3, 1);
+      expect(clampToDateRange(ende, range.firstDate, range.lastDate), ende);
+    });
+
+    test('Datumsbereiche: event-Grenzen relativ zu festem now', () {
+      final range =
+          dateRangeForProfile(DateRangeProfile.event, DateTime(2026, 6, 15));
+      expect(range.firstDate, DateTime(2016, 6, 15));
+      expect(range.lastDate, DateTime(2046, 6, 15));
+    });
+
+    test('Datumsbereiche: Clamp zieht initial in den Bereich', () {
+      final first = DateTime(1900);
+      final last = DateTime(2026, 12, 26);
+      expect(clampToDateRange(DateTime(1850, 5, 1), first, last), first);
+      expect(clampToDateRange(DateTime(2030, 1, 1), first, last), last);
+      // Innerhalb bleibt das Datum (auf Tagesebene) unverändert.
+      expect(clampToDateRange(DateTime(2000, 7, 4, 23, 59), first, last),
+          DateTime(2000, 7, 4));
+    });
+
     test('deadlineLabel ohne negative Tagesanzeige', () {
       final now = DateTime(2026, 5, 10);
       expect(deadlineLabel(now, DateTime(2026, 5, 10)), 'heute fällig');

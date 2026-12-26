@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 
 class HandoverFormScreen extends ConsumerStatefulWidget {
   const HandoverFormScreen({super.key, this.id});
@@ -170,7 +171,11 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
               onTap: locked
                   ? null
                   : () async {
-                      final picked = await pickDate(context, initial: _date);
+                      final picked = await pickDate(
+                        context,
+                        initial: _date,
+                        profile: DateRangeProfile.event,
+                      );
                       if (picked != null) setState(() => _date = picked);
                     },
             ),

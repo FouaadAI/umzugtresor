@@ -12,9 +12,11 @@ Wohnungsgeberbestätigung) ·
 mit Fristen, Kostenbuch) ·
 **Tresor & Fristen** (Dokumente aller Dateitypen mit Viewer und
 Editoren für PDF/Markdown/Text/DOCX-Texte/Bilder, Abos mit
-Kündigungsfrist-Engine, Notfallkarte, PDF-Werkzeuge mit echter
-Raster-Schwärzung und PDF Pro mit Textlayer-Erhalt, gespeicherte
-Signaturen mit freier Platzierung) ·
+Kündigungsfrist-Engine und — wie die Dokumente — frei einstellbaren
+Erinnerungen, Notfallkarte, PDF-Werkzeuge mit echter
+Raster-Schwärzung, PDF Pro mit Textlayer-Erhalt und PDF Studio
+(Text visuell ersetzen, Bereiche abdecken, Objekte entfernen,
+PDFs neu erstellen), gespeicherte Signaturen mit freier Platzierung) ·
 **Vorlagen** (Dokumentvorlagen mit Design-Auswahl, CV-Builder mit
 vier Lebenslauf-Designs). Verbindliche Spezifikation inkl.
 Architektur-Übersicht: `docs/SPEC.md` (Anhang D).

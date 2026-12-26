@@ -51,12 +51,13 @@ void main() {
       'subscriptions',
       'saved_signatures',
       'template_documents',
+      'custom_reminders',
       'emergency_cards',
       'app_settings',
     ]) {
       expect(names, contains(expected), reason: 'Tabelle $expected fehlt');
     }
-    expect(db.schemaVersion, 3);
+    expect(db.schemaVersion, 4);
     // Globaler UNIQUE-Index auf boxes.qr_payload muss existieren (§6.2).
     final indexes = await db
         .customSelect(
@@ -357,7 +358,55 @@ void main() {
         isEmpty);
     expect(await migratedDb.select(migratedDb.templateDocuments).get(),
         isEmpty);
-    expect(migratedDb.schemaVersion, 3);
+    // Die Migration läuft weiter bis zur aktuellen Version (v4).
+    expect(names, contains('custom_reminders'));
+    expect(migratedDb.schemaVersion, 4);
+  });
+
+  test('Migration v3 -> v4 erhält Daten und legt custom_reminders an',
+      () async {
+    final dir = await Directory.systemTemp.createTemp('ut_migration_v3_');
+    addTearDown(() async {
+      if (await dir.exists()) await dir.delete(recursive: true);
+    });
+    final file = File(p.join(dir.path, 'v3.db'));
+    final migratedDb = AppDatabase(
+      NativeDatabase(file, setup: _createV3Fixture),
+    );
+    addTearDown(() async => migratedDb.close());
+
+    // Datenerhalt (§6.4).
+    final migratedVaultDao = VaultDao(migratedDb);
+    final doc = await migratedVaultDao.getDocument('d1');
+    expect(doc, isNotNull);
+    expect(doc!.title, 'Bestandsvertrag');
+    expect(doc.noticePeriodUnit, 'months');
+
+    final subs = await migratedDb.select(migratedDb.subscriptions).get();
+    expect(subs.length, 1);
+    expect(subs.first.title, 'Fitnessstudio');
+
+    // Neue Tabelle existiert, ist leer und sofort nutzbar.
+    final tables = await migratedDb
+        .customSelect("SELECT name FROM sqlite_master WHERE type='table'")
+        .get();
+    final names = tables.map((r) => r.read<String>('name')).toSet();
+    expect(names, contains('custom_reminders'));
+    expect(
+        await migratedVaultDao.customRemindersFor('document', 'd1'), isEmpty);
+    final entry = await migratedVaultDao.addCustomReminder(
+      entityType: 'document',
+      entityId: 'd1',
+      offsetValue: 3,
+      offsetUnit: 'months',
+      anchor: 'notice_deadline',
+    );
+    expect(entry.offsetValue, 3);
+    final entries =
+        await migratedVaultDao.customRemindersFor('document', 'd1');
+    expect(entries.length, 1);
+    expect(entries.first.anchor, 'notice_deadline');
+    expect(migratedDb.schemaVersion, 4);
   });
 }
 
@@ -583,4 +632,56 @@ CREATE TABLE subscriptions (
       'INSERT INTO subscriptions (id, title, amount_cents, created_at, updated_at) '
       "VALUES ('s1', 'Fitnessstudio', 1999, 1, 1)");
   db.execute('PRAGMA user_version = 2');
+}
+
+/// Legt das v3-Schema (Stand der Erweiterung v1.2) inkl. Fixture-Daten
+/// an und setzt user_version = 3, damit Drift beim Öffnen auf v4
+/// migriert. Läuft als NativeDatabase-Setup vor den Migrationen.
+void _createV3Fixture(dynamic rawDb) {
+  final db = rawDb as dynamic;
+  db.execute('''
+CREATE TABLE vault_documents (
+  id TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'other',
+  file_path TEXT NULL,
+  file_sha256 TEXT NULL,
+  mime_type TEXT NOT NULL DEFAULT '',
+  file_size_bytes INTEGER NOT NULL DEFAULT 0,
+  is_encrypted INTEGER NOT NULL DEFAULT 0,
+  ocr_text TEXT NULL,
+  status TEXT NOT NULL DEFAULT 'active',
+  cancelled_at INTEGER NULL,
+  contract_end_date INTEGER NULL,
+  notice_period_days INTEGER NULL,
+  notice_period_unit TEXT NOT NULL DEFAULT 'days',
+  reminder_enabled INTEGER NOT NULL DEFAULT 0,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute('''
+CREATE TABLE subscriptions (
+  id TEXT NOT NULL PRIMARY KEY,
+  provider TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL,
+  billing_cycle TEXT NOT NULL DEFAULT 'monthly',
+  next_renewal_date INTEGER NULL,
+  notice_period_days INTEGER NULL,
+  notice_period_unit TEXT NOT NULL DEFAULT 'days',
+  linked_document_id TEXT NULL,
+  is_cancelled INTEGER NOT NULL DEFAULT 0,
+  cancelled_at INTEGER NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute(
+      'INSERT INTO vault_documents (id, title, notice_period_days, notice_period_unit, created_at, updated_at) '
+      "VALUES ('d1', 'Bestandsvertrag', 3, 'months', 1, 1)");
+  db.execute(
+      'INSERT INTO subscriptions (id, title, amount_cents, created_at, updated_at) '
+      "VALUES ('s1', 'Fitnessstudio', 1999, 1, 1)");
+  db.execute('PRAGMA user_version = 3');
 }

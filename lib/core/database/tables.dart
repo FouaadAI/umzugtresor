@@ -486,6 +486,35 @@ class TemplateDocuments extends Table {
       ];
 }
 
+/// Benutzerdefinierte Erinnerungen zu einem Abo oder Dokument
+/// (Schema v4, Spezifikation §12). entity_type/entity_id sind eine lose
+/// (polymorphe) Referenz wie bei ledger_entries.ref_id — daher ohne FK:
+/// Abos und Dokumente leben in verschiedenen Tabellen. Die festen
+/// Dokument-Reihen (Enddatum-Reihe aus den Einstellungen und die
+/// Kündigungstag-Staffel) laufen weiterhin ohne Einträge hier; nur die
+/// vom Nutzer angelegten Erinnerungen stehen in dieser Tabelle.
+@DataClassName('CustomReminderRow')
+class CustomReminders extends Table {
+  TextColumn get id => text()();
+
+  /// subscription | document
+  TextColumn get entityType => text()();
+  TextColumn get entityId => text()();
+  IntColumn get offsetValue => integer()();
+
+  /// days | weeks | months (Einheiten wie notice_period_unit, §12).
+  TextColumn get offsetUnit => text().withDefault(const Constant('days'))();
+
+  /// notice_deadline | contract_end — Bezugspunkt des Offsets:
+  /// letzter Kündigungstag oder Vertragsende/Verlängerung.
+  TextColumn get anchor =>
+      text().withDefault(const Constant('notice_deadline'))();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Notfallkarte (Singleton, id = 'singleton').
 @DataClassName('EmergencyCardRow')
 class EmergencyCards extends Table {

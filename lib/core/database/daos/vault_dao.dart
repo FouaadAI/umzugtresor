@@ -168,6 +168,88 @@ class VaultDao {
     await (_db.delete(_db.subscriptions)..where((t) => t.id.equals(id))).go();
   }
 
+  // ------------------------------------------ Benutzerdefinierte Erinnerungen
+
+  /// Alle benutzerdefinierten Erinnerungen einer Entität (Schema v4),
+  /// in Anlege-Reihenfolge. [entityType]: 'document' | 'subscription'.
+  Future<List<CustomReminderRow>> customRemindersFor(
+    String entityType,
+    String entityId,
+  ) {
+    return (_db.select(_db.customReminders)
+          ..where((t) =>
+              t.entityType.equals(entityType) & t.entityId.equals(entityId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
+  Future<CustomReminderRow> addCustomReminder({
+    required String entityType,
+    required String entityId,
+    required int offsetValue,
+    required String offsetUnit,
+    required String anchor,
+  }) async {
+    final id = _uuid.v4();
+    await _db.into(_db.customReminders).insert(CustomRemindersCompanion.insert(
+          id: id,
+          entityType: entityType,
+          entityId: entityId,
+          offsetValue: offsetValue,
+          offsetUnit: Value(offsetUnit),
+          anchor: Value(anchor),
+          createdAt: _now(),
+        ));
+    return (await (_db.select(_db.customReminders)
+              ..where((t) => t.id.equals(id)))
+            .getSingleOrNull())!;
+  }
+
+  Future<void> deleteCustomReminder(String id) async {
+    await (_db.delete(_db.customReminders)..where((t) => t.id.equals(id)))
+        .go();
+  }
+
+  /// Ersetzt alle benutzerdefinierten Erinnerungen einer Entität durch
+  /// [entries] (Formular-Speichern: die UI hält die volle Liste, die DB
+  /// wird exakt auf diesen Stand gebracht — keine verwaisten Einträge).
+  Future<void> replaceCustomReminders({
+    required String entityType,
+    required String entityId,
+    required List<({int offsetValue, String offsetUnit, String anchor})>
+        entries,
+  }) async {
+    await _db.transaction(() async {
+      await (_db.delete(_db.customReminders)
+            ..where((t) =>
+                t.entityType.equals(entityType) &
+                t.entityId.equals(entityId)))
+          .go();
+      for (final entry in entries) {
+        await addCustomReminder(
+          entityType: entityType,
+          entityId: entityId,
+          offsetValue: entry.offsetValue,
+          offsetUnit: entry.offsetUnit,
+          anchor: entry.anchor,
+        );
+      }
+    });
+  }
+
+  /// Entfernt alle benutzerdefinierten Erinnerungen einer Entität
+  /// (beim Löschen der Entität; geplante Benachrichtigungen storniert
+  /// der Aufrufer über den ReminderSync).
+  Future<void> deleteCustomRemindersFor(
+    String entityType,
+    String entityId,
+  ) async {
+    await (_db.delete(_db.customReminders)
+          ..where((t) =>
+              t.entityType.equals(entityType) & t.entityId.equals(entityId)))
+        .go();
+  }
+
   // ------------------------------------------------------------ Notfallkarte
 
   /// Die Notfallkarte ist ein Singleton mit fester ID.

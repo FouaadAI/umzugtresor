@@ -17,12 +17,12 @@ import 'package:path/path.dart' as p;
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
-import '../../../core/database/daos/settings_dao.dart';
 import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
-import '../../../core/notifications/reminder_scheduler.dart';
 import '../../../core/utils/dates.dart';
+import '../application/reminder_sync.dart';
 import 'document_kind.dart';
+import 'notice_reminders_field.dart';
 import 'vault_home_screen.dart';
 
 class DocumentFormScreen extends ConsumerStatefulWidget {
@@ -45,6 +45,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
   String _noticeUnit = 'days';
   DateTime? _contractEnd;
   bool _reminder = false;
+  List<CustomReminderDraft> _reminderDrafts = [];
   VaultDocumentRow? _existing;
   String? _filePath;
   String? _fileSha;
@@ -61,10 +62,14 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
 
   Future<void> _load() async {
     if (widget.id == null) {
+      // Neue Dokumente starten mit der bisherigen Kündigungstag-Staffel
+      // als editierbaren Einträgen (§12, v4).
+      _reminderDrafts = defaultNoticeReminderDrafts();
       setState(() => _loaded = true);
       return;
     }
-    final existing = await ref.read(vaultDaoProvider).getDocument(widget.id!);
+    final dao = ref.read(vaultDaoProvider);
+    final existing = await dao.getDocument(widget.id!);
     if (!mounted) return;
     if (existing == null) {
       showMessage(context, 'Dokument nicht gefunden.');
@@ -83,6 +88,21 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
         ? DateTime.fromMillisecondsSinceEpoch(existing.contractEndDate!)
         : null;
     _reminder = existing.reminderEnabled;
+    // Benutzerdefinierte Erinnerungen laden; hat das Dokument noch
+    // keine (Altbestand vor v4), gilt die bisherige Staffel als
+    // editierbare Vorbelegung — sie wird beim Speichern persistiert.
+    final customs =
+        await dao.customRemindersFor(reminderEntityDocument, existing.id);
+    _reminderDrafts = customs.isEmpty
+        ? defaultNoticeReminderDrafts()
+        : [
+            for (final c in customs)
+              (
+                offsetValue: c.offsetValue,
+                offsetUnit: c.offsetUnit,
+                anchor: c.anchor,
+              ),
+          ];
     _filePath = existing.filePath;
     _fileSha = existing.fileSha256;
     _mimeType = existing.mimeType;
@@ -205,88 +225,25 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
             title: saved.title,
             body: '${saved.notes} ${saved.ocrText ?? ''}',
           );
-      await _syncReminder(saved);
+      await dao.replaceCustomReminders(
+        entityType: reminderEntityDocument,
+        entityId: saved.id,
+        entries: _reminderDrafts,
+      );
+      final granted =
+          await ref.read(reminderSyncProvider).syncDocument(saved);
+      if (!granted && mounted) {
+        showMessage(
+          context,
+          'Benachrichtigungen sind nicht erlaubt — die Frist bleibt in '
+          'der App sichtbar, es kommt aber keine Erinnerung.',
+        );
+      }
       if (mounted) context.go('/vault');
     } catch (e) {
       if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
     } finally {
       if (mounted) setState(() => _saving = false);
-    }
-  }
-
-  Future<void> _syncReminder(VaultDocumentRow doc) async {
-    final scheduler = ref.read(reminderSchedulerProvider);
-    final settings = ref.read(settingsDaoProvider);
-    final leadRaw = await settings.get(SettingKeys.reminderLeadDays) ?? '14,3';
-    final leadDays = leadRaw
-        .split(',')
-        .map((s) => int.tryParse(s.trim()))
-        .whereType<int>()
-        .toList();
-    // Beide Reihen sauber abräumen: die einstellbare Reihe für das
-    // Enddatum (entityType 'document') und die gestaffelte Reihe für den
-    // Kündigungstag (entityType 'document_notice', §12) — so bleiben
-    // Benachrichtigungs-IDs kollisionfrei getrennt und Statuswechsel
-    // hinterlassen keine Alt-Erinnerungen.
-    await scheduler.cancelForEntity(
-      entityType: 'document',
-      entityId: doc.id,
-      leadDays: leadDays,
-    );
-    await scheduler.cancelForEntity(
-      entityType: 'document_notice',
-      entityId: doc.id,
-      leadDays: noticeLeadDaysStaggered,
-    );
-    // Nur aktive Dokumente erinnern: gekündigte/archivierte Verträge
-    // wurden oben storniert und werden nicht neu geplant (§6.2/§12).
-    if (doc.status == 'active' &&
-        doc.reminderEnabled &&
-        doc.contractEndDate != null) {
-      final granted = await scheduler.requestPermission();
-      if (!granted) {
-        if (mounted) {
-          showMessage(
-            context,
-            'Benachrichtigungen sind nicht erlaubt — die Frist bleibt in '
-            'der App sichtbar, es kommt aber keine Erinnerung.',
-          );
-        }
-        return;
-      }
-      final end = DateTime.fromMillisecondsSinceEpoch(doc.contractEndDate!);
-      // Einstellbare Reihe für das Enddatum (wie bisher).
-      await scheduler.scheduleDeadline(
-        request: ReminderRequest(
-          entityType: 'document',
-          entityId: doc.id,
-          title: 'Frist: ${doc.title}',
-          body: 'Vertrag/Dokument läuft bald aus — jetzt prüfen.',
-          deadline: end,
-          payload: '/vault/doc/${doc.id}',
-        ),
-        leadDays: leadDays,
-      );
-      // Gestaffelte Reihe 90/60/30/14/7/1 Tage für den Kündigungstag,
-      // getrennt vom Enddatum geführt (§12).
-      if (doc.noticePeriodDays != null) {
-        final deadline = noticeDeadline(
-          contractEnd: end,
-          noticePeriodDays: doc.noticePeriodDays!,
-          noticePeriodUnit: doc.noticePeriodUnit,
-        );
-        await scheduler.scheduleDeadline(
-          request: ReminderRequest(
-            entityType: 'document_notice',
-            entityId: doc.id,
-            title: 'Kündigung spätestens: ${doc.title}',
-            body: 'Der letzte Kündigungstag rückt näher — jetzt prüfen.',
-            deadline: deadline,
-            payload: '/vault/doc/${doc.id}',
-          ),
-          leadDays: noticeLeadDaysStaggered,
-        );
-      }
     }
   }
 
@@ -313,7 +270,15 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                 );
                 if (!confirmed) return;
                 final path = _existing!.filePath;
-                await ref.read(vaultDaoProvider).deleteDocument(_existing!.id);
+                final dao = ref.read(vaultDaoProvider);
+                final customs = await dao.customRemindersFor(
+                    reminderEntityDocument, _existing!.id);
+                await dao.deleteDocument(_existing!.id);
+                await dao.deleteCustomRemindersFor(
+                    reminderEntityDocument, _existing!.id);
+                await ref
+                    .read(reminderSyncProvider)
+                    .cancelDocumentReminders(_existing!.id, customs);
                 await ref
                     .read(searchDaoProvider)
                     .removeEntity(entityType: 'document', entityId: _existing!.id);
@@ -436,8 +401,11 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                 ],
               ),
               onTap: () async {
-                final picked =
-                    await pickDate(context, initial: _contractEnd);
+                final picked = await pickDate(
+                  context,
+                  initial: _contractEnd,
+                  profile: DateRangeProfile.contract,
+                );
                 if (picked != null) setState(() => _contractEnd = picked);
               },
             ),
@@ -495,6 +463,20 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                 'Tage vorher, in den Einstellungen änderbar).',
               ),
               contentPadding: EdgeInsets.zero,
+            ),
+            const SizedBox(height: 12),
+            NoticeRemindersField(
+              reminders: _reminderDrafts,
+              noticeDeadlineDate: _contractEnd != null &&
+                      int.tryParse(_noticeDays.text.trim()) != null
+                  ? noticeDeadline(
+                      contractEnd: _contractEnd!,
+                      noticePeriodDays: int.parse(_noticeDays.text.trim()),
+                      noticePeriodUnit: _noticeUnit,
+                    )
+                  : null,
+              contractEndDate: _contractEnd,
+              onChanged: (v) => setState(() => _reminderDrafts = v),
             ),
             const SizedBox(height: 12),
             TextFormField(

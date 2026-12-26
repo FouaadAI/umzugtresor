@@ -75,6 +75,82 @@ DateTime noticeDeadline({
   }
 }
 
+/// Erinnerungsdatum einer benutzerdefinierten Erinnerung (Schema v4,
+/// §12): [value] Einheiten ([unit]: `days`|`weeks`|`months`) vor dem
+/// Ankerdatum [anchorDate]. Tage/Wochen rechnen direkt (Woche = 7 Tage),
+/// Monate kalendarisch über [subtractCalendarMonths] (Monatsende und
+/// Schaltjahr sicher). Negative Werte erinnern nach dem Ankerdatum.
+DateTime reminderDate(DateTime anchorDate, int value, String unit) {
+  final base = dateOnly(anchorDate);
+  switch (unit) {
+    case noticeUnitWeeks:
+      return DateTime(base.year, base.month, base.day - value * 7);
+    case noticeUnitMonths:
+      return subtractCalendarMonths(base, value);
+    default:
+      return DateTime(base.year, base.month, base.day - value);
+  }
+}
+
+/// Bereichsprofile für den DatePicker (`pickDate` in der UI): Je nach
+/// fachlichem Feld sind sehr alte Daten (Geburtstage), lang laufende
+/// Verträge oder nur ein Fenster um heute sinnvoll.
+enum DateRangeProfile {
+  /// Geburtsdaten und sonstige Vergangenheitsdaten: 1900 bis heute.
+  birthOrPast,
+
+  /// Vertragsdaten (Beginn/Ende, Ablauf): 2000 bis heute + 50 Jahre.
+  contract,
+
+  /// Ereignisdaten (Übergabe, Umzugstag): heute − 10 bis heute + 20 Jahre.
+  event,
+}
+
+/// (firstDate, lastDate) eines [DateRangeProfile] relativ zu [now],
+/// auf Tagesebene. Ohne Profil gilt der weite Standardbereich
+/// 1900 bis heute + 50 Jahre.
+({DateTime firstDate, DateTime lastDate}) dateRangeForProfile(
+  DateRangeProfile? profile,
+  DateTime now,
+) {
+  final today = dateOnly(now);
+  switch (profile) {
+    case DateRangeProfile.birthOrPast:
+      return (firstDate: DateTime(1900), lastDate: today);
+    case DateRangeProfile.contract:
+      return (
+        firstDate: DateTime(2000),
+        lastDate: DateTime(today.year + 50, today.month, today.day),
+      );
+    case DateRangeProfile.event:
+      return (
+        firstDate: DateTime(today.year - 10, today.month, today.day),
+        lastDate: DateTime(today.year + 20, today.month, today.day),
+      );
+    case null:
+      return (
+        firstDate: DateTime(1900),
+        lastDate: DateTime(today.year + 50, today.month, today.day),
+      );
+  }
+}
+
+/// Klemmt [date] (Tagesebene) in den Bereich [firstDate]..[lastDate].
+/// Ein `initialDate` außerhalb des Bereichs würde im DatePicker einen
+/// Assertion-Fehler auslösen (z. B. Altdaten) — deshalb immer klemmen.
+DateTime clampToDateRange(
+  DateTime date,
+  DateTime firstDate,
+  DateTime lastDate,
+) {
+  final d = dateOnly(date);
+  final first = dateOnly(firstDate);
+  final last = dateOnly(lastDate);
+  if (d.isBefore(first)) return first;
+  if (d.isAfter(last)) return last;
+  return d;
+}
+
 /// Ob ein Datum (Tagesebene) bereits verstrichen ist.
 bool isOverdue(DateTime from, DateTime date) => daysUntil(from, date) < 0;
 

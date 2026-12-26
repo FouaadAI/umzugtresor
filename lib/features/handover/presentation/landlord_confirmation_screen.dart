@@ -13,6 +13,7 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/landlord_confirmation_pdf.dart';
+import '../../../core/utils/dates.dart';
 import 'handover_detail_screen.dart';
 
 class LandlordConfirmationScreen extends ConsumerStatefulWidget {
@@ -197,6 +198,7 @@ class _LandlordConfirmationScreenState
                           final picked = await pickDate(
                             context,
                             initial: _moveInDate,
+                            profile: DateRangeProfile.birthOrPast,
                           );
                           if (picked != null) {
                             setState(() => _moveInDate = picked);

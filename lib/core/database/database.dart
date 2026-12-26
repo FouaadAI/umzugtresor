@@ -48,6 +48,7 @@ const String createBoxQrIndexSql =
     Subscriptions,
     SavedSignatures,
     TemplateDocuments,
+    CustomReminders,
     EmergencyCards,
     AppSettings,
   ],
@@ -58,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   /// Aktuelle Schema-Version. Bei jeder Schemaänderung: +1, Migrationsschritt
   /// ergänzen und Migrationstest mit Fixture schreiben (Spezifikation §6.4).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -105,6 +106,12 @@ class AppDatabase extends _$AppDatabase {
           // - repair_cost_cents (nullable) an handover_defects für die
           //   Kautionsabrechnung (§10.1).
           await m.addColumn(handoverDefects, handoverDefects.repairCostCents);
+        }
+        if (from < 4) {
+          // v4 (Paket B, Spezifikation §12): benutzerdefinierte
+          // Erinnerungen für Abos und Dokumente — eine neue Tabelle,
+          // keine Bestandsdaten betroffen.
+          await m.createTable(customReminders);
         }
       },
       beforeOpen: (details) async {

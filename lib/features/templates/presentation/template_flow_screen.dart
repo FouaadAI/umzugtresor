@@ -20,6 +20,7 @@ import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/template_pdf.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../domain/template_definitions.dart';
 
@@ -682,7 +683,13 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
           ),
           onTap: () async {
             final parsed = DateTime.tryParse(controller.text);
-            final picked = await pickDate(context, initial: parsed);
+            final picked = await pickDate(
+              context,
+              initial: parsed,
+              profile: field.key == 'geburtsdatum'
+                  ? DateRangeProfile.birthOrPast
+                  : DateRangeProfile.contract,
+            );
             if (picked != null) {
               setState(() => controller.text =
                   '${picked.year.toString().padLeft(4, '0')}-'

@@ -2,8 +2,13 @@
 /// relative Platzierungen (0..1, wie auf der gerenderten Vorschau) in
 /// PDF-Punkte um — unter Berücksichtigung der Seitengröße und der
 /// Seitenrotation — und plant Seitenoperationen (Löschen, Umsortieren,
-/// Teilen). Kein Flutter, keine IO: vollständig unit-testbar.
+/// Teilen). Dazu die Umrechnung extrahierter Text-Treffer (PDF Studio:
+/// visuelles Ersetzen, Bereich abdecken) und das Kompositions-Modell
+/// für „PDF erstellen". Kein Flutter, keine IO: vollständig
+/// unit-testbar.
 library;
+
+import 'dart:typed_data';
 
 /// Ein Rechteck in PDF-Punkten (Ursprung oben links, wie in der Vorschau).
 class PdfPointRect {
@@ -183,4 +188,283 @@ List<int> pagesInRange(int pageCount, int startPage, int endPage) {
 int rotationAfter(int currentDegrees, int deltaDegrees) {
   return normalizeRotation(
       normalizeRotation(currentDegrees) + normalizeRotation(deltaDegrees));
+}
+
+// ---------------------------------------------------------------------------
+// PDF Studio: visuelles Text-Ersetzen und Bereich abdecken.
+//
+// Koordinatenräume (wichtig, hier einmal verbindlich festgelegt):
+// - Der Syncfusion-Textextraktor liefert Treffer-Bounds in PDF-Punkten
+//   mit Ursprung oben links in der *angezeigten* Seite: Der Extraktor
+//   rechnet die gespeicherte Seitenrotation bereits ein und normalisiert
+//   den Ursprung auf die CropBox (sein `_calculateBounds` zieht
+//   `cropBox.left` ab und addiert `cropBox.top`, also PDF-unten-links
+//   nach oben-links relativ zur CropBox). `PdfPage.size` ist ebenfalls
+//   die CropBox-Größe (MediaBox nur als Fallback), und der
+//   Zeichen-Ursprung von `PdfGraphics` ist die CropBox-Ecke oben links
+//   (`getClientSize() == size`). CropBox-Versatz kürzt sich damit
+//   heraus — es darf KEIN zusätzlicher MediaBox-Versatz addiert werden.
+// - Gezeichnet wird aber im *gespeicherten* (unrotierten) Seitenraum.
+//   Die Umrechnung Anzeige -> gespeichert läuft deshalb über dieselbe
+//   Rotationslogik wie bei der freien Platzierung
+//   ([relativeRectToPoints], Bestand §10.7): erst relativ zur
+//   angezeigten Seitengröße, dann rotiert in Punkte des gespeicherten
+//   Raums.
+// ---------------------------------------------------------------------------
+
+/// Ein Text-Treffer aus der Extraktion (PDF Studio, Teil 1).
+class PdfTextHit {
+  const PdfTextHit({
+    required this.pageNumber,
+    required this.text,
+    required this.bounds,
+    required this.fontSize,
+    required this.fontName,
+    required this.bold,
+    required this.italic,
+  });
+
+  /// Seite, 1-basiert.
+  final int pageNumber;
+
+  /// Der gefundene Text (wie gesucht/gematched).
+  final String text;
+
+  /// Bounds in PDF-Punkten im *angezeigten* Seitenraum (Ursprung oben
+  /// links, CropBox-relativ — siehe Kopfkommentar dieses Abschnitts).
+  final PdfPointRect bounds;
+
+  /// Extrahierte Schriftgröße in Punkten (0, wenn unbekannt).
+  final double fontSize;
+
+  /// Extrahierter Schriftname ('' wenn unbekannt). Nur Anzeige —
+  /// neu gezeichnet wird immer mit der Standardschrift Helvetica.
+  final String fontName;
+
+  /// Extrahierter Stil: fett enthalten.
+  final bool bold;
+
+  /// Extrahierter Stil: kursiv enthalten.
+  final bool italic;
+}
+
+/// Größe der *angezeigten* Seite: Bei 90/270 Grad tauschen Breite und
+/// Höhe gegenüber der gespeicherten (unrotierten) Seitengröße.
+({double width, double height}) displayedPageSize({
+  required double pageWidthPt,
+  required double pageHeightPt,
+  int rotationDegrees = 0,
+}) {
+  final rotation = normalizeRotation(rotationDegrees);
+  if (rotation == 90 || rotation == 270) {
+    return (width: pageHeightPt, height: pageWidthPt);
+  }
+  return (width: pageWidthPt, height: pageHeightPt);
+}
+
+/// Rechnet ein Rechteck aus dem angezeigten Seitenraum (Punkte,
+/// CropBox-relativ) in relative Koordinaten (0..1) der angezeigten
+/// Seite um — für die Markierung auf der gerenderten Vorschau.
+PdfPointRect extractedRectToRelative({
+  required PdfPointRect displayRect,
+  required double pageWidthPt,
+  required double pageHeightPt,
+  int rotationDegrees = 0,
+}) {
+  final shown = displayedPageSize(
+    pageWidthPt: pageWidthPt,
+    pageHeightPt: pageHeightPt,
+    rotationDegrees: rotationDegrees,
+  );
+  if (shown.width <= 0 || shown.height <= 0) {
+    throw ArgumentError('Die Seitengröße ist ungültig.');
+  }
+  return PdfPointRect(
+    left: displayRect.left / shown.width,
+    top: displayRect.top / shown.height,
+    width: displayRect.width / shown.width,
+    height: displayRect.height / shown.height,
+  );
+}
+
+/// Rechnet ein Rechteck aus dem angezeigten Seitenraum (Punkte,
+/// CropBox-relativ, wie vom Extraktor geliefert) in den gespeicherten
+/// Seitenraum um, in dem `PdfGraphics` zeichnet. Nutzt die
+/// Rotationslogik von [relativeRectToPoints] wieder.
+PdfPointRect extractedRectToDrawRect({
+  required PdfPointRect displayRect,
+  required double pageWidthPt,
+  required double pageHeightPt,
+  int rotationDegrees = 0,
+}) {
+  final rel = extractedRectToRelative(
+    displayRect: displayRect,
+    pageWidthPt: pageWidthPt,
+    pageHeightPt: pageHeightPt,
+    rotationDegrees: rotationDegrees,
+  );
+  return relativeRectToPoints(
+    relLeft: rel.left,
+    relTop: rel.top,
+    relWidth: rel.width,
+    relHeight: rel.height,
+    pageWidthPt: pageWidthPt,
+    pageHeightPt: pageHeightPt,
+    rotationDegrees: rotationDegrees,
+  );
+}
+
+/// Vergrößert ein Rechteck um [padding] Punkte je Seite und klemmt es
+/// auf die Seitengröße des gespeicherten Raums (für die Abdeckung beim
+/// visuellen Ersetzen: keine Lücken an den Worträndern, nichts
+/// außerhalb der Seite).
+PdfPointRect padAndClampRect(
+  PdfPointRect rect, {
+  required double pageWidthPt,
+  required double pageHeightPt,
+  double padding = 1,
+}) {
+  if (pageWidthPt <= 0 || pageHeightPt <= 0) {
+    throw ArgumentError('Die Seitengröße ist ungültig.');
+  }
+  final left = (rect.left - padding).clamp(0.0, pageWidthPt);
+  final top = (rect.top - padding).clamp(0.0, pageHeightPt);
+  final right = (rect.left + rect.width + padding).clamp(left, pageWidthPt);
+  final bottom = (rect.top + rect.height + padding).clamp(top, pageHeightPt);
+  return PdfPointRect(
+    left: left,
+    top: top,
+    width: right - left,
+    height: bottom - top,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// PDF Studio: „PDF erstellen" (Komposition).
+// ---------------------------------------------------------------------------
+
+/// Seitenformat einer neu erstellten Seite.
+enum PdfComposeFormat { a4, letter }
+
+/// Elementarten der Komposition.
+enum PdfComposeElementKind { text, image, rectangle, line }
+
+/// Ein Element einer Kompositions-Seite. [rect] liegt in PDF-Punkten
+/// im Seitenraum (Ursprung oben links, unrotiert — neue Seiten haben
+/// keine Rotation).
+class PdfComposeElement {
+  const PdfComposeElement({
+    required this.kind,
+    required this.rect,
+    this.text = '',
+    this.fontSize = 14,
+    this.colorArgb = 0xFF000000,
+    this.imageBytes,
+  });
+
+  final PdfComposeElementKind kind;
+  final PdfPointRect rect;
+
+  /// Nur für [PdfComposeElementKind.text].
+  final String text;
+
+  /// Nur für [PdfComposeElementKind.text] (6..96 wie in PDF Pro).
+  final double fontSize;
+
+  /// Füll-/Text-/Linienfarbe als ARGB-Wert.
+  final int colorArgb;
+
+  /// Nur für [PdfComposeElementKind.image]: PNG-/JPEG-Bytes.
+  final Uint8List? imageBytes;
+}
+
+/// Eine Seite der Komposition: Format, Ausrichtung, Elemente in
+/// Zeichenreihenfolge (spätere Elemente liegen über früheren).
+class PdfComposePageSpec {
+  const PdfComposePageSpec({
+    required this.format,
+    this.landscape = false,
+    this.elements = const [],
+  });
+
+  final PdfComposeFormat format;
+  final bool landscape;
+  final List<PdfComposeElement> elements;
+}
+
+/// Seitengröße eines Kompositions-Formats in PDF-Punkten (entspricht
+/// `PdfPageSize.a4` = 595×842 und `PdfPageSize.letter` = 612×792 der
+/// Engine); Querformat tauscht Breite und Höhe.
+({double width, double height}) composePageSizePt(
+  PdfComposeFormat format, {
+  bool landscape = false,
+}) {
+  final base = switch (format) {
+    PdfComposeFormat.a4 => (width: 595.0, height: 842.0),
+    PdfComposeFormat.letter => (width: 612.0, height: 792.0),
+  };
+  return landscape
+      ? (width: base.height, height: base.width)
+      : base;
+}
+
+/// Klemmt ein Element-Rechteck auf die Seite (Komposition): Position
+/// bleibt auf der Seite, Größe schrumpft höchstens auf den Rest.
+PdfPointRect clampRectToPage(
+  PdfPointRect rect, {
+  required double pageWidthPt,
+  required double pageHeightPt,
+}) {
+  return padAndClampRect(
+    rect,
+    pageWidthPt: pageWidthPt,
+    pageHeightPt: pageHeightPt,
+    padding: 0,
+  );
+}
+
+/// Prüft eine Komposition vollständig, bevor die Engine sie schreibt:
+/// mindestens eine Seite, je Element ein gültiges, nicht leeres
+/// Rechteck auf der Seite, Text-Elemente mit Text und Schriftgröße
+/// 6..96, Bild-Elemente mit Bytes.
+void validateComposePages(List<PdfComposePageSpec> pages) {
+  if (pages.isEmpty) {
+    throw ArgumentError('Bitte mindestens eine Seite anlegen.');
+  }
+  for (var p = 0; p < pages.length; p++) {
+    final page = pages[p];
+    final size = composePageSizePt(page.format, landscape: page.landscape);
+    for (final element in page.elements) {
+      if (element.rect.width <= 0 || element.rect.height <= 0) {
+        throw ArgumentError(
+            'Ein Element auf Seite ${p + 1} hat keine gültige Größe.');
+      }
+      if (element.rect.left < 0 ||
+          element.rect.top < 0 ||
+          element.rect.left + element.rect.width > size.width + 0.001 ||
+          element.rect.top + element.rect.height > size.height + 0.001) {
+        throw ArgumentError(
+            'Ein Element auf Seite ${p + 1} liegt außerhalb der Seite.');
+      }
+      switch (element.kind) {
+        case PdfComposeElementKind.text:
+          if (element.text.trim().isEmpty) {
+            throw ArgumentError(
+                'Ein Text-Element auf Seite ${p + 1} ist leer.');
+          }
+          if (element.fontSize < 6 || element.fontSize > 96) {
+            throw ArgumentError(
+                'Die Schriftgröße muss zwischen 6 und 96 liegen.');
+          }
+        case PdfComposeElementKind.image:
+          if (element.imageBytes == null || element.imageBytes!.isEmpty) {
+            throw ArgumentError(
+                'Ein Bild-Element auf Seite ${p + 1} hat keine Daten.');
+          }
+        case PdfComposeElementKind.rectangle:
+        case PdfComposeElementKind.line:
+          break;
+      }
+    }
+  }
 }

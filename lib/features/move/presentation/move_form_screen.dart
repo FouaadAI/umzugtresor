@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 
 class MoveFormScreen extends ConsumerStatefulWidget {
@@ -159,8 +160,11 @@ class _MoveFormScreenState extends ConsumerState<MoveFormScreen> {
                 ],
               ),
               onTap: () async {
-                final picked =
-                    await pickDate(context, initial: _targetDate);
+                final picked = await pickDate(
+                  context,
+                  initial: _targetDate,
+                  profile: DateRangeProfile.event,
+                );
                 if (picked != null) setState(() => _targetDate = picked);
               },
             ),

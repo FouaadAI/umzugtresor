@@ -11,7 +11,9 @@ import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
+import '../application/reminder_sync.dart';
 import '../domain/subscription_projection.dart';
+import 'notice_reminders_field.dart';
 
 class SubscriptionFormScreen extends ConsumerStatefulWidget {
   const SubscriptionFormScreen({super.key, this.id});
@@ -34,6 +36,7 @@ class _SubscriptionFormScreenState
   String _cycle = 'monthly';
   String _noticeUnit = 'days';
   DateTime? _nextRenewal;
+  List<CustomReminderDraft> _reminderDrafts = [];
   SubscriptionRow? _existing;
   bool _loaded = false;
   bool _saving = false;
@@ -58,6 +61,18 @@ class _SubscriptionFormScreenState
       return;
     }
     _existing = existing;
+    // Benutzerdefinierte Erinnerungen laden (Abos: leer = aus, §12 v4).
+    final customs = await ref
+        .read(vaultDaoProvider)
+        .customRemindersFor(reminderEntitySubscription, existing.id);
+    _reminderDrafts = [
+      for (final c in customs)
+        (
+          offsetValue: c.offsetValue,
+          offsetUnit: c.offsetUnit,
+          anchor: c.anchor,
+        ),
+    ];
     _title.text = existing.title;
     _provider.text = existing.provider;
     _amount.text = moneyControllerText(existing.amountCents);
@@ -120,6 +135,20 @@ class _SubscriptionFormScreenState
             title: saved.title,
             body: '${saved.provider} ${saved.notes}',
           );
+      await dao.replaceCustomReminders(
+        entityType: reminderEntitySubscription,
+        entityId: saved.id,
+        entries: _reminderDrafts,
+      );
+      final granted =
+          await ref.read(reminderSyncProvider).syncSubscription(saved);
+      if (!granted && mounted) {
+        showMessage(
+          context,
+          'Benachrichtigungen sind nicht erlaubt — die Frist bleibt in '
+          'der App sichtbar, es kommt aber keine Erinnerung.',
+        );
+      }
       if (mounted) context.go('/vault/subs');
     } catch (e) {
       if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
@@ -152,9 +181,16 @@ class _SubscriptionFormScreenState
                   confirmLabel: 'Gekündigt',
                 );
                 if (!confirmed) return;
-                await ref
-                    .read(vaultDaoProvider)
-                    .cancelSubscription(_existing!.id);
+                final dao = ref.read(vaultDaoProvider);
+                await dao.cancelSubscription(_existing!.id);
+                // Gekündigte Abos erinnern nicht mehr: alle geplanten
+                // Benachrichtigungen abräumen (§12).
+                final cancelled = await dao.getSubscription(_existing!.id);
+                if (cancelled != null) {
+                  await ref
+                      .read(reminderSyncProvider)
+                      .syncSubscription(cancelled);
+                }
                 if (context.mounted) context.go('/vault/subs');
               },
             ),
@@ -169,9 +205,15 @@ class _SubscriptionFormScreenState
                   message: 'Das Abo „${_existing!.title}“ wird gelöscht.',
                 );
                 if (!confirmed) return;
+                final dao = ref.read(vaultDaoProvider);
+                final customs = await dao.customRemindersFor(
+                    reminderEntitySubscription, _existing!.id);
+                await dao.deleteSubscription(_existing!.id);
+                await dao.deleteCustomRemindersFor(
+                    reminderEntitySubscription, _existing!.id);
                 await ref
-                    .read(vaultDaoProvider)
-                    .deleteSubscription(_existing!.id);
+                    .read(reminderSyncProvider)
+                    .cancelSubscriptionReminders(_existing!.id, customs);
                 await ref.read(searchDaoProvider).removeEntity(
                       entityType: 'subscription',
                       entityId: _existing!.id,
@@ -237,8 +279,11 @@ class _SubscriptionFormScreenState
                 ],
               ),
               onTap: () async {
-                final picked =
-                    await pickDate(context, initial: _nextRenewal);
+                final picked = await pickDate(
+                  context,
+                  initial: _nextRenewal,
+                  profile: DateRangeProfile.contract,
+                );
                 if (picked != null) setState(() => _nextRenewal = picked);
               },
             ),
@@ -287,6 +332,20 @@ class _SubscriptionFormScreenState
                   '(Verlängerung: ${formatDateLabel(_nextRenewal)})',
                 ),
               ),
+            const SizedBox(height: 12),
+            NoticeRemindersField(
+              reminders: _reminderDrafts,
+              noticeDeadlineDate: _nextRenewal != null &&
+                      int.tryParse(_noticeDays.text.trim()) != null
+                  ? noticeDeadline(
+                      contractEnd: _nextRenewal!,
+                      noticePeriodDays: int.parse(_noticeDays.text.trim()),
+                      noticePeriodUnit: _noticeUnit,
+                    )
+                  : null,
+              contractEndDate: _nextRenewal,
+              onChanged: (v) => setState(() => _reminderDrafts = v),
+            ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _notes,

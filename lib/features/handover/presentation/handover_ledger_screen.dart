@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import 'handover_detail_screen.dart';
 
@@ -203,7 +204,11 @@ class HandoverLedgerScreen extends ConsumerWidget {
                   subtitle: Text(formatDateLabel(date)),
                   trailing: const Icon(Icons.calendar_month),
                   onTap: () async {
-                    final picked = await pickDate(context, initial: date);
+                    final picked = await pickDate(
+                      context,
+                      initial: date,
+                      profile: DateRangeProfile.birthOrPast,
+                    );
                     if (picked != null) setState(() => date = picked);
                   },
                 ),

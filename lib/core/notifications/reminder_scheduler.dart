@@ -25,15 +25,18 @@ class ReminderRequest {
   final String title;
   final String body;
 
-  /// Das Fristdatum (Tagesebene); erinnert wird [leadDays] Tage vorher.
+  /// Das Fristdatum (Tagesebene), zu dem die Vorläufe gerechnet werden.
   final DateTime deadline;
 
   /// Deep-Link-Payload, z. B. `"/vault/doc/<id>"`.
   final String payload;
 
-  /// Stabiler Benachrichtigungs-ID aus der Entität abgeleitet.
-  int notificationId(int leadDays) =>
-      '${entityType}_${entityId}_$leadDays'.hashCode & 0x7fffffff;
+  /// Stabiler Benachrichtigungs-ID aus der Entität und dem
+  /// Vorlauf-Schlüssel [leadKey] abgeleitet (siehe
+  /// [ReminderScheduler.leadDaysKey] und
+  /// [ReminderScheduler.customReminderKey]).
+  int notificationId(String leadKey) =>
+      '${entityType}_${entityId}_$leadKey'.hashCode & 0x7fffffff;
 }
 
 class ReminderScheduler {
@@ -41,6 +44,17 @@ class ReminderScheduler {
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
+
+  /// Schlüssel eines festen Vorlaufs in Tagen (Bestandsreihen:
+  /// Enddatum-Reihe aus den Einstellungen, Kündigungstag-Staffel).
+  static String leadDaysKey(int leadDays) => '${leadDays}_days';
+
+  /// Schlüssel einer benutzerdefinierten Erinnerung (Schema v4):
+  /// Offset-Wert + Einheit, z. B. `3_months`. Kollidiert nie mit einem
+  /// [leadDaysKey], weil dort die Einheit immer `days` ist und der Wert
+  /// aus der festen/bekannten Reihe stammt.
+  static String customReminderKey(int value, String unit) =>
+      '${value}_$unit';
 
   static const _channelId = 'fristen_erinnerungen';
   static const _channelName = 'Fristen-Erinnerungen';
@@ -76,47 +90,73 @@ class ReminderScheduler {
     required List<int> leadDays,
   }) async {
     await initialize();
-    final now = DateTime.now();
     for (final lead in leadDays) {
       final date = DateTime(
         request.deadline.year,
         request.deadline.month,
         request.deadline.day - lead,
-        9,
       );
-      if (date.isBefore(now)) continue;
-      final tzDate = tz.TZDateTime.from(date, tz.local);
-      await _plugin.zonedSchedule(
-        request.notificationId(lead),
-        request.title,
-        request.body,
-        tzDate,
-        const NotificationDetails(
-          android: AndroidNotificationDetails(
-            _channelId,
-            _channelName,
-            channelDescription: _channelDescription,
-            importance: Importance.high,
-            priority: Priority.high,
-          ),
-        ),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
-        payload: request.payload,
-      );
+      await _scheduleAt(request, leadDaysKey(lead), date);
     }
   }
 
-  /// Entfernt alle Erinnerungen einer Entität (für die bekannten Vorläufe).
+  /// Plant Erinnerungen an expliziten Daten (benutzerdefinierte
+  /// Erinnerungen, Schema v4): [datesByKey] ordnet jedem
+  /// Vorlauf-Schlüssel (siehe [customReminderKey]) sein bereits
+  /// berechnetes Erinnerungsdatum zu. Uhrzeit 09:00 lokale Zeit,
+  /// vergangene Zeitpunkte werden übersprungen.
+  Future<void> scheduleReminderDates({
+    required ReminderRequest request,
+    required Map<String, DateTime> datesByKey,
+  }) async {
+    await initialize();
+    for (final entry in datesByKey.entries) {
+      await _scheduleAt(request, entry.key, entry.value);
+    }
+  }
+
+  /// Eine Benachrichtigung um 09:00 lokaler Zeit an [date] planen;
+  /// Zeitpunkte in der Vergangenheit werden übersprungen.
+  Future<void> _scheduleAt(
+    ReminderRequest request,
+    String leadKey,
+    DateTime date,
+  ) async {
+    final at = DateTime(date.year, date.month, date.day, 9);
+    if (at.isBefore(DateTime.now())) return;
+    final tzDate = tz.TZDateTime.from(at, tz.local);
+    await _plugin.zonedSchedule(
+      request.notificationId(leadKey),
+      request.title,
+      request.body,
+      tzDate,
+      const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          channelDescription: _channelDescription,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      uiLocalNotificationDateInterpretation:
+          UILocalNotificationDateInterpretation.absoluteTime,
+      payload: request.payload,
+    );
+  }
+
+  /// Entfernt alle Erinnerungen einer Entität für die gegebenen
+  /// Vorlauf-Schlüssel (feste Reihen über [leadDaysKey], benutzerdefinierte
+  /// über [customReminderKey]).
   Future<void> cancelForEntity({
     required String entityType,
     required String entityId,
-    required List<int> leadDays,
+    required List<String> leadKeys,
   }) async {
     await initialize();
-    for (final lead in leadDays) {
-      final id = '${entityType}_${entityId}_$lead'.hashCode & 0x7fffffff;
+    for (final key in leadKeys) {
+      final id = '${entityType}_${entityId}_$key'.hashCode & 0x7fffffff;
       await _plugin.cancel(id);
     }
   }
