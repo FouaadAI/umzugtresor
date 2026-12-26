@@ -1,11 +1,15 @@
-/// PDF Studio (Paket C, Spezifikation §10.7): Text VISUELL ersetzen.
-/// Treffer werden per Textextraktion gefunden und auf der gerenderten
-/// Seite markiert; das alte Wort wird mit einem Rechteck in der
-/// gewählten Hintergrundfarbe abgedeckt und der Ersatztext mit
-/// extrahierter Größe/Stil neu gezeichnet. Ehrliche Grenze (steht
-/// auch als Hinweis in der UI): Der Originaltext bleibt in der Datei
-/// enthalten und durchsuchbar — endgültiges Entfernen geht nur über
-/// die Raster-Schwärzung. Das Original bleibt immer unverändert.
+/// PDF Studio (Paket C, Spezifikation §10.7; Suche v1.4): Text
+/// VISUELL ersetzen. Treffer liefert der eigene Suchindex (findet
+/// Phrasen auch über Fragment-Grenzen, Skia/CID-Fall); das alte
+/// Wort/die alte Zeile wird mit einem Rechteck in der gewählten
+/// Hintergrundfarbe abgedeckt und der Ersatztext mit extrahierter
+/// Größe/Stil und gematchter Schrift-Kategorie neu gezeichnet.
+/// Hintergrund- und Textfarbe werden aus dem Seiten-Raster
+/// abgetastet und sind per Farbwähler korrigierbar. Ehrliche
+/// Grenze (steht auch als Hinweis in der UI): Der Originaltext
+/// bleibt in der Datei enthalten und durchsuchbar — endgültiges
+/// Entfernen geht nur über die Raster-Schwärzung. Das Original
+/// bleibt immer unverändert.
 library;
 
 import 'dart:io';
@@ -33,6 +37,7 @@ class PdfReplaceTextScreen extends ConsumerStatefulWidget {
 class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
   final _searchController = TextEditingController();
   final _replacementController = TextEditingController();
+  final _fontSizeController = TextEditingController();
   int _pageCount = 0;
   int _page = 1;
   RenderedPage? _rendered;
@@ -40,6 +45,11 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
   List<PdfTextHit> _hits = [];
   PdfTextHit? _selected;
   Color _coverColor = Colors.white;
+  Color _textColor = Colors.black;
+  bool _bold = false;
+  bool _italic = false;
+  bool _caseSensitive = false;
+  bool _backgroundUniform = true;
   bool _eyedropper = false;
   bool _busy = false;
   String? _status;
@@ -54,6 +64,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
   void dispose() {
     _searchController.dispose();
     _replacementController.dispose();
+    _fontSizeController.dispose();
     super.dispose();
   }
 
@@ -103,31 +114,96 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
       _status = null;
     });
     try {
-      final hits = await ref.read(pdfProServiceProvider).findTextMatches(
+      final result = await ref.read(pdfProServiceProvider).searchDocument(
             absolutePath: widget.pdfPath,
             query: query,
+            caseSensitive: _caseSensitive,
           );
+      final hits = result.hits;
       setState(() => _hits = hits);
       if (hits.isEmpty) {
-        setState(() => _status = 'Kein Treffer für „$query".');
+        setState(() => _status = result.pagesWithoutTextLayer.isEmpty
+            ? 'Kein Treffer für „$query".'
+            : 'Kein Treffer für „$query". Hinweis: Seite(n) '
+                '${result.pagesWithoutTextLayer.join(', ')} haben '
+                'keinen Textlayer (Scan) — dort kann nicht gesucht '
+                'werden.');
         return;
       }
       final onPage = hits.where((h) => h.pageNumber == _page).toList();
       if (onPage.isEmpty) {
         await _render(hits.first.pageNumber);
         if (!mounted) return;
-        setState(() => _selected = hits.first);
+        _selectHit(hits.first);
       } else {
-        setState(() => _selected = onPage.first);
+        _selectHit(onPage.first);
       }
       setState(() =>
           _status = '${hits.length} Treffer gefunden. Tippe auf einen '
-              'markierten Treffer, um ihn zu ersetzen.');
+              'markierten Treffer, um ihn zu ersetzen.'
+              '${result.pagesWithoutTextLayer.isEmpty ? '' : ' Seite(n) '
+                  '${result.pagesWithoutTextLayer.join(', ')} haben '
+                  'keinen Textlayer (Scan) und wurden nicht durchsucht.'}');
     } catch (e) {
       setState(() => _status = 'Suche fehlgeschlagen: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Wählt einen Treffer aus und belegt die Editor-Felder vor:
+  /// Schriftgröße/Stil aus der Extraktion, Hintergrundfarbe als
+  /// Ring-Median um die Zeile und Textfarbe als dunkelste Farbe in
+  /// der Zeile (beides aus dem Seiten-Raster abgetastet, per
+  /// Farbwähler korrigierbar).
+  void _selectHit(PdfTextHit hit) {
+    var cover = _coverColor;
+    var text = _textColor;
+    var uniform = true;
+    final rendered = _rendered;
+    final info = _pageInfo;
+    if (rendered != null && info != null && hit.pageNumber == _page) {
+      final stored = hit.lineBounds ?? hit.bounds;
+      final displayRect = storedRectToDisplayRect(
+        storedRect: stored,
+        pageWidthPt: info.widthPt,
+        pageHeightPt: info.heightPt,
+        rotationDegrees: info.rotationDegrees,
+      );
+      final rel = extractedRectToRelative(
+        displayRect: displayRect,
+        pageWidthPt: info.widthPt,
+        pageHeightPt: info.heightPt,
+        rotationDegrees: info.rotationDegrees,
+      );
+      final relativeRect = RelativeRect(
+        left: rel.left,
+        top: rel.top,
+        width: rel.width,
+        height: rel.height,
+      );
+      try {
+        final ring = sampleRingColor(rendered.pngBytes, relativeRect);
+        cover = Color(ring.argb);
+        uniform = ring.uniform;
+        text = Color(
+            sampleDarkestColor(rendered.pngBytes, relativeRect) ?? 0xFF000000);
+      } catch (_) {
+        // Abtastung ist ein Vorschlagswert — schlägt sie fehl,
+        // bleiben die bisherigen Farben (Weiß/Schwarz-Standard).
+      }
+    }
+    setState(() {
+      _selected = hit;
+      _coverColor = cover;
+      _textColor = text;
+      _backgroundUniform = uniform;
+      _bold = hit.bold;
+      _italic = hit.italic;
+      _fontSizeController.text =
+          (hit.fontSize > 0 ? hit.fontSize : hit.bounds.height)
+              .toStringAsFixed(1);
+    });
   }
 
   List<PdfTextHit> get _hitsOnPage =>
@@ -167,17 +243,38 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
       setState(() => _status = 'Bitte einen Ersatztext eingeben.');
       return;
     }
+    final fontSize = double.tryParse(
+            _fontSizeController.text.replaceAll(',', '.')) ??
+        (hit.fontSize > 0 ? hit.fontSize : hit.bounds.height);
+    if (fontSize <= 0) {
+      setState(() => _status = 'Die Schriftgröße muss größer als 0 sein.');
+      return;
+    }
     setState(() {
       _busy = true;
       _status = null;
     });
     try {
-      final result = await ref.read(pdfProServiceProvider).replaceTextVisually(
-            absolutePath: widget.pdfPath,
-            hit: hit,
-            replacement: replacement,
-            coverColor: _coverColor,
-          );
+      final service = ref.read(pdfProServiceProvider);
+      final result = hit.lineBounds != null
+          ? await service.replaceLineVisually(
+              absolutePath: widget.pdfPath,
+              pageNumber: hit.pageNumber,
+              lineBounds: hit.lineBounds!,
+              replacement: replacement,
+              coverColor: _coverColor,
+              textColor: _textColor,
+              fontSize: fontSize,
+              fontFamily: composeFontFamilyForExtractedName(hit.fontName),
+              bold: _bold,
+              italic: _italic,
+            )
+          : await service.replaceTextVisually(
+              absolutePath: widget.pdfPath,
+              hit: hit,
+              replacement: replacement,
+              coverColor: _coverColor,
+            );
       final bytes = await File(result.path).readAsBytes();
       final outcome = await exportBytesViaSaf(
         fileName: 'pdf-ersetzt.pdf',
@@ -213,9 +310,11 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
               leading: Icon(Icons.warning_amber_outlined),
               title: Text('Visuelles Ersetzen'),
               subtitle: Text(
-                'Visuelles Ersetzen — der Originaltext bleibt in der '
-                'Datei enthalten und durchsuchbar. Zum endgültigen '
-                'Entfernen bitte Schwärzen nutzen.',
+                'Der neue Text wird über die abgedeckte Stelle '
+                'geschrieben. Der ursprüngliche Text bleibt in der '
+                'Datei enthalten und kann weiterhin gefunden und '
+                'kopiert werden. Um Text endgültig zu entfernen, '
+                'nutze „Schwärzen".',
               ),
             ),
           ),
@@ -238,6 +337,15 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                 child: const Text('Suchen'),
               ),
             ],
+          ),
+          CheckboxListTile(
+            value: _caseSensitive,
+            onChanged: _busy
+                ? null
+                : (v) => setState(() => _caseSensitive = v ?? false),
+            title: const Text('Groß-/Kleinschreibung beachten'),
+            dense: true,
+            contentPadding: EdgeInsets.zero,
           ),
           if (_pageCount > 0) ...[
             const SizedBox(height: 12),
@@ -286,53 +394,55 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                           fit: BoxFit.fill,
                         ),
                         for (final hit in _hitsOnPage)
-                          Builder(
-                            builder: (context) {
-                              // hit.bounds liegen im gespeicherten
-                              // Seitenraum; die Vorschau zeigt die
-                              // gedrehte Seite — erst in den
-                              // Anzeige-Raum drehen, dann relativieren.
-                              final displayRect = storedRectToDisplayRect(
-                                storedRect: hit.bounds,
-                                pageWidthPt: info.widthPt,
-                                pageHeightPt: info.heightPt,
-                                rotationDegrees: info.rotationDegrees,
-                              );
-                              final rel = extractedRectToRelative(
-                                displayRect: displayRect,
-                                pageWidthPt: info.widthPt,
-                                pageHeightPt: info.heightPt,
-                                rotationDegrees: info.rotationDegrees,
-                              );
-                              final selected = hit == _selected;
-                              return Positioned(
-                                left: rel.left * canvasW,
-                                top: rel.top * canvasH,
-                                width: rel.width * canvasW,
-                                height: rel.height * canvasH,
-                                child: GestureDetector(
-                                  onTap: () =>
-                                      setState(() => _selected = hit),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? Theme.of(context)
+                          for (final storedRect in hit.lineRects.isEmpty
+                              ? [hit.bounds]
+                              : hit.lineRects)
+                            Builder(
+                              builder: (context) {
+                                // Die Bounds liegen im gespeicherten
+                                // Seitenraum; die Vorschau zeigt die
+                                // gedrehte Seite — erst in den
+                                // Anzeige-Raum drehen, dann relativieren.
+                                final displayRect = storedRectToDisplayRect(
+                                  storedRect: storedRect,
+                                  pageWidthPt: info.widthPt,
+                                  pageHeightPt: info.heightPt,
+                                  rotationDegrees: info.rotationDegrees,
+                                );
+                                final rel = extractedRectToRelative(
+                                  displayRect: displayRect,
+                                  pageWidthPt: info.widthPt,
+                                  pageHeightPt: info.heightPt,
+                                  rotationDegrees: info.rotationDegrees,
+                                );
+                                final selected = hit == _selected;
+                                return Positioned(
+                                  left: rel.left * canvasW,
+                                  top: rel.top * canvasH,
+                                  width: rel.width * canvasW,
+                                  height: rel.height * canvasH,
+                                  child: GestureDetector(
+                                    onTap: () => _selectHit(hit),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: selected
+                                            ? Theme.of(context)
+                                                .colorScheme
+                                                .primary
+                                                .withValues(alpha: 0.35)
+                                            : Colors.transparent,
+                                        border: Border.all(
+                                          color: Theme.of(context)
                                               .colorScheme
-                                              .primary
-                                              .withValues(alpha: 0.35)
-                                          : Colors.transparent,
-                                      border: Border.all(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .primary,
-                                        width: selected ? 2 : 1,
+                                              .primary,
+                                          width: selected ? 2 : 1,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              );
-                            },
-                          ),
+                                );
+                              },
+                            ),
                       ],
                     ),
                   ),
@@ -348,6 +458,16 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
               '${_selected!.fontSize > 0 ? ', ${_selected!.fontSize.toStringAsFixed(1)} pt' : ''}'
               '${_selected!.fontName.isNotEmpty ? ', ${_selected!.fontName}' : ''})',
             ),
+            const SizedBox(height: 4),
+            const Text(
+              'Die Schrift wird so ähnlich wie möglich nachgebildet. '
+              'Die Originalschrift ist in der Datei nur teilweise '
+              'enthalten und kann nicht exakt wiederverwendet werden. '
+              'Längerer Ersatztext wird nicht automatisch umgebrochen '
+              'wie in Word — prüfe nach dem Ersetzen, ob alles auf die '
+              'Seite passt.',
+              style: TextStyle(fontSize: 12),
+            ),
             const SizedBox(height: 8),
             TextField(
               controller: _replacementController,
@@ -355,8 +475,66 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                 labelText: 'Ersatztext',
                 border: OutlineInputBorder(),
               ),
+              minLines: 1,
+              maxLines: 4,
             ),
             const SizedBox(height: 12),
+            Row(
+              children: [
+                SizedBox(
+                  width: 110,
+                  child: TextField(
+                    controller: _fontSizeController,
+                    decoration: const InputDecoration(
+                      labelText: 'Größe (pt)',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                FilterChip(
+                  label: const Text('Fett'),
+                  selected: _bold,
+                  onSelected: _busy
+                      ? null
+                      : (v) => setState(() => _bold = v),
+                ),
+                const SizedBox(width: 8),
+                FilterChip(
+                  label: const Text('Kursiv'),
+                  selected: _italic,
+                  onSelected: _busy
+                      ? null
+                      : (v) => setState(() => _italic = v),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Text('Textfarbe:'),
+                const SizedBox(width: 12),
+                PdfStudioColorSwatch(color: _textColor),
+                const SizedBox(width: 12),
+                OutlinedButton(
+                  onPressed: _busy
+                      ? null
+                      : () async {
+                          final color = await showPdfStudioColorPicker(
+                            context,
+                            initial: _textColor,
+                          );
+                          if (color != null && mounted) {
+                            setState(() => _textColor = color);
+                          }
+                        },
+                  child: const Text('Farbwähler'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 const Text('Hintergrund:'),
@@ -377,6 +555,15 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                 ),
               ],
             ),
+            if (!_backgroundUniform) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Hinweis: Über Fotos oder Mustern kann die Abdeckung '
+                'sichtbar sein. Für solche Stellen ist „Schwärzen" die '
+                'sauberere Wahl.',
+                style: TextStyle(fontSize: 12),
+              ),
+            ],
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: _busy ? null : _apply,
