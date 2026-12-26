@@ -132,6 +132,25 @@ class HandoverDetailScreen extends ConsumerWidget {
                 subtitle: 'Erstellen, prüfen und teilen (mit Hashkette)',
                 onTap: () => context.go('/handover/$id/pdf'),
               ),
+              if (h.type == 'move_out')
+                _NavTile(
+                  icon: Icons.compare_arrows_outlined,
+                  title: 'Vergleich + Kaution',
+                  subtitle:
+                      'Einzug gegen Auszug vergleichen, Reparaturkosten '
+                      'gegen die Kaution abrechnen (PDF)',
+                  onTap: () => context.go('/handover/$id/compare'),
+                ),
+              if (h.type == 'move_in')
+                _NavTile(
+                  icon: Icons.badge_outlined,
+                  title: 'Wohnungsgeberbestätigung',
+                  subtitle:
+                      'Einseitige Bestätigung für die Anmeldung beim '
+                      'Bürgeramt, aus den Protokolldaten vorbefüllt (PDF)',
+                  onTap: () =>
+                      context.go('/handover/$id/landlord-confirmation'),
+                ),
               if (signed) ...[
                 const Divider(),
                 ListTile(

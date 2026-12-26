@@ -8,12 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/handover/presentation/handover_compare_screen.dart';
 import '../features/handover/presentation/handover_detail_screen.dart';
 import '../features/handover/presentation/handover_form_screen.dart';
 import '../features/handover/presentation/handover_ledger_screen.dart';
 import '../features/handover/presentation/handover_list_screen.dart';
 import '../features/handover/presentation/handover_pdf_screen.dart';
 import '../features/handover/presentation/keys_screen.dart';
+import '../features/handover/presentation/landlord_confirmation_screen.dart';
 import '../features/handover/presentation/meters_screen.dart';
 import '../features/handover/presentation/room_detail_screen.dart';
 import '../features/handover/presentation/rooms_screen.dart';
@@ -136,6 +138,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'pdf',
                     builder: (context, state) => HandoverPdfScreen(
                         handoverId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'compare',
+                    builder: (context, state) => HandoverCompareScreen(
+                        handoverId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'landlord-confirmation',
+                    builder: (context, state) =>
+                        LandlordConfirmationScreen(
+                            handoverId: state.pathParameters['id']!),
                   ),
                 ],
               ),
