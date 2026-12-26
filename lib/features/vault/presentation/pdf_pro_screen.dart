@@ -111,6 +111,7 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
     var fontSize = 14.0;
     var color = Colors.black;
     var stampRed = true;
+    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -189,8 +190,12 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
     controller.dispose();
     if (confirmed != true) return null;
     if (text.isEmpty) {
-      if (context.mounted) {
-        showMessage(context, 'Bitte einen Text eingeben.');
+      if (mounted) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('Bitte einen Text eingeben.')),
+          );
       }
       return null;
     }
