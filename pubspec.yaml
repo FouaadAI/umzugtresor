@@ -31,13 +31,16 @@ dependencies:
   mobile_scanner: ^6.0.11
   file_picker: ^8.3.7
   share_plus: ^10.1.4
-  # PDF Pro (§10.7): Version 35.2.12 ist laut pub.dev-API die neueste,
-  # deren environment sdk ^3.7.0 / flutter >=3.35.1 lautet — ab 35.2.13
-  # verlangt das Paket Dart ^3.12.0 / Flutter >=3.44.0, was die CI
-  # (Flutter 3.35.1 / Dart 3.9.0) nicht erfüllt. Exakter Pin ohne ^,
-  # damit die Auflösung nicht auf 35.2.13+ springt. >= 18.3, also ohne
-  # Lizenz-Key nutzbar (SPEC §4.3).
-  syncfusion_flutter_pdf: 35.2.12
+  # PDF Pro (§10.7): 33.2.13 ist laut pub.dev-API die neueste Version,
+  # die mit der CI (Flutter 3.35.1 / Dart 3.9.0) und xml ^6.6.1
+  # auflösbar ist — der Pub-Solver schlägt sie für diese pubspec selbst
+  # vor (CI #31 / Release #29, Head 990d965). Ab 34.x (geprüft: 34.2.9,
+  # 35.1.46, 35.2.12) verlangt das Paket xml >=7.0.1 <8.0.0, und
+  # xml 7.0.1 verlangt Dart ^3.11.0 — für die CI zu neu. 33.2.13
+  # verlangt sdk ^3.7.0 / flutter >=3.35.1 und xml >=6.5.0 <7.0.0.
+  # Exakter Pin ohne ^, damit die Auflösung nicht auf 34+ springt.
+  # >= 18.3, also ohne Lizenz-Key nutzbar (SPEC §4.3).
+  syncfusion_flutter_pdf: 33.2.13
   # Dokument-Viewer/-Editoren (§10.8): flutter_markdown_plus 1.1.0 ist
   # laut pub.dev-API die neueste Version mit environment sdk ^3.9.0 /
   # flutter >=3.35.0 — exakt die CI-Version (Flutter 3.35.1/Dart 3.9.0);

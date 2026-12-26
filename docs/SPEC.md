@@ -1,10 +1,12 @@
 # UmzugTresor — Master-Implementierungsplan, Master-Prompt & Spickzettel
 
-**Version:** 1.1 · **Plattform:** Android (Flutter/Dart) · **Prinzip:** 100 % offline, kein Backend, kein Konto, keine Werbung, kein Tracking, **keine `INTERNET`-Permission**
+**Version:** 1.2 · **Plattform:** Android (Flutter/Dart) · **Prinzip:** 100 % offline, kein Backend, kein Konto, keine Werbung, kein Tracking, **keine `INTERNET`-Permission**
 
 > Dieses Dokument ist die verbindliche Spezifikation. Teil A beschreibt das Produkt und die Architektur, Teil B ist der kopierbare Master-Prompt für einen Coding-Agenten, Teil C enthält Spickzettel, Checklisten und Vorlagen. Wo dieses Dokument und eine spätere Idee sich widersprechen, gilt: erst die Nicht-Verhandelbar-Liste (§1), dann der Scope-Schnitt (§3), dann der Rest.
 
 > **Konsolidierung (25.12.2026):** Diese Datei (`docs/SPEC.md`) ist die **einzige verbindliche Spezifikationsquelle** im Repository. Sie vereint den Master-Plan (Teil A–C) mit der früheren `docs/ARCHITECTURE.md`, deren Inhalt als **Anhang D** übernommen wurde; die separate Datei wurde entfernt, damit keine widersprüchlichen Doppelquellen entstehen. Daneben existieren nur noch Auslieferungsdokumente, keine weiteren Spezifikationen: `docs/privacy-policy.html` (Datenschutzerklärung) und `docs/PLAY_STORE_SUBMISSION.md` (Play-Einreichung).
+>
+> **Änderungen in Version 1.2 (Erweiterung, Fouaad-Entscheid 26.12.2026):** Große Erweiterung in fünf Arbeitspaketen (§3.6): (A) Unterschrift transparent, gespeichert/wiederverwendbar und frei per Drag auf der Seiten-Vorschau platzierbar (§10.5); (B) PDF Pro — echtes Editieren bestehender PDFs mit Textlayer-Erhalt über `syncfusion_flutter_pdf` (Text/Stempel/Bilder platzieren, Seiten teilen/löschen/umsortieren/rotieren, §10.7), Raster-Werkzeuge bleiben für Redaction; (C) alle Dateitypen — Tresor-Dokument-Viewer, MD-/TXT-Import + Editor + Vorschau (`flutter_markdown_plus`), Bild-Editor, DOCX-Textebene über `xml`+`archive` (§10.8); (D) Wettbewerber-Features: Kündigungsfrist-Engine mit gestaffelten Erinnerungen (§12), Einzug-vs.-Auszug-Vergleich + Kautionsabrechnung (§10.1), Vollständigkeits-Check vor dem Signieren (§9.2), QR-Etikettenbögen mit Klartext (§10.2), Foto-Beweisregister im Protokoll (§10.1), Wohnungsgeberbestätigung aus Protokolldaten (§10.9); (E) Vorlagen & Designs — Dokumentvorlagen mit Design-Auswahl vor dem Schreiben, CV-Builder mit mindestens 4 Designs (§10.10). DB-Schema-Version 3 (§6.2/§6.4). **Verworfen nach Allowlist-Prüfung (§4.3):** `google_mlkit_text_recognition` (Zähler-OCR) — Google dokumentiert Diagnostics-/Usage-Analytics des SDKs (verletzt N4) und es besteht ein belegtes Risiko, dass `INTERNET` über die transitive Transport-Kette ins gemergte Manifest gelangt (verletzt N2); `pdf_manipulator` (Build-Hook lädt natives Binary nach — nicht reproduzierbar/offline in CI); `flutter_markdown` (eingestellt). Fouaad hat externe Libraries ausdrücklich erlaubt (auch viele, App-Größe egal) — die Nicht-Verhandelbar-Liste (§1) bleibt davon unberührt.
 >
 > **Änderungen in Version 1.1 (Spec-Patches, 25.12.2026):** Sechs bestätigte Lücken geschlossen und im Code umgesetzt (DB-Schema-Version 2): (1) `boxes.label_printed_at` in §6.2 nachgetragen (im Code bereits vorhanden); (2) globaler UNIQUE-Index auf `boxes.qr_payload` (§6.2); (3) `handovers.tenant_sig_sha256`/`landlord_sig_sha256` als eigene Spalten (§6.2/§9.2); (4) `handovers.supersedes_handover_id` mit FK ON DELETE SET NULL (§6.2/§9.3); (5) `vault_documents.status`/`cancelled_at` (§6.2/§12); (6) GitHub-Pages-Aktivierung als Pflichtschritt dokumentiert (§17.1).
 
@@ -139,6 +141,18 @@ Cloud-Sync, Konten, Teilen über Server, Werbung/IAP, Banking-Anbindung, Vermiet
 
 Jeder Milestone endet mit einem Commit und einem kurzen Statusbericht (was geht, was fehlt, welche Tests laufen). Nicht alles auf einmal bauen und am Ende debuggen.
 
+### 3.6 Erweiterung v1.2 — Fouaad-Entscheid 26.12.2026
+
+Nach dem Test von v1.0.0 hat Fouaad die App auf Paid-App-Niveau und darüber gehoben wissen wollen — bei unverändertem Prinzip (§1): kostenlos, 100 % offline, keine `INTERNET`-Permission, kein Tracking. Externe Libraries sind ausdrücklich erlaubt, sofern sie die Allowlist-Prüfung (§4.3) bestehen. Fünf Arbeitspakete, alle in einem Bau:
+
+- **A — Unterschrift (§10.5):** Transparenz-Fix (Strich-PNG mit Alpha statt weißem Kasten), gespeicherte/wiederverwendbare Signaturen (Tabelle `saved_signatures`), freies Platzieren per Drag + Skalieren auf der gerenderten Seiten-Vorschau. Die hart codierte Position „unten rechts" entfällt. Protokoll-Layout (Mieter links/Vermieter rechts) bleibt.
+- **B — PDF Pro (§10.7):** Bestehende PDFs echt editieren (Textlayer bleibt): Text, Stempel, Bilder frei platzieren; Seiten teilen (Split), löschen, umsortieren, rotieren; Seitenzahlen-/Datums-Stempel. Engine: `syncfusion_flutter_pdf` (§4.3, mit Auflagen). Redaction bleibt Raster (§10.4), weil Schwärzen nur als Pixel-Ersatz ehrlich ist.
+- **C — Alle Dateien (§10.8):** Tresor-Dokument-Viewer (PDF-Seiten blättern, Bild mit Zoom, Text/MD-Ansicht), Import zusätzlich MD/TXT und generische Dateien (Container: speichern/teilen), MD-/TXT-Editor (Speichern mit Hash-/Größen-Aktualisierung nach §7.3), MD-Vorschau, Bild-Editor (Zuschneiden, Rotieren, Zeichnen/Beschriften), DOCX-Textebene (Ansicht + Textbearbeitung über `xml`, §10.8 — Formatierung bleibt, soweit die Run-Struktur es hergibt; kein Fake-Editor für nicht Tragfähiges).
+- **D — Wettbewerber-Features:** (1) Kündigungsfrist-Engine (§12): letzter Kündigungstag getrennt vom Verlängerungsdatum, Fristen in Tagen/Wochen/Monaten, gestaffelte Erinnerungen 90/60/30/14/7/1 Tage. (2) Einzug-vs.-Auszug-Vergleich je Raum mit Differenzliste + Kautionsabrechnung (Reparaturkosten je Mangel, Tabelle `handover_defects.repair_cost_cents`) als PDF (§10.1). (3) Vollständigkeits-Check vor dem Signieren (§9.2). (4) Zähler-OCR: **verworfen** (ML-Kit-Prüfung, §4.3) — stattdessen bleibt die manuelle Erfassung mit Foto; kein Ersatzversprechen. (5) QR-Etikettenbögen mit Klartext (Nummer, Zielraum, erste Inhalte) in mehreren Layouts (§10.2). (6) Foto-Beweisregister im Übergabe-PDF: Aufnahmezeit + SHA-256 je Foto (§10.1). (7) Wohnungsgeberbestätigung aus den Einzugs-Protokolldaten (§10.9).
+- **E — Vorlagen & Designs (§10.10):** Vorlagen-Galerie für Alltags-Dokumente (Auswahl per Web-Recherche belegt, Liste in §10.10): erst Design wählen (mindestens 3 Designs pro Haupttyp), dann Formular, dann Text frei editieren, Export als PDF und/oder im Tresor speichern. CV-Builder als Flaggschiff mit mindestens 4 Lebenslauf-Designs.
+
+DB-Schema-Version 3 (§6.4): `saved_signatures`, `template_documents`, `notice_period_unit` an `vault_documents`/`subscriptions`, `repair_cost_cents` an `handover_defects`.
+
 ## 4. Architektur
 
 ### 4.1 Schichten
@@ -185,7 +199,11 @@ Jede Abhängigkeit muss drei Fragen bestehen: Braucht sie Netz? Bringt sie Track
 | Auswahl/Export | `file_picker` (SAF) + `share_plus` | Kein breiter Speicherzugriff |
 | Erinnerungen | `flutter_local_notifications` + `timezone` | Inexact alarms, kein `SCHEDULE_EXACT_ALARM` (§12) |
 | Signatur | eigene Canvas-Implementierung | Kein Paket nötig; Punkte → SVG-Pfad (§10.6) |
-| OCR (v1.1) | nur gebündeltes Modell | **Warnung:** ML-Kit-Varianten über Play Services laden Modelle nach → verletzt N2/N6. Entweder Modell als Asset bündeln (APK-Größe!) oder OCR streichen. Niemals stillschweigend einbauen. |
+| OCR (v1.1) | nur gebündeltes Modell | **Warnung:** ML-Kit-Varianten über Play Services laden Modelle nach → verletzt N2/N6. Entweder Modell als Asset bündeln (APK-Größe!) oder OCR streichen. Niemals stillschweigend einbauen. **Stand v1.2: gestrichen** — `google_mlkit_text_recognition` nutzt zwar das gebündelte Modell, aber Google dokumentiert für das ML-Kit-SDK Diagnostics-/Usage-Analytics (verletzt N4) und die transitive Transport-Kette kann `INTERNET` ins gemergte Manifest ziehen (verletzt N2). Verworfen, siehe §3.6 Paket D(4). |
+| PDF editieren (v1.2) | `syncfusion_flutter_pdf` (Version **33.2.13** exakt gepinnt, SDK-kompatibel zu Flutter 3.35.1/Dart 3.9) | Kommerzielles Package, reines Dart (kein natives Manifest, keine Permissions). **Auflagen:** (1) Community License wird vor dem Store-Release von Fouaad beantragt (Einzelperson, kostenlose App — Schwellen erfüllt; ohne Key/Popup/Watermark ab v18.3, Lizenz ist rein rechtlich). (2) Nur Dokument-Laden/Modifizieren/Speichern nutzen; die transitiven `http`-Bestandteile von `syncfusion_flutter_core` werden nicht aufgerufen — bewusste, hier dokumentierte Ausnahme zur N1-Formulierung „kein HTTP-Client im Graph": maßgeblich bleibt, dass die App keine Netzfunktion besitzt und das aapt2-Gate (N2) unverändert wacht. (3) Nach Integration Textlayer-Erhalt an einer echten PDF verifizieren. (4) **Versionskorrektur 26.12.2026:** Zuerst war 35.2.12 gepinnt; CI #31 und Release #29 (Head `990d965`) scheiterten im Schritt „Dependencies laden" am `xml`-Konflikt. Belege (pub.dev-API, 26.12.2026): Ab 34.x (geprüft: 34.2.9, 35.1.46, 35.2.12) verlangt das Paket `xml >=7.0.1 <8.0.0`; `xml` 7.0.1 verlangt Dart `^3.11.0` — mit CI-Dart 3.9.0 nicht auflösbar. Neueste auflösbare Version ist 33.2.13 (`sdk ^3.7.0`, `flutter >=3.35.1`, `xml >=6.5.0 <7.0.0`) — exakt der Downgrade-Vorschlag des Pub-Solvers. Die im Code genutzten APIs (`PdfDocument`, `PdfPage.rotation`/`createTemplate`, `PdfGraphics.drawString/drawRectangle/drawImage/drawPdfTemplate`, `PdfPageCollection`, `PdfMargins.all`, `PdfStandardFont(style:)`, `PdfBitmap`, `PdfStringFormat`) sind gegen die 33.2.x-API-Dokumentation auf pub.dev geprüft: alle unverändert vorhanden, keine Code-Anpassung nötig. |
+| Markdown-Vorschau (v1.2) | `flutter_markdown_plus` | Gepflegter Nachfolger des eingestellten `flutter_markdown` (verworfen: discontinued). Reines Dart-Rendering; Image-Builder/Link-Handler so verdrahten, dass keine Netz-URLs geladen oder geöffnet werden (nur lokale Dateien/Assets). |
+| DOCX-Textebene (v1.2) | `xml` **^6.6.1** + `archive` (vorhanden) | Reines Dart, MIT, exzellent gepflegt. Für `word/document.xml` parsen/mutieren/serialisieren (§10.8). Die 7.x-Linie ist vorerst nicht nutzbar: `xml` 7.0.1 verlangt Dart `^3.11.0` (pub.dev-API, 26.12.2026), die CI fährt Dart 3.9.0 — ^6.6.1 bleibt daher auch die Obergrenze für `syncfusion_flutter_pdf` (siehe Zeile „PDF editieren", Auflage 4). |
+| Verworfen (v1.2) | `pdf_manipulator`, `markdown_widget`, `gpt_markdown` | `pdf_manipulator`: Build-Hook lädt natives Binary zur Build-Zeit nach (nicht reproduzierbar, Provenienz ungeprüft) — Beobachtungsliste. `markdown_widget`: seit > 1 Jahr kein Release. `gpt_markdown`: für Streaming-KI-Output gebaut, unnötig breite Dependency-Kette inkl. `http`. |
 | Formatierung | `intl` (de_DE) | Datum/Währung; keine Netz-Locale |
 
 Verboten: `http`, `dio`, Firebase jeglicher Art, `google_fonts` (Runtime-Fetch), Analytics/Crash-Pakete, Werbe-SDKs, `geolocator`, Kontakte-/Kalender-Pakete.
@@ -274,7 +292,7 @@ Konventionen: Dateinamen `snake_case`, ein öffentlicher Typ pro Datei (Ausnahme
 
 **handover_rooms** — `id`, `handover_id` FK, `name`, `condition` (`ok|defect|uninspected`), `notes`, `sort_order`
 
-**handover_defects** — `id`, `room_id` FK, `title`, `description`, `severity` (`minor|major`), `created_at` · Fotos über **defect_photos** (`id`, `defect_id` FK, `photo_path`, `photo_sha256`, `caption`, `sort_order`) statt JSON-Liste — abfragbar, löschbar, integritätsprüfbar.
+**handover_defects** — `id`, `room_id` FK, `title`, `description`, `severity` (`minor|major`), `repair_cost_cents` (Integer, nullable — geschätzte Reparaturkosten für die Kautionsabrechnung, v1.2 §10.1), `created_at` · Fotos über **defect_photos** (`id`, `defect_id` FK, `photo_path`, `photo_sha256`, `caption`, `sort_order`) statt JSON-Liste — abfragbar, löschbar, integritätsprüfbar.
 
 **meter_readings** — `id`, `handover_id` FK, `type` (`electricity|gas|water_cold|water_warm|heating`), `meter_number`, `previous_value` (Real, nullable), `current_value` (Real), `unit` (`kWh|m3`), `photo_path`, `photo_sha256`, `warning_acknowledged` (Bool), `notes`
 
@@ -282,9 +300,13 @@ Konventionen: Dateinamen `snake_case`, ein öffentlicher Typ pro Datei (Ausnahme
 
 **ledger_entries** — `id`, `scope` (`move|deposit|rent|subscription|other`), `ref_id` (nullable, lose Referenz ohne FK, weil polymorph), `title`, `amount_cents` (negativ = Ausgabe, positiv = Eingang), `entry_date`, `receipt_path` (nullable), `notes`, `created_at`, `updated_at`
 
-**vault_documents** — `id`, `title`, `category` (`contract|insurance|id_copy|invoice|warranty|other`), `file_path`, `file_sha256`, `mime_type`, `file_size_bytes`, `is_encrypted` (Bool, v1 immer false — Feld für v2 reserviert, UI verspricht nichts), `ocr_text` (nullable), `status` (`active|cancelled|archived`, Default `active`), `cancelled_at` (Integer Unix-Millis, nullable — Kündigungszeitpunkt, gesetzt nur bei `status = cancelled`), `contract_end_date` (nullable), `notice_period_days` (nullable), `reminder_enabled` (Bool), `notes`, `created_at`, `updated_at`. Nur Dokumente mit `status = active` lösen Erinnerungen aus; gekündigte/archivierte Verträge bleiben ohne weitere Benachrichtigungen (§12).
+**vault_documents** — `id`, `title`, `category` (`contract|insurance|id_copy|invoice|warranty|other`), `file_path`, `file_sha256`, `mime_type`, `file_size_bytes`, `is_encrypted` (Bool, v1 immer false — Feld für v2 reserviert, UI verspricht nichts), `ocr_text` (nullable), `status` (`active|cancelled|archived`, Default `active`), `cancelled_at` (Integer Unix-Millis, nullable — Kündigungszeitpunkt, gesetzt nur bei `status = cancelled`), `contract_end_date` (nullable), `notice_period_days` (nullable), `notice_period_unit` (`days|weeks|months`, Default `days` — Einheit zu `notice_period_days`, v1.2 §12), `reminder_enabled` (Bool), `notes`, `created_at`, `updated_at`. Nur Dokumente mit `status = active` lösen Erinnerungen aus; gekündigte/archivierte Verträge bleiben ohne weitere Benachrichtigungen (§12).
 
-**subscriptions** — `id`, `provider`, `title`, `amount_cents`, `billing_cycle` (`monthly|quarterly|yearly`), `next_renewal_date`, `notice_period_days` (nullable), `linked_document_id` FK nullable, `is_cancelled`, `cancelled_at`, `notes`, `created_at`, `updated_at`
+**subscriptions** — `id`, `provider`, `title`, `amount_cents`, `billing_cycle` (`monthly|quarterly|yearly`), `next_renewal_date`, `notice_period_days` (nullable), `notice_period_unit` (`days|weeks|months`, Default `days`, v1.2), `linked_document_id` FK nullable, `is_cancelled`, `cancelled_at`, `notes`, `created_at`, `updated_at`
+
+**saved_signatures** (v1.2) — `id`, `name`, `svg_path` (Signatur als SVG-Datei im Medienordner), `png_path` (transparentes Strich-PNG mit Alpha fürs Einbetten), `sha256` (über die SVG-Datei), `created_at`. Wiederverwendbare Signaturen des Nutzers für das Einbetten-Werkzeug (§10.5); das Übergabeprotokoll nutzt weiterhin seine eigenen, an die Übergabe gebundenen Signaturen (§10.6).
+
+**template_documents** (v1.2) — `id`, `template_id` (Kennung der Vorlage, z. B. `cv`, `kuendigung_wohnung`), `design_id` (gewähltes Design), `title`, `data_json` (Formulardaten als JSON, damit das Dokument jederzeit weiterbearbeitet werden kann), `vault_document_id` FK nullable (das erzeugte PDF im Tresor), `created_at`, `updated_at`. Vorlagen-System §10.10.
 
 **emergency_card** — Singleton (`id` = `singleton`), `full_name`, `blood_type`, `allergies`, `medications`, `emergency_contact_1`, `emergency_contact_2`, `health_insurance`, `policy_number`, `notes`, `updated_at`
 
@@ -296,7 +318,7 @@ Virtuelle Tabelle `search_index` (FTS5) über: Dokumenttitel + OCR-Text + Notize
 
 ### 6.4 Migrationen
 
-`schemaVersion` startet bei 1. Jede Änderung: Version +1, Migrationsschritt, Test mit alter DB-Datei (Fixture) → neue Version, Daten bleiben. Nie Tabellen droppen ohne Backup-Pfad. Vor jeder Migration (ab v2) automatisches DB-Backup in `backups/pre-migration-<version>.db`, aufbewahrt für die letzten 2 Migrationen. **Aktueller Stand: Version 2** — v2 ergänzt den globalen UNIQUE-Index auf `boxes.qr_payload`, die Signatur-Hash-Spalten (`tenant_sig_sha256`/`landlord_sig_sha256`) und `supersedes_handover_id` inkl. FK an `handovers` (Spaltenumbenennung `previous_version_id` → `supersedes_handover_id` plus Tabellen-Rebuild, weil SQLite FKs nicht per ALTER an bestehende Spalten hängen kann) sowie `status`/`cancelled_at` an `vault_documents`; der Migrationstest migriert eine echte v1-Fixture-DB und prüft Datenerhalt, Index und FK-Verhalten (ON DELETE SET NULL).
+`schemaVersion` startet bei 1. Jede Änderung: Version +1, Migrationsschritt, Test mit alter DB-Datei (Fixture) → neue Version, Daten bleiben. Nie Tabellen droppen ohne Backup-Pfad. Vor jeder Migration (ab v2) automatisches DB-Backup in `backups/pre-migration-<version>.db`, aufbewahrt für die letzten 2 Migrationen. **Aktueller Stand: Version 3** — v3 (Erweiterung §3.6) ergänzt die Tabellen `saved_signatures` und `template_documents`, die Spalte `notice_period_unit` an `vault_documents` und `subscriptions` sowie `repair_cost_cents` an `handover_defects`; der Migrationstest migriert eine echte v2-Fixture-DB und prüft Datenerhalt und Defaults. v2 ergänzt den globalen UNIQUE-Index auf `boxes.qr_payload`, die Signatur-Hash-Spalten (`tenant_sig_sha256`/`landlord_sig_sha256`) und `supersedes_handover_id` inkl. FK an `handovers` (Spaltenumbenennung `previous_version_id` → `supersedes_handover_id` plus Tabellen-Rebuild, weil SQLite FKs nicht per ALTER an bestehende Spalten hängen kann) sowie `status`/`cancelled_at` an `vault_documents`; der Migrationstest migriert eine echte v1-Fixture-DB und prüft Datenerhalt, Index und FK-Verhalten (ON DELETE SET NULL).
 
 ### 6.5 Seed-Daten
 
@@ -390,6 +412,7 @@ chain_hash = SHA-256( prev_hash_bytes || UTF-8(kanonisch) )
 - Zahlen kanonisch formatieren (feste Dezimaldarstellung), `null` explizit, keine Locale-Formatierung im Hash-Input.
 - Der Hash wird beim Unterschreiben berechnet und eingefroren; das PDF zeigt ihn vollständig (monospace, umbrechbar) plus einen QR-Code mit `UT-HASH:<chain_hash>`, damit ein Ausdruck gegen die App geprüft werden kann.
 - Verifikation in der App: „Protokoll prüfen" berechnet neu und zeigt Übereinstimmung oder Abweichung je Bereich (Fotos, Zähler, Text) — Abweichung wird erklärt, nicht nur rot markiert.
+- **Vollständigkeits-Check vor dem Signieren (v1.2, Paket D3):** Vor dem Unterschreiben prüft die App die Übergabe und warnt vor Ort, solange man noch da ist: Raum ohne Prüfung (`uninspected`), Mangel ohne Foto, Zähler ohne Stand oder ohne Nummer, fehlende Schlüssel-Einträge, fehlende Partei-Namen. Die Warnliste erscheint als Dialog mit „Trotzdem unterschreiben" und „Zurück zur Prüfung" — sie blockiert nicht hart (bewusste Entscheidung des Nutzers bleibt möglich), aber nichts fehlt mehr still. Die Prüfung ist reine Logik über den geladenen Datensatz (testbar ohne UI).
 
 ### 9.3 Versionierung statt Überschreiben
 
@@ -403,9 +426,13 @@ Alle PDFs: A4, eingebettete Schrift, Seitenzahlen „Seite X von Y", Erstellungs
 
 Deckblatt (Typ Ein-/Auszug, Adresse, Datum, Parteien), Raumübersicht als Tabelle (Raum, Zustand, Mängelanzahl), je Raum Mängel mit Fotos (max. 2 pro Seite, Bildunterschrift mit Raum + Mangel), Zählertabelle (Typ, Nummer, alt, neu, Einheit, Foto-Verweis; übernommene Plausibilitätswarnung wird ausgewiesen), Schlüsselverzeichnis, Ledger-Auszug (Kaution/Miete, falls vorhanden), Signaturseite (beide Unterschriften als Bild, Name, Datum), letzte Seite: Hashkette (prev/chain), QR-Code, Rechtshinweis-Block (§18.3). Leere Bereiche werden als „keine Einträge" ausgewiesen, nicht weggelassen — ein Protokoll darf keine stillen Lücken haben.
 
+**v1.2 — Foto-Beweisregister (Paket D6):** Das Protokoll erhält zusätzlich ein Beweisregister aller Fotos (Mängel- und Zählerfotos): je Foto Aufnahmezeit (`created_at`), SHA-256 (`photo_sha256`) und Zuordnung (Raum/Mangel bzw. Zähler). Das Register ist Teil des PDFs (eigener Abschnitt nach den Mängeln), damit Zeit und Fingerabdruck jedes Beweisfotos im Dokument selbst prüfbar sind.
+
+**v1.2 — Vergleich + Kautionsabrechnung (Paket D2):** Zu einer Auszugs-Übergabe kann ein Vergleich mit der verknüpften Einzugs-Übergabe erzeugt werden (Verknüpfung über `move_id` bzw. Adresse/Vorgänger-Kette): je Raum Gegenüberstellung (Zustand/Mängel Einzug vs. Auszug) mit Differenzliste (neu entstandene Mängel, behobene Mängel, unverändert). Die Kautionsabrechnung summiert je neuem Mangel die hinterlegten Reparaturkosten (`handover_defects.repair_cost_cents`), verrechnet sie mit der Kaution aus dem Ledger (scope `deposit`) und weist den Restbetrag aus — als eigener PDF-Bericht (Stack wie §10.1). Fehlende Kosten bleiben als „nicht beziffert" sichtbar statt still 0 €.
+
 ### 10.2 QR-Etikettenbogen
 
-A4, Raster z. B. 3 × 7 Etiketten (70 × 40 mm) oder 2 × 4 groß; je Etikett: QR (`UT1:<uuid>:<box_number>`), große Kartonnummer, Label, Zielraum, Schneidemarkierungen. Auswahl: alle Kartons eines Umzugs oder nur noch nicht gedruckte (Flag `label_printed_at` an `boxes` ergänzen). QR-Fehlerkorrekturstufe M, Mindestgröße 25 mm, damit billige Scanner und schlechtes Licht noch funktionieren.
+A4, Raster z. B. 3 × 7 Etiketten (70 × 40 mm) oder 2 × 4 groß; je Etikett: QR (`UT1:<uuid>:<box_number>`), große Kartonnummer, Label, Zielraum, Schneidemarkierungen. Auswahl: alle Kartons eines Umzugs oder nur noch nicht gedruckte (Flag `label_printed_at` an `boxes` ergänzen). QR-Fehlerkorrekturstufe M, Mindestgröße 25 mm, damit billige Scanner und schlechtes Licht noch funktionieren. **v1.2 (Paket D5):** Jedes Etikett trägt zusätzlich Klartext, der ohne App lesbar ist: Kartonnummer, Zielraum und die ersten Inhalte (Gegenstandsnamen, gekürzt). Mehrere Layouts wählbar (kompakt 3 × 7, groß 2 × 4, Listenlayout A4 mit einer Zeile je Karton inkl. Inhalts-Klartext) — Druck über den bestehenden Teilen-/Druckweg.
 
 ### 10.3 Versicherungsinventar & Notfallkarte
 
@@ -426,11 +453,32 @@ Testpflicht: Nach Redaction darf der geschwärzte Text weder per Textextraktion 
 
 ### 10.5 Merge, Signatur einbetten, Komprimieren
 
-Merge: Reihenfolge per Drag-and-Drop, Seitenzahl je Quelle anzeigen, Ergebnis prüfen. Signatur einbetten: gespeicherte Signatur als Bild auf gewählter Seite/Position platzieren, mit Hinweis, dass das keine qualifizierte Signatur ist. Komprimieren: nur als ehrliche Bild-Neukodierung gerasterter Seiten mit Qualitätswahl und Vorher/Nachher-Größe; wenn das Ergebnis größer wird, das sagen und das Original behalten. Keine Funktion versprechen, die die Library nicht hergibt — lieber streichen als vortäuschen.
+Merge: Reihenfolge per Drag-and-Drop, Seitenzahl je Quelle anzeigen, Ergebnis prüfen. Signatur einbetten: gespeicherte Signatur als Bild auf gewählter Seite/Position platzieren, mit Hinweis, dass das keine qualifizierte Signatur ist. **v1.2 (Paket A):** Die Signatur wird als transparentes Strich-PNG (Alpha) gerendert — kein weißer Kasten; Signaturen sind gespeichert und wiederverwendbar (`saved_signatures`, §6.2): einmal zeichnen, benennen, beliebig oft verwenden. Die Platzierung erfolgt frei per Drag + Skalieren auf der gerenderten Seiten-Vorschau (gleiches Interaktionsmuster wie Redaction, §10.4) — keine hart codierte Position. Das Seitenverhältnis der Signatur bleibt beim Skalieren erhalten (kein Verzerren). Komprimieren: nur als ehrliche Bild-Neukodierung gerasterter Seiten mit Qualitätswahl und Vorher/Nachher-Größe; wenn das Ergebnis größer wird, das sagen und das Original behalten. Keine Funktion versprechen, die die Library nicht hergibt — lieber streichen als vortäuschen.
 
 ### 10.6 Signatur-Canvas
 
-Freihand-Zeichnen mit Strichglättung, Rückgängig, Löschen, Linienbreite konstant. Export als SVG (Pfaddaten, skalierbar) + PNG-Rendering fürs PDF. Leere Signatur kann nicht gespeichert werden; Mindeststrichlänge gegen versehentliches Tippen. Signatur wird mit Zeitstempel und Name verknüpft und geht in die Hashkette ein (§9.2).
+Freihand-Zeichnen mit Strichglättung, Rückgängig, Löschen, Linienbreite konstant. Export als SVG (Pfaddaten, skalierbar) + PNG-Rendering fürs PDF. Leere Signatur kann nicht gespeichert werden; Mindeststrichlänge gegen versehentliches Tippen. Signatur wird mit Zeitstempel und Name verknüpft und geht in die Hashkette ein (§9.2). **v1.2:** Zusätzlich rendert das Pad ein transparentes Strich-PNG (nur die Striche auf Alpha, ohne den weißen Pad-Hintergrund) für das freie Einbetten (§10.5) und für gespeicherte Signaturen (`saved_signatures`).
+
+### 10.7 PDF Pro — echtes Editieren mit Textlayer (v1.2, Paket B)
+
+Engine: `syncfusion_flutter_pdf` (§4.3, Auflagen dort). Das Dokument wird strukturell geladen, verändert und gespeichert — vorhandener Text bleibt Text (extrahierbar/selektierbar), es wird nichts gerastert. Funktionen: Text mit Schriftgröße/Farbe an freier Position auf eine Seite zeichnen; Stempel (Text in Rahmen, z. B. „Bezahlt", „Kopie", Freitext) platzieren; Bilder (Foto, gespeicherte Signatur) platzieren/skalieren; Seiten teilen (Split in zwei Dateien oder Bereich exportieren), löschen, umsortieren, rotieren; Seitenzahlen- und Datums-Stempel auf alle Seiten. Platzierung von Text/Stempel/Bild nutzt dieselbe Vorschau-Interaktion wie §10.5 (Seite gerendert anzeigen, Element ziehen, dann in PDF-Koordinaten umrechnen und strukturell einfügen). Ergebnis ist immer eine neue Datei; Originale werden nie überschrieben. **Grenzen, die die UI ehrlich benennt:** Bestehenden Text inhaltlich umschreiben kann die Engine nicht zuverlässig (kein „Text im PDF ändern"-Versprechen); dafür gibt es die Textebene bei DOCX (§10.8) und die Raster-Werkzeuge. Redaction bleibt ausschließlich Raster (§10.4).
+
+### 10.8 Alle Dateitypen — Viewer und Editoren (v1.2, Paket C)
+
+Der Tresor bekommt einen Dokument-Viewer: PDF (Seiten per pdfx blättern/zoomen), Bild (Zoom), Text/Markdown (Ansicht + gerenderte Vorschau), DOCX (Textansicht aus der XML-Ebene), sonstige Dateien (Metadaten + Teilen/Öffnen extern). Import zusätzlich: `md`, `txt`, `docx` und generische Dateien als Container (speichern, Hash, teilen — ohne Inhaltsversprechen). Editoren:
+- **MD/TXT:** Volltext-Editor; Speichern schreibt die Datei atomar neu und aktualisiert `file_sha256`/`file_size_bytes` (§7.3). MD-Vorschau über `flutter_markdown_plus` (§4.3; Netz-Bilder/Links werden nicht geladen/geöffnet).
+- **Bild:** Zuschneiden (Drag-Rechteck), Rotieren, Zeichnen/Beschriften auf dem Bild (Canvas wie §10.6); Ergebnis als neue Datei (Original bleibt) oder Ersetzen mit Hash-Aktualisierung — der Nutzer wählt.
+- **DOCX:** Echte Textbearbeitung auf der XML-Ebene (`word/document.xml` via `xml`+`archive`): Absätze werden als editierbare Textabschnitte angeboten; geänderter Text wird in die Run-Struktur zurückgeschrieben (`w:t`, `xml:space="preserve"` bei Rand-Leerzeichen). **Ehrliche Grenze:** Läuft ein logischer Text über viele Runs mit wechselnder Formatierung, wird der Abschnitt als Ganzes ersetzt und die Formatierung des ersten Runs übernommen; Tabellen/Bilder im Dokument bleiben unverändert erhalten, sind aber nicht editierbar. Was sich nicht sicher zurückschreiben lässt, wird als „nur Ansicht" markiert — kein stilles Zerstören des Dokuments (Arbeitskopie + Validierung durch erneutes Parsen vor dem Speichern).
+
+### 10.9 Wohnungsgeberbestätigung (v1.2, Paket D7)
+
+Aus einer Einzugs-Übergabe (§10.1) wird auf Knopfdruck eine Wohnungsgeberbestätigung als PDF erzeugt: Vermieter/Wohnungsgeber, Mieter, Adresse, Einzugsdatum — vorausgefüllt aus den Protokolldaten, vor dem Export editierbar. Gleicher PDF-Stack wie §10.1, Ablage als Dokument im Tresor möglich.
+
+### 10.10 Vorlagen & Designs (v1.2, Paket E)
+
+Prinzip: **Erst Design wählen, dann schreiben.** Für jeden Dokumenttyp zeigt die Galerie mindestens 3 Designs als Vorschau-Karten; der Nutzer wählt, füllt ein Formular, kann den erzeugten Text danach frei editieren (Textansicht) und exportiert als PDF (Stack aus §10) und/oder speichert das Dokument im Tresor. Die Formulardaten bleiben in `template_documents` (§6.2) gespeichert, damit jedes Dokument später weiterbearbeitet und in einem anderen Design neu exportiert werden kann. Alle Designs sind lokale Daten/Code — keine Runtime-Downloads, keine Web-Templates.
+
+Umgesetzte Dokumenttypen (Auswahl per Web-Recherche zu Alltags-Dokumenten im deutschen Kontext belegt; die Recherche-Notiz liegt dem Bau bei): Lebenslauf (CV-Builder, Flaggschiff, **mindestens 4 Designs**: klassisch, modern, kompakt, kreativ — Stammdaten, Erfahrung, Ausbildung, Skills, Foto optional, Vorschau vor Export), Bewerbungsanschreiben, Kündigung Wohnung, Kündigung Vertrag (allgemein), Kündigung Mitgliedschaft/Verein, Vollmacht (allgemein), Rechnung (Kleinunternehmer/Freelancer, ohne Steuerberatung — mit Pflichtfeld-Hinweisen), Quittung, Einladung, Sitzungs-/Besprechungsprotokoll. Weitere Typen dürfen ergänzt werden, wenn sie demselben Muster folgen (Designs + Formular + editierbarer Text + PDF). Rechtliche Vorlagen sind Formulierungshilfen, keine Rechtsberatung — das sagt die UI bei Kündigung/Vollmacht in einem Satz. Bestehende Generatoren (Übergabeprotokoll §10.1, Wohnungsgeberbestätigung §10.9) behalten ihr Verhalten; sie werden nicht zwangsweise ins Vorlagen-Prinzip überführt, solange das ihr Format sprengen würde.
 
 ## 11. UI, Navigation, Barrierefreiheit
 
@@ -445,11 +493,16 @@ Material 3, hell + dunkel (Systemeinstellung folgen, manuell überschreibbar), K
 /handover                 Liste          /handover/new        /handover/:id
 /handover/:id/rooms       /handover/:id/meters   /handover/:id/keys
 /handover/:id/sign        /handover/:id/pdf
+/handover/:id/compare     Vergleich Ein-/Auszug + Kautionsabrechnung (v1.2)
 /move                     Liste          /move/new            /move/:id
 /move/:id/boxes           /move/:id/boxes/:boxId   /move/:id/scan
 /move/:id/checklist       /move/:id/costs          /move/:id/labels
 /vault                    Dokumente      /vault/doc/:id       /vault/subs
+/vault/doc/:id/view       Dokument-Viewer (v1.2)   /vault/doc/:id/edit  Text-/MD-Editor (v1.2)
 /vault/emergency          /vault/tools   (Merge/Redaction/Signatur)
+/vault/tools/pro          PDF Pro (v1.2)   /vault/signatures  gespeicherte Signaturen (v1.2)
+/templates                Vorlagen-Galerie (v1.2)  /templates/:type  Formular + Designwahl
+/templates/doc/:id        Vorlagen-Dokument bearbeiten (v1.2)
 /search                   globale Suche
 /settings                 /settings/backup   /settings/storage   /settings/legal
 ```
@@ -471,6 +524,7 @@ Aktiver Umzug mit Countdown und Checklisten-Fortschritt, nächste 3 Fristen (Kü
 ## 12. Benachrichtigungen
 
 - Nur lokale Erinnerungen: Kündigungsfrist (Standard 14 und 3 Tage vorher, einstellbar), Vertragsende, Checklisten-Fälligkeiten (optional, Standard aus, sonst Spam), Backup-Erinnerung (optional).
+- **Kündigungsfrist-Engine (v1.2, Paket D1):** Der letzte Kündigungstag wird aus Vertragsende und Kündigungsfrist berechnet und **getrennt** vom Verlängerungs-/Enddatum geführt und angezeigt (Formel offengelegt: Enddatum minus Frist). Fristen sind in Tagen, Wochen oder Monaten angebbar (`notice_period_unit`, §6.2); Monatsfristen rechnen kalendarisch (gleicher Tag im Zielmonat, sonst Monatsletzter). Für den Kündigungstag gilt eine gestaffelte Erinnerungsreihe **90/60/30/14/7/1 Tage** vorher (zusätzlich zur bisherigen einstellbaren Reihe für das Enddatum; beide Reihen nutzen denselben Scheduler, Benachrichtigungs-IDs bleiben stabil und kollisionfrei getrennt). Die Engine ist reine Datumslogik in `core/utils` und vollständig unit-getestet (Monatsenden, Schaltjahre, Wochen, überfällige Fristen).
 - Dokumente/Verträge mit `status` ≠ `active` (gekündigt oder archiviert, §6.2) lösen **keine** Erinnerungen aus; beim Setzen des Status werden bereits geplante Erinnerungen storniert.
 - `POST_NOTIFICATIONS` wird erst angefragt, wenn der Nutzer die erste Erinnerung aktiviert, mit Erklärung davor. Ablehnung wird respektiert; Fristen bleiben in der App sichtbar (Dashboard + Badges), Benachrichtigung ist Komfort, nicht Voraussetzung.
 - **Inexact alarms** verwenden, kein `SCHEDULE_EXACT_ALARM`/`USE_EXACT_ALARM` — für Fristen reicht „ungefähr morgens", und exakte Alarme sind eine Play-Review-Falle. Uhrzeit Standard 09:00 lokale Zeit.
@@ -976,9 +1030,16 @@ lib/
 - Keine Zahlung, keine IBAN, kein Zahlungsdienst (Kautionsbuch ist privat)
 - Fremde QR-Codes werden nur angezeigt, nie ausgeführt
 
+## Entscheidungen v1.2 (26.12.2026, Fouaad-Freigabe)
+
+- **Zwei PDF-Wege nebeneinander:** Strukturelles Editieren mit Textlayer über `syncfusion_flutter_pdf` (§10.7) für Platzieren/Seiten-Operationen; Raster-Weg (pdfx + `image`) bleibt für Redaction und Komprimieren, weil nur Pixel-Ersatz ehrlich schwärzt. Die Community License für Syncfusion beantragt Fouaad vor dem Store-Release (Auflagen §4.3).
+- **OCR verworfen:** `google_mlkit_text_recognition` scheidet trotz gebündeltem Modell aus (Google-Analytics des SDKs, INTERNET-Merger-Risiko) — §4.3. Zähler werden weiter manuell mit Foto erfasst.
+- **DOCX = Textebene:** Bearbeiten über `word/document.xml` (`xml` + `archive`), mit ehrlichen Grenzen (§10.8) statt simuliertem Voll-Editor.
+- **Vorlagen als lokale Daten:** Designs sind Code/Assets im Repo, Formular → editierbarer Text → PDF; Formulardaten in `template_documents` für späteres Weiterbearbeiten (§10.10).
+
 ## Persistenz
 
-- Drift/SQLite, Schema-Version 2. Medien sind **Dateien** im
+- Drift/SQLite, Schema-Version 3 (v1.2: `saved_signatures`, `template_documents`, `notice_period_unit`, `repair_cost_cents` — §6.4). Medien sind **Dateien** im
   App-Verzeichnis (`media/`, Thumbnails `media/thumbs/`); die DB speichert
   nur relative Pfade + SHA-256.
 - Geldbeträge sind Integer-Cent (keine Floats).
