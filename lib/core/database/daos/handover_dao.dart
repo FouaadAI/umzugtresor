@@ -172,6 +172,7 @@ class HandoverDao {
                 title: defect.title,
                 description: Value(defect.description),
                 severity: Value(defect.severity),
+                repairCostCents: Value(defect.repairCostCents),
                 createdAt: now,
                 updatedAt: now,
               ));
@@ -294,6 +295,7 @@ class HandoverDao {
     required String title,
     String description = '',
     String severity = 'minor',
+    int? repairCostCents,
   }) async {
     final now = _now();
     final id = _uuid.v4();
@@ -303,6 +305,7 @@ class HandoverDao {
           title: title,
           description: Value(description),
           severity: Value(severity),
+          repairCostCents: Value(repairCostCents),
           createdAt: now,
           updatedAt: now,
         ));

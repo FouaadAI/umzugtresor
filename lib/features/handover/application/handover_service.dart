@@ -12,8 +12,11 @@ import '../../../core/database/daos/handover_dao.dart';
 import '../../../core/database/daos/ledger_dao.dart';
 import '../../../core/database/database.dart';
 import '../../../core/media/media_store.dart';
+import '../../../core/pdf/comparison_pdf.dart';
 import '../../../core/pdf/handover_pdf.dart';
 import '../../../core/utils/validation.dart';
+import '../domain/handover_comparison.dart';
+import '../domain/handover_completeness.dart';
 
 /// Ergebnis der Integritätsprüfung vor PDF/Signatur.
 class IntegrityReport {
@@ -152,6 +155,135 @@ class HandoverService {
     return IntegrityReport(mismatchedPaths: mismatched);
   }
 
+  /// Vollständigkeits-Check vor dem Unterschreiben (Paket D3): lädt die
+  /// Übergabe vollständig und gibt die Warnliste der reinen Prüflogik
+  /// zurück (leer = vollständig). Blockiert nicht — die Entscheidung
+  /// trifft der Nutzer im Dialog.
+  Future<List<CompletenessWarning>> checkCompleteness(
+    HandoverRow handover,
+  ) async {
+    final rooms = await dao.roomsOf(handover.id);
+    final roomInputs = <CompletenessRoomInput>[];
+    for (final room in rooms) {
+      final defects = await dao.defectsOf(room.id);
+      final defectInputs = <CompletenessDefectInput>[];
+      for (final defect in defects) {
+        final photos = await dao.photosOf(defect.id);
+        defectInputs.add(CompletenessDefectInput(
+          title: defect.title,
+          photoCount: photos.length,
+        ));
+      }
+      roomInputs.add(CompletenessRoomInput(
+        name: room.name,
+        condition: room.condition,
+        defects: defectInputs,
+      ));
+    }
+    final meters = await dao.metersOf(handover.id);
+    final keys = await dao.keysOf(handover.id);
+    return checkHandoverCompleteness(CompletenessHandoverInput(
+      tenantName: handover.tenantName,
+      landlordName: handover.landlordName,
+      rooms: roomInputs,
+      meters: meters
+          .map((m) => CompletenessMeterInput(
+                typeLabel: meterTypeLabel(m.type),
+                meterNumber: m.meterNumber,
+                // Der Stand ist in der DB Pflichtfeld der Erfassung;
+                // ein Datensatz existiert nur mit erfasstem Stand.
+                hasReading: true,
+              ))
+          .toList(),
+      keyCount: keys.length,
+    ));
+  }
+
+  /// Findet die Einzugs-Übergabe zu einer Auszugs-Übergabe: zuerst über
+  /// denselben Umzug (`move_id`), sonst über die gleiche Adresse.
+  Future<HandoverRow?> findMoveInFor(HandoverRow moveOut) async {
+    final all = await dao.watchHandovers().first;
+    final candidates = all
+        .where((h) => h.type == 'move_in' && h.id != moveOut.id)
+        .toList();
+    if (moveOut.moveId != null) {
+      final sameMove =
+          candidates.where((h) => h.moveId == moveOut.moveId).toList()
+            ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+      if (sameMove.isNotEmpty) return sameMove.last;
+    }
+    final sameAddress = candidates
+        .where((h) =>
+            h.propertyAddress.trim().toLowerCase() ==
+            moveOut.propertyAddress.trim().toLowerCase())
+        .toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    if (sameAddress.isNotEmpty) return sameAddress.last;
+    return null;
+  }
+
+  /// Baut die PDF-Daten des Vergleichsberichts (Paket D2) für eine
+  /// Auszugs-Übergabe; null, wenn keine Einzugs-Übergabe gefunden wird.
+  /// Die Kaution wird aus dem Ledger (scope `deposit`) beider Übergaben
+  /// summiert — die Kaution wird typischerweise beim Einzug erfasst.
+  Future<ComparisonPdfData?> buildComparisonPdfData(
+    HandoverRow moveOut,
+  ) async {
+    final moveIn = await findMoveInFor(moveOut);
+    if (moveIn == null) return null;
+    final comparison = buildHandoverComparison(
+      moveIn: await _comparisonInput(moveIn),
+      moveOut: await _comparisonInput(moveOut),
+      depositCents: await _depositCents([moveIn.id, moveOut.id]),
+    );
+    return ComparisonPdfData(
+      propertyAddress: moveOut.propertyAddress,
+      tenantName: moveOut.tenantName,
+      landlordName: moveOut.landlordName,
+      moveInDate:
+          DateTime.fromMillisecondsSinceEpoch(moveIn.handoverDate),
+      moveOutDate:
+          DateTime.fromMillisecondsSinceEpoch(moveOut.handoverDate),
+      comparison: comparison,
+      createdAt: DateTime.now(),
+    );
+  }
+
+  Future<ComparisonHandoverInput> _comparisonInput(
+    HandoverRow handover,
+  ) async {
+    final rooms = await dao.roomsOf(handover.id);
+    final roomInputs = <ComparisonRoomInput>[];
+    for (final room in rooms) {
+      final defects = await dao.defectsOf(room.id);
+      roomInputs.add(ComparisonRoomInput(
+        name: room.name,
+        condition: room.condition,
+        defects: defects
+            .map((d) => ComparisonDefectInput(
+                  title: d.title,
+                  description: d.description,
+                  severity: d.severity,
+                  repairCostCents: d.repairCostCents,
+                ))
+            .toList(),
+      ));
+    }
+    return ComparisonHandoverInput(rooms: roomInputs);
+  }
+
+  Future<int> _depositCents(List<String> handoverIds) async {
+    var sum = 0;
+    final seen = <String>{};
+    for (final id in handoverIds) {
+      final entries = await ledgerDao.entries(scope: 'deposit', refId: id);
+      for (final entry in entries) {
+        if (seen.add(entry.id)) sum += entry.amountCents;
+      }
+    }
+    return sum;
+  }
+
   /// Unterschreibt die Übergabe: berechnet die Hashkette und sperrt den
   /// Datensatz. prev_hash ist der chain_hash der vorherigen unterschriebenen
   /// Übergabe desselben Umzugs bzw. der Vorgängerversion, sonst Genesis.
@@ -272,6 +404,7 @@ class HandoverService {
         await _loadSignaturePng(handover.landlordSigPath);
     final rooms = await dao.roomsOf(handover.id);
     final pdfRooms = <HandoverPdfRoom>[];
+    final evidence = <HandoverPdfEvidenceEntry>[];
     for (final room in rooms) {
       final defects = await dao.defectsOf(room.id);
       final pdfDefects = <HandoverPdfDefect>[];
@@ -279,6 +412,13 @@ class HandoverService {
         final photos = await dao.photosOf(defect.id);
         final photoBytes = <Uint8List>[];
         for (final photo in photos) {
+          evidence.add(HandoverPdfEvidenceEntry(
+            capturedAt:
+                DateTime.fromMillisecondsSinceEpoch(photo.createdAt),
+            sha256: photo.photoSha256,
+            assignment: 'Raum ${room.name} — Mangel ${defect.title}',
+            kindLabel: 'Mangelfoto',
+          ));
           if (await mediaStore.exists(photo.photoPath)) {
             photoBytes.add(
                 Uint8List.fromList(await mediaStore.readBytes(photo.photoPath)));
@@ -301,6 +441,15 @@ class HandoverService {
     final meters = await dao.metersOf(handover.id);
     final pdfMeters = <HandoverPdfMeter>[];
     for (final meter in meters) {
+      if (meter.photoPath != null && meter.photoSha256 != null) {
+        evidence.add(HandoverPdfEvidenceEntry(
+          capturedAt: DateTime.fromMillisecondsSinceEpoch(meter.createdAt),
+          sha256: meter.photoSha256!,
+          assignment:
+              'Zähler ${meterTypeLabel(meter.type)} (Nr. ${meter.meterNumber})',
+          kindLabel: 'Zählerfoto',
+        ));
+      }
       Uint8List? photo;
       if (meter.photoPath != null && await mediaStore.exists(meter.photoPath!)) {
         photo =
@@ -360,6 +509,8 @@ class HandoverService {
       chainHashHex: handover.chainHash ?? '— (nicht unterschrieben)',
       createdAt: DateTime.now(),
       notes: handover.notes,
+      evidenceRegister: evidence
+        ..sort((a, b) => a.capturedAt.compareTo(b.capturedAt)),
     );
   }
 

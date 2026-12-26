@@ -6,9 +6,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:drift/drift.dart' show Value;
+
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/money.dart';
 import 'handover_detail_screen.dart';
 import 'rooms_screen.dart';
 
@@ -89,6 +92,10 @@ class RoomDetailScreen extends ConsumerWidget {
                           defect: defect,
                           handoverId: handoverId,
                           locked: locked,
+                          onEdit: locked
+                              ? null
+                              : () => _editDefect(context, ref,
+                                  existing: defect),
                         ),
                     ],
                   ),
@@ -130,15 +137,35 @@ class RoomDetailScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _addDefect(BuildContext context, WidgetRef ref) async {
-    final titleController = TextEditingController();
-    final descController = TextEditingController();
-    var severity = 'minor';
+  Future<void> _addDefect(BuildContext context, WidgetRef ref) =>
+      _editDefect(context, ref);
+
+  /// Mangel anlegen oder bearbeiten — inkl. optionaler Reparaturkosten
+  /// für die Kautionsabrechnung (Paket D2, §10.1). Leeres Kostenfeld =
+  /// „nicht beziffert", kein stiller 0-€-Wert.
+  Future<void> _editDefect(
+    BuildContext context,
+    WidgetRef ref, {
+    HandoverDefectRow? existing,
+  }) async {
+    final titleController =
+        TextEditingController(text: existing?.title ?? '');
+    final descController =
+        TextEditingController(text: existing?.description ?? '');
+    final costController = TextEditingController(
+      text: existing?.repairCostCents != null
+          ? moneyControllerText(existing!.repairCostCents)
+          : '',
+    );
+    var severity = existing?.severity ?? 'minor';
+    String? costError;
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Mangel hinzufügen'),
+          title: Text(existing == null
+              ? 'Mangel hinzufügen'
+              : 'Mangel bearbeiten'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -155,6 +182,21 @@ class RoomDetailScreen extends ConsumerWidget {
                   maxLines: 3,
                   decoration:
                       const InputDecoration(labelText: 'Beschreibung'),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: costController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(
+                    labelText: 'Reparaturkosten (optional)',
+                    suffixText: '€',
+                    helperText:
+                        'Für die Kautionsabrechnung beim Auszug; leer = '
+                        'nicht beziffert.',
+                    errorText: costError,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SegmentedButton<String>(
@@ -175,20 +217,43 @@ class RoomDetailScreen extends ConsumerWidget {
               child: const Text('Abbrechen'),
             ),
             FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Hinzufügen'),
+              onPressed: () {
+                final costText = costController.text.trim();
+                if (costText.isNotEmpty &&
+                    parseGermanAmountToCents(costText) == null) {
+                  setState(() => costError =
+                      'Kein gültiger Betrag (z. B. 120,50)');
+                  return;
+                }
+                Navigator.of(context).pop(true);
+              },
+              child: Text(existing == null ? 'Hinzufügen' : 'Speichern'),
             ),
           ],
         ),
       ),
     );
     if (saved != true || titleController.text.trim().isEmpty) return;
-    await ref.read(handoverDaoProvider).addDefect(
-          roomId: roomId,
-          title: titleController.text.trim(),
-          description: descController.text.trim(),
-          severity: severity,
-        );
+    final costText = costController.text.trim();
+    final costCents =
+        costText.isEmpty ? null : parseGermanAmountToCents(costText);
+    final dao = ref.read(handoverDaoProvider);
+    if (existing == null) {
+      await dao.addDefect(
+        roomId: roomId,
+        title: titleController.text.trim(),
+        description: descController.text.trim(),
+        severity: severity,
+        repairCostCents: costCents,
+      );
+    } else {
+      await dao.updateDefect(existing.copyWith(
+        title: titleController.text.trim(),
+        description: descController.text.trim(),
+        severity: severity,
+        repairCostCents: Value(costCents),
+      ));
+    }
   }
 }
 
@@ -197,11 +262,13 @@ class _DefectCard extends ConsumerWidget {
     required this.defect,
     required this.handoverId,
     required this.locked,
+    this.onEdit,
   });
 
   final HandoverDefectRow defect;
   final String handoverId;
   final bool locked;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -233,6 +300,12 @@ class _DefectCard extends ConsumerWidget {
                   defect.severity == 'major' ? 'erheblich' : 'gering',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
+                if (!locked && onEdit != null)
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined),
+                    tooltip: 'Mangel bearbeiten',
+                    onPressed: onEdit,
+                  ),
                 if (!locked)
                   IconButton(
                     icon: const Icon(Icons.delete_outline),
@@ -255,6 +328,13 @@ class _DefectCard extends ConsumerWidget {
             ),
             if (defect.description.isNotEmpty)
               Text(defect.description),
+            Text(
+              defect.repairCostCents != null
+                  ? 'Reparaturkosten: '
+                      '${formatCentsDeWithCurrency(defect.repairCostCents!)}'
+                  : 'Reparaturkosten: nicht beziffert',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 8),
             photos.when(
               data: (items) => Wrap(

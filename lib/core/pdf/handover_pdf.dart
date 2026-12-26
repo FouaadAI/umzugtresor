@@ -1,5 +1,6 @@
 /// Übergabeprotokoll-PDF (Spezifikation §10.1): Deckblatt, Räume mit
-/// Mängeln und Fotos, Zählertabelle, Schlüsselverzeichnis, Ledger-Auszug,
+/// Mängeln und Fotos, Foto-Beweisregister (Aufnahmezeit + SHA-256 je
+/// Foto, Paket D6), Zählertabelle, Schlüsselverzeichnis, Ledger-Auszug,
 /// Signaturseite und letzte Seite mit Hashkette, Hash-QR und Rechtshinweis.
 /// Leere Bereiche werden als "keine Einträge" ausgewiesen, nie weggelassen.
 library;
@@ -81,6 +82,38 @@ class HandoverPdfLedgerEntry {
   final String dateLabel;
 }
 
+/// Ein Eintrag des Foto-Beweisregisters (Paket D6): Aufnahmezeit,
+/// SHA-256 und Zuordnung (Raum/Mangel bzw. Zähler) je Beweisfoto.
+class HandoverPdfEvidenceEntry {
+  const HandoverPdfEvidenceEntry({
+    required this.capturedAt,
+    required this.sha256,
+    required this.assignment,
+    required this.kindLabel,
+  });
+
+  /// Aufnahmezeit des Fotos (`created_at` des Datensatzes).
+  final DateTime capturedAt;
+
+  /// SHA-256 des Fotos (voller Hex-Wert; im PDF gekürzt dargestellt).
+  final String sha256;
+
+  /// Zuordnung, z. B. „Raum Küche — Mangel Riss in der Wand" oder
+  /// „Zähler Strom (Nr. 12345)".
+  final String assignment;
+
+  /// „Mangelfoto" | „Zählerfoto"
+  final String kindLabel;
+}
+
+/// Kürzt einen SHA-256-Hex-Wert für die Register-Darstellung
+/// (erste 16 Zeichen + „…"); kurze Werte bleiben unverändert.
+String shortenSha256(String sha256) {
+  final value = sha256.trim();
+  if (value.length <= 16) return value;
+  return '${value.substring(0, 16)}…';
+}
+
 class HandoverPdfData {
   const HandoverPdfData({
     required this.typeLabel, // "Einzug" | "Auszug"
@@ -99,6 +132,7 @@ class HandoverPdfData {
     required this.chainHashHex,
     required this.createdAt,
     this.notes = '',
+    this.evidenceRegister = const [],
   });
   final String typeLabel;
   final String propertyAddress;
@@ -116,6 +150,10 @@ class HandoverPdfData {
   final String chainHashHex;
   final DateTime createdAt;
   final String notes;
+
+  /// Foto-Beweisregister (Paket D6); leer = Abschnitt weist
+  /// „keine Einträge" aus.
+  final List<HandoverPdfEvidenceEntry> evidenceRegister;
 }
 
 /// Erzeugt das vollständige Übergabeprotokoll als PDF-Bytes.
@@ -229,6 +267,50 @@ Future<Uint8List> buildHandoverPdf(HandoverPdfData data) async {
                 ),
             ],
         ],
+        sectionTitle('Foto-Beweisregister'),
+        pw.Text(
+          'Jedes Beweisfoto mit Aufnahmezeit und SHA-256-Fingerabdruck, '
+          'damit Zeit und Unverändertheit im Dokument selbst prüfbar sind.',
+          style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+        ),
+        pw.SizedBox(height: 4),
+        if (data.evidenceRegister.isEmpty)
+          pw.Text('keine Einträge', style: const pw.TextStyle(fontSize: 10))
+        else
+          pw.Table(
+            border: pw.TableBorder.all(color: PdfColors.grey400, width: 0.5),
+            columnWidths: const {
+              0: pw.FlexColumnWidth(2),
+              1: pw.FlexColumnWidth(1),
+              2: pw.FlexColumnWidth(3),
+              3: pw.FlexColumnWidth(2),
+            },
+            children: [
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                children: [
+                  headerCell('Aufnahmezeit'),
+                  headerCell('Art'),
+                  headerCell('Zuordnung'),
+                  headerCell('SHA-256 (gekürzt)'),
+                ],
+              ),
+              for (final e in data.evidenceRegister)
+                pw.TableRow(children: [
+                  bodyCell(formatDateTimeDe(e.capturedAt)),
+                  bodyCell(e.kindLabel),
+                  bodyCell(e.assignment),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(4),
+                    child: pw.Text(
+                      shortenSha256(e.sha256),
+                      style: pw.TextStyle(
+                          fontSize: 8, font: pw.Font.courier()),
+                    ),
+                  ),
+                ]),
+            ],
+          ),
         sectionTitle('Zählerstände'),
         if (data.meters.isEmpty)
           pw.Text('keine Einträge', style: const pw.TextStyle(fontSize: 10))

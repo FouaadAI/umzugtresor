@@ -48,6 +48,56 @@ class _SignScreenState extends ConsumerState<SignScreen> {
       );
       return;
     }
+    // Vollständigkeits-Check (Paket D3, §9.2): Warnungen werden vor Ort
+    // gezeigt, solange man noch da ist — sie blockieren nicht hart, aber
+    // der Nutzer entscheidet bewusst.
+    final warnings =
+        await ref.read(handoverServiceProvider).checkCompleteness(handover);
+    if (!mounted) return;
+    if (warnings.isNotEmpty) {
+      final proceed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Protokoll ist noch unvollständig'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Diese Punkte fehlen noch. Sie können jetzt zurück zur '
+                  'Prüfung oder bewusst trotzdem unterschreiben.',
+                ),
+                const SizedBox(height: 12),
+                for (final warning in warnings)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.warning_amber_outlined, size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(warning.message)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Zurück zur Prüfung'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Trotzdem unterschreiben'),
+            ),
+          ],
+        ),
+      );
+      if (proceed != true) return;
+    }
     // Canvas-Größe für das SVG aus dem Layout näherungsweise: Breite des
     // Bildschirms minus Padding; Höhe entspricht der Pad-Höhe (180).
     // Vor dem await gelesen, damit der Context nicht über die async-Lücke
