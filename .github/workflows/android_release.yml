@@ -85,16 +85,16 @@ jobs:
           echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
           echo "Release-Version: $NAME (Code-Basis: Run-Nummer)"
 
-
-            - name: Speicherplatz vor dem Release-Build freigeben
-                  run: |
-                    sudo rm -rf /usr/share/dotnet || true
-                    sudo rm -rf /usr/local/lib/android/sdk/ndk || true
-          sudo rm -rf /opt/hostedtoolcache/CodeQL || true
+      - name: Speicherplatz vor dem Release-Build freigeben
+        run: |
+          sudo rm -rf /usr/share/dotnet || true
+          sudo rm -rf /usr/local/lib/android/sdk/ndk || true
           sudo rm -rf /opt/ghc || true
-                    sudo docker image prune --all --force || true
-                    df -h
-          - name: Signierte APK + AAB bauen (nur Tag-Builds)
+          sudo rm -rf /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          df -h
+
+      - name: Signierte APK + AAB bauen (nur Tag-Builds)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/upload-keystore.jks
@@ -106,28 +106,29 @@ jobs:
         run: |
           flutter build apk --release --split-per-abi
           flutter build appbundle --release
+
       - name: Permission-Gate (INTERNET nur für Updates, keine weiteren Netzwerk-Rechte)
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
           echo "aapt2: $AAPT2"
-                    for APK in build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk build/app/outputs/flutter-apk/app-x86_64-release.apk; do
-                      if [ ! -f "$APK" ]; then
-                        echo "::error::Split-APK fehlt: $APK"
-                        exit 1
-                      fi
-                      PERMS=$("$AAPT2" dump permissions "$APK")
-                      echo "$APK: $PERMS"
+          for APK in build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk build/app/outputs/flutter-apk/app-x86_64-release.apk; do
+            if [ ! -f "$APK" ]; then
+              echo "::error::Split-APK fehlt: $APK"
+              exit 1
+            fi
+            PERMS=$("$AAPT2" dump permissions "$APK")
+            echo "$APK: $PERMS"
             if ! echo "$PERMS" | grep -q "android.permission.INTERNET"; then
-            echo "::error::PERMISSION-GATE: INTERNET-Permission fehlt im Release-APK (wird für die Update-Prüfung gebraucht)."
-          exit 1
-                    fi
-                if echo "$PERMS" | grep -qE "android.permission.ACCESS_NETWORK_STATE|android.permission.MANAGE_EXTERNAL_STORAGE|android.permission.REQUEST_INSTALL_PACKAGES"; then
-               echo "::error::PERMISSION-GATE: verbotene Permission(s) im Release-APK gefunden: $(echo "$PERMS" | grep -oE "android.permission.(ACCESS_NETWORK_STATE|MANAGE_EXTERNAL_STORAGE|REQUEST_INSTALL_PACKAGES)" | sort -u | tr '\n' ' ')"
-                                        exit 1
-                                    fi
-                    done
-                    echo "Permission-Gate bestanden: INTERNET vorhanden (nur Update-Prüfung), keine verbotenen Permissions."
+              echo "::error::PERMISSION-GATE: INTERNET-Permission fehlt im Release-APK (wird für die Update-Prüfung gebraucht)."
+              exit 1
+            fi
+            if echo "$PERMS" | grep -qE "android.permission.ACCESS_NETWORK_STATE|android.permission.MANAGE_EXTERNAL_STORAGE|android.permission.REQUEST_INSTALL_PACKAGES"; then
+              echo "::error::PERMISSION-GATE: verbotene Permission(s) im Release-APK gefunden: $(echo "$PERMS" | grep -oE "android.permission.(ACCESS_NETWORK_STATE|MANAGE_EXTERNAL_STORAGE|REQUEST_INSTALL_PACKAGES)" | sort -u | tr '\n' ' ')"
+              exit 1
+            fi
+          done
+          echo "Permission-Gate bestanden: INTERNET vorhanden (nur Update-Prüfung), keine verbotenen Permissions."
 
       - name: Release-Artefakte hochladen
         if: startsWith(github.ref, 'refs/tags/v')
