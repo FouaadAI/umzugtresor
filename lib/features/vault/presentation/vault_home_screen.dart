@@ -136,7 +136,8 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
                           '${doc.reminderEnabled ? ' · Erinnerung an' : ''}',
                         ),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => context.go('/vault/doc/${doc.id}'),
+                        onTap: () =>
+                            context.go('/vault/doc/${doc.id}/view'),
                       ),
                     );
                   },

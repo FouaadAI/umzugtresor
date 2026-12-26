@@ -22,6 +22,7 @@ import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/notifications/reminder_scheduler.dart';
 import '../../../core/utils/dates.dart';
+import 'document_kind.dart';
 import 'vault_home_screen.dart';
 
 class DocumentFormScreen extends ConsumerStatefulWidget {
@@ -96,9 +97,28 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
     super.dispose();
   }
 
-  Future<void> _importFile() async {
+  /// MIME-Typ zur Dateiendung (§10.8). Unbekannte Typen bekommen ''
+  /// (Container ohne Inhaltsversprechen), wie bisher bei leerer Endung.
+  static String _mimeForExtension(String ext) {
+    return switch (ext) {
+      'pdf' => 'application/pdf',
+      'md' => 'text/markdown',
+      'txt' => 'text/plain',
+      'docx' =>
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'jpg' || 'jpeg' => 'image/jpeg',
+      'png' => 'image/png',
+      'gif' => 'image/gif',
+      'webp' => 'image/webp',
+      _ => '',
+    };
+  }
+
+  Future<void> _importFile({bool anyFile = false}) async {
     final picked = await pickSingleFile(
-      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+      allowedExtensions: anyFile
+          ? null
+          : ['pdf', 'jpg', 'jpeg', 'png', 'md', 'txt', 'docx'],
     );
     if (picked == null) return;
     final source = File(picked);
@@ -119,11 +139,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
       _filePath = relPath;
       _fileSha = sha256.convert(bytes).toString();
       _fileSize = bytes.length;
-      _mimeType = ext == 'pdf'
-          ? 'application/pdf'
-          : ext.isEmpty
-              ? ''
-              : 'image/$ext';
+      _mimeType = _mimeForExtension(ext);
       if (_title.text.trim().isEmpty) {
         _title.text = p.basenameWithoutExtension(picked);
       }
@@ -288,12 +304,54 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             OutlinedButton.icon(
-              onPressed: _importFile,
+              onPressed: () => _importFile(),
               icon: const Icon(Icons.upload_file_outlined),
               label: Text(_filePath == null
-                  ? 'Datei importieren (PDF/Bild, max. 50 MB)'
+                  ? 'Datei importieren (PDF/Bild/Text/DOCX, max. 50 MB)'
                   : 'Datei ersetzt: ${_fileSize > 0 ? '${(_fileSize / 1024).toStringAsFixed(0)} KB' : ''}'),
             ),
+            TextButton.icon(
+              onPressed: () => _importFile(anyFile: true),
+              icon: const Icon(Icons.folder_open_outlined),
+              label: const Text(
+                'Beliebige Datei importieren (nur speichern/teilen)',
+              ),
+            ),
+            if (_existing != null && _filePath != null) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        context.go('/vault/doc/${_existing!.id}/view'),
+                    icon: const Icon(Icons.visibility_outlined),
+                    label: const Text('Anzeigen'),
+                  ),
+                  if (isEditableText(_existing!))
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          context.go('/vault/doc/${_existing!.id}/edit'),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Text bearbeiten'),
+                    ),
+                  if (documentKindOf(_existing!) == DocumentKind.docx)
+                    OutlinedButton.icon(
+                      onPressed: () => context
+                          .go('/vault/doc/${_existing!.id}/docx-edit'),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Word-Text bearbeiten'),
+                    ),
+                  if (isEditableImage(_existing!))
+                    OutlinedButton.icon(
+                      onPressed: () => context
+                          .go('/vault/doc/${_existing!.id}/image-edit'),
+                      icon: const Icon(Icons.image_outlined),
+                      label: const Text('Bild bearbeiten'),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 16),
             TextFormField(
               controller: _title,

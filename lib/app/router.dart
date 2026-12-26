@@ -36,6 +36,10 @@ import '../features/settings/presentation/onboarding_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/storage_screen.dart';
 import '../features/vault/presentation/document_form_screen.dart';
+import '../features/vault/presentation/document_viewer_screen.dart';
+import '../features/vault/presentation/docx_edit_screen.dart';
+import '../features/vault/presentation/image_editor_screen.dart';
+import '../features/vault/presentation/text_editor_screen.dart';
 import '../features/vault/presentation/emergency_card_screen.dart';
 import '../features/vault/presentation/pdf_pro_screen.dart';
 import '../features/vault/presentation/pdf_tools_screen.dart';
@@ -210,6 +214,28 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'doc/:id',
                 builder: (context, state) => DocumentFormScreen(
                     id: state.pathParameters['id']),
+                routes: [
+                  GoRoute(
+                    path: 'view',
+                    builder: (context, state) => DocumentViewerScreen(
+                        id: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) => TextEditorScreen(
+                        id: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'docx-edit',
+                    builder: (context, state) => DocxEditScreen(
+                        id: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'image-edit',
+                    builder: (context, state) => ImageEditorScreen(
+                        id: state.pathParameters['id']!),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'subs',

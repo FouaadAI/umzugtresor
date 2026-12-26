@@ -38,6 +38,16 @@ dependencies:
   # damit die Auflösung nicht auf 35.2.13+ springt. >= 18.3, also ohne
   # Lizenz-Key nutzbar (SPEC §4.3).
   syncfusion_flutter_pdf: 35.2.12
+  # Dokument-Viewer/-Editoren (§10.8): flutter_markdown_plus 1.1.0 ist
+  # laut pub.dev-API die neueste Version mit environment sdk ^3.9.0 /
+  # flutter >=3.35.0 — exakt die CI-Version (Flutter 3.35.1/Dart 3.9.0);
+  # exakter Pin, damit die Auflösung nicht auf eine spätere 1.x mit
+  # höherer SDK-Anforderung springt.
+  flutter_markdown_plus: 1.1.0
+  # DOCX-Textebene (§10.8): xml 7.x verlangt Dart ^3.14.0 (zu neu für
+  # die CI mit Dart 3.9.0); die 6.x-Linie endet bei 6.6.1 mit sdk
+  # ^3.8.0 — ^6.6.1 bleibt sicher unter 7.0.0.
+  xml: ^6.6.1
   flutter_local_notifications: ^18.0.1
   timezone: ^0.10.1
 

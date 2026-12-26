@@ -18,6 +18,7 @@ import '../core/media/photo_import_service.dart';
 import '../core/notifications/reminder_scheduler.dart';
 import '../features/handover/application/handover_service.dart';
 import '../features/settings/application/backup_service.dart';
+import '../features/vault/application/document_file_service.dart';
 import '../features/vault/application/pdf_tools_service.dart';
 import '../features/vault/application/pdf_pro_service.dart';
 import '../features/vault/application/signature_service.dart';
@@ -72,6 +73,13 @@ final backupServiceProvider = Provider<BackupService>(
   (ref) => BackupService(
     db: ref.watch(databaseProvider),
     mediaStore: ref.watch(mediaStoreProvider),
+  ),
+);
+
+final documentFileServiceProvider = Provider<DocumentFileService>(
+  (ref) => DocumentFileService(
+    mediaStore: ref.watch(mediaStoreProvider),
+    dao: ref.watch(vaultDaoProvider),
   ),
 );
 
