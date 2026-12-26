@@ -57,13 +57,13 @@ jobs:
           sudo rm -rf /opt/hostedtoolcache/CodeQL || true
           sudo docker image prune --all --force || true
           df -h
-              - name: Release-Build (signiert, Wegwerf-Keystore)
-        run: |
-          flutter build apk --release \
-            --dart-define=UMZUG_TRESOR_KEYSTORE=/tmp/release.keystore \
-            --dart-define=UMZUG_TRESOR_KEY_ALIAS=release \
-            --dart-define=UMZUG_TRESOR_KEYSTORE_PASSWORD=android \
-            --dart-define=UMZUG_TRESOR_KEY_PASSWORD=android
+         - name: Release-Build (signiert, Wegwerf-Keystore)
+          run: |
+            flutter build apk --release \
+              --dart-define=UMZUG_TRESOR_KEYSTORE=/tmp/release.keystore \
+              --dart-define=UMZUG_TRESOR_KEY_ALIAS=release \
+              --dart-define=UMZUG_TRESOR_KEYSTORE_PASSWORD=android \
+              --dart-define=UMZUG_TRESOR_KEY_PASSWORD=android
       - name: "Permission-Gate (hart): INTERNET nur für Updates, keine weiteren Netzwerk-Rechte"
         run: |
           AAPT2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
