@@ -155,8 +155,8 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
                         child: Slider(
                           value: fontSize,
                           min: 8,
-                          max: 48,
-                          divisions: 40,
+                          max: 200,
+                          divisions: 192,
                           onChanged: (v) => setState(() => fontSize = v),
                         ),
                       ),

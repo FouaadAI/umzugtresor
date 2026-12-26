@@ -392,7 +392,7 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
       final element = widget.element;
       if (element is TextPlacementElement) {
         final factor = (currentElemW + dx) / currentElemW;
-        _fontSize = (_fontSize * factor).clamp(6.0, 96.0);
+        _fontSize = (_fontSize * factor).clamp(6.0, 200.0);
       } else {
         _widthRel =
             ((_widthRel * canvasW + dx) / canvasW).clamp(0.05, 1.0 - _left);

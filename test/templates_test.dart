@@ -170,6 +170,61 @@ void main() {
       expect(t.netCents, 11999);
       expect(t.grossCents, 14279);
     });
+
+    test('16 % MwSt. aus Formulardaten', () {
+      final data = templateExampleData('rechnung')
+        ..['mwst_satz'] = '16';
+      final t = invoiceTotalsFromData(data);
+      expect(t.vatRatePercent, 16);
+      expect(t.vatCents, 1920); // 11999 * 0,16 = 1919,84 -> 1920
+      expect(t.grossCents, 13919);
+    });
+
+    test('Eigener Satz aus Formulardaten wird wie eingegeben verwendet',
+        () {
+      final data = templateExampleData('rechnung')
+        ..['mwst_satz'] = '8,5';
+      final t = invoiceTotalsFromData(data);
+      expect(t.vatRatePercent, 8.5);
+      expect(t.vatCents, 1020); // 11999 * 0,085 = 1019,915 -> 1020
+      expect(t.grossCents, 13019);
+    });
+  });
+
+  group('MwSt.-Sätze', () {
+    test('Auswahl enthält 19/16/7/0 und „Eigener Satz"', () {
+      for (final id in ['rechnung', 'angebot', 'quittung']) {
+        final def = templateById(id);
+        final field =
+            def.fields.firstWhere((f) => f.key == 'mwst_satz');
+        expect(field.options, containsAll(['19', '16', '7', '0']),
+            reason: id);
+        expect(field.options, contains(vatCustomOption), reason: id);
+      }
+    });
+
+    test('parseVatRatePercent: gültige Angaben', () {
+      expect(parseVatRatePercent('19'), 19);
+      expect(parseVatRatePercent('16'), 16);
+      expect(parseVatRatePercent('8,5'), 8.5);
+      expect(parseVatRatePercent('8.5'), 8.5);
+      expect(parseVatRatePercent(' 7 '), 7);
+      expect(parseVatRatePercent('0'), 0);
+    });
+
+    test('parseVatRatePercent: ungültige Angaben', () {
+      expect(parseVatRatePercent(''), isNull);
+      expect(parseVatRatePercent('abc'), isNull);
+      expect(parseVatRatePercent('101'), isNull);
+      expect(parseVatRatePercent('-1'), isNull);
+      expect(parseVatRatePercent(vatCustomOption), isNull);
+    });
+
+    test('formatVatRate: ganzzahlig ohne Komma, sonst mit Komma', () {
+      expect(formatVatRate(19), '19');
+      expect(formatVatRate(0), '0');
+      expect(formatVatRate(8.5), '8,5');
+    });
   });
 
   group('PDF-Smoke je Typ und Design', () {

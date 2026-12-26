@@ -144,14 +144,10 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
     );
     if (picked == null) return;
     final source = File(picked);
+    // Kein Größenlimit beim Import (Fouaad-Entscheid v1.3): Die Datei
+    // bleibt auf dem eigenen Gerät — eine Ablehnung wegen der Größe
+    // gibt es nicht.
     final bytes = await source.readAsBytes();
-    const maxBytes = 50 * 1024 * 1024;
-    if (bytes.length > maxBytes) {
-      if (mounted) {
-        showMessage(context, 'Die Datei ist größer als 50 MB und wird nicht importiert.');
-      }
-      return;
-    }
     final mediaStore = ref.read(mediaStoreProvider);
     final ext = p.extension(picked).replaceFirst('.', '').toLowerCase();
     final id = DateTime.now().millisecondsSinceEpoch.toString();
@@ -299,7 +295,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
               onPressed: () => _importFile(),
               icon: const Icon(Icons.upload_file_outlined),
               label: Text(_filePath == null
-                  ? 'Datei importieren (PDF/Bild/Text/DOCX, max. 50 MB)'
+                  ? 'Datei importieren (PDF/Bild/Text/DOCX)'
                   : 'Datei ersetzt: ${_fileSize > 0 ? '${(_fileSize / 1024).toStringAsFixed(0)} KB' : ''}'),
             ),
             TextButton.icon(
@@ -494,8 +490,8 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                     'Text aus dem Dokument hier einfügen, damit die '
                     'Volltextsuche ihn findet. Automatische Texterkennung '
                     '(OCR) folgt in einer späteren Version — sie braucht '
-                    'ein mitgeliefertes Modell, weil die App kein Internet '
-                    'nutzen darf.',
+                    'ein mitgeliefertes Modell, weil die App für solche '
+                    'Funktionen kein Internet nutzt.',
               ),
             ),
             const SizedBox(height: 24),

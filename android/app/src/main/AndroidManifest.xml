@@ -2,14 +2,18 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- ============================================================
-         ZERO-NETWORK-GARANTIE (Nicht verhandelbar, Spezifikation N2):
-         INTERNET und ACCESS_NETWORK_STATE werden explizit entfernt,
-         auch wenn ein Plugin sie einschleusen sollte. Der CI-Check
-         (aapt2 dump permissions) bricht den Release-Build ab, falls
-         eine dieser Permissions in der gebauten APK auftaucht.
+         NETZ-REGEL (Spezifikation §13, Stand v1.3): Die App braucht
+         genau EINE Netzwerk-Permission — INTERNET — und nutzt sie
+         ausschließlich für die Update-Prüfung (kleine Versionsdatei
+         abrufen, siehe lib/core/update/). Alle Funktionen arbeiten
+         vollständig offline; es gibt kein Backend, kein Tracking,
+         keine Werbung. ACCESS_NETWORK_STATE bleibt ausdrücklich
+         entfernt, auch wenn ein Plugin es einschleusen sollte. Der
+         CI-Check (aapt2 dump permissions) bricht den Release-Build
+         ab, wenn INTERNET fehlt oder eine andere unerwartete
+         Permission in der gebauten APK auftaucht (Allowlist).
          ============================================================ -->
-    <uses-permission android:name="android.permission.INTERNET"
-        tools:node="remove" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
 

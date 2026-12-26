@@ -33,8 +33,11 @@ Texte aus `fastlane/metadata/android/de-DE/` übernehmen:
 
 ## 3. Datensicherheit (Data Safety)
 
-Grundsatz: Die App überträgt keine Daten vom Gerät. „Erhoben“ heißt bei
-Google „vom Gerät übertragen“ — lokale Speicherung ist keine Erhebung.
+Grundsatz: Die App überträgt keine Nutzerdaten vom Gerät. „Erhoben“ heißt
+bei Google „vom Gerät übertragen“ — lokale Speicherung ist keine Erhebung.
+Die einzige Netzfunktion ist die Update-Prüfung (Abruf einer statischen
+Versionsdatei, ohne Nutzerdaten; siehe Datenschutzerklärung Abschnitt 1) —
+sie ändert an den Antworten unten nichts.
 
 | Frage | Antwort |
 |---|---|
@@ -65,10 +68,11 @@ Google „vom Gerät übertragen“ — lokale Speicherung ist keine Erhebung.
 | POST_NOTIFICATIONS | Lokale Fristenerinnerungen |
 | RECEIVE_BOOT_COMPLETED | Erinnerungen nach Neustart neu planen |
 | VIBRATE | Benachrichtigungen |
+| INTERNET | Nur Update-Prüfung: Abruf einer kleinen statischen Versionsdatei; keine Datenübertragung vom Gerät, kein Tracking (seit App-Version 1.3.0) |
 
-Nicht vorhanden (per CI-Gate geprüft): INTERNET, ACCESS_NETWORK_STATE,
-MANAGE_EXTERNAL_STORAGE. Keine sensiblen Permissions → keine zusätzlichen
-Deklarationsformulare zu erwarten.
+Nicht vorhanden (per CI-Gate als Allowlist geprüft): ACCESS_NETWORK_STATE,
+MANAGE_EXTERNAL_STORAGE, REQUEST_INSTALL_PACKAGES. Keine sensiblen
+Permissions → keine zusätzlichen Deklarationsformulare zu erwarten.
 
 ## 6. Geschlossener Test (neue Entwicklerkonten)
 

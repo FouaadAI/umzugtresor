@@ -21,7 +21,14 @@ final metersProvider =
   return ref.watch(handoverDaoProvider).watchMeters(handoverId);
 });
 
-const meterTypes = ['electricity', 'gas', 'water_cold', 'water_warm', 'heating'];
+const meterTypes = [
+  'electricity',
+  'gas',
+  'water_cold',
+  'water_warm',
+  'heating',
+  'other'
+];
 
 class MetersScreen extends ConsumerWidget {
   const MetersScreen({super.key, required this.handoverId});

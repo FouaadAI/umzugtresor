@@ -25,20 +25,32 @@
 </head>
 <body>
 <h1>Datenschutzerklärung für UmzugTresor</h1>
-<p class="stand">Stand: 25. Dezember 2026 · App-Version 1.0.0</p>
+<p class="stand">Stand: 26. Dezember 2026 · App-Version 1.3.0</p>
 
-<p>UmzugTresor ist eine vollständig offline arbeitende Android-App für
+<p>UmzugTresor ist eine offline-first arbeitende Android-App für
 Übergabeprotokolle, Umzugsorganisation und einen lokalen Dokumenten-Tresor.
 Diese Erklärung beschreibt ehrlich und vollständig, was die App mit Daten
-tut: <strong>Sie überträgt nichts.</strong></p>
+tut: <strong>Sie überträgt keine Daten von deinem Gerät.</strong> Die
+einzige Netzfunktion ist die Update-Prüfung (Abschnitt 1).</p>
 
-<h2>1. Keine Datenerhebung, keine Server</h2>
+<h2>1. Keine Datenerhebung, keine Server — Internet nur für die Update-Prüfung</h2>
 <p>Die App erhebt keine personenbezogenen Daten, betreibt keine Server und
-sendet keine Daten an uns oder an Dritte. Sie enthält <strong>keine
-Internet-Berechtigung</strong> (android.permission.INTERNET ist im
-Release-Build ausdrücklich entfernt und wird in der CI per
-aapt2-Prüfung verifiziert), keine Analyse-, Tracking- oder Werbe-SDKs und
-keine Drittanbieter-Bibliotheken mit Netzfunktionen.</p>
+sendet keine Daten an uns oder an Dritte. Sie enthält keine Analyse-,
+Tracking- oder Werbe-SDKs. Die App besitzt die
+<strong>Internet-Berechtigung</strong> (android.permission.INTERNET)
+<strong>ausschließlich für die Update-Prüfung</strong>: Dabei lädt sie
+eine kleine, statische Versionsdatei
+(https://offria.sy/umzugtresor/version.json) und vergleicht die darin
+stehende Version mit der installierten. Bei diesem Abruf werden keine
+personenbezogenen Daten und keine Geräte- oder Nutzungsdaten übertragen;
+wie bei jedem Webabruf sieht der Server nur die technisch notwendige
+IP-Adresse. Gefunden wird nur verglichen — heruntergeladen oder
+installiert wird durch die App nichts; ein Update lädst du selbst über
+die verlinkte Release-Seite (bzw. später über den Play Store). Alle
+übrigen Funktionen der App arbeiten vollständig offline, und die App
+funktioniert ohne Internet unverändert weiter. Welche Berechtigungen
+die App enthält, wird in der CI per aapt2-Prüfung gegen eine feste
+Liste verifiziert.</p>
 
 <h2>2. Lokale Speicherung</h2>
 <p>Alle von dir erfassten Inhalte (Übergabeprotokolle, Fotos, Kartons,
@@ -64,10 +76,14 @@ Speicherberechtigung.</p>
       (ungenau, ca. 09:00 Uhr); es gibt keine Push-Server.</li>
   <li><strong>Startempfänger / Vibration</strong> – Erinnerungen nach einem
       Geräteneustart neu planen bzw. Benachrichtigungen begleiten.</li>
+  <li><strong>Internet</strong> – ausschließlich die Update-Prüfung
+      (Abschnitt 1): Abruf einer kleinen Versionsdatei, ohne Übertragung
+      von Daten von deinem Gerät.</li>
 </ul>
 <p>Nicht verwendet werden u.&nbsp;a.: Standort, Kontakte, Mikrofon,
-Telefonstatus, Internet, Netzwerkstatus, breiter Speicherzugriff
-(MANAGE_EXTERNAL_STORAGE).</p>
+Telefonstatus, Netzwerkstatus (ACCESS_NETWORK_STATE), breiter
+Speicherzugriff (MANAGE_EXTERNAL_STORAGE) und die Berechtigung, Pakete
+zu installieren (REQUEST_INSTALL_PACKAGES).</p>
 
 <h2>5. Backups</h2>
 <p>Du kannst ein verschlüsseltes Backup (.utvault, AES-256-GCM, Schlüssel

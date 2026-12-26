@@ -551,6 +551,8 @@ String meterTypeLabel(String type) {
       return 'Warmwasser';
     case 'heating':
       return 'Heizung';
+    case 'other':
+      return 'Sonstiger';
     default:
       return type;
   }

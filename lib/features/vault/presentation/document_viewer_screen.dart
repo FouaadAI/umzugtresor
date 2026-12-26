@@ -4,9 +4,9 @@
 /// sonstige Dateien als Metadaten mit Teilen-Button.
 ///
 /// Die Markdown-Vorschau lädt nichts aus dem Netz: Bilder aus Netz-URLs
-/// werden nicht geladen und Links werden nicht geöffnet (die App hat
-/// keine Internet-Berechtigung) — nur lokale Bilddateien neben dem
-/// Dokument werden angezeigt.
+/// werden nicht geladen und Links werden nicht geöffnet (die einzige
+/// Netzfunktion der App ist die Update-Prüfung, §13) — nur lokale
+/// Bilddateien neben dem Dokument werden angezeigt.
 library;
 
 import 'dart:convert';

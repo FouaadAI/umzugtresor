@@ -1,15 +1,19 @@
 /// Einstellungen: Theme-Modus, Erinnerungs-Vorlauf, EXIF-Standard,
-/// Backup-Erinnerung und ein Diagnose-Bereich zum Kopieren (es wird
-/// nichts gesendet — die App hat keine Netzberechtigung).
+/// Backup-Erinnerung, Update-Prüfung und ein Diagnose-Bereich zum
+/// Kopieren (es wird nichts gesendet; der einzige Netz-Zugriff der
+/// App ist die Update-Prüfung, Spezifikation §13).
 library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/daos/settings_dao.dart';
+import '../../../core/update/app_version.dart';
+import '../../../core/update/update_service.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -24,6 +28,34 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   bool _stripExif = true;
   bool _backupReminder = true;
   bool _loaded = false;
+  bool _checkingUpdate = false;
+  String? _updateCheckMessage;
+
+  /// Manuelle Update-Prüfung: Ergebnis wird als Text angezeigt; bei
+  /// einem Fund zusätzlich der Hinweis-Bereich befüllt. Fehler sind
+  /// kein Problem — die App läuft offline normal weiter.
+  Future<void> _checkForUpdates() async {
+    setState(() {
+      _checkingUpdate = true;
+      _updateCheckMessage = null;
+    });
+    final result = await ref.read(updateCheckerProvider).check();
+    if (!mounted) return;
+    setState(() {
+      _checkingUpdate = false;
+      switch (result) {
+        case UpdateAvailable(:final info):
+          ref.read(availableUpdateProvider.notifier).state = info;
+          _updateCheckMessage = 'Version ${info.version} ist verfügbar.';
+        case UpdateUpToDate():
+          _updateCheckMessage = 'Du bist auf dem neuesten Stand.';
+        case UpdateCheckFailed():
+          _updateCheckMessage =
+              'Prüfung gerade nicht möglich (kein Netz oder Server '
+              'nicht erreichbar) — die App läuft offline normal weiter.';
+      }
+    });
+  }
 
   @override
   void initState() {
@@ -101,13 +133,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               keyboardType: TextInputType.text,
               onChanged: (v) => _leadDays = v,
               onEditingComplete: () async {
-                final cleaned = _leadDays
+                // Werte werden übernommen, wie sie eingegeben wurden —
+                // kein stilles Wegfiltern (früher: nur 0–365 übernommen,
+                // Rest kommentarlos verworfen). Nicht parsebare Einträge
+                // führen zu einer sichtbaren Rückmeldung, gespeichert
+                // wird dann nichts.
+                final tokens = _leadDays
                     .split(',')
-                    .map((s) => int.tryParse(s.trim()))
-                    .whereType<int>()
-                    .where((d) => d >= 0 && d <= 365)
+                    .map((s) => s.trim())
+                    .where((s) => s.isNotEmpty)
                     .toList();
-                if (cleaned.isEmpty) {
+                final values = <int>[];
+                var hasInvalid = false;
+                for (final token in tokens) {
+                  final parsed = int.tryParse(token);
+                  if (parsed == null) {
+                    hasInvalid = true;
+                  } else {
+                    values.add(parsed);
+                  }
+                }
+                if (hasInvalid) {
+                  if (context.mounted) {
+                    showMessage(context,
+                        'Bitte nur ganze Zahlen, kommagetrennt angeben — '
+                        'nicht gespeichert.');
+                  }
+                  return;
+                }
+                if (values.isEmpty) {
                   if (context.mounted) {
                     showMessage(context,
                         'Bitte mindestens einen gültigen Vorlauf angeben.');
@@ -115,7 +169,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   return;
                 }
                 await dao.set(
-                    SettingKeys.reminderLeadDays, cleaned.join(','));
+                    SettingKeys.reminderLeadDays, values.join(','));
                 if (context.mounted) {
                   showMessage(context, 'Vorlauf gespeichert.');
                 }
@@ -145,6 +199,47 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               await dao.setBool(SettingKeys.stripExif, v);
             },
           ),
+          const SectionHeader('Updates'),
+          const ListTile(
+            leading: Icon(Icons.info_outline),
+            title: Text('Installierte Version'),
+            subtitle: Text('$appVersionName (Build $appBuildNumber)'),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Text(
+              'Die App arbeitet vollständig offline. Nur die '
+              'Update-Prüfung nutzt das Internet: Sie lädt eine kleine '
+              'Versionsdatei und vergleicht die Version — es werden '
+              'keine Daten von deinem Gerät gesendet. Updates lädst '
+              'du selbst über die Release-Seite; die App installiert '
+              'nichts von selbst.',
+            ),
+          ),
+          if (ref.watch(availableUpdateProvider) case final updateInfo?)
+            ...[
+            const SizedBox(height: 8),
+            _UpdateAvailableTile(info: updateInfo),
+          ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: OutlinedButton.icon(
+              onPressed: _checkingUpdate ? null : _checkForUpdates,
+              icon: _checkingUpdate
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.system_update_outlined),
+              label: const Text('Nach Updates suchen'),
+            ),
+          ),
+          if (_updateCheckMessage != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Text(_updateCheckMessage!),
+            ),
           const SectionHeader('Diagnose'),
           ListTile(
             leading: const Icon(Icons.copy_outlined),
@@ -153,17 +248,71 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 'Kopiert App-Version und Geräteinfos in die Zwischenablage. '
                 'Es wird nichts automatisch gesendet.'),
             onTap: () async {
-              const info = 'UmzugTresor 1.0.0\n'
-                  'Schema-Version: 1\n'
+              final info = 'UmzugTresor $appVersionName '
+                  '(Build $appBuildNumber)\n'
+                  'Schema-Version: '
+                  '${ref.read(databaseProvider).schemaVersion}\n'
                   'Plattform: Android (offline)';
-              await Clipboard.setData(
-                  const ClipboardData(text: info));
+              await Clipboard.setData(ClipboardData(text: info));
               if (context.mounted) {
                 showMessage(context, 'Diagnoseinfos kopiert.');
               }
             },
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Hinweis-Karte, wenn eine neuere Version verfügbar ist: zeigt
+/// Version + Hinweise und öffnet die Release-Seite im Browser.
+/// Heruntergeladen oder installiert wird durch die App nichts.
+class _UpdateAvailableTile extends StatelessWidget {
+  const _UpdateAvailableTile({required this.info});
+
+  final UpdateInfo info;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Version ${info.version} ist verfügbar',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            if (info.notes.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(info.notes),
+            ],
+            const SizedBox(height: 8),
+            SelectableText(
+              info.url.toString(),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            FilledButton.icon(
+              onPressed: () async {
+                final ok = await launchUrl(
+                  info.url,
+                  mode: LaunchMode.externalApplication,
+                );
+                if (!ok && context.mounted) {
+                  showMessage(context,
+                      'Der Browser konnte nicht geöffnet werden — '
+                      'bitte die Adresse oben manuell aufrufen.');
+                }
+              },
+              icon: const Icon(Icons.open_in_browser),
+              label: const Text('Release-Seite öffnen'),
+            ),
+          ],
+        ),
       ),
     );
   }

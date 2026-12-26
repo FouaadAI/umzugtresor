@@ -5,6 +5,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/update/app_version.dart';
+
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
@@ -62,12 +64,13 @@ class MoreScreen extends StatelessWidget {
             onTap: () => context.go('/settings/legal'),
           ),
           const Divider(),
-          const ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('UmzugTresor 1.0.0'),
-            subtitle: Text(
-              '100 % offline · kein Konto · keine Werbung · kein Tracking. '
-              'Alle Daten bleiben auf diesem Gerät.',
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text('UmzugTresor $appVersionName'),
+            subtitle: const Text(
+              'Offline-first · kein Konto · keine Werbung · kein Tracking. '
+              'Alle Daten bleiben auf diesem Gerät; Internet nutzt die '
+              'App nur für die Update-Prüfung.',
             ),
           ),
         ],

@@ -1,6 +1,7 @@
 /// Foto-Import: Auswahl über den System-Picker (SAF/Galerie), Verarbeitung
-/// im Isolate (max. 1600 px, Thumbnail, EXIF-Strip nach Einstellung),
-/// atomares Speichern im Medienordner (Spezifikation §7.1).
+/// im Isolate (Original bleibt unverändert erhalten, Thumbnail,
+/// EXIF-Strip nach Einstellung), atomares Speichern im Medienordner
+/// (Spezifikation §7.1).
 library;
 
 import 'dart:io';
@@ -52,9 +53,9 @@ class PhotoImportService {
       ImageJob(inputBytes: bytes, stripExif: stripExif),
     );
     final id = _uuid.v4();
-    final relPath = _mediaStore.mediaRelativePath(id, 'jpg');
+    final relPath = _mediaStore.mediaRelativePath(id, processed.extension);
     final thumbRelPath = _mediaStore.thumbRelativePath(id);
-    await _mediaStore.writeAtomic(relPath, processed.jpegBytes);
+    await _mediaStore.writeAtomic(relPath, processed.storedBytes);
     await _mediaStore.writeAtomic(thumbRelPath, processed.thumbnailBytes);
     return ImportedPhoto(
       relativePath: relPath,

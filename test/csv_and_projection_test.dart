@@ -62,6 +62,34 @@ void main() {
 
     test('unbekannter Zyklus wirft', () {
       expect(() => cycleMonths('weekly'), throwsArgumentError);
+      expect(() => paymentsPerYear('daily'), throwsArgumentError);
+    });
+
+    test('weekly: 52 Zahlungen pro Jahr', () {
+      expect(paymentsPerYear('weekly'), 52);
+      expect(yearlyCostCents(amountCents: 1000, billingCycle: 'weekly'),
+          52000);
+      // Monatsbelastung = 52000 / 12 = 4333,33 -> 4333
+      expect(monthlyCostCents(amountCents: 1000, billingCycle: 'weekly'),
+          4333);
+      expect(billingCycleLabel('weekly'), 'wöchentlich');
+    });
+
+    test('halfyearly: 2 Zahlungen pro Jahr, 6 Zyklusmonate', () {
+      expect(paymentsPerYear('halfyearly'), 2);
+      expect(cycleMonths('halfyearly'), 6);
+      expect(yearlyCostCents(amountCents: 1000, billingCycle: 'halfyearly'),
+          2000);
+      // Monatsbelastung = 2000 / 12 = 166,67 -> 167
+      expect(monthlyCostCents(amountCents: 1000, billingCycle: 'halfyearly'),
+          167);
+      expect(billingCycleLabel('halfyearly'), 'halbjährlich');
+    });
+
+    test('paymentsPerYear für alle Zyklen', () {
+      expect(paymentsPerYear('monthly'), 12);
+      expect(paymentsPerYear('quarterly'), 4);
+      expect(paymentsPerYear('yearly'), 1);
     });
   });
 }

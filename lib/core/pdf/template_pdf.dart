@@ -310,7 +310,7 @@ void _buildInvoice(pw.Document doc, TemplateDefinition def,
           pw.Text(
             totals.smallBusiness
                 ? 'Kein MwSt.-Ausweis: Es wird gemäß § 19 UStG keine Umsatzsteuer berechnet.'
-                : 'MwSt. ${totals.vatRatePercent} %: ${formatCentsDeWithCurrency(totals.vatCents)}',
+                : 'MwSt. ${formatVatRate(totals.vatRatePercent)} %: ${formatCentsDeWithCurrency(totals.vatCents)}',
             style: const pw.TextStyle(fontSize: 10),
           ),
           pw.Text('Gesamtbetrag: ${formatCentsDeWithCurrency(totals.grossCents)}',

@@ -267,6 +267,60 @@ class PdfTextHit {
   return (width: pageWidthPt, height: pageHeightPt);
 }
 
+/// Rechnet ein Rechteck aus dem *gespeicherten* Seitenraum (so liefert
+/// es der Extraktor, siehe [PdfTextHit.bounds]) in den *angezeigten*
+/// Seitenraum um: Die Vorschau zeigt die Seite um [rotationDegrees]
+/// im Uhrzeigersinn gedreht (PDF-`/Rotate`-Semantik, wie sie auch der
+/// Renderer anwendet). Erst das Ergebnis darf in
+/// [extractedRectToRelative] relativiert werden — ohne diese Drehung
+/// liegt die Treffer-Markierung auf rotierten Seiten daneben, weil
+/// Breite/Höhe und die Achsen vertauscht sind.
+PdfPointRect storedRectToDisplayRect({
+  required PdfPointRect storedRect,
+  required double pageWidthPt,
+  required double pageHeightPt,
+  int rotationDegrees = 0,
+}) {
+  if (pageWidthPt <= 0 || pageHeightPt <= 0) {
+    throw ArgumentError('Die Seitengröße ist ungültig.');
+  }
+  final rotation = normalizeRotation(rotationDegrees);
+  final l = storedRect.left;
+  final t = storedRect.top;
+  final w = storedRect.width;
+  final h = storedRect.height;
+  switch (rotation) {
+    case 0:
+      return storedRect;
+    case 90:
+      // (x, y) -> (H - y, x): linke Kante wird zur oberen.
+      return PdfPointRect(
+        left: pageHeightPt - (t + h),
+        top: l,
+        width: h,
+        height: w,
+      );
+    case 180:
+      return PdfPointRect(
+        left: pageWidthPt - (l + w),
+        top: pageHeightPt - (t + h),
+        width: w,
+        height: h,
+      );
+    case 270:
+      // (x, y) -> (y, W - x).
+      return PdfPointRect(
+        left: t,
+        top: pageWidthPt - (l + w),
+        width: h,
+        height: w,
+      );
+    default:
+      // normalizeRotation lässt nur 0/90/180/270 durch.
+      throw StateError('Unerreichbare Rotation: $rotation');
+  }
+}
+
 /// Rechnet ein Rechteck aus dem angezeigten Seitenraum (Punkte,
 /// CropBox-relativ) in relative Koordinaten (0..1) der angezeigten
 /// Seite um — für die Markierung auf der gerenderten Vorschau.

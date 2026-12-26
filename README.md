@@ -1,9 +1,10 @@
 # UmzugTresor
 
-100 % offline Android-App (Flutter/Dart) für Übergabeprotokolle,
+Offline-first Android-App (Flutter/Dart) für Übergabeprotokolle,
 Umzugsorganisation und einen lokalen Dokumenten-Tresor. Kein Backend,
-kein Konto, keine Werbung, kein Tracking — und **keine
-Internet-Berechtigung** im Release-Build.
+kein Konto, keine Werbung, kein Tracking. Die einzige
+Netzwerk-Berechtigung (`INTERNET`) dient **ausschließlich der
+Update-Prüfung** — alle Funktionen laufen vollständig auf dem Gerät.
 
 Module: **Übergabe** (Protokoll mit Hashkette + Unterschriften,
 Foto-Beweisregister, Einzug/Auszug-Vergleich mit Kautionsabrechnung,
@@ -36,12 +37,14 @@ flutter test
 flutter run                 # Debug-Build auf Gerät/Emulator
 ```
 
-Hinweis: Nur die Debug-/Profile-Manifeste enthalten `INTERNET` (für
-Flutter-Tooling/Hot-Reload). Das **Release**-Manifest entfernt
-`INTERNET` und `ACCESS_NETWORK_STATE` per `tools:node="remove"` — die CI
-prüft das finale Release-APK mit `aapt2 dump permissions` und lässt den
-Build fehlschlagen, falls eine der Permissions (oder
-`MANAGE_EXTERNAL_STORAGE`) auftaucht.
+Hinweis: Das **Release**-Manifest enthält `INTERNET` — ausschließlich
+für die Update-Prüfung (der UpdateChecker in `lib/core/update/` lädt
+eine kleine Versionsdatei; die App hängt nie vom Netz ab und sendet
+keine Daten). `ACCESS_NETWORK_STATE` wird per `tools:node="remove"`
+entfernt. Die CI prüft das finale Release-APK mit
+`aapt2 dump permissions` gegen eine Allowlist und lässt den Build
+fehlschlagen, wenn `INTERNET` fehlt oder eine unerwartete Permission
+(z. B. `MANAGE_EXTERNAL_STORAGE`) auftaucht.
 
 ## Release bauen (lokal)
 
@@ -135,8 +138,8 @@ Repository → Settings → Secrets and variables → Actions:
   Textlayer** (nicht durchsuchbar) — der Preis für echte Schwärzung.
   PDF Pro (Platzieren, Seiten verwalten) erhält den Textlayer dagegen
   strukturell; bestehenden Text inhaltlich ändern kann es nicht.
-- **Keine automatische OCR** in v1 (kein Modell-Download im
-  Offline-Konzept); Dokumenten liegt ein manuelles Textfeld bei, das
-  die Suche indexiert.
+- **Keine automatische OCR** in v1 (kein Modell-Download — die App
+  lädt außer der Versionsdatei der Update-Prüfung nichts nach);
+  Dokumenten liegt ein manuelles Textfeld bei, das die Suche indexiert.
 - Erinnerungen nutzen ungenaue Alarme (ca. 09:00 Uhr); Hersteller-
   Akkuoptimierungen können sie verzögern.

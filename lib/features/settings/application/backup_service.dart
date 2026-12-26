@@ -16,9 +16,7 @@ import '../../../core/crypto/vault_packer.dart';
 import '../../../core/database/database.dart';
 import '../../../core/database/database_connection.dart';
 import '../../../core/media/media_store.dart';
-
-/// App-Version für das Backup-Manifest (mit pubspec synchron halten).
-const String backupAppVersion = '1.0.0';
+import '../../../core/update/app_version.dart';
 
 /// Vorschau auf ein Backup, bevor der Restore startet.
 class BackupPreview {
@@ -80,7 +78,7 @@ class BackupService {
 
       final manifest = <String, Object?>{
         'schema_version': db.schemaVersion,
-        'app_version': backupAppVersion,
+        'app_version': appVersionName,
         'created_at': stamp.toUtc().toIso8601String(),
         'counts': <String, Object?>{
           'moves': moveCount,
@@ -95,7 +93,7 @@ class BackupService {
         password: password,
         zipPayload: zipBytes,
         schemaVersion: db.schemaVersion,
-        appVersion: backupAppVersion,
+        appVersion: appVersionName,
         createdAt: stamp,
       );
       final target =

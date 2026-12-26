@@ -40,10 +40,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final pages = <(IconData, String, String)>[
       (
         Icons.lock_outlined,
-        '100 % offline',
-        'UmzugTresor braucht kein Konto, keine Cloud und kein Internet. '
-            'Alle Daten bleiben auf diesem Gerät — die App hat nicht einmal '
-            'die Berechtigung, ins Netz zu gehen.',
+        'Offline-first',
+        'UmzugTresor braucht kein Konto und keine Cloud. Alle Funktionen '
+            'laufen auf diesem Gerät und alle Daten bleiben hier. Das '
+            'Internet nutzt die App nur für die Update-Prüfung — eine '
+            'kleine Versionsdatei, ohne dass Daten dein Gerät verlassen.',
       ),
       (
         Icons.key_outlined,

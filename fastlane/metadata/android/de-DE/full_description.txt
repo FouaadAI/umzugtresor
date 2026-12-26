@@ -1,4 +1,4 @@
-UmzugTresor organisiert Übergabe, Umzug und Fristen – vollständig offline auf deinem Gerät. Kein Konto, keine Cloud, keine Werbung, kein Tracking. Die App hat nicht einmal eine Internet-Berechtigung: Deine Daten bleiben, wo sie hingehören – bei dir.
+UmzugTresor organisiert Übergabe, Umzug und Fristen – offline-first auf deinem Gerät. Kein Konto, keine Cloud, keine Werbung, kein Tracking. Alle Funktionen laufen lokal und deine Daten bleiben, wo sie hingehören – bei dir. Internet nutzt die App ausschließlich für die Update-Prüfung (eine kleine Versionsdatei, ohne dass Daten dein Gerät verlassen).
 
 ÜBERGABE
 • Raum-für-Raum-Protokoll mit Standardräumen und eigenen Räumen

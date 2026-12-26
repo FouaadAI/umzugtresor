@@ -88,8 +88,8 @@ void main() {
     test('Datumsbereiche: event-Grenzen relativ zu festem now', () {
       final range =
           dateRangeForProfile(DateRangeProfile.event, DateTime(2026, 6, 15));
-      expect(range.firstDate, DateTime(2016, 6, 15));
-      expect(range.lastDate, DateTime(2046, 6, 15));
+      expect(range.firstDate, DateTime(1976, 6, 15));
+      expect(range.lastDate, DateTime(2076, 6, 15));
     });
 
     test('Datumsbereiche: Clamp zieht initial in den Bereich', () {

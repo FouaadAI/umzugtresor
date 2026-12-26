@@ -92,6 +92,8 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
   bool _savingToVault = false;
 
   final Map<String, TextEditingController> _controllers = {};
+  final Map<String, TextEditingController> _customControllers = {};
+  final Set<String> _customSelectActive = {};
   final Map<String, List<Map<String, TextEditingController>>> _entries = {};
   final List<Map<String, TextEditingController>> _items = [];
   final TextEditingController _textController = TextEditingController();
@@ -142,6 +144,17 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
           if (field.key == 'kleinunternehmer' &&
               _controllers[field.key]!.text.isEmpty) {
             _controllers[field.key]!.text = 'Nein';
+          }
+          // Auswahlfeld mit „Eigener Satz": Ein gespeicherter Wert
+          // außerhalb der Vorgaben aktiviert das Zahlenfeld.
+          if (field.type == TemplateFieldType.select &&
+              field.options.contains(vatCustomOption)) {
+            final stored = _controllers[field.key]!.text;
+            if (stored.isNotEmpty && !field.options.contains(stored)) {
+              _customSelectActive.add(field.key);
+              _customControllers[field.key] =
+                  TextEditingController(text: stored);
+            }
           }
       }
     }
@@ -198,6 +211,9 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
       for (final c in item.values) {
         c.dispose();
       }
+    }
+    for (final c in _customControllers.values) {
+      c.dispose();
     }
     _textController.dispose();
     super.dispose();
@@ -660,8 +676,13 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
         );
       case TemplateFieldType.select:
         final controller = _controllers[field.key]!;
-        return DropdownButtonFormField<String>(
-          initialValue: controller.text.isEmpty ? null : controller.text,
+        final hasCustom = field.options.contains(vatCustomOption);
+        final customActive =
+            hasCustom && _customSelectActive.contains(field.key);
+        final dropdown = DropdownButtonFormField<String>(
+          initialValue: customActive
+              ? vatCustomOption
+              : (controller.text.isEmpty ? null : controller.text),
           decoration: InputDecoration(
             labelText: field.required ? '${field.label} *' : field.label,
           ),
@@ -669,7 +690,40 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
             for (final option in field.options)
               DropdownMenuItem(value: option, child: Text(option)),
           ],
-          onChanged: (v) => setState(() => controller.text = v ?? ''),
+          onChanged: (v) {
+            if (v == null) return;
+            setState(() {
+              if (hasCustom && v == vatCustomOption) {
+                // „Eigener Satz": Zahlenfeld einblenden; der dort
+                // eingegebene Wert wird gespeichert und verwendet.
+                _customSelectActive.add(field.key);
+                final custom = _customControllers.putIfAbsent(
+                    field.key, () => TextEditingController());
+                controller.text = custom.text;
+              } else {
+                _customSelectActive.remove(field.key);
+                controller.text = v;
+              }
+            });
+          },
+        );
+        if (!customActive) return dropdown;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            dropdown,
+            const SizedBox(height: 8),
+            TextField(
+              controller: _customControllers[field.key],
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                labelText: 'Eigener Satz (in Prozent)',
+                hintText: 'z. B. 8,5',
+              ),
+              onChanged: (v) => controller.text = v,
+            ),
+          ],
         );
       case TemplateFieldType.date:
         final controller = _controllers[field.key]!;

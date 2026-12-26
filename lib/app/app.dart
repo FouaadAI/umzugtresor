@@ -17,6 +17,9 @@ class UmzugTresorApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    // Stille Update-Prüfung beim Start anstoßen (einmal pro Sitzung,
+    // Ergebnis nur als Hinweis in den Einstellungen — §13).
+    ref.watch(startupUpdateCheckProvider);
     final themeSetting = ref.watch(themeModeSettingProvider);
     final themeMode = themeModeFromSetting(themeSetting.valueOrNull);
     return MaterialApp.router(

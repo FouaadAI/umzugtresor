@@ -39,8 +39,8 @@ class AppLocalizations {
   String get edit => 'Bearbeiten';
   String get done => 'Fertig';
   String get offlineNote =>
-      'Alles bleibt auf deinem Gerät — keine Internet-Berechtigung, '
-      'kein Konto, keine Werbung.';
+      'Alles bleibt auf deinem Gerät — Internet nur für die '
+      'Update-Prüfung, kein Konto, keine Werbung.';
 }
 
 class _AppLocalizationsDelegate

@@ -288,8 +288,18 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                         for (final hit in _hitsOnPage)
                           Builder(
                             builder: (context) {
+                              // hit.bounds liegen im gespeicherten
+                              // Seitenraum; die Vorschau zeigt die
+                              // gedrehte Seite — erst in den
+                              // Anzeige-Raum drehen, dann relativieren.
+                              final displayRect = storedRectToDisplayRect(
+                                storedRect: hit.bounds,
+                                pageWidthPt: info.widthPt,
+                                pageHeightPt: info.heightPt,
+                                rotationDegrees: info.rotationDegrees,
+                              );
                               final rel = extractedRectToRelative(
-                                displayRect: hit.bounds,
+                                displayRect: displayRect,
                                 pageWidthPt: info.widthPt,
                                 pageHeightPt: info.heightPt,
                                 rotationDegrees: info.rotationDegrees,

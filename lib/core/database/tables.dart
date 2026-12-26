@@ -403,7 +403,7 @@ class Subscriptions extends Table {
   TextColumn get title => text()();
   IntColumn get amountCents => integer()();
 
-  /// monthly | quarterly | yearly
+  /// weekly | monthly | quarterly | halfyearly | yearly
   TextColumn get billingCycle => text().withDefault(const Constant('monthly'))();
   IntColumn get nextRenewalDate => integer().nullable()();
   IntColumn get noticePeriodDays => integer().nullable()();

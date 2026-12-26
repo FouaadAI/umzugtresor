@@ -218,8 +218,8 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
                     child: Slider(
                       value: fontSize,
                       min: 8,
-                      max: 48,
-                      divisions: 40,
+                      max: 200,
+                      divisions: 192,
                       onChanged: (v) => setState(() => fontSize = v),
                     ),
                   ),

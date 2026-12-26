@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import '../core/database/daos/handover_dao.dart';
 import '../core/database/daos/ledger_dao.dart';
@@ -17,6 +18,7 @@ import '../core/database/database.dart';
 import '../core/media/media_store.dart';
 import '../core/media/photo_import_service.dart';
 import '../core/notifications/reminder_scheduler.dart';
+import '../core/update/update_service.dart';
 import '../features/handover/application/handover_service.dart';
 import '../features/settings/application/backup_service.dart';
 import '../features/vault/application/document_file_service.dart';
@@ -130,6 +132,41 @@ final reminderSyncProvider = Provider<ReminderSync>(
 /// Theme-Modus aus den Einstellungen: system | light | dark.
 final themeModeSettingProvider = StreamProvider<String?>((ref) {
   return ref.watch(settingsDaoProvider).watch(SettingKeys.themeMode);
+});
+
+/// Der Update-Checker — der einzige Netzwerk-Zugriff der App
+/// (Spezifikation §13). Lädt nur die kleine Versionsdatei; jeder
+/// Fehler endet im Checker als [UpdateCheckFailed], nie als Ausnahme.
+final updateCheckerProvider = Provider<UpdateChecker>((ref) {
+  return UpdateChecker(
+    currentVersion: currentAppVersion(),
+    fetchJson: (url) async {
+      final response = await http.get(url);
+      if (response.statusCode != 200) {
+        throw StateError('HTTP ${response.statusCode}');
+      }
+      return response.body;
+    },
+  );
+});
+
+/// Ergebnis der letzten Update-Prüfung mit verfügbarer neuer Version
+/// (null = kein Hinweis). Wird beim Start still befüllt und von den
+/// Einstellungen für den Hinweis + die manuelle Prüfung genutzt.
+final availableUpdateProvider = StateProvider<UpdateInfo?>((ref) => null);
+
+/// Stille Update-Prüfung beim App-Start: läuft einmal pro Sitzung im
+/// Hintergrund, blockiert nichts und zeigt bei Fehlern nichts an —
+/// nur ein gefundenes Update landet in [availableUpdateProvider].
+final startupUpdateCheckProvider = FutureProvider<void>((ref) async {
+  try {
+    final result = await ref.read(updateCheckerProvider).check();
+    if (result is UpdateAvailable) {
+      ref.read(availableUpdateProvider.notifier).state = result.info;
+    }
+  } catch (_) {
+    // Bewusst verschluckt: Die App hängt nie vom Netz ab (§13).
+  }
 });
 
 /// EXIF-Strip-Standard aus den Einstellungen (Standard: an).

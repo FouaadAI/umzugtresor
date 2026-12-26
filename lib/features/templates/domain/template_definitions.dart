@@ -405,7 +405,7 @@ final List<TemplateDefinition> templateDefinitions = [
       TemplateFieldDef(key: 'leistungsdatum', label: 'Leistungsdatum', type: TemplateFieldType.date),
       TemplateFieldDef(key: 'steuernummer', label: 'Steuer-/USt-IdNr. (Pflichtangabe auf Rechnungen)'),
       ..._invoiceItemField,
-      TemplateFieldDef(key: 'mwst_satz', label: 'MwSt.-Satz', type: TemplateFieldType.select, options: ['19', '7', '0'], required: true),
+      TemplateFieldDef(key: 'mwst_satz', label: 'MwSt.-Satz', type: TemplateFieldType.select, options: ['19', '16', '7', '0', vatCustomOption], required: true),
       TemplateFieldDef(key: 'kleinunternehmer', label: 'Kleinunternehmer (§ 19 UStG, keine MwSt.)', type: TemplateFieldType.select, options: ['Nein', 'Ja'], required: true),
       TemplateFieldDef(key: 'zahlungsziel', label: 'Zahlungsziel / Hinweise', type: TemplateFieldType.multiline),
     ],
@@ -427,7 +427,7 @@ final List<TemplateDefinition> templateDefinitions = [
       TemplateFieldDef(key: 'rechnungsdatum', label: 'Angebotsdatum', type: TemplateFieldType.date, required: true),
       TemplateFieldDef(key: 'gueltig_bis', label: 'Gültig bis', type: TemplateFieldType.date),
       ..._invoiceItemField,
-      TemplateFieldDef(key: 'mwst_satz', label: 'MwSt.-Satz', type: TemplateFieldType.select, options: ['19', '7', '0'], required: true),
+      TemplateFieldDef(key: 'mwst_satz', label: 'MwSt.-Satz', type: TemplateFieldType.select, options: ['19', '16', '7', '0', vatCustomOption], required: true),
       TemplateFieldDef(key: 'kleinunternehmer', label: 'Kleinunternehmer (§ 19 UStG, keine MwSt.)', type: TemplateFieldType.select, options: ['Nein', 'Ja'], required: true),
       TemplateFieldDef(key: 'zahlungsziel', label: 'Hinweise zum Angebot', type: TemplateFieldType.multiline),
     ],
@@ -444,7 +444,7 @@ final List<TemplateDefinition> templateDefinitions = [
       TemplateFieldDef(key: 'empfaenger_betrag_von', label: 'Erhalten von', required: true),
       TemplateFieldDef(key: 'betrag', label: 'Betrag in Euro (z. B. 250,00)', required: true),
       TemplateFieldDef(key: 'zweck', label: 'Für / Zweck', type: TemplateFieldType.multiline, required: true),
-      TemplateFieldDef(key: 'mwst_satz', label: 'Darin enthaltene MwSt. (%)', type: TemplateFieldType.select, options: ['0', '7', '19']),
+      TemplateFieldDef(key: 'mwst_satz', label: 'Darin enthaltene MwSt. (%)', type: TemplateFieldType.select, options: ['0', '7', '16', '19', vatCustomOption]),
       TemplateFieldDef(key: 'ort_datum', label: 'Ort und Datum', required: true),
       TemplateFieldDef(key: 'aussteller', label: 'Aussteller (Name, Unterschriftszeile)', required: true),
     ],
@@ -702,12 +702,32 @@ class InvoiceItem {
       };
 }
 
+/// Auswahl-Eintrag „Eigener Satz" in den MwSt.-Auswahlfeldern: Wählt der
+/// Nutzer ihn, erscheint ein Zahlenfeld, und der dort eingegebene Wert
+/// wird als `mwst_satz` gespeichert und unverändert verwendet.
+const String vatCustomOption = 'Eigener Satz';
+
+/// Parst einen MwSt.-Satz in Prozent: ganze und dezimale Angaben mit
+/// Komma oder Punkt als Trennzeichen (z. B. '19', '16', '8,5').
+/// Gültig sind 0 bis 100; alles andere ergibt null.
+double? parseVatRatePercent(String raw) {
+  final s = raw.trim().replaceAll(',', '.');
+  if (s.isEmpty) return null;
+  final v = double.tryParse(s);
+  if (v == null || v.isNaN || v.isInfinite || v < 0 || v > 100) return null;
+  return v;
+}
+
+/// Anzeigeform eines MwSt.-Satzes: ohne Nachkommastellen, wenn ganzzahlig
+/// ('19'), sonst mit Komma ('8,5').
+String formatVatRate(double rate) => formatQuantity(rate);
+
 class InvoiceTotals {
   const InvoiceTotals({required this.netCents, required this.vatCents, required this.grossCents, required this.vatRatePercent, required this.smallBusiness});
   final int netCents;
   final int vatCents;
   final int grossCents;
-  final int vatRatePercent;
+  final double vatRatePercent;
   final bool smallBusiness;
 }
 
@@ -720,11 +740,11 @@ List<InvoiceItem> invoiceItemsFromData(Map<String, dynamic> data) => [
 /// Kleinunternehmer (§ 19 UStG) → MwSt. 0, Brutto = Netto.
 InvoiceTotals calculateInvoiceTotals({
   required List<InvoiceItem> items,
-  required int vatRatePercent,
+  required double vatRatePercent,
   required bool smallBusiness,
 }) {
   final net = items.fold<int>(0, (sum, i) => sum + i.lineTotalCents);
-  final rate = smallBusiness ? 0 : vatRatePercent;
+  final rate = smallBusiness ? 0.0 : vatRatePercent;
   final vat = (net * rate / 100).round();
   return InvoiceTotals(
     netCents: net,
@@ -738,7 +758,7 @@ InvoiceTotals calculateInvoiceTotals({
 InvoiceTotals invoiceTotalsFromData(Map<String, dynamic> data) {
   return calculateInvoiceTotals(
     items: invoiceItemsFromData(data),
-    vatRatePercent: int.tryParse(dataString(data, 'mwst_satz')) ?? 19,
+    vatRatePercent: parseVatRatePercent(dataString(data, 'mwst_satz')) ?? 19,
     smallBusiness: dataString(data, 'kleinunternehmer') == 'Ja',
   );
 }
@@ -912,7 +932,7 @@ String generateDocumentText(TemplateDefinition def, Map<String, dynamic> d) {
         ..writeln('Netto: ${formatCentsDeWithCurrency(totals.netCents)}')
         ..writeln(totals.smallBusiness
             ? 'Kein MwSt.-Ausweis (Kleinunternehmer, § 19 UStG).'
-            : 'MwSt. ${totals.vatRatePercent} %: ${formatCentsDeWithCurrency(totals.vatCents)}')
+            : 'MwSt. ${formatVatRate(totals.vatRatePercent)} %: ${formatCentsDeWithCurrency(totals.vatCents)}')
         ..writeln('Gesamt: ${formatCentsDeWithCurrency(totals.grossCents)}');
       return buffer.toString().trim();
     case 'cv':

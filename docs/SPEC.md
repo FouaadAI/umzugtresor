@@ -1,11 +1,12 @@
 # UmzugTresor — Master-Implementierungsplan, Master-Prompt & Spickzettel
 
-**Version:** 1.3 · **Plattform:** Android (Flutter/Dart) · **Prinzip:** 100 % offline, kein Backend, kein Konto, keine Werbung, kein Tracking, **keine `INTERNET`-Permission**
+**Version:** 1.4 · **Plattform:** Android (Flutter/Dart) · **Prinzip:** Offline-first, kein Backend, kein Konto, keine Werbung, kein Tracking; **`INTERNET`-Permission nur für die Update-Prüfung** (§13)
 
 > Dieses Dokument ist die verbindliche Spezifikation. Teil A beschreibt das Produkt und die Architektur, Teil B ist der kopierbare Master-Prompt für einen Coding-Agenten, Teil C enthält Spickzettel, Checklisten und Vorlagen. Wo dieses Dokument und eine spätere Idee sich widersprechen, gilt: erst die Nicht-Verhandelbar-Liste (§1), dann der Scope-Schnitt (§3), dann der Rest.
 
 > **Konsolidierung (25.12.2026):** Diese Datei (`docs/SPEC.md`) ist die **einzige verbindliche Spezifikationsquelle** im Repository. Sie vereint den Master-Plan (Teil A–C) mit der früheren `docs/ARCHITECTURE.md`, deren Inhalt als **Anhang D** übernommen wurde; die separate Datei wurde entfernt, damit keine widersprüchlichen Doppelquellen entstehen. Daneben existieren nur noch Auslieferungsdokumente, keine weiteren Spezifikationen: `docs/privacy-policy.html` (Datenschutzerklärung) und `docs/PLAY_STORE_SUBMISSION.md` (Play-Einreichung).
 >
+> **Änderungen in Version 1.4 (v1.3.0-Paket, Limit-Review + Fouaad-Entscheide 26.12.2026):** Zwei Pakete. (1) **Limit-Bündel** — alle willkürlichen Grenzen aus der Limit-Review entfernt: Einzugsdatum (Wohnungsgeberbestätigung), Ledger- und Kosten-Datum nutzen das weite Default-Datumsprofil statt `birthOrPast`; Profil `event` auf −50/+50 Jahre geweitet (§11.3); die stille 0–365-Filterung der Erinnerungs-Vorlauf-Tage in den Einstellungen ist entfernt (Werte werden wie eingegeben übernommen, nicht parsebare Eingaben geben sichtbare Rückmeldung); Abo-Zyklen um `weekly` (52 Zahlungen/Jahr) und `halfyearly` (2/Jahr) ergänzt (Anhang C7); MwSt.-Sätze um 16 % ergänzt plus freie numerische Eingabe („Eigener Satz", wird wie eingegeben verwendet, auch dezimal, §10.10); PDF-Schriftgrößen-Obergrenzen von 48/96 pt auf 200 pt angehoben (PDF Pro, PDF erstellen, Platzierung); Zählertyp „Sonstiger" (`other`) ergänzt; **Beweisfotos ohne Qualitätsverlust** — das Original wird unverändert gespeichert (keine 1600-px-Verkleinerung, kein JPEG-q82-Re-Encode; JPEG/PNG byte-identisch, andere Formate in voller Auflösung mit Qualität 100 nach JPEG gewandelt, weil nur JPEG/PNG in PDFs einbettbar ist; EXIF-Entfernung bleibt Nutzer-Einstellung und kodiert dann in voller Auflösung mit Qualität 100; das 300-px-Thumbnail bleibt eine separate Ableitung, §7.1); **Datei-Import ohne Größenlimit** (die 50-MB-Ablehnung im Dokument-Import ist entfernt; die Backup-Restore-Limits 200 MB/2 GB in §8 bleiben als Archiv-Schutz bestehen); Treffer-Markierung im PDF Studio auf rotierten Seiten korrigiert (Extraktor-Bounds werden per `storedRectToDisplayRect` in den Anzeige-Raum gedreht, §10.7). (2) **Internet nur für Updates** (Fouaad-Entscheid, ersetzt die bisherige Zero-Network-Regel N2): Die App erhält die `INTERNET`-Permission ausschließlich für die Update-Prüfung — ein isolierter Update-Service (`lib/core/update/`) lädt eine kleine Versionsdatei (`https://offria.sy/umzugtresor/version.json`), vergleicht die Version und zeigt in den Einstellungen einen dezenten Hinweis mit Link zur Release-Seite. Leitprinzip: **Die App darf nie vom Internet abhängen** — kein Blockieren beim Start, kein Zwang, bei Fehler/Offline still weiter (höchstens dezenter Hinweis in den Einstellungen), kein In-App-Download, keine Installation durch die App, kein `REQUEST_INSTALL_PACKAGES`, kein `ACCESS_NETWORK_STATE`. Alle anderen Funktionen bleiben vollständig offline; alle Texte (README, Datenschutzerklärung, Play-Texte, Onboarding) sagen ehrlich „Internet nur für die Update-Prüfung" statt „gar kein Internet". Das CI-Permission-Gate wird zur Allowlist: `INTERNET` muss vorhanden sein, jede andere unerwartete Permission lässt den Build fehlschlagen (§15.1). App-Version 1.3.0+4. DB-Schema-Version bleibt 4.
 > **Änderungen in Version 1.3 (v1.2.0-Paket, Fouaad-Feedback 26.12.2026):** Vier Pakete aus Fouaads erstem v1.1.0-Test: (A) DatePicker-Bereichsprofile — der einzige DatePicker der App (`pickDate`) begrenzt die Auswahl nicht mehr pauschal auf −5/+15 Jahre; je Feldtyp gelten Profile (Geburt/Vergangenheit 1900..heute, Vertrag 2000..heute+50 Jahre, Ereignis −10/+20 Jahre), `initialDate` wird immer in den Bereich geklemmt (§11.3). (B) Benutzerdefinierte Kündigungs-Erinnerungen für Dokumente **und** Abos (Schema v4, Tabelle `custom_reminders`, §6.2/§6.4/§12): Wert × Einheit (Tage/Wochen/Monate) × Bezugspunkt (Kündigungstag/Vertragsende) frei wählbar; die feste Staffel 90/60/30/14/7/1 ist jetzt editierbare Vorbelegung; Neu-Planung aller Erinnerungen bei jedem App-Start (`rescheduleAll`). (C) PDF Studio (§10.7): Text visuell ersetzen (mit ehrlichem Hinweis — Originaltext bleibt in der Datei), Bereiche farbig abdecken, Annotationen/Formularfelder entfernen, plus „PDF erstellen" als Kompositions-Modus (§10.11). (D) App-Icon neu aufbereitet: Motiv freigestellt auf Schild-Navy `#223748` (Hintergrund-XML + alle Launcher-Größen), damit es in der Launcher-Maske nicht mehr angeschnitten wirkt. App-Version 1.2.0+3. DB-Schema-Version 4.
 > **Änderungen in Version 1.2 (Erweiterung, Fouaad-Entscheid 26.12.2026):** Große Erweiterung in fünf Arbeitspaketen (§3.6): (A) Unterschrift transparent, gespeichert/wiederverwendbar und frei per Drag auf der Seiten-Vorschau platzierbar (§10.5); (B) PDF Pro — echtes Editieren bestehender PDFs mit Textlayer-Erhalt über `syncfusion_flutter_pdf` (Text/Stempel/Bilder platzieren, Seiten teilen/löschen/umsortieren/rotieren, §10.7), Raster-Werkzeuge bleiben für Redaction; (C) alle Dateitypen — Tresor-Dokument-Viewer, MD-/TXT-Import + Editor + Vorschau (`flutter_markdown_plus`), Bild-Editor, DOCX-Textebene über `xml`+`archive` (§10.8); (D) Wettbewerber-Features: Kündigungsfrist-Engine mit gestaffelten Erinnerungen (§12), Einzug-vs.-Auszug-Vergleich + Kautionsabrechnung (§10.1), Vollständigkeits-Check vor dem Signieren (§9.2), QR-Etikettenbögen mit Klartext (§10.2), Foto-Beweisregister im Protokoll (§10.1), Wohnungsgeberbestätigung aus Protokolldaten (§10.9); (E) Vorlagen & Designs — Dokumentvorlagen mit Design-Auswahl vor dem Schreiben, CV-Builder mit mindestens 4 Designs (§10.10). DB-Schema-Version 3 (§6.2/§6.4). **Verworfen nach Allowlist-Prüfung (§4.3):** `google_mlkit_text_recognition` (Zähler-OCR) — Google dokumentiert Diagnostics-/Usage-Analytics des SDKs (verletzt N4) und es besteht ein belegtes Risiko, dass `INTERNET` über die transitive Transport-Kette ins gemergte Manifest gelangt (verletzt N2); `pdf_manipulator` (Build-Hook lädt natives Binary nach — nicht reproduzierbar/offline in CI); `flutter_markdown` (eingestellt). Fouaad hat externe Libraries ausdrücklich erlaubt (auch viele, App-Größe egal) — die Nicht-Verhandelbar-Liste (§1) bleibt davon unberührt.
 >
@@ -48,8 +49,8 @@ Diese Punkte sind Abnahmekriterien, keine Wünsche. Ein Build, der einen davon v
 
 | # | Regel | Prüfmethode |
 |---|---|---|
-| N1 | Kein Backend, keine Server-API, keine Cloud-DB, kein Sync | Code-Review: kein HTTP-Client im Dependency-Graph |
-| N2 | Keine `INTERNET`- und keine `ACCESS_NETWORK_STATE`-Permission, auch nicht durch Plugins eingeschleust | CI: `aapt2 dump permissions` auf der Release-APK, Build bricht bei Treffer ab |
+| N1 | Kein Backend, keine Server-API, keine Cloud-DB, kein Sync; der einzige HTTP-Client der App dient der Update-Prüfung (§13) und überträgt keine Nutzerdaten | Code-Review: HTTP-Zugriff ausschließlich in `lib/core/update/` (plus Verdrahtung in `lib/app/providers.dart`) |
+| N2 | `INTERNET`-Permission nur für die Update-Prüfung; keine `ACCESS_NETWORK_STATE`-Permission, auch nicht durch Plugins eingeschleust; neue Permissions nur mit Begründung in §13/Anhang D | CI: `aapt2 dump permissions` auf der Release-APK (§15.1): Build bricht ab, wenn `INTERNET` fehlt oder eine der verbotenen Permissions (`ACCESS_NETWORK_STATE`, `MANAGE_EXTERNAL_STORAGE`, `REQUEST_INSTALL_PACKAGES`) auftaucht; die vollständige Permission-Liste wird ins Lauf-Log ausgegeben und gesichtet — eine strikte Allowlist-Prüfung jeder einzelnen Permission findet nicht statt |
 | N3 | Kein Login, keine Registrierung, kein Konto | UI-Review |
 | N4 | Keine Analytics-, Crash-Reporting-, Ad- oder Attribution-SDKs | `pubspec.lock`-Review gegen Allowlist (§4.3) |
 | N5 | Keine Werbung, keine In-App-Käufe, keine Paywall, keine Limits (Kartons, Dokumente, PDFs unbegrenzt) | Produkt-Review |
@@ -59,13 +60,13 @@ Diese Punkte sind Abnahmekriterien, keine Wünsche. Ein Build, der einen davon v
 | N9 | Kein falsches Rechtsversprechen: keine „fälschungssichere" Signatur, keine eIDAS-Behauptung, keine Rechtsberatung | Text-Review aller UI-/PDF-/Store-Texte |
 | N10 | Datenverlust ist der schlimmste Fehler: jede destruktive Aktion braucht Bestätigung + Undo oder Backup-Hinweis | QA-Checkliste §16.4 |
 
-**Konsequenz von N2/N6, oft übersehen:** Jede Abhängigkeit, die zur Laufzeit etwas herunterlädt (ML-Modelle, Fonts, Kartenkacheln, Remote-Config), ist verboten. Fonts werden als Assets gebündelt, OCR-Modelle ebenfalls oder OCR entfällt (siehe §4.3 und §20). Google-Fonts-Paket mit Runtime-Fetch ist verboten; Schriftdateien liegen in `assets/fonts/`.
+**Konsequenz von N2/N6, oft übersehen:** Jede Abhängigkeit, die zur Laufzeit etwas für den Betrieb herunterlädt (ML-Modelle, Fonts, Kartenkacheln, Remote-Config), ist verboten. Fonts werden als Assets gebündelt, OCR-Modelle ebenfalls oder OCR entfällt (siehe §4.3 und §20). Google-Fonts-Paket mit Runtime-Fetch ist verboten; Schriftdateien liegen in `assets/fonts/`. Einzige Ausnahme ist die Update-Prüfung (§13): Sie lädt eine kleine Versionsdatei, ist strikt optional und ihr Ausfall ändert nichts an der Funktion der App.
 
 ## 2. Produktdefinition
 
 ### 2.1 Ein Satz
 
-UmzugTresor begleitet einen Wohnungswechsel von der Kündigung bis zur Kaution und bleibt danach als lokales Miet-, Dokumenten- und Fristenbuch nützlich — komplett auf dem Gerät, ohne Konto und ohne Internet-Berechtigung.
+UmzugTresor begleitet einen Wohnungswechsel von der Kündigung bis zur Kaution und bleibt danach als lokales Miet-, Dokumenten- und Fristenbuch nützlich — komplett auf dem Gerät, ohne Konto; Internet nutzt die App ausschließlich für die Update-Prüfung (§13).
 
 ### 2.2 Die drei Module
 
@@ -81,7 +82,7 @@ Gemeinsame Basis: eine SQLite-Datenbank, ein Medienordner, ein Ledger, eine Such
 
 - **Mieterin/Mieter beim Wechsel** (primär): Protokoll mit Vermieter vor Ort ausfüllen, Fotos machen, beide unterschreiben, PDF sofort teilen — ohne Konto, auch im Keller ohne Empfang.
 - **Person mit vielen Verträgen** (sekundär): Kündigungsfristen sehen, bevor sie verstreichen; Monatsbelastung durch Abos kennen.
-- **Datenschutzbewusste Nutzer** (differenzierend): Sie prüfen Berechtigungen. „Keine Internet-Berechtigung" ist das stärkste Verkaufsargument und muss in Store-Text und Onboarding stehen.
+- **Datenschutzbewusste Nutzer** (differenzierend): Sie prüfen Berechtigungen. Das Verkaufsargument ist Ehrlichkeit: Die einzige Netzwerk-Permission (`INTERNET`) dient nur der Update-Prüfung, es gibt kein Tracking und keine Datenübertragung — so steht es in Store-Text und Onboarding.
 
 ### 2.4 Kern-Journeys (müssen ohne Hilfe gelingen)
 
@@ -201,17 +202,20 @@ Jede Abhängigkeit muss drei Fragen bestehen: Braucht sie Netz? Bringt sie Track
 | Erinnerungen | `flutter_local_notifications` + `timezone` | Inexact alarms, kein `SCHEDULE_EXACT_ALARM` (§12) |
 | Signatur | eigene Canvas-Implementierung | Kein Paket nötig; Punkte → SVG-Pfad (§10.6) |
 | OCR (v1.1) | nur gebündeltes Modell | **Warnung:** ML-Kit-Varianten über Play Services laden Modelle nach → verletzt N2/N6. Entweder Modell als Asset bündeln (APK-Größe!) oder OCR streichen. Niemals stillschweigend einbauen. **Stand v1.2: gestrichen** — `google_mlkit_text_recognition` nutzt zwar das gebündelte Modell, aber Google dokumentiert für das ML-Kit-SDK Diagnostics-/Usage-Analytics (verletzt N4) und die transitive Transport-Kette kann `INTERNET` ins gemergte Manifest ziehen (verletzt N2). Verworfen, siehe §3.6 Paket D(4). |
-| PDF editieren (v1.2) | `syncfusion_flutter_pdf` (Version **33.2.13** exakt gepinnt, SDK-kompatibel zu Flutter 3.35.1/Dart 3.9) | Kommerzielles Package, reines Dart (kein natives Manifest, keine Permissions). **Auflagen:** (1) Community License wird vor dem Store-Release von Fouaad beantragt (Einzelperson, kostenlose App — Schwellen erfüllt; ohne Key/Popup/Watermark ab v18.3, Lizenz ist rein rechtlich). (2) Nur Dokument-Laden/Modifizieren/Speichern nutzen; die transitiven `http`-Bestandteile von `syncfusion_flutter_core` werden nicht aufgerufen — bewusste, hier dokumentierte Ausnahme zur N1-Formulierung „kein HTTP-Client im Graph": maßgeblich bleibt, dass die App keine Netzfunktion besitzt und das aapt2-Gate (N2) unverändert wacht. (3) Nach Integration Textlayer-Erhalt an einer echten PDF verifizieren. (4) **Versionskorrektur 26.12.2026:** Zuerst war 35.2.12 gepinnt; CI #31 und Release #29 (Head `990d965`) scheiterten im Schritt „Dependencies laden" am `xml`-Konflikt. Belege (pub.dev-API, 26.12.2026): Ab 34.x (geprüft: 34.2.9, 35.1.46, 35.2.12) verlangt das Paket `xml >=7.0.1 <8.0.0`; `xml` 7.0.1 verlangt Dart `^3.11.0` — mit CI-Dart 3.9.0 nicht auflösbar. Neueste auflösbare Version ist 33.2.13 (`sdk ^3.7.0`, `flutter >=3.35.1`, `xml >=6.5.0 <7.0.0`) — exakt der Downgrade-Vorschlag des Pub-Solvers. Die im Code genutzten APIs (`PdfDocument`, `PdfPage.rotation`/`createTemplate`, `PdfGraphics.drawString/drawRectangle/drawImage/drawPdfTemplate`, `PdfPageCollection`, `PdfMargins.all`, `PdfStandardFont(style:)`, `PdfBitmap`, `PdfStringFormat`) sind gegen die 33.2.x-API-Dokumentation auf pub.dev geprüft: alle unverändert vorhanden, keine Code-Anpassung nötig. |
+| PDF editieren (v1.2) | `syncfusion_flutter_pdf` (Version **33.2.13** exakt gepinnt, SDK-kompatibel zu Flutter 3.35.1/Dart 3.9) | Kommerzielles Package, reines Dart (kein natives Manifest, keine Permissions). **Auflagen:** (1) Community License wird vor dem Store-Release von Fouaad beantragt (Einzelperson, kostenlose App — Schwellen erfüllt; ohne Key/Popup/Watermark ab v18.3, Lizenz ist rein rechtlich). (2) Nur Dokument-Laden/Modifizieren/Speichern nutzen; die transitiven `http`-Bestandteile von `syncfusion_flutter_core` werden nicht aufgerufen — bewusste, hier dokumentierte Ausnahme zur N1-Formulierung „kein HTTP-Client im Graph": maßgeblich bleibt, dass die einzige Netzfunktion der App die Update-Prüfung ist (§13, Stand v1.4) und das aapt2-Gate (N2, §15.1) wacht darüber: Der Build bricht ab, wenn `INTERNET` fehlt oder eine verbotene Permission (`ACCESS_NETWORK_STATE`, `MANAGE_EXTERNAL_STORAGE`, `REQUEST_INSTALL_PACKAGES`) auftaucht; die vollständige Permission-Liste wird ins Lauf-Log ausgegeben und gesichtet — eine strikte Allowlist-Prüfung jeder einzelnen Permission findet nicht statt. (3) Nach Integration Textlayer-Erhalt an einer echten PDF verifizieren. (4) **Versionskorrektur 26.12.2026:** Zuerst war 35.2.12 gepinnt; CI #31 und Release #29 (Head `990d965`) scheiterten im Schritt „Dependencies laden" am `xml`-Konflikt. Belege (pub.dev-API, 26.12.2026): Ab 34.x (geprüft: 34.2.9, 35.1.46, 35.2.12) verlangt das Paket `xml >=7.0.1 <8.0.0`; `xml` 7.0.1 verlangt Dart `^3.11.0` — mit CI-Dart 3.9.0 nicht auflösbar. Neueste auflösbare Version ist 33.2.13 (`sdk ^3.7.0`, `flutter >=3.35.1`, `xml >=6.5.0 <7.0.0`) — exakt der Downgrade-Vorschlag des Pub-Solvers. Die im Code genutzten APIs (`PdfDocument`, `PdfPage.rotation`/`createTemplate`, `PdfGraphics.drawString/drawRectangle/drawImage/drawPdfTemplate`, `PdfPageCollection`, `PdfMargins.all`, `PdfStandardFont(style:)`, `PdfBitmap`, `PdfStringFormat`) sind gegen die 33.2.x-API-Dokumentation auf pub.dev geprüft: alle unverändert vorhanden, keine Code-Anpassung nötig. |
 | Markdown-Vorschau (v1.2) | `flutter_markdown_plus` | Gepflegter Nachfolger des eingestellten `flutter_markdown` (verworfen: discontinued). Reines Dart-Rendering; Image-Builder/Link-Handler so verdrahten, dass keine Netz-URLs geladen oder geöffnet werden (nur lokale Dateien/Assets). |
 | DOCX-Textebene (v1.2) | `xml` **^6.6.1** + `archive` (vorhanden) | Reines Dart, MIT, exzellent gepflegt. Für `word/document.xml` parsen/mutieren/serialisieren (§10.8). Die 7.x-Linie ist vorerst nicht nutzbar: `xml` 7.0.1 verlangt Dart `^3.11.0` (pub.dev-API, 26.12.2026), die CI fährt Dart 3.9.0 — ^6.6.1 bleibt daher auch die Obergrenze für `syncfusion_flutter_pdf` (siehe Zeile „PDF editieren", Auflage 4). |
 | Verworfen (v1.2) | `pdf_manipulator`, `markdown_widget`, `gpt_markdown` | `pdf_manipulator`: Build-Hook lädt natives Binary zur Build-Zeit nach (nicht reproduzierbar, Provenienz ungeprüft) — Beobachtungsliste. `markdown_widget`: seit > 1 Jahr kein Release. `gpt_markdown`: für Streaming-KI-Output gebaut, unnötig breite Dependency-Kette inkl. `http`. |
 | Formatierung | `intl` (de_DE) | Datum/Währung; keine Netz-Locale |
 
-Verboten: `http`, `dio`, Firebase jeglicher Art, `google_fonts` (Runtime-Fetch), Analytics/Crash-Pakete, Werbe-SDKs, `geolocator`, Kontakte-/Kalender-Pakete.
+| Update-Prüfung (v1.4) | `http` **^1.5.0** | Reines Dart, kein Tracking. **Einzige erlaubte Nutzung:** der UpdateChecker in `lib/core/update/` (Abruf der Versionsdatei, §13). Jede andere Nutzung von `http` im Code ist verboten. 1.5.0 verlangt Dart `^3.4.0` — mit der CI (Dart 3.9.0) auflösbar (pub.dev-API, 26.12.2026). |
+| Release-Seite öffnen (v1.4) | `url_launcher` **^6.3.2** | Öffnet nur die Release-Seite im Browser (Update-Hinweis in den Einstellungen). Kein Download durch die App. Verlangt Dart `^3.6.0` / Flutter ≥ 3.27 — CI-kompatibel (pub.dev-API, 26.12.2026). |
+
+Verboten: `dio`, Firebase jeglicher Art, `google_fonts` (Runtime-Fetch), Analytics/Crash-Pakete, Werbe-SDKs, `geolocator`, Kontakte-/Kalender-Pakete. (`http` ist seit v1.4 ausschließlich für die Update-Prüfung erlaubt, siehe Tabelle.)
 
 ### 4.4 Fehler- und Ladezustände
 
-Jeder Screen kennt vier Zustände: Laden (Skeleton/Spinner nur bei > 300 ms), Inhalt, Leer (mit Erklärung + primärer Aktion), Fehler (verständlicher Text + Wiederholen + Details für Bugreport). Fehlertexte auf Deutsch, ohne Stacktrace für Nutzer; technische Details nur in einem kopierbaren Diagnosebereich in den Einstellungen (kein automatisches Senden — es gibt kein Netz).
+Jeder Screen kennt vier Zustände: Laden (Skeleton/Spinner nur bei > 300 ms), Inhalt, Leer (mit Erklärung + primärer Aktion), Fehler (verständlicher Text + Wiederholen + Details für Bugreport). Fehlertexte auf Deutsch, ohne Stacktrace für Nutzer; technische Details nur in einem kopierbaren Diagnosebereich in den Einstellungen (kein automatisches Senden).
 
 ### 4.5 Lokalisierung und Formate
 
@@ -303,7 +307,7 @@ Konventionen: Dateinamen `snake_case`, ein öffentlicher Typ pro Datei (Ausnahme
 
 **vault_documents** — `id`, `title`, `category` (`contract|insurance|id_copy|invoice|warranty|other`), `file_path`, `file_sha256`, `mime_type`, `file_size_bytes`, `is_encrypted` (Bool, v1 immer false — Feld für v2 reserviert, UI verspricht nichts), `ocr_text` (nullable), `status` (`active|cancelled|archived`, Default `active`), `cancelled_at` (Integer Unix-Millis, nullable — Kündigungszeitpunkt, gesetzt nur bei `status = cancelled`), `contract_end_date` (nullable), `notice_period_days` (nullable), `notice_period_unit` (`days|weeks|months`, Default `days` — Einheit zu `notice_period_days`, v1.2 §12), `reminder_enabled` (Bool), `notes`, `created_at`, `updated_at`. Nur Dokumente mit `status = active` lösen Erinnerungen aus; gekündigte/archivierte Verträge bleiben ohne weitere Benachrichtigungen (§12).
 
-**subscriptions** — `id`, `provider`, `title`, `amount_cents`, `billing_cycle` (`monthly|quarterly|yearly`), `next_renewal_date`, `notice_period_days` (nullable), `notice_period_unit` (`days|weeks|months`, Default `days`, v1.2), `linked_document_id` FK nullable, `is_cancelled`, `cancelled_at`, `notes`, `created_at`, `updated_at`
+**subscriptions** — `id`, `provider`, `title`, `amount_cents`, `billing_cycle` (`weekly|monthly|quarterly|halfyearly|yearly`, `weekly`/`halfyearly` seit v1.4), `next_renewal_date`, `notice_period_days` (nullable), `notice_period_unit` (`days|weeks|months`, Default `days`, v1.2), `linked_document_id` FK nullable, `is_cancelled`, `cancelled_at`, `notes`, `created_at`, `updated_at`
 
 **saved_signatures** (v1.2) — `id`, `name`, `svg_path` (Signatur als SVG-Datei im Medienordner), `png_path` (transparentes Strich-PNG mit Alpha fürs Einbetten), `sha256` (über die SVG-Datei), `created_at`. Wiederverwendbare Signaturen des Nutzers für das Einbetten-Werkzeug (§10.5); das Übergabeprotokoll nutzt weiterhin seine eigenen, an die Übergabe gebundenen Signaturen (§10.6).
 
@@ -334,11 +338,11 @@ Beim Anlegen eines Umzugs: Checkliste aus Anhang A (mit Offsets), Standardräume
 Quellen: Kamera (über System-Kamera-App per Intent oder In-App-Vorschau nur für QR), Galerie/SAF-Picker, Dokumenten-Import (PDF/Bild). Verarbeitung immer in einem Isolate (`compute`), nie auf dem UI-Thread:
 
 1. Datei in App-Ordner kopieren (Original wird nie verändert).
-2. Bilder: EXIF-Orientierung anwenden, auf max. **1600 px** längste Kante verkleinern, JPEG-Qualität ~82, **EXIF entfernen** (Default an, in Einstellungen abschaltbar — Standortdaten in Übergabefotos sind ein echtes Risiko beim Teilen). Thumbnail **300 px** erzeugen.
+2. Bilder: Das Original wird **unverändert in voller Auflösung und Qualität** gespeichert (seit v1.4; davor 1600 px / JPEG-Qualität 82) — JPEG/PNG byte-identisch, andere Formate (z. B. WebP/GIF) in voller Auflösung mit JPEG-Qualität 100 gewandelt, weil nur JPEG/PNG in PDFs einbettbar ist. **EXIF entfernen** bleibt eine Nutzer-Einstellung (Default an, in Einstellungen abschaltbar — Standortdaten in Übergabefotos sind ein echtes Risiko beim Teilen); sie ist der einzige Grund für einen Re-Encode und kodiert dann in voller Auflösung mit Qualität 100. EXIF-Orientierung wird für Anzeige-Maße und Thumbnail angewandt. Thumbnail **300 px** als separate Ableitung erzeugen.
 3. SHA-256 über die gespeicherte Datei berechnen und in der DB ablegen.
 4. PDFs unverändert übernehmen, aber Seitenzahl/Größe prüfen; beschädigte PDFs mit klarer Fehlermeldung ablehnen statt später abzustürzen.
 
-Grenzen: Einzeldatei max. 50 MB (darüber: Hinweis, kein Absturz), Warnung bei < 200 MB freiem Speicher, Anzeige des Gesamtverbrauchs in den Einstellungen. 50+ Fotos in einer Übergabe dürfen weder OOM noch Ruckeln verursachen: Listen zeigen nur Thumbnails, Vollbilder lazy.
+Grenzen: **Kein Größenlimit beim Datei-Import** (seit v1.4 — die Datei bleibt auf dem eigenen Gerät; die früheren 50 MB Ablehnung sind entfernt). Warnung bei < 200 MB freiem Speicher, Anzeige des Gesamtverbrauchs in den Einstellungen. 50+ Fotos in einer Übergabe dürfen weder OOM noch Ruckeln verursachen: Listen zeigen nur Thumbnails, Vollbilder lazy. (Die Restore-Limits des Backup-Archivs in §8 — 200 MB je Eintrag, 2 GB gesamt — sind davon unberührt: Archiv-Schutz gegen defekte/manipulierte Backups.)
 
 ### 7.2 Anzeige und Teilen
 
@@ -516,13 +520,13 @@ Material 3, hell + dunkel (Systemeinstellung folgen, manuell überschreibbar), K
 /settings                 /settings/backup   /settings/storage   /settings/legal
 ```
 
-QR-Scan mit gültiger `UT1:`-Payload navigiert direkt zum Karton; unbekannte/fremde QR-Codes zeigen den Inhalt als Text und tun sonst nichts (kein automatisches Öffnen von URLs — es gibt kein Netz, aber auch keine Überraschungen).
+QR-Scan mit gültiger `UT1:`-Payload navigiert direkt zum Karton; unbekannte/fremde QR-Codes zeigen den Inhalt als Text und tun sonst nichts (kein automatisches Öffnen von URLs, keine Überraschungen).
 
 ### 11.3 Formularregeln
 
 Pflichtfelder markiert, Validierung beim Verlassen des Feldes und beim Speichern, Fehlermeldung am Feld (nicht nur Toast), Eingaben bleiben bei Fehler erhalten. Geld-Eingabe mit Cent-genauer Maske, Zählerstände mit Dezimaltastatur. Löschen immer mit Bestätigung, die benennt, was mitgelöscht wird („Karton 7 mit 12 Gegenständen löschen?"). Undo-Snackbar (5 s) für Einzel-Löschungen, wo technisch ehrlich machbar.
 
-**Datumsregel (v1.3):** Die App hat genau einen DatePicker (`pickDate` in `lib/app/widgets.dart`). Der wählbare Bereich wird ausschließlich über Bereichsprofile bestimmt (`DateRangeProfile` + `dateRangeForProfile` in `lib/core/utils/dates.dart`) — keine hart codierten Jahresfenster an Aufrufstellen: `birthOrPast` = 01.01.1900..heute (Geburtsdaten, vergangene Daten), `contract` = 01.01.2000..heute+50 Jahre (Vertragsende/Ablauf), `event` = heute−10 Jahre..heute+20 Jahre (Übergabe-/Umzugstermine), ohne Profil = 01.01.1900..heute+50 Jahre. Die Zuordnung steht an jeder Aufrufstelle explizit. `initialDate` wird immer per `clampToDateRange` in den Bereich geklemmt — Altdaten außerhalb des Bereichs (z. B. ein Geburtsdatum von 1998) sind immer eingebbar und lösen nie einen Fehler aus.
+**Datumsregel (v1.3, Bereiche v1.4 geweitet):** Die App hat genau einen DatePicker (`pickDate` in `lib/app/widgets.dart`). Der wählbare Bereich wird ausschließlich über Bereichsprofile bestimmt (`DateRangeProfile` + `dateRangeForProfile` in `lib/core/utils/dates.dart`) — keine hart codierten Jahresfenster an Aufrufstellen: `birthOrPast` = 01.01.1900..heute (Geburtsdaten, vergangene Daten), `contract` = 01.01.2000..heute+50 Jahre (Vertragsende/Ablauf), `event` = heute−50 Jahre..heute+50 Jahre (Übergabe-/Umzugstermine), ohne Profil = 01.01.1900..heute+50 Jahre. Die Zuordnung steht an jeder Aufrufstelle explizit; Einzugsdatum (Wohnungsgeberbestätigung), Ledger-Datum und Kosten-Datum nutzen seit v1.4 bewusst das weite Default-Profil statt `birthOrPast`, damit auch künftige Daten (z. B. geplanter Einzug) wählbar sind. `initialDate` wird immer per `clampToDateRange` in den Bereich geklemmt — Altdaten außerhalb des Bereichs (z. B. ein Geburtsdatum von 1998) sind immer eingebbar und lösen nie einen Fehler aus.
 
 ### 11.4 Onboarding
 
@@ -552,8 +556,11 @@ Aktiver Umzug mit Countdown und Checklisten-Fortschritt, nächste 3 Fristen (Kü
 | `POST_NOTIFICATIONS` | Fristen-Erinnerungen | Beim Aktivieren der ersten Erinnerung | Fristen nur in der App |
 | `RECEIVE_BOOT_COMPLETED` | Erinnerungen nach Neustart neu planen | Installation (normal) | — |
 | `FOREGROUND_SERVICE` | nur falls lange PDF-/Backup-Jobs es brauchen | Installation | Jobs laufen im Vordergrund mit Fortschritt |
+| `INTERNET` | **Nur** Update-Prüfung: Abruf der kleinen Versionsdatei durch den UpdateChecker (`lib/core/update/`), still beim Start + manuell in den Einstellungen | Installation (normal, keine Laufzeit-Abfrage) | — (ohne Netz/Erlaubnis schlägt die Prüfung still fehl; die App arbeitet vollständig offline weiter) |
 
-**Verboten:** `INTERNET`, `ACCESS_NETWORK_STATE`, `MANAGE_EXTERNAL_STORAGE`, `READ_MEDIA_*` als Dauerzugriff (Picker statt Permission), `ACCESS_FINE_LOCATION`, `READ_CONTACTS`, `SCHEDULE_EXACT_ALARM`, `QUERY_ALL_PACKAGES`, `SYSTEM_ALERT_WINDOW`. Jede neue Permission braucht Begründung in Anhang D und Play-Declaration (§17).
+**Verboten:** `ACCESS_NETWORK_STATE`, `MANAGE_EXTERNAL_STORAGE`, `READ_MEDIA_*` als Dauerzugriff (Picker statt Permission), `ACCESS_FINE_LOCATION`, `READ_CONTACTS`, `SCHEDULE_EXACT_ALARM`, `QUERY_ALL_PACKAGES`, `SYSTEM_ALERT_WINDOW`, `REQUEST_INSTALL_PACKAGES`. Jede neue Permission braucht Begründung in Anhang D und Play-Declaration (§17).
+
+**Update-Prüfung — Leitprinzip (v1.4, Fouaad-Entscheid):** Die App darf **nie** vom Internet abhängen. Die Prüfung ist strikt optional: kein Blockieren beim Start (Hintergrund, kurzes Timeout), kein Zwang, kein wiederholtes Nerven; bei Fehler oder Offline-Betrieb bleibt sie still (höchstens ein dezenter Hinweis im Einstellungs-Bereich). Gefunden wird nur verglichen — heruntergeladen oder installiert wird durch die App nichts; der Hinweis verlinkt auf die Release-Seite im Browser, das Update installiert der Nutzer selbst (bzw. später der Play Store). Übertragen werden keine Nutzerdaten: Der Abruf ist ein anonymer GET auf eine statische JSON-Datei (`https://offria.sy/umzugtresor/version.json` mit `latest_version`, `build`, `url`, `notes`).
 
 ## 14. Android-Konfiguration
 
@@ -563,9 +570,9 @@ Aktiver Umzug mit Countdown und Checklisten-Fortschritt, nächste 3 Fristen (Kü
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Zero-Network-Garantie: auch plugin-eingeschleuste Permissions entfernen -->
-    <uses-permission android:name="android.permission.INTERNET"
-        tools:node="remove" />
+    <!-- Netz-Regel (§13): INTERNET nur für die Update-Prüfung;
+         ACCESS_NETWORK_STATE auch als Plugin-Einschleusung entfernen -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
 
@@ -585,7 +592,7 @@ Aktiver Umzug mit Countdown und Checklisten-Fortschritt, nächste 3 Fristen (Kü
 </manifest>
 ```
 
-Begründungen: `allowBackup="false"`, damit Android-Cloud-Backup keine Tresordaten kopiert (Nutzer-Backup ist der `.utvault`-Export; diese Entscheidung in Privacy Policy erklären). Kamera `required="false"`, damit Geräte ohne Kamera die App installieren können. Debug-/Profile-Manifeste dürfen INTERNET für Flutter-Tooling enthalten, aber das **Release-Manifest** ist das, was CI prüft — und genau diese Unterscheidung wird in der README erklärt, damit niemand „zur Sicherheit" INTERNET ins Main-Manifest schreibt.
+Begründungen: `allowBackup="false"`, damit Android-Cloud-Backup keine Tresordaten kopiert (Nutzer-Backup ist der `.utvault`-Export; diese Entscheidung in Privacy Policy erklären). Kamera `required="false"`, damit Geräte ohne Kamera die App installieren können. Das Main-Manifest enthält `INTERNET` seit v1.4 bewusst — ausschließlich für die Update-Prüfung (§13); das CI-Permission-Gate (§15.1) wacht darüber: Es bricht ab, wenn `INTERNET` fehlt oder eine der verbotenen Permissions (`ACCESS_NETWORK_STATE`, `MANAGE_EXTERNAL_STORAGE`, `REQUEST_INSTALL_PACKAGES`) auftaucht, und gibt die vollständige Permission-Liste ins Lauf-Log aus — eine strikte Allowlist-Prüfung jeder einzelnen Permission findet nicht statt.
 
 ### 14.2 build.gradle.kts
 
@@ -614,12 +621,15 @@ keyPassword=…
 
 **`android_release.yml`** — nur bei Tag `v*`: wie CI, dann Release-APK + AAB signiert bauen → Permission-Gate auf der Release-APK → Artefakte hochladen → GitHub Release mit Changelog aus dem Tag. **Kein automatischer Play-Upload in v1** — Einreichung bleibt ein bewusster manueller Schritt, bis der Ablauf sitzt.
 
-Permission-Gate (Kernidee, an Runner-Tools anpassen):
+Permission-Gate (seit v1.4, Kernidee, an Runner-Tools anpassen): `INTERNET` muss vorhanden sein (fehlt es → Fehler; Update-Prüfung, §13); `ACCESS_NETWORK_STATE`, `MANAGE_EXTERNAL_STORAGE` und `REQUEST_INSTALL_PACKAGES` bleiben verboten und lassen den Build fehlschlagen; die vollständige Permission-Liste wird im Lauf-Log ausgegeben. Eine strikte Allowlist-Prüfung jeder einzelnen Permission wird bewusst **nicht** behauptet: Welche Permissions Plugins beisteuern, ist erst aus echten `aapt2`-Dumps bekannt — neue Einträge im Log sind deshalb bei jedem Lauf zu sichten und in §13/Anhang D zu begründen.
 
 ```bash
 aapt2 dump permissions app-release.apk > permissions.txt
-if grep -E "INTERNET|ACCESS_NETWORK_STATE|MANAGE_EXTERNAL_STORAGE" permissions.txt; then
-  echo "Verbotene Permission gefunden"; cat permissions.txt; exit 1
+cat permissions.txt
+grep -q "android.permission.INTERNET" permissions.txt || {
+  echo "INTERNET fehlt (Update-Prüfung)"; exit 1; }
+if grep -E "ACCESS_NETWORK_STATE|MANAGE_EXTERNAL_STORAGE|REQUEST_INSTALL_PACKAGES" permissions.txt; then
+  echo "Verbotene Permission gefunden"; exit 1
 fi
 ```
 
@@ -663,7 +673,8 @@ Keystore + Passwörter zusätzlich **offline** sichern (Passwortmanager + zweite
 - CSV: Semikolon, Anführungszeichen, Zeilenumbruch im Feld, Umlaute, negativer Betrag.
 - Fristen: Kündigungsdatum über Monats-/Jahresgrenze, Schaltjahr, Frist bereits verstrichen → Anzeige „verstrichen" statt negativer Tage.
 - Geld: keine Float-Fehler (3 × 0,10 € = 0,30 €), große Beträge, Null.
-- Permission-Gate: CI schlägt fehl, wenn INTERNET testweise hinzugefügt wird (einmalig manuell verifizieren).
+- Permission-Gate: CI schlägt fehl, wenn INTERNET testweise entfernt wird oder eine unerwartete Permission (z. B. ACCESS_NETWORK_STATE) hinzugefügt wird (einmalig manuell verifizieren).
+- Update-Prüfung: Fake-Client-Tests für Versionsvergleich, JSON-Parsing, Fehler- und Offline-Fälle; der Checker wirft nie (Fehler = `UpdateCheckFailed`).
 
 ### 16.3 Performance-Budgets
 
@@ -701,8 +712,8 @@ Für neue persönliche Entwicklerkonten verlangt Google vor der Produktionsfreig
 ### 17.4 Store-Texte (Entwürfe, Längen einhalten)
 
 - **Titel** (max. 30 Zeichen): `UmzugTresor: Offline Umzug` (26 Zeichen)
-- **Kurzbeschreibung** (max. 80 Zeichen): `Übergabe, Kartons & Fristen – 100 % offline, ohne Konto und Werbung.` (68 Zeichen)
-- **Vollbeschreibung** (`full_description.txt`): sachlich, Module als Liste, ausdrücklich: keine Internet-Berechtigung, kein Konto, keine Werbung/IAP, Daten nur auf dem Gerät, verschlüsseltes Backup, Rechtshinweis (keine qualifizierte Signatur, keine Rechtsberatung). Keine Superlative, keine fremden Markennamen, keine Downloadzahlen, keine „Nr. 1"-Behauptungen.
+- **Kurzbeschreibung** (max. 80 Zeichen): `Übergabe, Kartons & Fristen – offline-first, ohne Konto und Werbung.` (68 Zeichen)
+- **Vollbeschreibung** (`full_description.txt`): sachlich, Module als Liste, ausdrücklich: Internet nur für die Update-Prüfung, kein Konto, keine Werbung/IAP, Daten nur auf dem Gerät, verschlüsseltes Backup, Rechtshinweis (keine qualifizierte Signatur, keine Rechtsberatung). Keine Superlative, keine fremden Markennamen, keine Downloadzahlen, keine „Nr. 1"-Behauptungen.
 - **Screenshots:** echte App mit Beispieldaten (als solche erkennbar, keine echten Personendaten), Reihenfolge: Dashboard, Übergabe, Zähler, Karton/QR, Fristen, Backup. Feature-Grafik ohne Text, der in klein unleserlich wird.
 - **Changelog** je Release in `changelogs/default.txt`, nutzerverständlich, keine internen Ticketnummern.
 
@@ -755,7 +766,7 @@ Modul-Abnahme zusätzlich über die Journeys in §2.4 und die Pflicht-Testfälle
 | OCR nur mit Modell-Download verfügbar | Verletzt N2/N6 | OCR streichen oder Modell bündeln und APK-Größe akzeptieren; nie heimlich nachladen |
 | FTS5 fehlt in gebündelter SQLite | Suche bricht | Integrationstest früh (M1); Fallback `LIKE`-Suche |
 | PDF-Library kann Seiten nicht rasterbar rendern | Redaction unmöglich | In M0 Spike: Test-PDF rendern + schwärzen + Textextraktion prüfen, bevor UI gebaut wird |
-| `mobile_scanner` schleust INTERNET ein | CI-Gate schlägt fehl | `tools:node="remove"` + Gate; sonst alternative Scanner-Library |
+| Plugin schleust unerwartete Permission ein (z. B. `ACCESS_NETWORK_STATE`) | CI-Gate schlägt fehl | `tools:node="remove"` + Gate; sonst alternative Library |
 | Argon2id auf Android langsam/inkonsistent | Backup-UX leidet | PBKDF2 ≥ 210k, Parameter im Manifest, auf Mittelklasse-Gerät messen |
 | Play-Target-API steigt | Release blockiert | Vor jedem Release Anforderung prüfen, `targetSdk` anheben + testen |
 | 12-Tester-Regel verzögert Launch | Zeitplan | Tester in M3 rekrutieren, nicht in M7 |
@@ -773,18 +784,25 @@ Den folgenden Block unverändert an den Coding-Agenten geben. Er ist so geschrie
 ````markdown
 Du bist ein Principal Android/Flutter Engineer, Security-Architekt und
 Release-Manager. Erstelle das vollständige, produktionsreife GitHub-Repository
-für „UmzugTresor" — eine 100 % offlinefähige Local-First-Android-App
-(Flutter/Dart) ohne Backend, ohne Konto, ohne Werbung, ohne Tracking/Analytics
-und OHNE `INTERNET`-Permission im Release-AndroidManifest.
+für „UmzugTresor" — eine offline-first Local-First-Android-App
+(Flutter/Dart) ohne Backend, ohne Konto, ohne Werbung, ohne Tracking/Analytics;
+`INTERNET`-Permission im Release-AndroidManifest ausschließlich für die
+Update-Prüfung (§13).
 
 ## HARTE REGELN (Verstoß = Fehler, auch wenn der Rest läuft)
-1. Kein Backend, keine Server-API, kein HTTP-Client, kein Firebase,
+1. Kein Backend, keine Server-API, kein Firebase,
    keine Analytics-/Crash-/Ad-SDKs, keine Runtime-Downloads (Fonts/Modelle
-   als Assets bündeln oder Funktion streichen).
-2. `INTERNET` und `ACCESS_NETWORK_STATE` per `tools:node="remove"` entfernen;
-   CI prüft die gebaute Release-APK per `aapt2 dump permissions` und bricht
-   bei Treffer ab. Ebenso verboten: `MANAGE_EXTERNAL_STORAGE`,
-   `SCHEDULE_EXACT_ALARM`, Standort, Kontakte.
+   als Assets bündeln oder Funktion streichen). Einziger HTTP-Client:
+   die Update-Prüfung (`lib/core/update/`, §13) — strikt optional,
+   die App darf nie vom Netz abhängen.
+2. `INTERNET` nur für die Update-Prüfung deklarieren; `ACCESS_NETWORK_STATE`
+   per `tools:node="remove"` entfernen;
+   CI prüft die gebaute Release-APK per `aapt2 dump permissions` (§15.1):
+   Der Build bricht ab, wenn `INTERNET` fehlt oder eine der verbotenen
+   Permissions auftaucht; die vollständige Permission-Liste wird ins
+   Lauf-Log ausgegeben und gesichtet — eine strikte Allowlist-Prüfung
+   jeder einzelnen Permission findet nicht statt. Ebenso verboten: `MANAGE_EXTERNAL_STORAGE`,
+   `SCHEDULE_EXACT_ALARM`, `REQUEST_INSTALL_PACKAGES`, Standort, Kontakte.
 3. Kein Login, keine IAP/Paywall/Limits. Exporte nur über SAF/Share-Sheet.
 4. Keine Platzhalter/Stubs/TODOs in Kernpfaden. Keine erfundenen
    Rechtsversprechen (keine fälschungssichere/eIDAS-Signatur, keine
@@ -827,8 +845,11 @@ und OHNE `INTERNET`-Permission im Release-AndroidManifest.
   Dateien im App-Dateisystem (relativer Pfad + SHA-256), keine BLOBs.
   Migrationen versioniert und mit Fixture getestet. FTS5-Verfügbarkeit per
   Test beweisen, sonst LIKE-Fallback.
-- Bilder per Isolate: max. 1600 px, JPEG ~82, 300-px-Thumbnails,
-  EXIF-Orientierung anwenden und EXIF entfernen. DB/Datei-Schreibreihenfolge
+- Bilder per Isolate: Original unverändert in voller Auflösung/Qualität
+  speichern (keine Verkleinerung, kein Re-Encode außer bei EXIF-Entfernung
+  oder Fremdformat — dann JPEG-Qualität 100), 300-px-Thumbnails,
+  EXIF-Orientierung anwenden und EXIF nach Nutzer-Einstellung entfernen.
+  DB/Datei-Schreibreihenfolge
   konsistent (Temp + Rename, dann Transaktion).
 - Backup `.utvault`: AES-256-GCM, Nonce 12 Byte zufällig, KDF Argon2id
   (≥64 MiB, ≥3 Iterationen) oder PBKDF2-HMAC-SHA256 ≥210.000 Iterationen,
@@ -900,10 +921,12 @@ flutter build appbundle --release   # AAB für Play
 ```bash
 # Permissions der Release-APK (der wichtigste Check der App)
 aapt2 dump permissions build/app/outputs/flutter-apk/app-release.apk
-# Erwartung: KEIN INTERNET, KEIN ACCESS_NETWORK_STATE
+# Erwartung: INTERNET vorhanden (nur Update-Prüfung), KEIN ACCESS_NETWORK_STATE,
+# keine verbotene Permission (ACCESS_NETWORK_STATE, MANAGE_EXTERNAL_STORAGE,
+# REQUEST_INSTALL_PACKAGES); vollständige Liste wird ausgegeben und gesichtet (§13/§15.1)
 
 grep -rn "TODO\|FIXME\|UnimplementedError" lib/        # muss leer sein
-grep -E "http|firebase|analytics" pubspec.lock         # muss leer sein
+grep -E "firebase|analytics" pubspec.lock              # muss leer sein (http nur für Update-Prüfung, §4.3)
 adb shell cmd appops get <applicationId>               # Berechtigungen am Gerät
 ```
 
@@ -931,7 +954,7 @@ git push origin v1.0.0        # startet android_release.yml
 
 | Symptom | Wahrscheinliche Ursache | Erster Check |
 |---|---|---|
-| CI-Gate: INTERNET gefunden | Plugin schleust Permission ein | `aapt2 dump permissions`, dann `tools:node="remove"`, merged Manifest ansehen |
+| CI-Gate: unerwartete Permission gefunden / INTERNET fehlt | Plugin schleust Permission ein bzw. Manifest geändert | `aapt2 dump permissions`, dann `tools:node="remove"` bzw. Manifest prüfen, merged Manifest ansehen |
 | Release stürzt ab, Debug läuft | R8 entfernt benötigte Klassen | ProGuard-Regeln, Release-Log `adb logcat`, Mapping-Datei sichern |
 | Restore schlägt fehl | Passwort, Version oder Datei beschädigt | Manifest-Version vs. App-Version, Datei-Hash, Test-Backup |
 | Suche findet nichts | FTS5-Index leer/nicht synchron | Index-Neuaufbau in Einstellungen, DAO-Schreibpfad prüfen |
@@ -946,11 +969,11 @@ git push origin v1.0.0        # startet android_release.yml
 ## C7. Formeln und Konstanten
 
 - Kündigen-bis-Datum = `contract_end_date − notice_period_days`
-- Monatsbelastung Abo = Betrag ÷ Zyklusmonate (monthly 1, quarterly 3, yearly 12); Jahreswert = Monatsbelastung × 12; Anzeige gerundet, intern Cent-genau mit Restbehandlung dokumentiert
+- Monatsbelastung Abo = Jahreswert ÷ 12 (kaufmännisch auf Cent gerundet); Jahreswert = Betrag × Zahlungen pro Jahr (weekly 52, monthly 12, quarterly 4, halfyearly 2, yearly 1); Anzeige gerundet, intern Cent-genau
 - Budget-Fortschritt = |Summe negativer Ledger-Einträge im Scope| ÷ `budget_cents`
 - Kartonnummer = `max(box_number) + 1` je Umzug, nie wiederverwenden
 - QR-Payload = `UT1:<box-uuid>:<box_number>` · Hash-QR = `UT-HASH:<chain_hash>`
-- Bild: 1600 px / JPEG 82 / Thumbnail 300 px · Redaction: ≥ 200 dpi · Backup-KDF: §8.2
+- Bild: Original-Auflösung / Original-Qualität (Re-Encode nur bei EXIF-Strip oder Fremdformat, dann JPEG 100) / Thumbnail 300 px · Redaction: ≥ 200 dpi · Backup-KDF: §8.2
 
 ---
 # Anhang — Seed-Daten
@@ -1006,9 +1029,15 @@ Räume: Flur, Wohnzimmer, Schlafzimmer, Kinderzimmer, Küche, Bad, WC, Balkon/Te
 
 Feature-first Clean Architecture mit Riverpod (State/DI), go_router
 (Navigation) und Drift/SQLite (Persistenz). Grundsatz: **Die App
-funktioniert vollständig offline — sie besitzt nicht einmal die
-Berechtigung für Internet oder Netzwerkstatus** (im Release-Manifest per
-`tools:node="remove"` entfernt, in der CI per aapt2-Gate verifiziert).
+funktioniert vollständig offline; ihre einzige Netzwerk-Berechtigung
+(`INTERNET`) dient nur der Update-Prüfung** (§13; `ACCESS_NETWORK_STATE`
+bleibt im Release-Manifest per `tools:node="remove"` entfernt, die CI
+prüft die Permissions per aapt2-Gate: Abbruch, wenn `INTERNET` fehlt
+oder eine verbotene Permission auftaucht; die vollständige
+Permission-Liste wird ins Lauf-Log ausgegeben und gesichtet — keine
+strikte Allowlist-Prüfung jeder einzelnen Permission). *(Stand v1.4 — der
+ursprüngliche Anhang-D-Text von v1.0–v1.3 beschrieb hier die frühere
+Zero-Network-Regel.)*
 
 ## Schichten
 

@@ -154,8 +154,8 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                     child: Slider(
                       value: fontSize,
                       min: 8,
-                      max: 48,
-                      divisions: 40,
+                      max: 200,
+                      divisions: 192,
                       onChanged: (v) => setState(() => fontSize = v),
                     ),
                   ),
@@ -723,7 +723,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
         final currentW = _elementWidthPt(element) * scale;
         if (currentW <= 0) return;
         final factor = (currentW + delta.dx) / currentW;
-        element.fontSize = (element.fontSize * factor).clamp(6.0, 96.0);
+        element.fontSize = (element.fontSize * factor).clamp(6.0, 200.0);
         return;
       }
       final maxWidth = 1.0 - element.relLeft;
@@ -803,8 +803,8 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                     child: Slider(
                       value: element.fontSize,
                       min: 6,
-                      max: 96,
-                      divisions: 90,
+                      max: 200,
+                      divisions: 194,
                       onChanged: (v) =>
                           setState(() => element.fontSize = v),
                     ),

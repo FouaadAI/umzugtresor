@@ -102,7 +102,7 @@ enum DateRangeProfile {
   /// Vertragsdaten (Beginn/Ende, Ablauf): 2000 bis heute + 50 Jahre.
   contract,
 
-  /// Ereignisdaten (Übergabe, Umzugstag): heute − 10 bis heute + 20 Jahre.
+  /// Ereignisdaten (Übergabe, Umzugstag): heute − 50 bis heute + 50 Jahre.
   event,
 }
 
@@ -124,8 +124,8 @@ enum DateRangeProfile {
       );
     case DateRangeProfile.event:
       return (
-        firstDate: DateTime(today.year - 10, today.month, today.day),
-        lastDate: DateTime(today.year + 20, today.month, today.day),
+        firstDate: DateTime(today.year - 50, today.month, today.day),
+        lastDate: DateTime(today.year + 50, today.month, today.day),
       );
     case null:
       return (

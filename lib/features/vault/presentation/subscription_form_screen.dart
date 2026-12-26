@@ -246,7 +246,13 @@ class _SubscriptionFormScreenState
               initialValue: _cycle,
               decoration: const InputDecoration(labelText: 'Abrechnung'),
               items: [
-                for (final c in ['monthly', 'quarterly', 'yearly'])
+                for (final c in [
+                  'weekly',
+                  'monthly',
+                  'quarterly',
+                  'halfyearly',
+                  'yearly'
+                ])
                   DropdownMenuItem(
                     value: c,
                     child: Text(billingCycleLabel(c)),
