@@ -49,15 +49,8 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 1 \
             -storepass android -keypass android \
             -dname "CN=CI, OU=CI, O=CI, L=CI, ST=CI, C=DE"
-      - name: Speicherplatz vor dem Release-Build freigeben
-        run: |
-          sudo rm -rf /usr/share/dotnet || true
-          sudo rm -rf /usr/local/lib/android/sdk/ndk || true
-          sudo rm -rf /opt/ghc || true
-          sudo rm -rf /opt/hostedtoolcache/CodeQL || true
-          sudo docker image prune --all --force || true
-          df -h
-         - name: Release-Build (signiert, Wegwerf-Keystore)
+      
+        - name: Release-Build (signiert, Wegwerf-Keystore)
           run: |
             flutter build apk --release \
               --dart-define=UMZUG_TRESOR_KEYSTORE=/tmp/release.keystore \
