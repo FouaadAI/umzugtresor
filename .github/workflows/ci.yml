@@ -3,11 +3,12 @@ name: CI
 # CI auf jeden Push auf main und jeden Pull Request (SPEC §15.1):
 # Analyse, Tests, Debug-Build und das harte Permission-Gate auf einem
 # echten Release-APK. Das Gate läuft bewusst gegen das Release-APK
-# (nicht gegen das Debug-APK — dessen Manifest enthält für Flutter-
+# (nicht gegen das Debug-APK – dessen Manifest enthält für Flutter-
 # Tooling/Hot-Reload legitimerweise INTERNET, siehe src/debug).
 # Signiert wird dafür mit einem Wegwerf-Keystore, der im Job erzeugt
 # und nie gespeichert wird; echte Releases signiert android_release.yml
 # mit dem Upload-Keystore aus den Secrets.
+# Permission-Gate: INTERNET muss vorhanden sein (nur für die Update-Prüfung); ACCESS_NETWORK_STATE, MANAGE_EXTERNAL_STORAGE und REQUEST_INSTALL_PACKAGES sind verboten; die vollständige Permission-Liste wird ausgegeben.
 on:
   push:
     branches: [main]
@@ -22,79 +23,60 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-
       - name: Java einrichten
         uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.7.1
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Flutter einrichten (gepinnt)
         uses: subosito/flutter-action@e938fdf56512cc96ef2f93601a5a40bde3801046 # v2.19.0
         with:
           flutter-version: 3.35.1
           channel: stable
-          cache: true
-
-      - name: Dependencies laden
+      - name: Flutter-Abhängigkeiten laden
         run: flutter pub get
-
-      - name: Speicherplatz freigeben (Runner)
-        run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
-          docker images -q | xargs -r docker rmi -f || true
-          df -h /
-
-      - name: Analyse (Warnungen sind Fehler)
-        run: dart analyze
-
-      - name: Tests
+      - name: Analyse
+        run: flutter analyze
+      - name: Tests (flutter test)
         run: flutter test
-
-      - name: Debug-Build (Smoke-Test, wird verworfen)
+      - name: Debug-Build
         run: flutter build apk --debug
-
-      - name: Debug-Artefakte löschen (Platz für Release-Build)
-        run: |
-          rm -rf build
-          df -h /
-
-      - name: Wegwerf-Keystore für den Gate-Build erzeugen
+      - name: Wegwerf-Keystore erzeugen
         run: |
           keytool -genkeypair -v \
-            -keystore "$RUNNER_TEMP/ci-upload.jks" \
-            -alias upload -keyalg RSA -keysize 2048 -validity 3650 \
-            -storepass ci-gate-password -keypass ci-gate-password \
-            -dname "CN=UmzugTresor CI Gate, O=CI, C=DE"
-
-      - name: Release-APK für das Permission-Gate bauen
-        env:
-          KEYSTORE_FILE: ${{ runner.temp }}/ci-upload.jks
-          KEYSTORE_PASSWORD: ci-gate-password
-          KEY_ALIAS: upload
-          KEY_PASSWORD: ci-gate-password
-        run: flutter build apk --release
-
-      - name: "Permission-Gate (hart): keine Netzwerk-/Storage-Rechte im Release"
+            -keystore /tmp/release.keystore \
+            -alias release \
+            -keyalg RSA -keysize 2048 -validity 1 \
+            -storepass android -keypass android \
+            -dname "CN=CI, OU=CI, O=CI, L=CI, ST=CI, C=DE"
+      - name: Release-Build (signiert, Wegwerf-Keystore)
+        run: |
+          flutter build apk --release \
+            --dart-define=UMZUG_TRESOR_KEYSTORE=/tmp/release.keystore \
+            --dart-define=UMZUG_TRESOR_KEY_ALIAS=release \
+            --dart-define=UMZUG_TRESOR_KEYSTORE_PASSWORD=android \
+            --dart-define=UMZUG_TRESOR_KEY_PASSWORD=android
+      - name: "Permission-Gate (hart): INTERNET nur für Updates, keine weiteren Netzwerk-Rechte"
         run: |
           AAPT2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
           APK=build/app/outputs/flutter-apk/app-release.apk
           PERMS="$("$AAPT2" dump permissions "$APK")"
           echo "$PERMS"
+          if ! echo "$PERMS" | grep -q "android.permission.INTERNET"; then
+            echo "::error::PERMISSION-GATE: INTERNET-Permission fehlt im Release-APK (wird für die Update-Prüfung gebraucht)."
+            exit 1
+          fi
+          FOUND=""
           for forbidden in \
-            android.permission.INTERNET \
             android.permission.ACCESS_NETWORK_STATE \
-            android.permission.MANAGE_EXTERNAL_STORAGE; do
+            android.permission.MANAGE_EXTERNAL_STORAGE \
+            android.permission.REQUEST_INSTALL_PACKAGES; do
             if echo "$PERMS" | grep -q "$forbidden"; then
-              echo "::error::Verbotene Permission im Release-APK: $forbidden"
-              exit 1
+              FOUND="$FOUND $forbidden"
             fi
           done
-          echo "Permission-Gate bestanden: keine verbotenen Permissions."
-
-      - name: Test-APK als Artifact hochladen
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: umzugtresor-test-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
-          retention-days: 14
+          if [ -n "$FOUND" ]; then
+            echo "::error::PERMISSION-GATE: verbotene Permission(s) im Release-APK gefunden:$FOUND"
+            exit 1
+          fi
+          echo "Permission-Gate bestanden: INTERNET vorhanden (nur Update-Prüfung), keine verbotenen Permissions."
