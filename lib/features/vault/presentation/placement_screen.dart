@@ -17,7 +17,6 @@ import 'package:flutter/material.dart' hide RelativeRect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
-import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';

@@ -214,7 +214,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
                   sub.key: entry[sub.key]!.text.trim(),
               },
           ]..removeWhere(
-              (e) => e.values.every((v) => (v as String).isEmpty));
+              (e) => e.values.every((v) => v.isEmpty));
         case TemplateFieldType.items:
           data[field.key] = [
             for (final item in _items)

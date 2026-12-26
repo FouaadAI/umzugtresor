@@ -4,8 +4,6 @@
 /// PDF erzeugt — Vorschau, Teilen, SAF-Export und Ablage im Tresor.
 library;
 
-import 'dart:typed_data';
-
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

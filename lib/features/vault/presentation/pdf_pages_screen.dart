@@ -14,7 +14,6 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
-import '../application/pdf_tools_service.dart';
 
 class PdfPagesScreen extends ConsumerStatefulWidget {
   const PdfPagesScreen({super.key, required this.pdfPath});
