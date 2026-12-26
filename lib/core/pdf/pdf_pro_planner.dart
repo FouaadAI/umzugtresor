@@ -195,21 +195,25 @@ int rotationAfter(int currentDegrees, int deltaDegrees) {
 //
 // Koordinatenräume (wichtig, hier einmal verbindlich festgelegt):
 // - Der Syncfusion-Textextraktor liefert Treffer-Bounds in PDF-Punkten
-//   mit Ursprung oben links in der *angezeigten* Seite: Der Extraktor
-//   rechnet die gespeicherte Seitenrotation bereits ein und normalisiert
-//   den Ursprung auf die CropBox (sein `_calculateBounds` zieht
-//   `cropBox.left` ab und addiert `cropBox.top`, also PDF-unten-links
-//   nach oben-links relativ zur CropBox). `PdfPage.size` ist ebenfalls
-//   die CropBox-Größe (MediaBox nur als Fallback), und der
-//   Zeichen-Ursprung von `PdfGraphics` ist die CropBox-Ecke oben links
+//   im *gespeicherten* (unrotierten) Seitenraum mit Ursprung oben
+//   links relativ zur CropBox: Die Glyphen-Positionen entstehen aus
+//   Textmatrix und CTM des Content-Streams; die gespeicherte
+//   Seitenrotation geht in diese Rechnung NICHT ein (sie wird im
+//   Extraktor nur als Glyphen-Orientierung mitgeführt). Einzige
+//   Korrektur ist `_calculateBounds`: Es zieht `cropBox.left` ab und
+//   addiert `cropBox.top` (PDF-unten-links nach oben-links relativ
+//   zur CropBox). `PdfPage.size` ist ebenfalls die CropBox-Größe
+//   (MediaBox nur als Fallback), und der Zeichen-Ursprung von
+//   `PdfGraphics` ist die CropBox-Ecke oben links
 //   (`getClientSize() == size`). CropBox-Versatz kürzt sich damit
-//   heraus — es darf KEIN zusätzlicher MediaBox-Versatz addiert werden.
-// - Gezeichnet wird aber im *gespeicherten* (unrotierten) Seitenraum.
-//   Die Umrechnung Anzeige -> gespeichert läuft deshalb über dieselbe
-//   Rotationslogik wie bei der freien Platzierung
-//   ([relativeRectToPoints], Bestand §10.7): erst relativ zur
-//   angezeigten Seitengröße, dann rotiert in Punkte des gespeicherten
-//   Raums.
+//   heraus — es darf KEIN zusätzlicher MediaBox-Versatz addiert
+//   werden.
+// - Gezeichnet wird im selben gespeicherten Seitenraum. Extraktor-
+//   Bounds sind damit ohne jede Rotations-Umrechnung direkt
+//   Zeichen-Koordinaten ([extractedRectToDrawRect] ist die
+//   Identität). Anders die freie Platzierung (§10.5/§10.7): Dort
+//   wählt der Nutzer auf der *angezeigten* (ggf. rotierten)
+//   Vorschau — dafür gilt weiterhin [relativeRectToPoints].
 // ---------------------------------------------------------------------------
 
 /// Ein Text-Treffer aus der Extraktion (PDF Studio, Teil 1).
@@ -230,8 +234,9 @@ class PdfTextHit {
   /// Der gefundene Text (wie gesucht/gematched).
   final String text;
 
-  /// Bounds in PDF-Punkten im *angezeigten* Seitenraum (Ursprung oben
-  /// links, CropBox-relativ — siehe Kopfkommentar dieses Abschnitts).
+  /// Bounds in PDF-Punkten im *gespeicherten* Seitenraum (Ursprung
+  /// oben links, CropBox-relativ — siehe Kopfkommentar dieses
+  /// Abschnitts). Das ist zugleich der Zeichenraum von `PdfGraphics`.
   final PdfPointRect bounds;
 
   /// Extrahierte Schriftgröße in Punkten (0, wenn unbekannt).
@@ -287,31 +292,23 @@ PdfPointRect extractedRectToRelative({
   );
 }
 
-/// Rechnet ein Rechteck aus dem angezeigten Seitenraum (Punkte,
-/// CropBox-relativ, wie vom Extraktor geliefert) in den gespeicherten
-/// Seitenraum um, in dem `PdfGraphics` zeichnet. Nutzt die
-/// Rotationslogik von [relativeRectToPoints] wieder.
+/// Liefert die Zeichen-Koordinaten zu einem Extraktor-Treffer.
+///
+/// Der Extraktor liefert seine Bounds bereits im gespeicherten
+/// Seitenraum, in dem auch `PdfGraphics` zeichnet (siehe
+/// Kopfkommentar dieses Abschnitts) — die Umrechnung ist deshalb für
+/// jede Seitenrotation die Identität. [pageWidthPt]/[pageHeightPt]
+/// und [rotationDegrees] bleiben Teil der Signatur, damit Aufrufer
+/// die Seitenwerte wie bisher durchreichen; geprüft wird nur die
+/// Rotation (ungültige Werte bleiben ein Fehler).
 PdfPointRect extractedRectToDrawRect({
   required PdfPointRect displayRect,
   required double pageWidthPt,
   required double pageHeightPt,
   int rotationDegrees = 0,
 }) {
-  final rel = extractedRectToRelative(
-    displayRect: displayRect,
-    pageWidthPt: pageWidthPt,
-    pageHeightPt: pageHeightPt,
-    rotationDegrees: rotationDegrees,
-  );
-  return relativeRectToPoints(
-    relLeft: rel.left,
-    relTop: rel.top,
-    relWidth: rel.width,
-    relHeight: rel.height,
-    pageWidthPt: pageWidthPt,
-    pageHeightPt: pageHeightPt,
-    rotationDegrees: rotationDegrees,
-  );
+  normalizeRotation(rotationDegrees);
+  return displayRect;
 }
 
 /// Vergrößert ein Rechteck um [padding] Punkte je Seite und klemmt es

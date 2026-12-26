@@ -38,11 +38,19 @@ Future<List<int>> buildSourcePdf({
       text: 'Max',
     ));
   }
-  if (rotated) {
-    page.rotation = PdfPageRotateAngle.rotateAngle90;
-  }
-  final bytes = await document.save();
+  var bytes = await document.save();
   document.dispose();
+  if (rotated) {
+    // Der Rotations-Setter wirkt nur auf geladenen Seiten
+    // (Syncfusion-Doku: "This property only works on existing PDF
+    // document pages") — auf einer frisch erzeugten Seite ist er ein
+    // No-Op. Rotation deshalb erst nach einem Neuladen setzen, sonst
+    // wäre das Fixture faktisch unrotiert.
+    final loaded = PdfDocument(inputBytes: bytes);
+    loaded.pages[0].rotation = PdfPageRotateAngle.rotateAngle90;
+    bytes = await loaded.save();
+    loaded.dispose();
+  }
   return bytes;
 }
 
@@ -84,25 +92,24 @@ void main() {
       expect(r.height, closeTo(14, 0.001));
     });
 
-    test('Rotation 90: Anzeigen-Quadrant oben links landet im '
-        'gespeicherten Raum unten links der Querachse', () {
-      // Anzeige (842×595): linke obere Hälfte.
+    test('Rotation 90: Extrakt-Bounds sind bereits Zeichenraum '
+        '(Identität, wie im Service-Roundtrip)', () {
+      // Bounds, wie sie der Extraktor für das bei (100, 100)
+      // gezeichnete Wort der rotierten Fixture-Seite liefert.
       final r = extractedRectToDrawRect(
         displayRect:
-            const PdfPointRect(left: 0, top: 0, width: 421, height: 297.5),
+            const PdfPointRect(left: 100, top: 100, width: 83, height: 14),
         pageWidthPt: 595,
         pageHeightPt: 842,
         rotationDegrees: 90,
       );
-      // Relativ (0, 0, 0.5, 0.5) -> relativeRectToPoints(90):
-      // left = 0*595, top = (1-0-0.5)*842, w = 0.5*595, h = 0.5*842.
-      expect(r.left, closeTo(0, 0.001));
-      expect(r.top, closeTo(421, 0.001));
-      expect(r.width, closeTo(297.5, 0.001));
-      expect(r.height, closeTo(421, 0.001));
+      expect(r.left, closeTo(100, 0.001));
+      expect(r.top, closeTo(100, 0.001));
+      expect(r.width, closeTo(83, 0.001));
+      expect(r.height, closeTo(14, 0.001));
     });
 
-    test('Rotation 180: Position spiegelt an beiden Achsen', () {
+    test('Rotation 180: ebenfalls Identität', () {
       final r = extractedRectToDrawRect(
         displayRect:
             const PdfPointRect(left: 59.5, top: 84.2, width: 59.5, height: 84.2),
@@ -110,13 +117,24 @@ void main() {
         pageHeightPt: 842,
         rotationDegrees: 180,
       );
-      // Relativ (0.1, 0.1, 0.1, 0.1) der Anzeige (595×842) ->
-      // gespeichert: left = (1-0.1-0.1)*595, top = (1-0.1-0.1)*842,
-      // Breite/Höhe bleiben 0.1 der jeweiligen Achse.
-      expect(r.left, closeTo(0.8 * 595, 0.01));
-      expect(r.top, closeTo(0.8 * 842, 0.01));
-      expect(r.width, closeTo(59.5, 0.01));
-      expect(r.height, closeTo(84.2, 0.01));
+      expect(r.left, closeTo(59.5, 0.001));
+      expect(r.top, closeTo(84.2, 0.001));
+      expect(r.width, closeTo(59.5, 0.001));
+      expect(r.height, closeTo(84.2, 0.001));
+    });
+
+    test('Rotation 270: ebenfalls Identität', () {
+      final r = extractedRectToDrawRect(
+        displayRect:
+            const PdfPointRect(left: 200, top: 300, width: 50, height: 12),
+        pageWidthPt: 595,
+        pageHeightPt: 842,
+        rotationDegrees: 270,
+      );
+      expect(r.left, closeTo(200, 0.001));
+      expect(r.top, closeTo(300, 0.001));
+      expect(r.width, closeTo(50, 0.001));
+      expect(r.height, closeTo(12, 0.001));
     });
 
     test('extractedRectToRelative liefert Anteile der angezeigten Seite',
