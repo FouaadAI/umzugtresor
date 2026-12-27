@@ -57,7 +57,7 @@ void main() {
     ]) {
       expect(names, contains(expected), reason: 'Tabelle $expected fehlt');
     }
-    expect(db.schemaVersion, 4);
+    expect(db.schemaVersion, 5);
     // Globaler UNIQUE-Index auf boxes.qr_payload muss existieren (§6.2).
     final indexes = await db
         .customSelect(
@@ -358,9 +358,9 @@ void main() {
         isEmpty);
     expect(await migratedDb.select(migratedDb.templateDocuments).get(),
         isEmpty);
-    // Die Migration läuft weiter bis zur aktuellen Version (v4).
+    // Die Migration läuft weiter bis zur aktuellen Version (v5).
     expect(names, contains('custom_reminders'));
-    expect(migratedDb.schemaVersion, 4);
+    expect(migratedDb.schemaVersion, 5);
   });
 
   test('Migration v3 -> v4 erhält Daten und legt custom_reminders an',
@@ -406,7 +406,7 @@ void main() {
         await migratedVaultDao.customRemindersFor('document', 'd1');
     expect(entries.length, 1);
     expect(entries.first.anchor, 'notice_deadline');
-    expect(migratedDb.schemaVersion, 4);
+    expect(migratedDb.schemaVersion, 5);
   });
 }
 
@@ -415,6 +415,20 @@ void main() {
 /// migriert. Läuft als NativeDatabase-Setup vor den Migrationen.
 void _createV1Fixture(dynamic rawDb) {
   final db = rawDb as dynamic;
+  // box_items existierte in v1 bereits (Kern-Tabelle); die v5-Migration
+  // ergänzt dort Spalten, daher muss die Fixture sie enthalten.
+  db.execute('''
+CREATE TABLE box_items (
+  id TEXT NOT NULL PRIMARY KEY,
+  box_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  quantity INTEGER NOT NULL DEFAULT 1,
+  estimated_value_cents INTEGER NULL,
+  photo_path TEXT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
   // moves wird nur als FK-Ziel von handovers.move_id gebraucht.
   db.execute('''
 CREATE TABLE moves (
@@ -538,6 +552,34 @@ CREATE TABLE vault_documents (
 /// Migrationen.
 void _createV2Fixture(dynamic rawDb) {
   final db = rawDb as dynamic;
+  // boxes/box_items existierten in v2 bereits (Kern-Tabellen); die
+  // v5-Migration ergänzt dort Spalten, daher enthält die Fixture sie.
+  db.execute('''
+CREATE TABLE boxes (
+  id TEXT NOT NULL PRIMARY KEY,
+  move_id TEXT NOT NULL,
+  box_number INTEGER NOT NULL,
+  label TEXT NOT NULL DEFAULT '',
+  room TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'packing',
+  qr_payload TEXT NOT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  label_printed_at INTEGER NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute('''
+CREATE TABLE box_items (
+  id TEXT NOT NULL PRIMARY KEY,
+  box_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  quantity INTEGER NOT NULL DEFAULT 1,
+  estimated_value_cents INTEGER NULL,
+  photo_path TEXT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
   db.execute('''
 CREATE TABLE handovers (
   id TEXT NOT NULL PRIMARY KEY,
@@ -639,6 +681,34 @@ CREATE TABLE subscriptions (
 /// migriert. Läuft als NativeDatabase-Setup vor den Migrationen.
 void _createV3Fixture(dynamic rawDb) {
   final db = rawDb as dynamic;
+  // boxes/box_items existierten in v3 bereits (Kern-Tabellen); die
+  // v5-Migration ergänzt dort Spalten, daher enthält die Fixture sie.
+  db.execute('''
+CREATE TABLE boxes (
+  id TEXT NOT NULL PRIMARY KEY,
+  move_id TEXT NOT NULL,
+  box_number INTEGER NOT NULL,
+  label TEXT NOT NULL DEFAULT '',
+  room TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'packing',
+  qr_payload TEXT NOT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  label_printed_at INTEGER NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
+  db.execute('''
+CREATE TABLE box_items (
+  id TEXT NOT NULL PRIMARY KEY,
+  box_id TEXT NOT NULL,
+  name TEXT NOT NULL,
+  quantity INTEGER NOT NULL DEFAULT 1,
+  estimated_value_cents INTEGER NULL,
+  photo_path TEXT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+)''');
   db.execute('''
 CREATE TABLE vault_documents (
   id TEXT NOT NULL PRIMARY KEY,

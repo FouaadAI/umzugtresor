@@ -13,11 +13,11 @@ final movesProvider = StreamProvider<List<MoveRow>>((ref) {
   return ref.watch(moveDaoProvider).watchMoves();
 });
 
-final moveDetailProvider =
-    StreamProvider.family<MoveRow?, String>((ref, id) {
-  return ref.watch(moveDaoProvider).watchMoves().map(
-        (list) => list.where((m) => m.id == id).firstOrNull,
-      );
+final moveDetailProvider = StreamProvider.family<MoveRow?, String>((ref, id) {
+  return ref
+      .watch(moveDaoProvider)
+      .watchMoves()
+      .map((list) => list.where((m) => m.id == id).firstOrNull);
 });
 
 class MoveListScreen extends ConsumerWidget {
@@ -44,7 +44,8 @@ class MoveListScreen extends ConsumerWidget {
       ),
       body: AsyncValueView<List<MoveRow>>(
         value: moves,
-        emptyText: 'Noch kein Umzug.\nLege einen Umzug an — die deutsche '
+        emptyText:
+            'Noch kein Umzug.\nLege einen Umzug an — die deutsche '
             'Umzugscheckliste wird automatisch mit Fristen angelegt.',
         onRetry: () => ref.invalidate(movesProvider),
         data: (items) => ListView.builder(

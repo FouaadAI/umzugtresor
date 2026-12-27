@@ -172,6 +172,19 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             ),
           if (doc != null)
             IconButton(
+              icon: const Icon(Icons.account_tree_outlined),
+              tooltip: 'Vertrags-Stammbaum (Verknüpfungen)',
+              onPressed: () => context.go('/vault/doc/${doc.id}/links'),
+            ),
+          if (doc != null)
+            IconButton(
+              icon: const Icon(Icons.mark_email_read_outlined),
+              tooltip: 'Kündigungs-Paket',
+              onPressed: () =>
+                  context.go('/vault/doc/${doc.id}/cancel-package'),
+            ),
+          if (doc != null)
+            IconButton(
               icon: const Icon(Icons.tune_outlined),
               tooltip: 'Metadaten bearbeiten',
               onPressed: () => context.go('/vault/doc/${doc.id}'),
@@ -412,6 +425,18 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
           title: const Text('SHA-256'),
           subtitle: Text(doc.fileSha256 ?? '—'),
         ),
+        if (doc.warrantyUntil != null)
+          ListTile(
+            title: const Text('Garantie endet am'),
+            subtitle: Text(formatDateLabel(
+                DateTime.fromMillisecondsSinceEpoch(doc.warrantyUntil!))),
+          ),
+        if (doc.guaranteeUntil != null)
+          ListTile(
+            title: const Text('Gewährleistung endet am (eigene Angabe)'),
+            subtitle: Text(formatDateLabel(
+                DateTime.fromMillisecondsSinceEpoch(doc.guaranteeUntil!))),
+          ),
         ListTile(
           title: const Text('Hinzugefügt'),
           subtitle: Text(formatDateLabel(created)),

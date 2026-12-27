@@ -76,12 +76,60 @@ String labelContentsPreview(
   return text;
 }
 
+/// Reine Positionsberechnung für die Raster-Layouts (Paket 3):
+/// Welches Etikett (Index in der Label-Liste) landet auf Seite [page]
+/// im Rasterplatz [slot] (0-basiert, zeilenweise), wenn am Anfang des
+/// ersten Bogens [startPosition] Plätze frei bleiben (Restbogen)?
+/// null = leerer Platz (Freiraum am Anfang oder Platz hinter dem
+/// letzten Etikett).
+int? qrGridSlotLabelIndex({
+  required int page,
+  required int slot,
+  required int perPage,
+  required int labelCount,
+  int startPosition = 0,
+}) {
+  if (perPage <= 0 || page < 0 || slot < 0 || slot >= perPage) return null;
+  final labelIndex = page * perPage + slot - startPosition;
+  if (labelIndex < 0 || labelIndex >= labelCount) return null;
+  return labelIndex;
+}
+
+/// Anzahl der Bogen-Seiten eines Raster-Layouts inkl. Freiraum durch
+/// [startPosition] (Restbogen: Startposition läuft über Seitengrenzen
+/// weiter — Seite 1 beginnt ab Etikett `startPosition % perPage + 1`,
+/// die Zählung der Folgeplätze bleibt global).
+int qrGridPageCount({
+  required int labelCount,
+  required int perPage,
+  int startPosition = 0,
+}) {
+  if (labelCount <= 0 || perPage <= 0) return 0;
+  final totalSlots = startPosition + labelCount;
+  return (totalSlots + perPage - 1) ~/ perPage;
+}
+
 /// Erzeugt den Etikettenbogen für die übergebenen Kartons im gewählten
 /// [layout] (Standard: kompakt wie bisher).
+///
+/// [startPosition] (Paket 3, nur Raster-Layouts compact/large): Anzahl
+/// frei zu lassender Etiketten am Anfang des ersten Bogens, damit ein
+/// bereits angefangener Etikettenbogen (Restbogen) ab der nächsten
+/// freien Position bedruckt wird. Standard 0 = bisheriges Verhalten.
+/// Im Listen-Layout wird der Parameter ehrlich ignoriert — eine Liste
+/// hat keine festen Etikettenplätze; das UI benennt das.
 Future<Uint8List> buildQrLabelSheetPdf(
   List<QrLabelData> labels, {
   QrSheetLayout layout = QrSheetLayout.compact,
+  int startPosition = 0,
 }) async {
+  if (startPosition < 0) {
+    throw ArgumentError.value(
+      startPosition,
+      'startPosition',
+      'Startposition darf nicht negativ sein',
+    );
+  }
   final fonts = await PdfFonts.load();
   final doc = pw.Document(
     theme: fonts.theme,
@@ -110,11 +158,12 @@ Future<Uint8List> buildQrLabelSheetPdf(
   final cols = layout == QrSheetLayout.large ? 2 : 3;
   final rows = layout == QrSheetLayout.large ? 4 : 7;
   final perPage = cols * rows;
-  for (var i = 0; i < labels.length; i += perPage) {
-    final pageLabels = labels.sublist(
-      i,
-      i + perPage > labels.length ? labels.length : i + perPage,
-    );
+  final pageCount = qrGridPageCount(
+    labelCount: labels.length,
+    perPage: perPage,
+    startPosition: startPosition,
+  );
+  for (var page = 0; page < pageCount; page++) {
     doc.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
@@ -124,12 +173,19 @@ Future<Uint8List> buildQrLabelSheetPdf(
           for (var r = 0; r < rows; r++) {
             final cells = <pw.Widget>[];
             for (var c = 0; c < cols; c++) {
-              final idx = r * cols + c;
+              final slot = r * cols + c;
+              final labelIndex = qrGridSlotLabelIndex(
+                page: page,
+                slot: slot,
+                perPage: perPage,
+                labelCount: labels.length,
+                startPosition: startPosition,
+              );
               cells.add(
                 pw.Expanded(
-                  child: idx < pageLabels.length
+                  child: labelIndex != null
                       ? _labelCell(
-                          pageLabels[idx],
+                          labels[labelIndex],
                           fonts,
                           large: layout == QrSheetLayout.large,
                         )
@@ -192,8 +248,10 @@ pw.MultiPage _listPage(List<QrLabelData> labels, PdfFontSet fonts) {
                     textStyle: pw.TextStyle(
                       font: fonts.resolve(PdfFontFamily.dejavuMono),
                       fontNormal: fonts.resolve(PdfFontFamily.dejavuMono),
-                      fontBold: fonts.resolve(PdfFontFamily.dejavuMono,
-                          weight: PdfFontWeightLevel.bold),
+                      fontBold: fonts.resolve(
+                        PdfFontFamily.dejavuMono,
+                        weight: PdfFontWeightLevel.bold,
+                      ),
                     ),
                   ),
                 ),
@@ -246,8 +304,11 @@ pw.Widget _listHeaderCell(String text) {
   );
 }
 
-pw.Widget _labelCell(QrLabelData label, PdfFontSet fonts,
-    {bool large = false}) {
+pw.Widget _labelCell(
+  QrLabelData label,
+  PdfFontSet fonts, {
+  bool large = false,
+}) {
   final qrSize = large ? 96.0 : 62.0;
   final contents = labelContentsPreview(label.contents);
   return pw.Container(
@@ -276,8 +337,10 @@ pw.Widget _labelCell(QrLabelData label, PdfFontSet fonts,
               textStyle: pw.TextStyle(
                 font: fonts.resolve(PdfFontFamily.dejavuMono),
                 fontNormal: fonts.resolve(PdfFontFamily.dejavuMono),
-                fontBold: fonts.resolve(PdfFontFamily.dejavuMono,
-                    weight: PdfFontWeightLevel.bold),
+                fontBold: fonts.resolve(
+                  PdfFontFamily.dejavuMono,
+                  weight: PdfFontWeightLevel.bold,
+                ),
               ),
             ),
             pw.SizedBox(width: 8),

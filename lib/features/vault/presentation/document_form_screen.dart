@@ -45,6 +45,8 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
   String _status = 'active';
   String _noticeUnit = 'days';
   DateTime? _contractEnd;
+  DateTime? _warrantyUntil;
+  DateTime? _guaranteeUntil;
   bool _reminder = false;
   List<CustomReminderDraft> _reminderDrafts = [];
   VaultDocumentRow? _existing;
@@ -87,6 +89,12 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
     _status = existing.status;
     _contractEnd = existing.contractEndDate != null
         ? DateTime.fromMillisecondsSinceEpoch(existing.contractEndDate!)
+        : null;
+    _warrantyUntil = existing.warrantyUntil != null
+        ? DateTime.fromMillisecondsSinceEpoch(existing.warrantyUntil!)
+        : null;
+    _guaranteeUntil = existing.guaranteeUntil != null
+        ? DateTime.fromMillisecondsSinceEpoch(existing.guaranteeUntil!)
         : null;
     _reminder = existing.reminderEnabled;
     // Benutzerdefinierte Erinnerungen laden; hat das Dokument noch
@@ -182,6 +190,8 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
           fileSizeBytes: _fileSize,
           ocrText: _ocrText.text.trim().isEmpty ? null : _ocrText.text.trim(),
           contractEndDate: _contractEnd,
+          warrantyUntil: _warrantyUntil,
+          guaranteeUntil: _guaranteeUntil,
           noticePeriodDays: noticeDays,
           noticePeriodUnit: _noticeUnit,
           reminderEnabled: _reminder,
@@ -209,6 +219,8 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
           ocrText: Value(
               _ocrText.text.trim().isEmpty ? null : _ocrText.text.trim()),
           contractEndDate: Value(_contractEnd?.millisecondsSinceEpoch),
+          warrantyUntil: Value(_warrantyUntil?.millisecondsSinceEpoch),
+          guaranteeUntil: Value(_guaranteeUntil?.millisecondsSinceEpoch),
           noticePeriodDays: Value(noticeDays),
           noticePeriodUnit: _noticeUnit,
           reminderEnabled: _reminder,
@@ -407,6 +419,68 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
               },
             ),
             const SizedBox(height: 12),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Garantie endet am'),
+              subtitle: Text(formatDateLabel(_warrantyUntil)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_warrantyUntil != null)
+                    IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () => setState(() => _warrantyUntil = null),
+                    ),
+                  const Icon(Icons.calendar_month),
+                ],
+              ),
+              onTap: () async {
+                final picked = await pickDate(
+                  context,
+                  initial: _warrantyUntil,
+                  profile: DateRangeProfile.contract,
+                );
+                if (picked != null) setState(() => _warrantyUntil = picked);
+              },
+            ),
+            const SizedBox(height: 12),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Gewährleistung endet am (eigene Angabe)'),
+              subtitle: Text(formatDateLabel(_guaranteeUntil)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_guaranteeUntil != null)
+                    IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () =>
+                          setState(() => _guaranteeUntil = null),
+                    ),
+                  const Icon(Icons.calendar_month),
+                ],
+              ),
+              onTap: () async {
+                final picked = await pickDate(
+                  context,
+                  initial: _guaranteeUntil,
+                  profile: DateRangeProfile.contract,
+                );
+                if (picked != null) {
+                  setState(() => _guaranteeUntil = picked);
+                }
+              },
+            ),
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Text(
+                'Hinweis: Das Gewährleistungsdatum ist deine eigene '
+                'Angabe/Schätzung. Die App kennt die rechtliche Lage '
+                'deines Einzelfalls nicht — das ist keine '
+                'Rechtsberatung und keine geprüfte Frist.',
+              ),
+            ),
+            const SizedBox(height: 12),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -457,7 +531,9 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
               title: const Text('Erinnerung aktivieren'),
               subtitle: const Text(
                 'Lokale Benachrichtigung vor der Frist (Standard 14 und 3 '
-                'Tage vorher, in den Einstellungen änderbar).',
+                'Tage vorher, in den Einstellungen änderbar). Gilt mit '
+                'denselben Vorläufen auch für das Garantie- und das '
+                'Gewährleistungsdatum.',
               ),
               contentPadding: EdgeInsets.zero,
             ),

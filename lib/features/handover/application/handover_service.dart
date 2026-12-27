@@ -18,6 +18,49 @@ import '../../../core/utils/validation.dart';
 import '../domain/handover_comparison.dart';
 import '../domain/handover_completeness.dart';
 
+/// Eine bei der Verifikation als abweichend erkannte Komponente
+/// (Paket 3, Hash-Siegel): Schlüssel wie in `handover_component_hashes`,
+/// lesbares Label und Ziel für den Sprung zur Stelle in der UI.
+class DeviatingComponent {
+  const DeviatingComponent({
+    required this.componentKey,
+    required this.label,
+    this.targetId,
+    this.roomId,
+  });
+
+  /// header | room:[id] | defect:[id] | meter:[id] | keys | signatures
+  final String componentKey;
+
+  /// Lesbare Bezeichnung, z. B. „Mangel ‚Kratzer‘ (Küche)".
+  final String label;
+
+  /// ID des betroffenen Datensatzes (Raum/Mangel/Zähler), sonst null.
+  final String? targetId;
+
+  /// Bei Mängeln: ID des Raums, zu dem der Mangel gehört.
+  final String? roomId;
+}
+
+/// Ergebnis der erweiterten Verifikation (Paket 3): Gesamtergebnis der
+/// Hashkette plus — wenn Komponenten-Hashes vorliegen — die Liste der
+/// abweichenden Komponenten. Ohne Komponenten-Hashes (Altbestand) ist
+/// [hasComponentHashes] false und [deviatingComponents] leer; dann gilt
+/// ehrlich nur das Gesamtergebnis.
+class ComponentVerification {
+  const ComponentVerification({
+    required this.chain,
+    required this.hasComponentHashes,
+    required this.deviatingComponents,
+  });
+
+  final ChainVerification chain;
+  final bool hasComponentHashes;
+  final List<DeviatingComponent> deviatingComponents;
+
+  bool get matches => chain.matches && deviatingComponents.isEmpty;
+}
+
 /// Ergebnis der Integritätsprüfung vor PDF/Signatur.
 class IntegrityReport {
   const IntegrityReport({required this.mismatchedPaths});
@@ -123,6 +166,70 @@ class HandoverService {
       landlordSignatureSha256: landlordHash,
       signedAtIso: effectiveSignedAt?.toIso8601String(),
     );
+  }
+
+  /// Berechnet die Komponenten-Hashes einer Übergabe (Paket 3):
+  /// je Komponente ein SHA-256 über deren kanonische Daten — aus
+  /// denselben Bausteinen wie [HandoverChainData.toCanonicalMap],
+  /// damit Komponenten- und Ketten-Hash nie auseinanderlaufen.
+  /// Schlüssel-Schema: `header`, `room:<Raum-ID>`, `defect:<Mangel-ID>`,
+  /// `meter:<Zähler-ID>`, `keys`, `signatures`.
+  Future<Map<String, String>> computeComponentHashes(
+    HandoverRow handover, {
+    String? tenantSignatureSha256,
+    String? landlordSignatureSha256,
+    DateTime? signedAt,
+  }) async {
+    final chainData = await buildChainData(
+      handover,
+      tenantSignatureSha256: tenantSignatureSha256,
+      landlordSignatureSha256: landlordSignatureSha256,
+      signedAt: signedAt,
+    );
+    final canonical = chainData.toCanonicalMap();
+    String hashOf(Object? value) =>
+        sha256HexOfBytes(utf8.encode(canonicalJson(value)));
+
+    final result = <String, String>{};
+    result['header'] = hashOf({
+      'id': canonical['id'],
+      'type': canonical['type'],
+      'property_address': canonical['property_address'],
+      'handover_date': canonical['handover_date'],
+      'landlord_name': canonical['landlord_name'],
+      'tenant_name': canonical['tenant_name'],
+    });
+    final rooms = await dao.roomsOf(handover.id);
+    final canonicalRooms = (canonical['rooms'] as List).cast<Map>();
+    for (var i = 0; i < rooms.length && i < canonicalRooms.length; i++) {
+      final roomMap = canonicalRooms[i];
+      // Raum-Komponente = nur die Raumdaten selbst (ohne Mängel): die
+      // Mängel sind eigene Komponenten, damit eine Mangel-Änderung
+      // genau eine Komponente als abweichend meldet, nicht zwei.
+      result['room:${rooms[i].id}'] = hashOf({
+        'name': roomMap['name'],
+        'condition': roomMap['condition'],
+        'notes': roomMap['notes'],
+      });
+      final defects = await dao.defectsOf(rooms[i].id);
+      final canonicalDefects =
+          ((roomMap['defects'] as List?) ?? const []).cast<Map>();
+      for (var j = 0; j < defects.length && j < canonicalDefects.length; j++) {
+        result['defect:${defects[j].id}'] = hashOf(canonicalDefects[j]);
+      }
+    }
+    final meters = await dao.metersOf(handover.id);
+    final canonicalMeters = (canonical['meters'] as List).cast<Map>();
+    for (var i = 0; i < meters.length && i < canonicalMeters.length; i++) {
+      result['meter:${meters[i].id}'] = hashOf(canonicalMeters[i]);
+    }
+    result['keys'] = hashOf(canonical['keys']);
+    result['signatures'] = hashOf({
+      'tenant_signature_sha256': canonical['tenant_signature_sha256'],
+      'landlord_signature_sha256': canonical['landlord_signature_sha256'],
+      'signed_at': canonical['signed_at'],
+    });
+    return result;
   }
 
   /// Prüft alle Foto-Dateien der Übergabe gegen ihre DB-Hashes.
@@ -345,6 +452,15 @@ class HandoverService {
     );
     final chainHash =
         computeChainHash(prevHash: prevHashBytes, data: chainData);
+    // Komponenten-Hashes (Paket 3) aus denselben signierten Daten —
+    // vor dem Sperren berechnet, danach zusammen mit der Übergabe
+    // gespeichert, damit verifyDetailed() Abweichungen lokalisieren kann.
+    final componentHashes = await computeComponentHashes(
+      handover,
+      tenantSignatureSha256: tenantHash,
+      landlordSignatureSha256: landlordHash,
+      signedAt: signedAtUtc,
+    );
     await dao.markSigned(
       handover: handover,
       prevHashHex: hashToHex(prevHashBytes),
@@ -355,6 +471,7 @@ class HandoverService {
       tenantSigSha256: tenantHash,
       landlordSigSha256: landlordHash,
     );
+    await dao.replaceComponentHashes(handover.id, componentHashes);
     return (await dao.getHandover(handover.id))!;
   }
 
@@ -396,6 +513,102 @@ class HandoverService {
       prevHash: prevBytes,
       data: data,
       storedChainHashHex: handover.chainHash!,
+    );
+  }
+
+  /// Erweiterte Verifikation (Paket 3): wie [verify], vergleicht aber
+  /// zusätzlich die gespeicherten Komponenten-Hashes mit neu
+  /// berechneten und meldet jede abweichende Komponente mit Label und
+  /// Ziel-ID. Liegen keine Komponenten-Hashes vor (Altbestand), bleibt
+  /// es beim Gesamtergebnis der Kette.
+  Future<ComponentVerification> verifyDetailed(HandoverRow handover) async {
+    final chain = await verify(handover);
+    final storedRows = await dao.componentHashesOf(handover.id);
+    if (storedRows.isEmpty) {
+      return ComponentVerification(
+        chain: chain,
+        hasComponentHashes: false,
+        deviatingComponents: const [],
+      );
+    }
+    final stored = {for (final r in storedRows) r.componentKey: r.hashHex};
+    final recomputed = await computeComponentHashes(handover);
+    final rooms = await dao.roomsOf(handover.id);
+    final roomNameById = {for (final r in rooms) r.id: r.name};
+    final defectInfoById = <String, ({String title, String roomId})>{};
+    for (final room in rooms) {
+      for (final defect in await dao.defectsOf(room.id)) {
+        defectInfoById[defect.id] = (title: defect.title, roomId: room.id);
+      }
+    }
+    final meters = await dao.metersOf(handover.id);
+    final meterLabelById = {
+      for (final m in meters)
+        m.id:
+            '${meterTypeLabel(m.type)}${m.meterNumber.isNotEmpty ? ' Nr. ${m.meterNumber}' : ''}',
+    };
+
+    DeviatingComponent describe(String key) {
+      if (key == 'header') {
+        return const DeviatingComponent(
+          componentKey: 'header',
+          label: 'Kopfdaten (Adresse, Datum, Beteiligte)',
+        );
+      }
+      if (key == 'keys') {
+        return const DeviatingComponent(
+          componentKey: 'keys',
+          label: 'Schlüsselverzeichnis',
+        );
+      }
+      if (key == 'signatures') {
+        return const DeviatingComponent(
+          componentKey: 'signatures',
+          label: 'Unterschriften / Signaturzeitpunkt',
+        );
+      }
+      if (key.startsWith('room:')) {
+        final id = key.substring('room:'.length);
+        final name = roomNameById[id];
+        return DeviatingComponent(
+          componentKey: key,
+          label: name != null ? 'Raum „$name“' : 'Raum (entfernt)',
+          targetId: id,
+        );
+      }
+      if (key.startsWith('defect:')) {
+        final id = key.substring('defect:'.length);
+        final info = defectInfoById[id];
+        return DeviatingComponent(
+          componentKey: key,
+          label: info != null
+              ? 'Mangel „${info.title}“ (${roomNameById[info.roomId] ?? 'Raum'})'
+              : 'Mangel (entfernt)',
+          targetId: id,
+          roomId: info?.roomId,
+        );
+      }
+      if (key.startsWith('meter:')) {
+        final id = key.substring('meter:'.length);
+        final label = meterLabelById[id];
+        return DeviatingComponent(
+          componentKey: key,
+          label: label != null ? 'Zähler $label' : 'Zähler (entfernt)',
+          targetId: id,
+        );
+      }
+      return DeviatingComponent(componentKey: key, label: key);
+    }
+
+    final deviating = <DeviatingComponent>[];
+    final allKeys = {...stored.keys, ...recomputed.keys}.toList()..sort();
+    for (final key in allKeys) {
+      if (stored[key] != recomputed[key]) deviating.add(describe(key));
+    }
+    return ComponentVerification(
+      chain: chain,
+      hasComponentHashes: true,
+      deviatingComponents: deviating,
     );
   }
 

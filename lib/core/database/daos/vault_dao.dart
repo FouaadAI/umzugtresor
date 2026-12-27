@@ -5,6 +5,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../database.dart';
+import '../../../features/vault/domain/document_links.dart';
 
 class VaultDao {
   VaultDao(this._db);
@@ -36,6 +37,8 @@ class VaultDao {
     int fileSizeBytes = 0,
     String? ocrText,
     DateTime? contractEndDate,
+    DateTime? warrantyUntil,
+    DateTime? guaranteeUntil,
     int? noticePeriodDays,
     String noticePeriodUnit = 'days',
     bool reminderEnabled = false,
@@ -53,6 +56,8 @@ class VaultDao {
           fileSizeBytes: Value(fileSizeBytes),
           ocrText: Value(ocrText),
           contractEndDate: Value(contractEndDate?.millisecondsSinceEpoch),
+          warrantyUntil: Value(warrantyUntil?.millisecondsSinceEpoch),
+          guaranteeUntil: Value(guaranteeUntil?.millisecondsSinceEpoch),
           noticePeriodDays: Value(noticePeriodDays),
           noticePeriodUnit: Value(noticePeriodUnit),
           reminderEnabled: Value(reminderEnabled),
@@ -87,14 +92,31 @@ class VaultDao {
         ));
   }
 
-  /// Dokumente mit aktivierter Erinnerung und gesetztem Vertragsende.
+  /// Dokumente mit aktivierter Erinnerung und mindestens einer
+  /// erinnerbaren Frist: Vertragsende ODER Garantieende ODER
+  /// Gewährleistungsende (Paket 3 — Dokumente, die nur ein Garantie-/
+  /// Gewährleistungsdatum tragen, dürfen beim Neu-Planen nach
+  /// App-Start nicht verloren gehen).
   /// Nur aktive Dokumente: gekündigte/archivierte Verträge erinnern nicht.
   Future<List<VaultDocumentRow>> documentsWithReminders() {
     return (_db.select(_db.vaultDocuments)
           ..where((t) =>
               t.reminderEnabled.equals(true) &
-              t.contractEndDate.isNotNull() &
+              (t.contractEndDate.isNotNull() |
+                  t.warrantyUntil.isNotNull() |
+                  t.guaranteeUntil.isNotNull()) &
               t.status.equals('active')))
+        .get();
+  }
+
+  /// Kautionen mit mindestens einer gesetzten Frist (Paket 3, Schema
+  /// v5) — Grundlage für den Erinnerungs-Abgleich in `ReminderSync`
+  /// (rescheduleAll). Steht bewusst hier im VaultDao, weil ReminderSync
+  /// nur diesen DAO kennt; die fachliche Pflege der Kautionen läuft
+  /// über den HandoverDao.
+  Future<List<DepositRow>> depositsWithDeadlines() {
+    return (_db.select(_db.deposits)
+          ..where((t) => t.returnDueDate.isNotNull() | t.utilitiesDueDate.isNotNull()))
         .get();
   }
 
@@ -247,6 +269,157 @@ class VaultDao {
     await (_db.delete(_db.customReminders)
           ..where((t) =>
               t.entityType.equals(entityType) & t.entityId.equals(entityId)))
+        .go();
+  }
+
+  // ------------------------------------------- Vertrags-Stammbaum (Links)
+
+  DocumentLinkEdge _edgeOf(DocumentLinkRow row) => DocumentLinkEdge(
+        id: row.id,
+        fromDocumentId: row.fromDocumentId,
+        toDocumentId: row.toDocumentId,
+        relation: row.relation,
+        label: row.label,
+      );
+
+  /// Alle Verknüpfungen der Datenbank (Grundlage der Zyklus-Prüfung
+  /// und der Stammbaum-Traversierung).
+  Future<List<DocumentLinkRow>> allDocumentLinks() {
+    return (_db.select(_db.documentLinks)
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
+  /// Alle Verknüpfungen, die [documentId] berühren — beide Richtungen
+  /// („verweist auf" und „wird verwiesen von").
+  Future<List<DocumentLinkRow>> linksForDocument(String documentId) {
+    return (_db.select(_db.documentLinks)
+          ..where((t) =>
+              t.fromDocumentId.equals(documentId) |
+              t.toDocumentId.equals(documentId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
+  Stream<List<DocumentLinkRow>> watchLinksForDocument(String documentId) {
+    return (_db.select(_db.documentLinks)
+          ..where((t) =>
+              t.fromDocumentId.equals(documentId) |
+              t.toDocumentId.equals(documentId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .watch();
+  }
+
+  /// Legt eine Verknüpfung an. Selbstverweise, Dubletten und Zyklen
+  /// werden über die Domain-Logik abgelehnt (ArgumentError mit
+  /// deutscher Begründung); beide Dokumente müssen existieren.
+  Future<DocumentLinkRow> addDocumentLink({
+    required String fromDocumentId,
+    required String toDocumentId,
+    String relation = documentLinkRelationRelated,
+    String label = '',
+  }) async {
+    if (await getDocument(fromDocumentId) == null ||
+        await getDocument(toDocumentId) == null) {
+      throw ArgumentError('Beide Dokumente der Verknüpfung müssen '
+          'im Tresor vorhanden sein.');
+    }
+    final existing = [for (final row in await allDocumentLinks()) _edgeOf(row)];
+    final rejection = documentLinkRejection(
+      fromDocumentId: fromDocumentId,
+      toDocumentId: toDocumentId,
+      relation: relation,
+      existing: existing,
+    );
+    if (rejection != null) throw ArgumentError(rejection);
+    final id = _uuid.v4();
+    await _db.into(_db.documentLinks).insert(DocumentLinksCompanion.insert(
+          id: id,
+          fromDocumentId: fromDocumentId,
+          toDocumentId: toDocumentId,
+          relation: Value(relation),
+          label: Value(label),
+          createdAt: _now(),
+        ));
+    return (await (_db.select(_db.documentLinks)
+              ..where((t) => t.id.equals(id)))
+            .getSingleOrNull())!;
+  }
+
+  Future<void> deleteDocumentLink(String id) async {
+    await (_db.delete(_db.documentLinks)..where((t) => t.id.equals(id)))
+        .go();
+  }
+
+  // ------------------------------------------------- Kündigungs-Pakete
+
+  /// Alle Kündigungs-Pakete zu einem Vertrag/Dokument, neueste zuerst.
+  Future<List<CancellationPackageRow>> cancellationPackagesForDocument(
+    String documentId,
+  ) {
+    return (_db.select(_db.cancellationPackages)
+          ..where((t) => t.documentId.equals(documentId))
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .get();
+  }
+
+  Stream<List<CancellationPackageRow>> watchCancellationPackagesForDocument(
+    String documentId,
+  ) {
+    return (_db.select(_db.cancellationPackages)
+          ..where((t) => t.documentId.equals(documentId))
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .watch();
+  }
+
+  Future<CancellationPackageRow?> getCancellationPackage(String id) {
+    return (_db.select(_db.cancellationPackages)
+          ..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+  }
+
+  /// Legt ein Kündigungs-Paket zu [documentId] an. [templateDocumentId]
+  /// verweist optional auf einen vorhandenen Kündigung-Entwurf aus dem
+  /// Vorlagen-System (SET NULL, wenn der Entwurf gelöscht wird). Der
+  /// Versandnachweis ist reine Nutzer-Dokumentation — die App
+  /// versendet nichts.
+  Future<CancellationPackageRow> addCancellationPackage({
+    required String documentId,
+    String? templateDocumentId,
+    String status = 'draft',
+    DateTime? sentDate,
+    String sentVia = '',
+    String trackingNumber = '',
+    String notes = '',
+  }) async {
+    final now = _now();
+    final id = _uuid.v4();
+    await _db
+        .into(_db.cancellationPackages)
+        .insert(CancellationPackagesCompanion.insert(
+          id: id,
+          documentId: documentId,
+          templateDocumentId: Value(templateDocumentId),
+          status: Value(status),
+          sentDate: Value(sentDate?.millisecondsSinceEpoch),
+          sentVia: Value(sentVia),
+          trackingNumber: Value(trackingNumber),
+          notes: Value(notes),
+          createdAt: now,
+          updatedAt: now,
+        ));
+    return (await getCancellationPackage(id))!;
+  }
+
+  Future<void> updateCancellationPackage(CancellationPackageRow pkg) async {
+    await _db
+        .update(_db.cancellationPackages)
+        .replace(pkg.copyWith(updatedAt: _now()));
+  }
+
+  Future<void> deleteCancellationPackage(String id) async {
+    await (_db.delete(_db.cancellationPackages)
+          ..where((t) => t.id.equals(id)))
         .go();
   }
 

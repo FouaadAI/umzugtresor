@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/handover/presentation/defect_timeline_screen.dart';
+import '../features/handover/presentation/deposit_screen.dart';
 import '../features/handover/presentation/handover_compare_screen.dart';
 import '../features/handover/presentation/handover_detail_screen.dart';
 import '../features/handover/presentation/handover_form_screen.dart';
@@ -15,7 +17,9 @@ import '../features/handover/presentation/handover_ledger_screen.dart';
 import '../features/handover/presentation/handover_list_screen.dart';
 import '../features/handover/presentation/handover_pdf_screen.dart';
 import '../features/handover/presentation/keys_screen.dart';
+import '../features/handover/presentation/handover_presets_screen.dart';
 import '../features/handover/presentation/landlord_confirmation_screen.dart';
+import '../features/handover/presentation/meter_course_screen.dart';
 import '../features/handover/presentation/meters_screen.dart';
 import '../features/handover/presentation/room_detail_screen.dart';
 import '../features/handover/presentation/rooms_screen.dart';
@@ -26,7 +30,10 @@ import '../features/move/presentation/checklist_screen.dart';
 import '../features/move/presentation/costs_screen.dart';
 import '../features/move/presentation/inventory_screen.dart';
 import '../features/move/presentation/labels_screen.dart';
+import '../features/move/presentation/move_case_detail_screen.dart';
+import '../features/move/presentation/move_cases_screen.dart';
 import '../features/move/presentation/move_detail_screen.dart';
+import '../features/move/presentation/move_find_screen.dart';
 import '../features/move/presentation/move_form_screen.dart';
 import '../features/move/presentation/move_list_screen.dart';
 import '../features/move/presentation/scan_screen.dart';
@@ -37,7 +44,9 @@ import '../features/settings/presentation/more_screen.dart';
 import '../features/settings/presentation/onboarding_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/storage_screen.dart';
+import '../features/vault/presentation/cancellation_package_screen.dart';
 import '../features/vault/presentation/document_form_screen.dart';
+import '../features/vault/presentation/document_links_screen.dart';
 import '../features/vault/presentation/document_viewer_screen.dart';
 import '../features/vault/presentation/docx_edit_screen.dart';
 import '../features/vault/presentation/image_editor_screen.dart';
@@ -90,6 +99,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 builder: (context, state) => const HandoverFormScreen(),
+              ),
+              GoRoute(
+                // Muss vor ':id' stehen, sonst schluckt der Parameter
+                // das Segment „presets" (Paket 3).
+                path: 'presets',
+                builder: (context, state) => const HandoverPresetsScreen(),
               ),
               GoRoute(
                 path: ':id',
@@ -150,6 +165,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) =>
                         LandlordConfirmationScreen(
                             handoverId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'deposit',
+                    builder: (context, state) => DepositScreen(
+                        handoverId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'defects-timeline',
+                    builder: (context, state) => DefectTimelineScreen(
+                        handoverId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'meter-course',
+                    builder: (context, state) => MeterCourseScreen(
+                        handoverId: state.pathParameters['id']!),
                   ),
                 ],
               ),
@@ -213,6 +243,25 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => InventoryScreen(
                         moveId: state.pathParameters['id']!),
                   ),
+                  GoRoute(
+                    path: 'find',
+                    builder: (context, state) =>
+                        MoveFindScreen(moveId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'cases',
+                    builder: (context, state) =>
+                        MoveCasesScreen(moveId: state.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: ':caseId',
+                        builder: (context, state) => MoveCaseDetailScreen(
+                          moveId: state.pathParameters['id']!,
+                          caseId: state.pathParameters['caseId']!,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ],
@@ -249,6 +298,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'image-edit',
                     builder: (context, state) => ImageEditorScreen(
+                        id: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'links',
+                    builder: (context, state) => DocumentLinksScreen(
+                        id: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'cancel-package',
+                    builder: (context, state) => CancellationPackageScreen(
                         id: state.pathParameters['id']!),
                   ),
                 ],

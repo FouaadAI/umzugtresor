@@ -24,6 +24,11 @@ class HandoverListScreen extends ConsumerWidget {
         title: const Text('Übergaben'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.home_work_outlined),
+            tooltip: 'Wohnungs-Presets',
+            onPressed: () => context.go('/handover/presets'),
+          ),
+          IconButton(
             icon: const Icon(Icons.search),
             tooltip: 'Suche',
             onPressed: () => context.go('/search'),

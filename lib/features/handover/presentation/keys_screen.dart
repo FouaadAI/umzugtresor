@@ -1,13 +1,17 @@
 /// Schlüsselverzeichnis einer Übergabe.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/database/seed.dart';
+import '../../html_templates/presentation/html_template_editor_screen.dart';
 import 'handover_detail_screen.dart';
 
 final keysProvider =
@@ -39,9 +43,39 @@ class KeysScreen extends ConsumerWidget {
         emptyText: 'Noch keine Schlüssel erfasst.',
         onRetry: () => ref.invalidate(keysProvider(handoverId)),
         data: (items) => ListView.builder(
-          itemCount: items.length,
+          itemCount: items.length + 1,
           itemBuilder: (context, index) {
-            final k = items[index];
+            if (index == 0) {
+              // Geführte Aktionen (Paket 3): Quittung / Nachlieferung
+              // öffnen den HTML-Vorlagen-Editor vorbefüllt — dieselbe
+              // Engine wie an den anderen Stellen der App.
+              return Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.receipt_long_outlined),
+                    title: const Text('Schlüsselquittung erstellen'),
+                    subtitle: const Text(
+                      'Vorbefüllte Quittung über die übergebenen '
+                      'Schlüssel (HTML-Vorlage, PDF)',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _openKeyTemplate(context, ref, delivery: false),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.key_outlined),
+                    title: const Text('Nachlieferung dokumentieren'),
+                    subtitle: const Text(
+                      'Fehlende (nicht übergebene) Schlüssel als '
+                      'Nachlieferung dokumentieren (HTML-Vorlage, PDF)',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => _openKeyTemplate(context, ref, delivery: true),
+                  ),
+                  const Divider(),
+                ],
+              );
+            }
+            final k = items[index - 1];
             return Card(
               child: ListTile(
                 leading: const Icon(Icons.key_outlined),
@@ -81,6 +115,86 @@ class KeysScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  String _isoDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  /// Öffnet den HTML-Vorlagen-Editor mit dem Schlüssel-Paket
+  /// (`schluesselquittung` bzw. `schluessel_nachlieferung`), vorbefüllt
+  /// mit den Schlüssel- und Übergabedaten — wie die anderen
+  /// Vorlagen-Aufrufer der App (z. B. Protokoll-PDF-Screen).
+  Future<void> _openKeyTemplate(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool delivery,
+  }) async {
+    final handover = ref.read(handoverDetailProvider(handoverId)).valueOrNull;
+    if (handover == null) return;
+    final keys = await ref.read(handoverDaoProvider).keysOf(handoverId);
+    if (!context.mounted) return;
+    final relevant =
+        delivery ? keys.where((k) => !k.handedOver).toList() : keys;
+    if (relevant.isEmpty) {
+      showMessage(
+        context,
+        delivery
+            ? 'Alle Schlüssel sind als übergeben markiert — es fehlt '
+                'keiner zur Nachlieferung.'
+            : 'Noch keine Schlüssel erfasst.',
+      );
+      return;
+    }
+    List<Map<String, String>> rows() => [
+          for (final k in relevant)
+            {
+              'bezeichnung':
+                  k.label.trim().isEmpty ? k.keyType : '${k.keyType} — ${k.label}',
+              'anzahl': '${k.quantity}',
+              'schluesselnummer': '',
+            },
+        ];
+    // Beim Einzug übergibt der Vermieter an den Mieter, beim Auszug
+    // umgekehrt.
+    final giver =
+        handover.type == 'move_in' ? handover.landlordName : handover.tenantName;
+    final receiver =
+        handover.type == 'move_in' ? handover.tenantName : handover.landlordName;
+    final today = _isoDate(DateTime.now());
+    if (delivery) {
+      unawaited(context.push(
+        '/templates/html/schluessel_nachlieferung',
+        extra: HtmlTemplatePrefill(
+          values: {
+            'protokoll_datum': _isoDate(
+                DateTime.fromMillisecondsSinceEpoch(handover.handoverDate)),
+            'wohnung_adresse': handover.propertyAddress,
+            'nachgelieferte_schluessel': rows(),
+            'uebergeber_name': giver,
+            'empfaenger_name': receiver,
+            'ort': '',
+            'datum': today,
+          },
+          title: 'Schlüssel-Nachlieferung – ${handover.propertyAddress}',
+        ),
+      ));
+    } else {
+      unawaited(context.push(
+        '/templates/html/schluesselquittung',
+        extra: HtmlTemplatePrefill(
+          values: {
+            'wohnung_adresse': handover.propertyAddress,
+            'uebergeber_name': giver,
+            'empfaenger_name': receiver,
+            'schluessel': rows(),
+            'ort': '',
+            'datum': today,
+          },
+          title: 'Schlüsselquittung – ${handover.propertyAddress}',
+        ),
+      ));
+    }
   }
 
   Future<void> _showKeyDialog(BuildContext context, WidgetRef ref) async {

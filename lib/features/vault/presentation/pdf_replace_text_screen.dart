@@ -22,6 +22,7 @@ import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
 import '../application/pdf_tools_service.dart';
+import '../domain/replacement_homogeneity.dart';
 import 'pdf_studio_color.dart';
 import '../../../core/utils/user_error.dart';
 
@@ -47,6 +48,13 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
   PdfTextHit? _selected;
   Color _coverColor = Colors.white;
   Color _textColor = Colors.black;
+
+  /// Beim Auswählen eines Treffers aus dem Seiten-Raster abgetastete
+  /// Original-Textfarbe (dunkelste Farbe der Zeile) als ARGB. Der
+  /// Extraktor liefert keine Textfarbe — ohne erfolgreiche Abtastung
+  /// bleibt das Feld null und der Farbteil der Homogenitäts-Prüfung
+  /// wird ehrlich ausgelassen.
+  int? _originalTextColorArgb;
   bool _bold = false;
   bool _italic = false;
   bool _caseSensitive = false;
@@ -161,6 +169,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
     var cover = _coverColor;
     var text = _textColor;
     var uniform = true;
+    int? sampledTextArgb;
     final rendered = _rendered;
     final info = _pageInfo;
     if (rendered != null && info != null && hit.pageNumber == _page) {
@@ -187,17 +196,19 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
         final ring = sampleRingColor(rendered.pngBytes, relativeRect);
         cover = Color(ring.argb);
         uniform = ring.uniform;
-        text = Color(
-            sampleDarkestColor(rendered.pngBytes, relativeRect) ?? 0xFF000000);
+        sampledTextArgb = sampleDarkestColor(rendered.pngBytes, relativeRect);
+        text = Color(sampledTextArgb ?? 0xFF000000);
       } catch (_) {
         // Abtastung ist ein Vorschlagswert — schlägt sie fehl,
         // bleiben die bisherigen Farben (Weiß/Schwarz-Standard).
+        sampledTextArgb = null;
       }
     }
     setState(() {
       _selected = hit;
       _coverColor = cover;
       _textColor = text;
+      _originalTextColorArgb = sampledTextArgb;
       _backgroundUniform = uniform;
       _bold = hit.bold;
       _italic = hit.italic;
@@ -250,6 +261,27 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
     if (fontSize <= 0) {
       setState(() => _status = 'Die Schriftgröße muss größer als 0 sein.');
       return;
+    }
+    // Homogenitäts-Warnung (Paket 3): Weicht der Ersatz stark vom
+    // Original ab (Größenverhältnis außerhalb [0.8, 1.25] oder
+    // Farbhelligkeits-Differenz > 0.35), vorher warnen — mit
+    // „Trotzdem ersetzen", kein hartes Blockieren. Beim
+    // Wort-Ersetzen (ohne Zeilen-Kontext) zeichnet der Service immer
+    // mit Originalgröße in Schwarz; geprüft wird dann ehrlich genau
+    // das (Größe unverändert, Farbe Schwarz).
+    final originalFontSize =
+        hit.fontSize > 0 ? hit.fontSize : hit.bounds.height;
+    final isLineReplace = hit.lineBounds != null;
+    final homogeneity = evaluateReplacementHomogeneity(
+      originalFontSize: originalFontSize,
+      newFontSize: isLineReplace ? fontSize : originalFontSize,
+      originalColorArgb: _originalTextColorArgb,
+      newColorArgb:
+          (isLineReplace ? _textColor : Colors.black).toARGB32(),
+    );
+    if (homogeneity.hasWarning) {
+      final proceed = await confirmReplacementHomogeneity(context, homogeneity);
+      if (!proceed || !mounted) return;
     }
     setState(() {
       _busy = true;

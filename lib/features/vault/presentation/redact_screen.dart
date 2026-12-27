@@ -11,9 +11,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
+import '../../../core/database/daos/pdf_studio_dao.dart';
+import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
 import '../application/pdf_tools_service.dart';
+import '../domain/redaction_profile.dart';
+import '../domain/redaction_verification.dart';
 import '../../../core/utils/user_error.dart';
 
 class RedactScreen extends ConsumerStatefulWidget {
@@ -31,9 +35,207 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
   bool _busy = false;
   String? _status;
   final List<RelativeRect> _rects = [];
+
+  /// Bezeichnung je Bereich (parallel zu [_rects]), für Profile.
+  final List<TextEditingController> _labelControllers = [];
   Offset? _dragStart;
   Offset? _dragCurrent;
   Size _canvasSize = Size.zero;
+
+  // Redaktions-Profile (Paket 3).
+  List<RedactionProfileRow> _profiles = [];
+
+  // Prüfcheck (Paket 3): Momentaufnahme des letzten Schwärzungs-
+  // vorgangs, gegen die das Ergebnis geprüft werden kann.
+  ({String originalPath, int page, List<RelativeRect> rects, String resultPath})?
+      _lastRedaction;
+  RedactionVerification? _verification;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfiles();
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _labelControllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _loadProfiles() async {
+    try {
+      final profiles =
+          await ref.read(pdfStudioDaoProvider).allRedactionProfiles();
+      if (mounted) setState(() => _profiles = profiles);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _status =
+            errorWithDetail(e, 'Profile konnten nicht geladen werden'));
+      }
+    }
+  }
+
+  void _clearRects() {
+    _rects.clear();
+    for (final controller in _labelControllers) {
+      controller.dispose();
+    }
+    _labelControllers.clear();
+  }
+
+  void _addRect(RelativeRect rect) {
+    _rects.add(rect);
+    _labelControllers.add(
+      TextEditingController(text: 'Bereich ${_rects.length}'),
+    );
+  }
+
+  void _removeRectAt(int index) {
+    _rects.removeAt(index);
+    _labelControllers.removeAt(index).dispose();
+  }
+
+  List<RedactionRegion> get _currentRegions => [
+        for (var i = 0; i < _rects.length; i++)
+          RedactionRegion(
+            left: _rects[i].left,
+            top: _rects[i].top,
+            width: _rects[i].width,
+            height: _rects[i].height,
+            label: _labelControllers[i].text.trim(),
+          ),
+      ];
+
+  Future<void> _saveProfile() async {
+    if (_rects.isEmpty) return;
+    final nameController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Profil speichern'),
+        content: TextField(
+          controller: nameController,
+          decoration: const InputDecoration(
+            labelText: 'Profilname (z. B. Ausweiskopie)',
+            border: OutlineInputBorder(),
+          ),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Speichern'),
+          ),
+        ],
+      ),
+    );
+    final name = nameController.text.trim();
+    nameController.dispose();
+    if (confirmed != true || name.isEmpty || !mounted) return;
+    try {
+      await ref.read(pdfStudioDaoProvider).addRedactionProfile(
+            name: name,
+            regions: _currentRegions,
+          );
+      await _loadProfiles();
+      if (mounted) {
+        setState(() => _status = 'Profil „$name" gespeichert.');
+      }
+    } catch (e) {
+      setState(() =>
+          _status = errorWithDetail(e, 'Profil konnte nicht gespeichert werden'));
+    }
+  }
+
+  Future<void> _applyProfile(RedactionProfileRow profile) async {
+    final List<RedactionRegion> regions;
+    try {
+      regions = ref.read(pdfStudioDaoProvider).regionsOf(profile);
+    } catch (e) {
+      setState(() => _status =
+          errorWithDetail(e, 'Profil „${profile.name}" ist beschädigt'));
+      return;
+    }
+    if (regions.isEmpty) {
+      setState(() => _status = 'Profil „${profile.name}" hat keine Bereiche.');
+      return;
+    }
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Profil „${profile.name}" anwenden?',
+      message: 'Die aktuellen Bereiche auf dieser Seite werden durch '
+          'die ${regions.length} Bereich(e) des Profils ersetzt. '
+          'Profile sind seitenunabhängig (relative Koordinaten): Auf '
+          'Seiten mit anderem Format liegen die Bereiche relativ '
+          'gleich, decken aber möglicherweise andere Inhalte ab — '
+          'prüfe die Markierungen vor dem Schwärzen.',
+      confirmLabel: 'Anwenden',
+    );
+    if (!ok || !mounted) return;
+    setState(() {
+      _clearRects();
+      for (final region in regions) {
+        _addRect(RelativeRect(
+          left: region.left,
+          top: region.top,
+          width: region.width,
+          height: region.height,
+        ).normalized());
+        if (region.label.isNotEmpty) {
+          _labelControllers.last.text = region.label;
+        }
+      }
+      _verification = null;
+    });
+  }
+
+  Future<void> _deleteProfile(RedactionProfileRow profile) async {
+    final ok = await showConfirmDialog(
+      context,
+      title: 'Profil löschen?',
+      message: 'Profil „${profile.name}" wirklich löschen?',
+      confirmLabel: 'Löschen',
+    );
+    if (!ok) return;
+    try {
+      await ref.read(pdfStudioDaoProvider).deleteRedactionProfile(profile.id);
+      await _loadProfiles();
+    } catch (e) {
+      if (mounted) {
+        setState(() => _status =
+            errorWithDetail(e, 'Profil konnte nicht gelöscht werden'));
+      }
+    }
+  }
+
+  Future<void> _runVerification() async {
+    final last = _lastRedaction;
+    if (last == null) return;
+    setState(() {
+      _busy = true;
+      _status = null;
+    });
+    try {
+      final result = await ref.read(pdfProServiceProvider).verifyRedaction(
+            originalPath: last.originalPath,
+            pageNumber: last.page,
+            rects: last.rects,
+            resultPath: last.resultPath,
+          );
+      setState(() => _verification = result);
+    } catch (e) {
+      setState(() => _status = errorWithDetail(e, 'Prüfcheck fehlgeschlagen'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Future<void> _pickPdf() async {
     final file = await pickSingleFile(allowedExtensions: ['pdf']);
@@ -41,7 +243,9 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
     setState(() {
       _busy = true;
       _status = null;
-      _rects.clear();
+      _clearRects();
+      _lastRedaction = null;
+      _verification = null;
     });
     try {
       final service = ref.read(pdfToolsServiceProvider);
@@ -64,7 +268,7 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
     if (path == null) return;
     setState(() {
       _busy = true;
-      _rects.clear();
+      _clearRects();
     });
     try {
       final rendered = await ref
@@ -118,6 +322,13 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
             pageNumber: _page,
             rects: List.of(_rects),
           );
+      _lastRedaction = (
+        originalPath: path,
+        page: _page,
+        rects: List.of(_rects),
+        resultPath: result.path,
+      );
+      _verification = null;
       final bytes = await File(result.path).readAsBytes();
       final outcome = await exportBytesViaSaf(
         fileName: 'geschwaerzt.pdf',
@@ -214,7 +425,7 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
                     if (_dragStart != null && _dragCurrent != null) {
                       final rect = _toRelative(_dragStart!, _dragCurrent!);
                       if (rect.width > 0.005 && rect.height > 0.005) {
-                        setState(() => _rects.add(rect));
+                        setState(() => _addRect(rect));
                       }
                     }
                     setState(() {
@@ -259,20 +470,44 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
             ),
             const SizedBox(height: 8),
             for (var i = 0; i < _rects.length; i++)
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.crop_square),
-                title: Text('Bereich ${i + 1}'),
-                subtitle: Text(
-                  'x ${(_rects[i].left * 100).toStringAsFixed(0)} %, '
-                  'y ${(_rects[i].top * 100).toStringAsFixed(0)} %, '
-                  '${(_rects[i].width * 100).toStringAsFixed(0)} % × '
-                  '${(_rects[i].height * 100).toStringAsFixed(0)} %',
-                ),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  tooltip: 'Bereich entfernen',
-                  onPressed: () => setState(() => _rects.removeAt(i)),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 12),
+                      child: Icon(Icons.crop_square),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextField(
+                            controller: _labelControllers[i],
+                            decoration: InputDecoration(
+                              labelText: 'Bezeichnung Bereich ${i + 1}',
+                              isDense: true,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'x ${(_rects[i].left * 100).toStringAsFixed(0)} %, '
+                            'y ${(_rects[i].top * 100).toStringAsFixed(0)} %, '
+                            '${(_rects[i].width * 100).toStringAsFixed(0)} % × '
+                            '${(_rects[i].height * 100).toStringAsFixed(0)} %',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: 'Bereich entfernen',
+                      onPressed: () => setState(() => _removeRectAt(i)),
+                    ),
+                  ],
                 ),
               ),
             FilledButton.icon(
@@ -280,6 +515,59 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
               icon: const Icon(Icons.format_color_fill),
               label: const Text('Schwärzen und als neues PDF exportieren'),
             ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _busy || _rects.isEmpty ? null : _saveProfile,
+              icon: const Icon(Icons.bookmark_add_outlined),
+              label: const Text('Bereiche als Profil speichern'),
+            ),
+          ],
+          if (_profiles.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            const Text(
+              'Gespeicherte Profile',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const Text(
+              'Profile sind seitenunabhängig (relative Koordinaten). '
+              'Anwenden ersetzt die Bereiche der aktuell gewählten '
+              'Seite — immer erst nach Bestätigung.',
+              style: TextStyle(fontSize: 12),
+            ),
+            for (final profile in _profiles)
+              ListTile(
+                dense: true,
+                leading: const Icon(Icons.bookmark_outline),
+                title: Text(profile.name),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextButton(
+                      onPressed: _busy || _path == null
+                          ? null
+                          : () => _applyProfile(profile),
+                      child: const Text('Anwenden'),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: 'Profil löschen',
+                      onPressed: _busy ? null : () => _deleteProfile(profile),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+          if (_lastRedaction != null) ...[
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _runVerification,
+              icon: const Icon(Icons.verified_outlined),
+              label: const Text('Schwärzung prüfen (Prüfcheck)'),
+            ),
+            if (_verification != null) ...[
+              const SizedBox(height: 8),
+              _VerificationCard(verification: _verification!),
+            ],
           ],
           if (_busy) ...[
             const SizedBox(height: 16),
@@ -295,6 +583,94 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// Anzeige des Redaktions-Prüfchecks: ehrlich getrennt nach
+/// Textebene (geprüft) und Bildebene (muss der Nutzer selbst
+/// kontrollieren — dafür die Begriffsliste zum Abgleich).
+class _VerificationCard extends StatelessWidget {
+  const _VerificationCard({required this.verification});
+
+  final RedactionVerification verification;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = verification;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  v.passed
+                      ? Icons.check_circle_outline
+                      : Icons.warning_amber_outlined,
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Prüfcheck der Schwärzung',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (v.coveredTerms.isEmpty)
+              const Text(
+                'Unter den geschwärzten Bereichen lag kein lesbarer '
+                'Text (z. B. Scan ohne Textlayer) — der Text-Check '
+                'konnte keine Begriffe prüfen. Kontrolliere das '
+                'Ergebnisbild selbst.',
+              )
+            else if (v.passed)
+              const Text(
+                'Alle abgedeckten Begriffe sind im Ergebnis nicht '
+                'mehr auffindbar.',
+              )
+            else
+              Text(
+                'Warnung: Diese Begriffe wurden im Ergebnis noch '
+                'gefunden: ${v.stillFoundTerms.join(', ')}',
+              ),
+            if (!v.resultHasTextLayer && v.coveredTerms.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              const Text(
+                'Das Ergebnis ist ein Rasterbild ohne Textlayer — '
+                'Begriffe sind dort nicht durchsuchbar oder kopierbar.',
+              ),
+            ],
+            if (v.coveredTerms.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Im Original abgedeckte Begriffe:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              Text(v.coveredTerms.join(', ')),
+            ],
+            if (v.partiallyCoveredTerms.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Nur teilweise abgedeckt — bitte im Ergebnisbild '
+                'kontrollieren: ${v.partiallyCoveredTerms.join(', ')}',
+              ),
+            ],
+            const SizedBox(height: 8),
+            const Text(
+              'Wichtig: Der Check prüft die Textebene. Was auf dem '
+              'Bild selbst lesbar bliebe, kann er nicht sehen — '
+              'gleiche die Begriffsliste oben mit dem Ergebnisbild '
+              'ab, bevor du es weitergibst.',
+              style: TextStyle(fontSize: 12),
+            ),
+          ],
+        ),
       ),
     );
   }

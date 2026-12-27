@@ -23,6 +23,23 @@ import '../../../core/utils/dates.dart';
 const String reminderEntityDocument = 'document';
 const String reminderEntitySubscription = 'subscription';
 
+/// Entitätstypen der Kautions-Fristen (Paket 3): feste Enddatum-Reihe
+/// (Einstellungs-Vorläufe) auf die selbst gesetzten Fristen des
+/// Kautions-Safes — Rückzahlung bzw. Nebenkostenabrechnung. Kautionen
+/// haben keine Custom-Einträge; die Fristen selbst sind die
+/// Erinnerung (leeres Datum = aus).
+const String reminderEntityDeposit = 'deposit';
+const String reminderEntityDepositUtilities = 'deposit_utilities';
+
+/// Entitätstypen der Garantie-/Gewährleistungs-Reihen der Dokumente
+/// (Paket 3): feste Enddatum-Reihe (Einstellungs-Vorläufe) auf die vom
+/// Nutzer selbst eingetragenen Daten `warranty_until` /
+/// `guarantee_until`. Die Gewährleistung ist eine reine Nutzer-Angabe
+/// (UI kennzeichnet sie als eigene Angabe/Schätzung, keine
+/// Rechtsberatung) — Titel der Reihe sagt das ausdrücklich.
+const String reminderEntityDocumentWarranty = 'document_warranty';
+const String reminderEntityDocumentGuarantee = 'document_guarantee';
+
 /// Bezugspunkte einer benutzerdefinierten Erinnerung (Spalte
 /// `custom_reminders.anchor`).
 const String reminderAnchorNoticeDeadline = 'notice_deadline';
@@ -205,21 +222,42 @@ class ReminderSync {
     required bool askPermission,
   }) async {
     final leadDays = await _settingsLeadDays();
+    final leadKeys = [
+      for (final d in leadDays) ReminderScheduler.leadDaysKey(d)
+    ];
     final customs =
         await vaultDao.customRemindersFor(reminderEntityDocument, doc.id);
-    // Erst alles stornieren: feste Enddatum-Reihe + beide Custom-Reihen.
+    // Erst alles stornieren: feste Enddatum-Reihe + beide Custom-Reihen
+    // + Garantie-/Gewährleistungs-Reihen (Paket 3).
     // (Die frühere feste Kündigungstag-Staffel ist seit v4 eine
     // Custom-Reihe und wird über _cancelCustom abgeräumt.)
     await scheduler.cancelForEntity(
       entityType: reminderEntityDocument,
       entityId: doc.id,
-      leadKeys: [for (final d in leadDays) ReminderScheduler.leadDaysKey(d)],
+      leadKeys: leadKeys,
+    );
+    await scheduler.cancelForEntity(
+      entityType: reminderEntityDocumentWarranty,
+      entityId: doc.id,
+      leadKeys: leadKeys,
+    );
+    await scheduler.cancelForEntity(
+      entityType: reminderEntityDocumentGuarantee,
+      entityId: doc.id,
+      leadKeys: leadKeys,
     );
     await _cancelCustom(reminderEntityDocument, doc.id, customs);
     // Nur aktive Dokumente mit aktivierter Erinnerung erinnern (§6.2/§12).
-    if (doc.status != 'active' ||
-        !doc.reminderEnabled ||
-        doc.contractEndDate == null) {
+    if (doc.status != 'active' || !doc.reminderEnabled) {
+      return true;
+    }
+    // Die drei Reihen sind unabhängig voneinander: Die Vertragsende-
+    // und die Custom-Reihen brauchen das Enddatum, die Garantie-/
+    // Gewährleistungs-Reihen laufen auch ohne Vertragsende (Paket 3).
+    final hasEnd = doc.contractEndDate != null;
+    final hasWarranty = doc.warrantyUntil != null;
+    final hasGuarantee = doc.guaranteeUntil != null;
+    if (!hasEnd && !hasWarranty && !hasGuarantee) {
       return true;
     }
     final hasCustom = customs.isNotEmpty;
@@ -227,6 +265,36 @@ class ReminderSync {
       final granted = await scheduler.requestPermission();
       if (!granted) return false;
     }
+    final payload = '/vault/doc/${doc.id}';
+    if (hasWarranty) {
+      await scheduler.scheduleDeadline(
+        request: ReminderRequest(
+          entityType: reminderEntityDocumentWarranty,
+          entityId: doc.id,
+          title: 'Garantie läuft aus: ${doc.title}',
+          body: 'Die eingetragene Garantie endet bald — jetzt prüfen.',
+          deadline: DateTime.fromMillisecondsSinceEpoch(doc.warrantyUntil!),
+          payload: payload,
+        ),
+        leadDays: leadDays,
+      );
+    }
+    if (hasGuarantee) {
+      await scheduler.scheduleDeadline(
+        request: ReminderRequest(
+          entityType: reminderEntityDocumentGuarantee,
+          entityId: doc.id,
+          title: 'Gewährleistung (eigene Angabe) endet: ${doc.title}',
+          body: 'Das von dir eingetragene Gewährleistungsende rückt '
+              'näher — eigene Angabe, keine Rechtsberatung.',
+          deadline:
+              DateTime.fromMillisecondsSinceEpoch(doc.guaranteeUntil!),
+          payload: payload,
+        ),
+        leadDays: leadDays,
+      );
+    }
+    if (!hasEnd) return true;
     final end = DateTime.fromMillisecondsSinceEpoch(doc.contractEndDate!);
     // Einstellbare Reihe für das Enddatum (wie bisher).
     await scheduler.scheduleDeadline(
@@ -236,7 +304,7 @@ class ReminderSync {
         title: 'Frist: ${doc.title}',
         body: 'Vertrag/Dokument läuft bald aus — jetzt prüfen.',
         deadline: end,
-        payload: '/vault/doc/${doc.id}',
+        payload: payload,
       ),
       leadDays: leadDays,
     );
@@ -305,6 +373,97 @@ class ReminderSync {
     return true;
   }
 
+  /// Gleicht die Fristen-Erinnerungen einer Kaution ab (Paket 3):
+  /// Rückzahlungs-Frist (nur solange nicht vollständig zurückgezahlt)
+  /// und Nebenkosten-Frist werden mit der festen Enddatum-Reihe aus
+  /// den Einstellungen geplant. Rückgabe wie [syncDocument].
+  Future<bool> syncDeposit(
+    DepositRow deposit, {
+    bool askPermission = true,
+  }) =>
+      _guarded(() => _syncDeposit(deposit, askPermission: askPermission),
+          true);
+
+  Future<bool> _syncDeposit(
+    DepositRow deposit, {
+    required bool askPermission,
+  }) async {
+    final leadDays = await _settingsLeadDays();
+    final leadKeys = [
+      for (final d in leadDays) ReminderScheduler.leadDaysKey(d)
+    ];
+    // Erst alles stornieren (beide Fristen-Reihen dieser Kaution).
+    await scheduler.cancelForEntity(
+      entityType: reminderEntityDeposit,
+      entityId: deposit.id,
+      leadKeys: leadKeys,
+    );
+    await scheduler.cancelForEntity(
+      entityType: reminderEntityDepositUtilities,
+      entityId: deposit.id,
+      leadKeys: leadKeys,
+    );
+    final wantsReturn = deposit.returnDueDate != null &&
+        deposit.returnStatus != 'returned';
+    final wantsUtilities = deposit.utilitiesDueDate != null;
+    if (!wantsReturn && !wantsUtilities) return true;
+    if (askPermission) {
+      final granted = await scheduler.requestPermission();
+      if (!granted) return false;
+    }
+    final payload = '/handover/${deposit.handoverId}';
+    if (wantsReturn) {
+      await scheduler.scheduleDeadline(
+        request: ReminderRequest(
+          entityType: reminderEntityDeposit,
+          entityId: deposit.id,
+          title: 'Kaution: Rückzahlung fällig',
+          body: 'Die selbst gesetzte Frist für die Kaution-Rückzahlung '
+              'ist erreicht — Stand prüfen.',
+          deadline:
+              DateTime.fromMillisecondsSinceEpoch(deposit.returnDueDate!),
+          payload: payload,
+        ),
+        leadDays: leadDays,
+      );
+    }
+    if (wantsUtilities) {
+      await scheduler.scheduleDeadline(
+        request: ReminderRequest(
+          entityType: reminderEntityDepositUtilities,
+          entityId: deposit.id,
+          title: 'Nebenkostenabrechnung: Frist',
+          body: 'Die selbst gesetzte Frist für die Nebenkostenabrechnung '
+              'ist erreicht — Stand prüfen.',
+          deadline:
+              DateTime.fromMillisecondsSinceEpoch(deposit.utilitiesDueDate!),
+          payload: payload,
+        ),
+        leadDays: leadDays,
+      );
+    }
+    return true;
+  }
+
+  /// Storniert nur die Erinnerungen einer Kaution (Lösch-Pfad).
+  Future<void> cancelDepositReminders(String depositId) =>
+      _guardedVoid(() async {
+        final leadDays = await _settingsLeadDays();
+        final leadKeys = [
+          for (final d in leadDays) ReminderScheduler.leadDaysKey(d)
+        ];
+        await scheduler.cancelForEntity(
+          entityType: reminderEntityDeposit,
+          entityId: depositId,
+          leadKeys: leadKeys,
+        );
+        await scheduler.cancelForEntity(
+          entityType: reminderEntityDepositUtilities,
+          entityId: depositId,
+          leadKeys: leadKeys,
+        );
+      });
+
   /// Storniert nur die Erinnerungen eines Dokuments (Lösch-Pfad:
   /// Einträge sind danach weg, Benachrichtigungen müssen trotzdem
   /// abgeräumt werden — [customs] sind die Einträge vor dem Löschen).
@@ -314,12 +473,23 @@ class ReminderSync {
   ) =>
       _guardedVoid(() async {
         final leadDays = await _settingsLeadDays();
+        final leadKeys = [
+          for (final d in leadDays) ReminderScheduler.leadDaysKey(d)
+        ];
         await scheduler.cancelForEntity(
           entityType: reminderEntityDocument,
           entityId: documentId,
-          leadKeys: [
-            for (final d in leadDays) ReminderScheduler.leadDaysKey(d)
-          ],
+          leadKeys: leadKeys,
+        );
+        await scheduler.cancelForEntity(
+          entityType: reminderEntityDocumentWarranty,
+          entityId: documentId,
+          leadKeys: leadKeys,
+        );
+        await scheduler.cancelForEntity(
+          entityType: reminderEntityDocumentGuarantee,
+          entityId: documentId,
+          leadKeys: leadKeys,
         );
         await _cancelCustom(reminderEntityDocument, documentId, customs);
       });
@@ -344,6 +514,9 @@ class ReminderSync {
     }
     for (final sub in await vaultDao.activeSubscriptions()) {
       await syncSubscription(sub, askPermission: false);
+    }
+    for (final deposit in await vaultDao.depositsWithDeadlines()) {
+      await syncDeposit(deposit, askPermission: false);
     }
   }
 }

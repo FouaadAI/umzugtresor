@@ -84,6 +84,19 @@ class _EmergencyCardScreenState extends ConsumerState<EmergencyCardScreen> {
         notes: _notes.text.trim(),
       );
 
+  /// Export „Nur Notkontakte": schlanke Karte mit ausschließlich
+  /// Name + Notkontakten — keine Gesundheits-/Versicherungsdaten.
+  Future<void> _shareContactsOnly() async {
+    await _save();
+    final bytes = await buildEmergencyContactsPdf(_data());
+    final mediaStore = ref.read(mediaStoreProvider);
+    final file = await mediaStore.writeAtomic(
+      'exports/notfallkarte-nur-kontakte.pdf',
+      bytes,
+    );
+    await shareFile(file.path, subject: 'Notfallkarte — Nur Notkontakte');
+  }
+
   Future<void> _save() async {
     final d = _data();
     await ref.read(vaultDaoProvider).saveEmergencyCard(
@@ -171,6 +184,28 @@ class _EmergencyCardScreenState extends ConsumerState<EmergencyCardScreen> {
                       FilledButton(
                         onPressed: _save,
                         child: const Text('Speichern'),
+                      ),
+                      const SizedBox(height: 24),
+                      const Card(
+                        child: ListTile(
+                          leading: Icon(Icons.contacts_outlined),
+                          title: Text('Export: Nur Notkontakte'),
+                          subtitle: Text(
+                            'Erzeugt eine reduzierte Karte zum Teilen, '
+                            'die ausschließlich Name und die beiden '
+                            'Notkontakte enthält — keine Blutgruppe, '
+                            'keine Medikamente, keine '
+                            'Versicherungsdaten.',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _shareContactsOnly,
+                        icon: const Icon(Icons.share_outlined),
+                        label: const Text(
+                          'Nur Notkontakte als PDF teilen',
+                        ),
                       ),
                     ],
                   ),

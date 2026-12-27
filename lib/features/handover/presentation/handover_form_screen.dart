@@ -11,6 +11,7 @@ import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/user_error.dart';
+import 'handover_presets_screen.dart';
 
 class HandoverFormScreen extends ConsumerStatefulWidget {
   const HandoverFormScreen({super.key, this.id});
@@ -29,6 +30,7 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
   final _tenant = TextEditingController();
   final _notes = TextEditingController();
   String _type = 'move_in';
+  String? _presetId;
   DateTime _date = DateTime.now();
   HandoverRow? _existing;
   bool _loaded = false;
@@ -86,6 +88,17 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
           tenantName: _tenant.text.trim(),
           notes: _notes.text.trim(),
         );
+        // Gewähltes Wohnungs-Preset (Paket 3): Räume + Zähler der neuen
+        // Übergabe vorbefüllen (ersetzt die Standardräume).
+        if (_presetId != null) {
+          final preset = await dao.getPreset(_presetId!);
+          if (preset != null) {
+            await dao.applyPresetToHandover(
+              handover: created,
+              preset: preset,
+            );
+          }
+        }
         if (mounted) context.go('/handover/${created.id}');
       } else {
         await dao.updateHandover(_existing!.copyWith(
@@ -142,6 +155,38 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
                   : (s) => setState(() => _type = s.first),
             ),
             const SizedBox(height: 16),
+            if (_existing == null) ...[
+              Consumer(
+                builder: (context, ref, _) {
+                  final presets = ref.watch(handoverPresetsProvider);
+                  final items = presets.valueOrNull ?? const <HandoverPresetRow>[];
+                  if (items.isEmpty) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: DropdownButtonFormField<String?>(
+                      initialValue: _presetId,
+                      decoration: const InputDecoration(
+                        labelText: 'Wohnungs-Preset (optional)',
+                        helperText:
+                            'Füllt Räume und Zähler der neuen Übergabe vor',
+                      ),
+                      items: [
+                        const DropdownMenuItem<String?>(
+                          value: null,
+                          child: Text('Kein Preset — Standardräume'),
+                        ),
+                        for (final p in items)
+                          DropdownMenuItem<String?>(
+                            value: p.id,
+                            child: Text(p.name),
+                          ),
+                      ],
+                      onChanged: (v) => setState(() => _presetId = v),
+                    ),
+                  );
+                },
+              ),
+            ],
             TextFormField(
               controller: _address,
               enabled: !locked,

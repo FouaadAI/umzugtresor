@@ -47,6 +47,11 @@ class Boxes extends Table {
   /// ohne vorherige Umzugsauswahl findet (Spezifikation §6.2).
   TextColumn get qrPayload => text()();
   TextColumn get notes => text().withDefault(const Constant(''))();
+
+  /// „Sofort öffnen"-Markierung (Paket 3, Schema v5): Der Karton wird
+  /// am Ziel zuerst gebraucht; UI zeigt ein Badge und bietet einen
+  /// Filter. Reine Nutzer-Markierung ohne weitere Logik.
+  BoolColumn get openFirst => boolean().withDefault(const Constant(false))();
   IntColumn get labelPrintedAt => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
@@ -80,6 +85,19 @@ class BoxItems extends Table {
   IntColumn get estimatedValueCents => integer().nullable()();
   TextColumn get photoPath => text().nullable()();
   TextColumn get notes => text().withDefault(const Constant(''))();
+
+  /// Eigener Status des Gegenstands (Paket 3, Schema v5):
+  /// packed | unpacked | damaged | missing. Änderungen werden in
+  /// `status_history` protokolliert („Wo ist X?"-Historie).
+  TextColumn get status => text().withDefault(const Constant('packed'))();
+
+  /// Zugangsnotizen (Paket 3, Schema v5): Türbreite in cm (nullable =
+  /// nicht gemessen) sowie Freitext zu Treppenhaus/Zugang und
+  /// Demontage. Alle drei Felder sind durchsuchbar (FTS-Pflege im
+  /// Box-Detail wie bei notes).
+  IntColumn get doorWidthCm => integer().nullable()();
+  TextColumn get stairsNote => text().withDefault(const Constant(''))();
+  TextColumn get disassemblyNote => text().withDefault(const Constant(''))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
@@ -385,6 +403,14 @@ class VaultDocuments extends Table {
   /// (v1.2, Spezifikation §12). Default days wie bisheriges Verhalten.
   TextColumn get noticePeriodUnit =>
       text().withDefault(const Constant('days'))();
+
+  /// Garantieende (Hersteller-/Händlergarantie, Paket 3, Schema v5) und
+  /// Gewährleistungsende als reine Nutzer-Angabe: Die App kennt die
+  /// rechtliche Lage des Einzelfalls nicht und behauptet keine Fristen;
+  /// die Felder dienen nur der Erinnerung an selbst eingetragene Daten
+  /// (UI kennzeichnet die Gewährleistung als eigene Angabe/Schätzung).
+  IntColumn get warrantyUntil => integer().nullable()();
+  IntColumn get guaranteeUntil => integer().nullable()();
   BoolColumn get reminderEnabled =>
       boolean().withDefault(const Constant(false))();
   TextColumn get notes => text().withDefault(const Constant(''))();
@@ -542,4 +568,359 @@ class AppSettings extends Table {
 
   @override
   Set<Column> get primaryKey => {key};
+}
+
+// =====================================================================
+// Paket 3 (Schema v5): Modul-Erweiterungen. Neue Tabellen sind reine
+// Ergänzungen — keine Bestandsdaten werden angefasst.
+// =====================================================================
+
+/// Kautions-Safe je Übergabe (Paket 3): Betrag, Zahlungs- und
+/// Rückzahlungsstatus sowie die beiden Fristen, an die das
+/// Reminder-System erinnert (Kaution-Rückzahlung und
+/// Nebenkostenabrechnung). Beträge wie überall in Integer-Cent.
+/// Die Fristen sind Nutzer-Angaben; die App behauptet keine
+/// gesetzlichen Rückzahlungsfristen.
+@DataClassName('DepositRow')
+class Deposits extends Table {
+  TextColumn get id => text()();
+  TextColumn get handoverId =>
+      text().references(Handovers, #id, onDelete: KeyAction.cascade)();
+
+  /// Vereinbarte Kaution in Cent.
+  IntColumn get amountCents => integer()();
+
+  /// open | partial | paid — Zahlungsstand der Kaution.
+  TextColumn get paymentStatus => text().withDefault(const Constant('open'))();
+  IntColumn get paidCents => integer().nullable()();
+
+  /// open | partial | returned | withheld — Rückzahlungsstand.
+  TextColumn get returnStatus => text().withDefault(const Constant('open'))();
+  IntColumn get returnedCents => integer().nullable()();
+
+  /// Selbst gesetzte Frist für die Rückzahlung (Unix-Millis).
+  IntColumn get returnDueDate => integer().nullable()();
+
+  /// Selbst gesetzte Frist für die Nebenkostenabrechnung.
+  IntColumn get utilitiesDueDate => integer().nullable()();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (handover_id) REFERENCES handovers (id) ON DELETE CASCADE',
+      ];
+}
+
+/// Verknüpfte Tresor-Dokumente eines Kautions-Safe-Eintrags
+/// (z. B. Kautionsquittung, Abrechnung) — reine Zuordnung.
+@DataClassName('DepositDocumentRow')
+class DepositDocuments extends Table {
+  TextColumn get id => text()();
+  TextColumn get depositId =>
+      text().references(Deposits, #id, onDelete: KeyAction.cascade)();
+  TextColumn get documentId =>
+      text().references(VaultDocuments, #id, onDelete: KeyAction.cascade)();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (deposit_id) REFERENCES deposits (id) ON DELETE CASCADE',
+        'FOREIGN KEY (document_id) REFERENCES vault_documents (id) ON DELETE CASCADE',
+      ];
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {depositId, documentId},
+      ];
+}
+
+/// Wiederverwendbare Wohnungs-Presets (Paket 3): Raumliste und
+/// Standard-Zähler als JSON, damit eine neue Übergabe mit einem Tipp
+/// vorbefüllt werden kann. JSON statt Einzeltabellen, weil ein Preset
+/// immer als Ganzes gelesen/geschrieben wird (Präzedenzfall
+/// template_documents.data_json).
+@DataClassName('HandoverPresetRow')
+class HandoverPresets extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  /// JSON-Liste von Raumnamen, z. B. ["Küche", "Bad"].
+  TextColumn get roomsJson => text().withDefault(const Constant('[]'))();
+
+  /// JSON-Liste von Zähler-Objekten {type, meterNumber, unit}.
+  TextColumn get metersJson => text().withDefault(const Constant('[]'))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Komponenten-Hashes einer signierten Übergabe (Paket 3): Beim
+/// Unterschreiben speichert die App zusätzlich zum Ketten-Hash je
+/// Komponente (Kopf, je Raum/Mangel/Zähler, Schlüssel, Signaturen)
+/// einen eigenen SHA-256 über deren kanonische Daten. Schlägt die
+/// Ketten-Verifikation fehl, zeigt der Vergleich so die abweichende
+/// Komponente, und die UI springt direkt dorthin. Altbestand ohne
+/// Einträge hier erhält nur das Gesamtergebnis (ehrlicher Hinweis).
+@DataClassName('HandoverComponentHashRow')
+class HandoverComponentHashes extends Table {
+  TextColumn get id => text()();
+  TextColumn get handoverId =>
+      text().references(Handovers, #id, onDelete: KeyAction.cascade)();
+
+  /// room:[Raum-ID] | defect:[Mangel-ID] | meter:[Zähler-ID] | keys |
+  /// signatures | header
+  TextColumn get componentKey => text()();
+  TextColumn get hashHex => text()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (handover_id) REFERENCES handovers (id) ON DELETE CASCADE',
+      ];
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {handoverId, componentKey},
+      ];
+}
+
+/// Status-Historie für Kartons und Gegenstände (Paket 3, „Wo ist X?"):
+/// jede Statusänderung wird lokal mit Zeitstempel protokolliert.
+/// entity_id ist eine lose (polymorphe) Referenz wie bei
+/// ledger_entries.ref_id — Kartons und Gegenstände leben in
+/// verschiedenen Tabellen, daher kein FK; move_id steht lose daneben,
+/// damit die Historie je Umzug abfragbar ist.
+@DataClassName('StatusHistoryRow')
+class StatusHistory extends Table {
+  TextColumn get id => text()();
+
+  /// box | box_item
+  TextColumn get entityType => text()();
+  TextColumn get entityId => text()();
+  TextColumn get moveId => text().nullable()();
+  TextColumn get fromStatus => text().nullable()();
+  TextColumn get toStatus => text()();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Retouren-/Schadensakte eines Umzugs (Paket 3): eigener Vorgang mit
+/// Fotos, Status und optional verknüpftem Kaufbeleg aus dem Tresor.
+@DataClassName('MoveCaseRow')
+class MoveCases extends Table {
+  TextColumn get id => text()();
+  TextColumn get moveId =>
+      text().references(Moves, #id, onDelete: KeyAction.cascade)();
+
+  /// return | damage
+  TextColumn get type => text()();
+
+  /// open | in_progress | resolved | closed
+  TextColumn get status => text().withDefault(const Constant('open'))();
+  TextColumn get title => text()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+
+  /// Kaufbeleg/Beleg aus dem Tresor (SET NULL beim Löschen).
+  TextColumn get linkedDocumentId => text()
+      .nullable()
+      .references(VaultDocuments, #id, onDelete: KeyAction.setNull)();
+
+  /// Betroffener Betrag in Cent (Warenwert/Erstattung), optional.
+  IntColumn get amountCents => integer().nullable()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (move_id) REFERENCES moves (id) ON DELETE CASCADE',
+        'FOREIGN KEY (linked_document_id) REFERENCES vault_documents (id) ON DELETE SET NULL',
+      ];
+}
+
+/// Fotos einer Retouren-/Schadensakte (Aufbau wie defect_photos).
+@DataClassName('MoveCasePhotoRow')
+class MoveCasePhotos extends Table {
+  TextColumn get id => text()();
+  TextColumn get caseId =>
+      text().references(MoveCases, #id, onDelete: KeyAction.cascade)();
+  TextColumn get photoPath => text()();
+  TextColumn get photoSha256 => text()();
+  TextColumn get caption => text().withDefault(const Constant(''))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (case_id) REFERENCES move_cases (id) ON DELETE CASCADE',
+      ];
+}
+
+/// Kosten-Szenario eines Umzugs (Paket 3): Kostenvoranschlag, Rechnung
+/// oder Alternativ-Szenario mit eigenen Positionen; zwei Szenarien
+/// lassen sich gegenüberstellen (Summen + Differenz je Position).
+@DataClassName('CostScenarioRow')
+class CostScenarios extends Table {
+  TextColumn get id => text()();
+  TextColumn get moveId =>
+      text().references(Moves, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+
+  /// estimate | invoice | alternative
+  TextColumn get kind => text().withDefault(const Constant('alternative'))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (move_id) REFERENCES moves (id) ON DELETE CASCADE',
+      ];
+}
+
+/// Position eines Kosten-Szenarios (Betrag in Integer-Cent).
+@DataClassName('CostScenarioItemRow')
+class CostScenarioItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get scenarioId =>
+      text().references(CostScenarios, #id, onDelete: KeyAction.cascade)();
+  TextColumn get label => text()();
+  IntColumn get amountCents => integer()();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (scenario_id) REFERENCES cost_scenarios (id) ON DELETE CASCADE',
+      ];
+}
+
+/// Verknüpfung zwischen Tresor-Dokumenten (Paket 3, Vertrags-
+/// Stammbaum): gerichtete Kante von → nach, z. B. Hauptvertrag →
+/// Zusatzvereinbarung oder Vertrag → Kündigung.
+@DataClassName('DocumentLinkRow')
+class DocumentLinks extends Table {
+  TextColumn get id => text()();
+  TextColumn get fromDocumentId =>
+      text().references(VaultDocuments, #id, onDelete: KeyAction.cascade)();
+  TextColumn get toDocumentId =>
+      text().references(VaultDocuments, #id, onDelete: KeyAction.cascade)();
+
+  /// supplement | cancellation | invoice | related
+  TextColumn get relation => text().withDefault(const Constant('related'))();
+  TextColumn get label => text().withDefault(const Constant(''))();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (from_document_id) REFERENCES vault_documents (id) ON DELETE CASCADE',
+        'FOREIGN KEY (to_document_id) REFERENCES vault_documents (id) ON DELETE CASCADE',
+      ];
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {fromDocumentId, toDocumentId, relation},
+      ];
+}
+
+/// Kündigungs-Paket zu einem Vertrag (Paket 3): schnürt Kündigung
+/// (Vorlagen-Dokument), Vertrag und Versandnachweis zu einem Vorgang.
+/// Der Versandnachweis ist eine reine Nutzer-Dokumentation (Datum,
+/// Weg, Sendungsnummer als Freitext) — die App versendet nichts.
+@DataClassName('CancellationPackageRow')
+class CancellationPackages extends Table {
+  TextColumn get id => text()();
+  TextColumn get documentId =>
+      text().references(VaultDocuments, #id, onDelete: KeyAction.cascade)();
+
+  /// Erzeugte Kündigung aus dem Vorlagen-System (SET NULL).
+  TextColumn get templateDocumentId => text()
+      .nullable()
+      .references(TemplateDocuments, #id, onDelete: KeyAction.setNull)();
+
+  /// draft | sent | acknowledged | cancelled
+  TextColumn get status => text().withDefault(const Constant('draft'))();
+  IntColumn get sentDate => integer().nullable()();
+
+  /// post | email | portal | personal | '' (noch nicht versendet)
+  TextColumn get sentVia => text().withDefault(const Constant(''))();
+  TextColumn get trackingNumber => text().withDefault(const Constant(''))();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+        'FOREIGN KEY (document_id) REFERENCES vault_documents (id) ON DELETE CASCADE',
+        'FOREIGN KEY (template_document_id) REFERENCES template_documents (id) ON DELETE SET NULL',
+      ];
+}
+
+/// Gespeichertes Schwärzungs-Profil (Paket 3, PDF-Studio): benannte
+/// Menge relativer Rechtecke (0..1) mit Bezeichnung, z. B.
+/// „Ausweiskopie". Anwenden bleibt immer nutzerbestätigt; ein Profil
+/// schwärzt nie von selbst.
+@DataClassName('RedactionProfileRow')
+class RedactionProfiles extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+
+  /// JSON-Liste von {left, top, width, height, label} (relativ 0..1).
+  TextColumn get regionsJson => text().withDefault(const Constant('[]'))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Stempel-Favorit im PDF-Studio (Paket 3): eigener Stempeltext mit
+/// Farbe, wiederverwendbar statt jedes Mal neu getippt.
+@DataClassName('StampFavoriteRow')
+class StampFavorites extends Table {
+  TextColumn get id => text()();
+
+  /// Getter heißt stampText, weil `text` mit der Drift-Builder-Methode
+  /// kollidiert (Spaltenname in der DB: stamp_text).
+  TextColumn get stampText => text()();
+
+  /// ARGB-Farbwert (Color.value) des Stempeltexts.
+  IntColumn get colorValue => integer()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }

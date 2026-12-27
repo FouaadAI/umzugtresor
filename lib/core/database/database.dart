@@ -51,6 +51,19 @@ const String createBoxQrIndexSql =
     CustomReminders,
     EmergencyCards,
     AppSettings,
+    Deposits,
+    DepositDocuments,
+    HandoverPresets,
+    HandoverComponentHashes,
+    StatusHistory,
+    MoveCases,
+    MoveCasePhotos,
+    CostScenarios,
+    CostScenarioItems,
+    DocumentLinks,
+    CancellationPackages,
+    RedactionProfiles,
+    StampFavorites,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -59,7 +72,7 @@ class AppDatabase extends _$AppDatabase {
   /// Aktuelle Schema-Version. Bei jeder Schemaänderung: +1, Migrationsschritt
   /// ergänzen und Migrationstest mit Fixture schreiben (Spezifikation §6.4).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -112,6 +125,36 @@ class AppDatabase extends _$AppDatabase {
           // Erinnerungen für Abos und Dokumente — eine neue Tabelle,
           // keine Bestandsdaten betroffen.
           await m.createTable(customReminders);
+        }
+        if (from < 5) {
+          // v5 (Paket 3, Spezifikation §6.4): Modul-Erweiterungen —
+          // 13 neue Tabellen (Kaution, Presets, Komponenten-Hashes,
+          // Status-Historie, Retouren/Schäden, Kosten-Szenarien,
+          // Dokument-Verknüpfungen, Kündigungs-Pakete, Schwärzungs-
+          // Profile, Stempel-Favoriten) plus Zusatzspalten an boxes,
+          // box_items (Sofort-öffnen, Item-Status, Zugangsnotizen) und
+          // vault_documents (Garantie/Gewährleistung). Keine
+          // Bestandsdaten betroffen; neue Spalten haben Defaults.
+          await m.createTable(deposits);
+          await m.createTable(depositDocuments);
+          await m.createTable(handoverPresets);
+          await m.createTable(handoverComponentHashes);
+          await m.createTable(statusHistory);
+          await m.createTable(moveCases);
+          await m.createTable(moveCasePhotos);
+          await m.createTable(costScenarios);
+          await m.createTable(costScenarioItems);
+          await m.createTable(documentLinks);
+          await m.createTable(cancellationPackages);
+          await m.createTable(redactionProfiles);
+          await m.createTable(stampFavorites);
+          await m.addColumn(boxes, boxes.openFirst);
+          await m.addColumn(boxItems, boxItems.status);
+          await m.addColumn(boxItems, boxItems.doorWidthCm);
+          await m.addColumn(boxItems, boxItems.stairsNote);
+          await m.addColumn(boxItems, boxItems.disassemblyNote);
+          await m.addColumn(vaultDocuments, vaultDocuments.warrantyUntil);
+          await m.addColumn(vaultDocuments, vaultDocuments.guaranteeUntil);
         }
       },
       beforeOpen: (details) async {

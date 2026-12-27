@@ -11,6 +11,9 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/user_error.dart';
+import '../application/handover_service.dart';
+import '../domain/deposit_deadline.dart';
+import 'deposit_screen.dart';
 
 final handoverDetailProvider =
     StreamProvider.family<HandoverRow?, String>((ref, id) {
@@ -120,6 +123,31 @@ class HandoverDetailScreen extends ConsumerWidget {
                 onTap: () => context.go('/handover/$id/ledger'),
               ),
               _NavTile(
+                icon: Icons.savings_outlined,
+                title: 'Kautions-Safe',
+                subtitle:
+                    'Betrag, Zahlungs-/Rückzahlungsstand, eigene Fristen '
+                    'und verknüpfte Dokumente',
+                onTap: () => context.go('/handover/$id/deposit'),
+              ),
+              _DepositDeadlineTile(handoverId: id),
+              _NavTile(
+                icon: Icons.timeline_outlined,
+                title: 'Mängel-Timeline',
+                subtitle:
+                    'Beweis-Verlauf aller Mängel dieser Wohnung über '
+                    'Einzug und Auszug hinweg',
+                onTap: () => context.go('/handover/$id/defects-timeline'),
+              ),
+              _NavTile(
+                icon: Icons.show_chart_outlined,
+                title: 'Zähler-Verlauf',
+                subtitle:
+                    'Ablesungen je Zähler über alle Übergaben, mit '
+                    'Verbrauchsdifferenzen und Kurve',
+                onTap: () => context.go('/handover/$id/meter-course'),
+              ),
+              _NavTile(
                 icon: Icons.draw_outlined,
                 title: signed ? 'Unterschriften ansehen' : 'Unterschreiben',
                 subtitle: signed
@@ -163,15 +191,29 @@ class HandoverDetailScreen extends ConsumerWidget {
                   onTap: () async {
                     final service = ref.read(handoverServiceProvider);
                     try {
-                      final result = await service.verify(h);
+                      final result = await service.verifyDetailed(h);
                       if (!context.mounted) return;
-                      showMessage(
-                        context,
-                        result.matches
-                            ? 'Prüfung erfolgreich: Die Hashkette stimmt überein.'
-                            : 'Abweichung gefunden: Die gespeicherten Daten '
-                                'stimmen nicht mehr mit dem Protokoll-Hash überein.',
-                      );
+                      if (result.matches) {
+                        showMessage(
+                          context,
+                          'Prüfung erfolgreich: Die Hashkette stimmt überein.',
+                        );
+                        return;
+                      }
+                      if (!result.hasComponentHashes) {
+                        // Altbestand ohne Komponenten-Hashes: ehrlich
+                        // nur das Gesamtergebnis, keine Lokalisierung.
+                        showMessage(
+                          context,
+                          'Abweichung gefunden: Die gespeicherten Daten '
+                          'stimmen nicht mehr mit dem Protokoll-Hash '
+                          'überein. Für diese Übergabe liegen keine '
+                          'Komponenten-Hashes vor (Altbestand), daher '
+                          'kann die Stelle nicht genauer bestimmt werden.',
+                        );
+                        return;
+                      }
+                      await _showDeviations(context, h.id, result);
                     } catch (e) {
                       if (context.mounted) {
                         showMessage(context, operationFailedText(e, 'Prüfung'));
@@ -199,6 +241,89 @@ class HandoverDetailScreen extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Zeigt die abweichenden Komponenten als antippbare Liste; ein Tipp
+/// springt zur betroffenen Stelle (Raum, Mangel-Raum, Zähler, Schlüssel).
+Future<void> _showDeviations(
+  BuildContext context,
+  String handoverId,
+  ComponentVerification result,
+) async {
+  final picked = await showDialog<DeviatingComponent>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Abweichung gefunden'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Diese Komponenten stimmen nicht mehr mit dem Stand bei '
+              'der Unterschrift überein. Tippe auf eine Komponente, um '
+              'zur Stelle zu springen:',
+            ),
+            const SizedBox(height: 8),
+            for (final component in result.deviatingComponents)
+              ListTile(
+                leading: const Icon(Icons.warning_amber_outlined),
+                title: Text(component.label),
+                subtitle: Text(component.componentKey),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).pop(component),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Schließen'),
+        ),
+      ],
+    ),
+  );
+  if (picked == null || !context.mounted) return;
+  final key = picked.componentKey;
+  if (key.startsWith('room:') && picked.targetId != null) {
+    context.go('/handover/$handoverId/rooms/${picked.targetId}');
+  } else if (key.startsWith('defect:') && picked.roomId != null) {
+    context.go('/handover/$handoverId/rooms/${picked.roomId}');
+  } else if (key.startsWith('meter:')) {
+    context.go('/handover/$handoverId/meters');
+  } else if (key == 'keys') {
+    context.go('/handover/$handoverId/keys');
+  } else {
+    context.go('/handover/$handoverId/sign');
+  }
+}
+
+/// Merkposten (Paket 3): nächste offene Kautions-Frist dieser Übergabe
+/// als Zeile — reine Anzeige, Erinnerungen laufen über ReminderSync.
+class _DepositDeadlineTile extends ConsumerWidget {
+  const _DepositDeadlineTile({required this.handoverId});
+
+  final String handoverId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final deposits = ref.watch(depositsProvider(handoverId));
+    final info = deposits.valueOrNull == null
+        ? null
+        : nextDepositDeadline(deposits.valueOrNull!);
+    if (info == null) return const SizedBox.shrink();
+    return ListTile(
+      leading: Icon(
+        info.isOverdue ? Icons.warning_amber_outlined : Icons.alarm_outlined,
+        color: info.isOverdue ? Theme.of(context).colorScheme.error : null,
+      ),
+      title: const Text('Merkposten Kaution'),
+      subtitle: Text(depositDeadlineLabel(info)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.go('/handover/$handoverId/deposit'),
     );
   }
 }

@@ -47,18 +47,20 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     }
     final checklist = await dao.watchChecklist(widget.moveId).first;
     if (!mounted) return;
-    unawaited(context.push(
-      '/templates/html/umzug_inventar_checkliste',
-      extra: HtmlTemplatePrefill(
-        values: moveTemplateValues(
-          move: move,
-          boxes: boxes,
-          itemsByBoxId: itemsByBoxId,
-          checklist: checklist,
+    unawaited(
+      context.push(
+        '/templates/html/umzug_inventar_checkliste',
+        extra: HtmlTemplatePrefill(
+          values: moveTemplateValues(
+            move: move,
+            boxes: boxes,
+            itemsByBoxId: itemsByBoxId,
+            checklist: checklist,
+          ),
+          title: 'Inventar & Checkliste – ${move.title}',
         ),
-        title: 'Inventar & Checkliste – ${move.title}',
       ),
-    ));
+    );
   }
 
   Future<InventoryData> _loadData() async {
@@ -68,18 +70,22 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
     final boxData = <InventoryBoxData>[];
     for (final box in boxes) {
       final items = await dao.watchItems(box.id).first;
-      boxData.add(InventoryBoxData(
-        boxNumber: box.boxNumber,
-        label: box.label,
-        targetRoom: box.room,
-        items: items
-            .map((i) => InventoryItemData(
+      boxData.add(
+        InventoryBoxData(
+          boxNumber: box.boxNumber,
+          label: box.label,
+          targetRoom: box.room,
+          items: items
+              .map(
+                (i) => InventoryItemData(
                   name: i.name,
                   quantity: i.quantity,
                   estimatedValueCents: i.estimatedValueCents,
-                ))
-            .toList(),
-      ));
+                ),
+              )
+              .toList(),
+        ),
+      );
     }
     return InventoryData(
       moveTitle: move?.title ?? 'Umzug',
@@ -98,7 +104,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.code_outlined),
-            tooltip: 'Als HTML-Vorlage öffnen (Inventar & Checkliste, S/W-Druck)',
+            tooltip:
+                'Als HTML-Vorlage öffnen (Inventar & Checkliste, S/W-Druck)',
             onPressed: _openAsHtmlTemplate,
           ),
           IconButton(
@@ -107,7 +114,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             onPressed: () async {
               final data = await _loadData();
               final rows = <List<String>>[
-                ['Karton', 'Gegenstand', 'Menge', 'Schätzwert', 'Summe', 'Betrag (Cent)'],
+                [
+                  'Karton',
+                  'Gegenstand',
+                  'Menge',
+                  'Schätzwert',
+                  'Summe',
+                  'Betrag (Cent)',
+                ],
                 for (final box in data.boxes)
                   for (final item in box.items)
                     [
@@ -120,7 +134,14 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                       formatCentsDe(item.lineTotalCents),
                       '${item.lineTotalCents}',
                     ],
-                ['Gesamt', '', '', '', formatCentsDe(data.grandTotalCents), '${data.grandTotalCents}'],
+                [
+                  'Gesamt',
+                  '',
+                  '',
+                  '',
+                  formatCentsDe(data.grandTotalCents),
+                  '${data.grandTotalCents}',
+                ],
               ];
               final bytes = buildCsvBytes(rows);
               final mediaStore = ref.read(mediaStoreProvider);
@@ -167,8 +188,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           Expanded(
             child: _showPdf
                 ? PdfPreview(
-                    build: (_) async =>
-                        buildInventoryPdf(await _loadData()),
+                    build: (_) async => buildInventoryPdf(await _loadData()),
                     canChangePageFormat: false,
                     canChangeOrientation: false,
                     canDebug: false,
@@ -181,27 +201,30 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                       itemCount: items.length,
                       itemBuilder: (context, index) {
                         final box = items[index];
-                        final itemsAsync =
-                            ref.watch(boxItemsListProvider(box.id));
+                        final itemsAsync = ref.watch(
+                          boxItemsListProvider(box.id),
+                        );
                         return ListTile(
                           title: Text(
                             'Karton ${box.boxNumber}'
                             '${box.label.isNotEmpty ? ' — ${box.label}' : ''}',
                           ),
-                          subtitle: Text(itemsAsync.when(
-                            data: (list) {
-                              final total = list.fold<int>(
-                                0,
-                                (s, i) =>
-                                    s +
-                                    (i.estimatedValueCents ?? 0) * i.quantity,
-                              );
-                              return '${list.length} Gegenstände · '
-                                  '${formatCentsDeWithCurrency(total)}';
-                            },
-                            loading: () => 'lädt …',
-                            error: (_, __) => 'Fehler',
-                          )),
+                          subtitle: Text(
+                            itemsAsync.when(
+                              data: (list) {
+                                final total = list.fold<int>(
+                                  0,
+                                  (s, i) =>
+                                      s +
+                                      (i.estimatedValueCents ?? 0) * i.quantity,
+                                );
+                                return '${list.length} Gegenstände · '
+                                    '${formatCentsDeWithCurrency(total)}';
+                              },
+                              loading: () => 'lädt …',
+                              error: (_, __) => 'Fehler',
+                            ),
+                          ),
                         );
                       },
                     ),
@@ -214,7 +237,9 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
 }
 
 /// Hilfs-Provider: Gegenstände eines Kartons (für die Inventar-Übersicht).
-final boxItemsListProvider =
-    StreamProvider.family<List<BoxItemRow>, String>((ref, boxId) {
+final boxItemsListProvider = StreamProvider.family<List<BoxItemRow>, String>((
+  ref,
+  boxId,
+) {
   return ref.watch(moveDaoProvider).watchItems(boxId);
 });

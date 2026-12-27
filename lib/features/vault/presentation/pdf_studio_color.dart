@@ -9,6 +9,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../domain/replacement_homogeneity.dart';
+
 /// Pipette: Liest die Farbe eines Pixels aus einem gerenderten
 /// Seiten-PNG (pdfx-Render). [x]/[y] sind Pixelkoordinaten im PNG.
 /// Liefert null, wenn das Pixel außerhalb liegt oder das PNG nicht
@@ -137,6 +139,38 @@ Future<Color?> showPdfStudioColorPicker(
       },
     ),
   );
+}
+
+/// Bestätigungsdialog der Homogenitäts-Warnung (Paket 3): Zeigt die
+/// Abweichungen des Ersatztexts vom Original und lässt den Nutzer
+/// trotzdem ersetzen — kein hartes Blockieren. Liefert true, wenn
+/// der Nutzer „Trotzdem ersetzen" wählt.
+Future<bool> confirmReplacementHomogeneity(
+  BuildContext context,
+  ReplacementHomogeneity check,
+) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Ersatz fällt möglicherweise auf'),
+      content: Text(
+        '${check.warningMessages.join('\n')}\n\n'
+        'Der Ersatz bleibt dadurch im Dokument erkennbar. '
+        'Trotzdem ersetzen?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Abbrechen'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Trotzdem ersetzen'),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
 }
 
 /// Kleines Farbquadrat mit Rahmen (Vorschau einer gewählten Farbe).

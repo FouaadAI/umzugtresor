@@ -13,7 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
+import '../../../core/database/daos/pdf_studio_dao.dart';
 import '../../../core/database/database.dart';
+import '../domain/stamp_favorite.dart';
 import '../../../core/export/saf_export.dart';
 import 'pdf_compose_screen.dart';
 import 'pdf_cover_screen.dart';
@@ -37,6 +39,28 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
   int _pageCount = 0;
   bool _busy = false;
   String? _status;
+
+  /// Stempel-Favoriten (Paket 3): Text + Farbe, wiederverwendbar.
+  List<StampFavoriteRow> _stampFavorites = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStampFavorites();
+  }
+
+  Future<void> _loadStampFavorites() async {
+    try {
+      final favorites =
+          await ref.read(pdfStudioDaoProvider).allStampFavorites();
+      if (mounted) setState(() => _stampFavorites = favorites);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _status =
+            errorWithDetail(e, 'Stempel-Favoriten konnten nicht geladen werden'));
+      }
+    }
+  }
 
   Future<void> _pickPdf() async {
     final file = await pickSingleFile(allowedExtensions: ['pdf']);
@@ -97,7 +121,7 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
   }
 
   Future<void> _placeStamp() async {
-    final result = await _textDialog(title: 'Stempel platzieren');
+    final result = await _stampDialog();
     if (result == null) return;
     _openPlacement(
       TextPlacementElement(
@@ -109,6 +133,129 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
       ),
       'Stempel platzieren',
     );
+  }
+
+  /// Stempel-Dialog mit Favoriten-Leiste (Paket 3): Gespeicherte
+  /// Stempel (Text + Farbe) antippen zum Übernehmen, aktuellen
+  /// Stempel als Favorit speichern, Favorit per ✕ am Chip löschen.
+  /// Die Engine kennt nur Rot/Grau — Favoriten speichern genau diese
+  /// beiden ARGB-Werte (siehe domain/stamp_favorite.dart).
+  Future<({String text, bool stampRed})?> _stampDialog() async {
+    final controller = TextEditingController();
+    var stampRed = true;
+    var favorites = _stampFavorites;
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Stempel platzieren'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: controller,
+                  decoration: const InputDecoration(labelText: 'Text'),
+                  autofocus: true,
+                ),
+                const SizedBox(height: 12),
+                DropdownButton<bool>(
+                  value: stampRed,
+                  isExpanded: true,
+                  items: const [
+                    DropdownMenuItem(value: true, child: Text('Rot')),
+                    DropdownMenuItem(value: false, child: Text('Grau')),
+                  ],
+                  onChanged: (v) => setState(() => stampRed = v ?? true),
+                ),
+                if (favorites.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Favoriten',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (final favorite in favorites)
+                        InputChip(
+                          avatar: CircleAvatar(
+                            backgroundColor: Color(favorite.colorValue),
+                          ),
+                          label: Text(favorite.stampText),
+                          onPressed: () => setState(() {
+                            controller.text = favorite.stampText;
+                            stampRed =
+                                stampFavoriteIsRed(favorite.colorValue);
+                          }),
+                          onDeleted: () async {
+                            await ref
+                                .read(pdfStudioDaoProvider)
+                                .deleteStampFavorite(favorite.id);
+                            await _loadStampFavorites();
+                            setState(() => favorites = _stampFavorites);
+                          },
+                        ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final text = controller.text.trim();
+                    if (text.isEmpty) {
+                      messenger
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(const SnackBar(
+                          content: Text(
+                              'Bitte zuerst einen Stempeltext eingeben.'),
+                        ));
+                      return;
+                    }
+                    await ref.read(pdfStudioDaoProvider).addStampFavorite(
+                          stampText: text,
+                          colorValue: stampArgbFor(red: stampRed),
+                        );
+                    await _loadStampFavorites();
+                    setState(() => favorites = _stampFavorites);
+                  },
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  label: const Text('Als Favorit speichern'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Abbrechen'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Weiter zur Platzierung'),
+            ),
+          ],
+        ),
+      ),
+    );
+    final text = controller.text.trim();
+    controller.dispose();
+    if (confirmed != true) return null;
+    if (text.isEmpty) {
+      if (mounted) {
+        messenger
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('Bitte einen Text eingeben.')),
+          );
+      }
+      return null;
+    }
+    return (text: text, stampRed: stampRed);
   }
 
   Future<({String text, double fontSize, Color color, bool stampRed})?>

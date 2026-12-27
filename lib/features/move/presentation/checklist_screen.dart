@@ -11,10 +11,11 @@ import '../../../core/database/database.dart';
 import '../../../core/utils/dates.dart';
 import 'move_list_screen.dart';
 
-final checklistProvider =
-    StreamProvider.family<List<ChecklistItemRow>, String>((ref, moveId) {
-  return ref.watch(moveDaoProvider).watchChecklist(moveId);
-});
+final checklistProvider = StreamProvider.family<List<ChecklistItemRow>, String>(
+  (ref, moveId) {
+    return ref.watch(moveDaoProvider).watchChecklist(moveId);
+  },
+);
 
 String checklistCategoryLabel(String category) {
   switch (category) {
@@ -79,7 +80,8 @@ class ChecklistScreen extends ConsumerWidget {
                     final due = moveRow != null
                         ? dao.checklistDueDate(item, moveRow)
                         : null;
-                    final overdue = due != null &&
+                    final overdue =
+                        due != null &&
                         !item.isDone &&
                         isOverdue(DateTime.now(), due);
                     return Card(
@@ -87,7 +89,9 @@ class ChecklistScreen extends ConsumerWidget {
                         value: item.isDone,
                         onChanged: (v) async {
                           await dao.setChecklistDone(item, v ?? false);
-                          await ref.read(searchDaoProvider).indexEntity(
+                          await ref
+                              .read(searchDaoProvider)
+                              .indexEntity(
                                 entityType: 'checklist',
                                 entityId: item.id,
                                 title: item.title,
@@ -109,8 +113,10 @@ class ChecklistScreen extends ConsumerWidget {
                         ),
                         isThreeLine: item.description.isNotEmpty,
                         secondary: overdue
-                            ? Icon(Icons.warning_amber,
-                                color: Theme.of(context).colorScheme.error)
+                            ? Icon(
+                                Icons.warning_amber,
+                                color: Theme.of(context).colorScheme.error,
+                              )
                             : null,
                         controlAffinity: ListTileControlAffinity.leading,
                       ),
@@ -156,8 +162,7 @@ class ChecklistScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 TextField(
                   controller: descController,
-                  decoration:
-                      const InputDecoration(labelText: 'Beschreibung'),
+                  decoration: const InputDecoration(labelText: 'Beschreibung'),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
@@ -169,7 +174,7 @@ class ChecklistScreen extends ConsumerWidget {
                       'contracts',
                       'home',
                       'finance',
-                      'other'
+                      'other',
                     ])
                       DropdownMenuItem(
                         value: c,
@@ -181,8 +186,9 @@ class ChecklistScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 TextField(
                   controller: offsetController,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(signed: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    signed: true,
+                  ),
                   decoration: const InputDecoration(
                     labelText: 'Tage relativ zum Umzugstag',
                     helperText: 'z. B. -14 = 14 Tage vorher, 7 = danach',
@@ -205,14 +211,18 @@ class ChecklistScreen extends ConsumerWidget {
       ),
     );
     if (saved != true || titleController.text.trim().isEmpty) return;
-    final item = await ref.read(moveDaoProvider).addChecklistItem(
+    final item = await ref
+        .read(moveDaoProvider)
+        .addChecklistItem(
           moveId: moveId,
           title: titleController.text.trim(),
           description: descController.text.trim(),
           category: category,
           daysOffset: int.tryParse(offsetController.text.trim()) ?? 0,
         );
-    await ref.read(searchDaoProvider).indexEntity(
+    await ref
+        .read(searchDaoProvider)
+        .indexEntity(
           entityType: 'checklist',
           entityId: item.id,
           title: item.title,

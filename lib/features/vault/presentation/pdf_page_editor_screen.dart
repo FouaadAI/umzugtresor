@@ -34,6 +34,7 @@ import '../../../core/pdf/pdf_pro_planner.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
 import '../../../core/pdf/pdf_search_index.dart';
 import '../application/pdf_tools_service.dart';
+import '../domain/replacement_homogeneity.dart';
 import 'pdf_studio_color.dart';
 import 'saved_signatures_screen.dart';
 import '../../../core/utils/user_error.dart';
@@ -231,16 +232,21 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
     var coverColor = Colors.white;
     var textColor = Colors.black;
     var uniform = true;
+    // Abgetastete Original-Textfarbe (ARGB) für die Homogenitäts-
+    // Prüfung (Paket 3); bleibt null, wenn die Abtastung fehlschlägt
+    // — dann wird der Farbvergleich ehrlich ausgelassen.
+    int? sampledTextArgb;
     if (rendered != null) {
       try {
         final relative = _relativeRectOfStored(line.bounds);
         final ring = sampleRingColor(rendered.pngBytes, relative);
         coverColor = Color(ring.argb);
         uniform = ring.uniform;
-        textColor =
-            Color(sampleDarkestColor(rendered.pngBytes, relative) ?? 0xFF000000);
+        sampledTextArgb = sampleDarkestColor(rendered.pngBytes, relative);
+        textColor = Color(sampledTextArgb ?? 0xFF000000);
       } catch (_) {
         // Abtastung ist ein Vorschlagswert (siehe Replace-Screen).
+        sampledTextArgb = null;
       }
     }
     final family = composeFontFamilyForExtractedName(line.fontName);
@@ -273,6 +279,22 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
       ),
     );
     if (result == null || !mounted) return;
+    // Homogenitäts-Warnung (Paket 3) wie im Ersetzen-Screen: starke
+    // Abweichung von Originalgröße/-farbe vorher anzeigen, mit
+    // „Trotzdem ersetzen" — kein hartes Blockieren. Die Original-
+    // größe ist die oben vorbelegte Extraktionsgröße, die
+    // Originalfarbe die abgetastete dunkelste Zeilenfarbe.
+    final homogeneity = evaluateReplacementHomogeneity(
+      originalFontSize: fontSize,
+      newFontSize: result.fontSize,
+      originalColorArgb: sampledTextArgb,
+      newColorArgb: result.textColor.toARGB32(),
+    );
+    if (homogeneity.hasWarning) {
+      final proceed =
+          await confirmReplacementHomogeneity(context, homogeneity);
+      if (!proceed || !mounted) return;
+    }
     await _applyLineEdit(line, result, family);
   }
 

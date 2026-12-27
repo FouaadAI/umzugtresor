@@ -28,6 +28,10 @@ class LabelsScreen extends ConsumerStatefulWidget {
 class _LabelsScreenState extends ConsumerState<LabelsScreen> {
   bool _onlyUnprinted = true;
   QrSheetLayout _layout = QrSheetLayout.compact;
+
+  /// Restbogen (Paket 3): Anzahl frei zu lassender Etiketten am Anfang
+  /// des ersten Bogens (nur Raster-Layouts; Liste ignoriert sie).
+  int _startPosition = 0;
   Future<Uint8List>? _pdfFuture;
   List<String> _includedBoxIds = const [];
   Map<String, List<String>> _contentsByBoxId = const {};
@@ -41,8 +45,7 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
   /// Lädt die Gegenstände aller Kartons des Umzugs für den
   /// Inhalts-Klartext auf den Etiketten (Paket D5).
   Future<void> _loadContents() async {
-    final items =
-        await ref.read(moveDaoProvider).itemsOfMove(widget.moveId);
+    final items = await ref.read(moveDaoProvider).itemsOfMove(widget.moveId);
     if (!mounted) return;
     final byBox = <String, List<String>>{};
     for (final item in items) {
@@ -59,15 +62,21 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
 
   Future<Uint8List> _buildPdf(List<BoxRow> boxes) async {
     final labels = boxes
-        .map((b) => QrLabelData(
-              qrPayload: b.qrPayload,
-              boxNumber: b.boxNumber,
-              label: b.label,
-              targetRoom: b.room,
-              contents: _contentsByBoxId[b.id] ?? const [],
-            ))
+        .map(
+          (b) => QrLabelData(
+            qrPayload: b.qrPayload,
+            boxNumber: b.boxNumber,
+            label: b.label,
+            targetRoom: b.room,
+            contents: _contentsByBoxId[b.id] ?? const [],
+          ),
+        )
         .toList();
-    return buildQrLabelSheetPdf(labels, layout: _layout);
+    return buildQrLabelSheetPdf(
+      labels,
+      layout: _layout,
+      startPosition: _startPosition,
+    );
   }
 
   @override
@@ -121,6 +130,56 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                 ),
               ),
               const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text('Restbogen: Druck beginnt ab Etikett'),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.remove_circle_outline),
+                      tooltip: 'Startposition verringern',
+                      onPressed: _startPosition <= 0
+                          ? null
+                          : () => setState(() {
+                              _startPosition--;
+                              _pdfFuture = null;
+                            }),
+                    ),
+                    Text(
+                      '${_startPosition + 1}',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.add_circle_outline),
+                      tooltip: 'Startposition erhöhen',
+                      onPressed: () => setState(() {
+                        _startPosition++;
+                        _pdfFuture = null;
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    _layout == QrSheetLayout.list
+                        ? 'Im Listen-Layout gibt es keine festen '
+                              'Etikettenplätze — die Startposition wird '
+                              'dort nicht angewendet.'
+                        : _startPosition == 0
+                        ? 'Neuer Bogen: Druck beginnt beim ersten Etikett.'
+                        : '$_startPosition Etikett(en) am Anfang des '
+                              'ersten Bogens bleiben frei.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               Expanded(
                 child: included.isEmpty
                     ? const Center(
@@ -132,8 +191,7 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                       )
                     : PdfPreview(
                         build: (_) {
-                          _includedBoxIds =
-                              included.map((b) => b.id).toList();
+                          _includedBoxIds = included.map((b) => b.id).toList();
                           _pdfFuture ??= _buildPdf(included);
                           return _pdfFuture!;
                         },
@@ -153,16 +211,19 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                           onPressed: included.isEmpty
                               ? null
                               : () async {
-                                  final bytes = await (_pdfFuture ??
-                                      _buildPdf(included));
-                                  final mediaStore =
-                                      ref.read(mediaStoreProvider);
+                                  final bytes =
+                                      await (_pdfFuture ?? _buildPdf(included));
+                                  final mediaStore = ref.read(
+                                    mediaStoreProvider,
+                                  );
                                   final file = await mediaStore.writeAtomic(
                                     'exports/qr-etiketten-${widget.moveId}.pdf',
                                     bytes,
                                   );
-                                  await shareFile(file.path,
-                                      subject: 'QR-Etiketten');
+                                  await shareFile(
+                                    file.path,
+                                    subject: 'QR-Etiketten',
+                                  );
                                   await _markPrinted();
                                 },
                           icon: const Icon(Icons.share_outlined),
@@ -175,10 +236,11 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                           onPressed: included.isEmpty
                               ? null
                               : () async {
-                                  final bytes = await (_pdfFuture ??
-                                      _buildPdf(included));
-                                  final mediaStore =
-                                      ref.read(mediaStoreProvider);
+                                  final bytes =
+                                      await (_pdfFuture ?? _buildPdf(included));
+                                  final mediaStore = ref.read(
+                                    mediaStoreProvider,
+                                  );
                                   final file = await mediaStore.writeAtomic(
                                     'exports/qr-etiketten-${widget.moveId}.pdf',
                                     bytes,
@@ -190,17 +252,14 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                                   );
                                   await _markPrinted();
                                   if (context.mounted) {
-                                    showMessage(
-                                      context,
-                                      switch (outcome) {
-                                        ExportOutcome.saved =>
-                                          'Etikettenbogen gespeichert.',
-                                        ExportOutcome.shared =>
-                                          'Etikettenbogen wurde geteilt.',
-                                        ExportOutcome.cancelled =>
-                                          'Export abgebrochen.',
-                                      },
-                                    );
+                                    showMessage(context, switch (outcome) {
+                                      ExportOutcome.saved =>
+                                        'Etikettenbogen gespeichert.',
+                                      ExportOutcome.shared =>
+                                        'Etikettenbogen wurde geteilt.',
+                                      ExportOutcome.cancelled =>
+                                        'Export abgebrochen.',
+                                    });
                                   }
                                 },
                           icon: const Icon(Icons.save_alt_outlined),

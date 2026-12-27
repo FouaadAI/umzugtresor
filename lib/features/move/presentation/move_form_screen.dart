@@ -91,14 +91,16 @@ class _MoveFormScreenState extends ConsumerState<MoveFormScreen> {
         );
         if (mounted) context.go('/move/${created.id}');
       } else {
-        await dao.updateMove(_existing!.copyWith(
-          title: _title.text.trim(),
-          targetDate: Value(_targetDate?.millisecondsSinceEpoch),
-          oldAddress: _oldAddress.text.trim(),
-          newAddress: _newAddress.text.trim(),
-          budgetCents: Value(budgetCents),
-          status: _status,
-        ));
+        await dao.updateMove(
+          _existing!.copyWith(
+            title: _title.text.trim(),
+            targetDate: Value(_targetDate?.millisecondsSinceEpoch),
+            oldAddress: _oldAddress.text.trim(),
+            newAddress: _newAddress.text.trim(),
+            budgetCents: Value(budgetCents),
+            status: _status,
+          ),
+        );
         if (mounted) context.go('/move/${_existing!.id}');
       }
     } catch (e) {
@@ -125,20 +127,19 @@ class _MoveFormScreenState extends ConsumerState<MoveFormScreen> {
             TextFormField(
               controller: _title,
               decoration: const InputDecoration(labelText: 'Titel *'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Bitte Titel eingeben' : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? 'Bitte Titel eingeben'
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _oldAddress,
-              decoration:
-                  const InputDecoration(labelText: 'Alte Adresse'),
+              decoration: const InputDecoration(labelText: 'Alte Adresse'),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _newAddress,
-              decoration:
-                  const InputDecoration(labelText: 'Neue Adresse'),
+              decoration: const InputDecoration(labelText: 'Neue Adresse'),
             ),
             const SizedBox(height: 12),
             ListTile(
@@ -172,8 +173,9 @@ class _MoveFormScreenState extends ConsumerState<MoveFormScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _budget,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
                 labelText: 'Budget (optional)',
                 suffixText: '€',
@@ -192,11 +194,15 @@ class _MoveFormScreenState extends ConsumerState<MoveFormScreen> {
                 decoration: const InputDecoration(labelText: 'Status'),
                 items: const [
                   DropdownMenuItem(
-                      value: 'planning', child: Text('In Planung')),
+                    value: 'planning',
+                    child: Text('In Planung'),
+                  ),
                   DropdownMenuItem(value: 'active', child: Text('Aktiv')),
                   DropdownMenuItem(value: 'done', child: Text('Abgeschlossen')),
                   DropdownMenuItem(
-                      value: 'archived', child: Text('Archiviert')),
+                    value: 'archived',
+                    child: Text('Archiviert'),
+                  ),
                 ],
                 onChanged: (v) => setState(() => _status = v ?? _status),
               ),

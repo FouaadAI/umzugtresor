@@ -75,13 +75,29 @@ class MoveDetailScreen extends ConsumerWidget {
               _Tile(
                 icon: Icons.inventory_2_outlined,
                 title: 'Kartons',
-                subtitle: 'Kartons anlegen, Gegenstände erfassen, Status pflegen',
+                subtitle:
+                    'Kartons anlegen, Gegenstände erfassen, Status pflegen',
                 onTap: () => context.go('/move/$id/boxes'),
+              ),
+              _Tile(
+                icon: Icons.search,
+                title: 'Wo ist …?',
+                subtitle:
+                    'Gegenstand suchen — Standort, Zielraum und Status auf einen Blick',
+                onTap: () => context.go('/move/$id/find'),
+              ),
+              _Tile(
+                icon: Icons.assignment_return_outlined,
+                title: 'Retouren & Schäden',
+                subtitle:
+                    'Vorgänge mit Fotos, Status und Kaufbeleg aus dem Tresor',
+                onTap: () => context.go('/move/$id/cases'),
               ),
               _Tile(
                 icon: Icons.qr_code_scanner,
                 title: 'QR-Code scannen',
-                subtitle: 'Etikett scannen — der Karton öffnet sich direkt (offline)',
+                subtitle:
+                    'Etikett scannen — der Karton öffnet sich direkt (offline)',
                 onTap: () => context.go('/move/$id/scan'),
               ),
               _Tile(
@@ -93,7 +109,8 @@ class MoveDetailScreen extends ConsumerWidget {
               _Tile(
                 icon: Icons.payments_outlined,
                 title: 'Kosten & Budget',
-                subtitle: 'Umzugskosten mit Budget-Fortschrittsbalken und Belegen',
+                subtitle:
+                    'Umzugskosten mit Budget-Fortschrittsbalken und Belegen',
                 onTap: () => context.go('/move/$id/costs'),
               ),
               _Tile(

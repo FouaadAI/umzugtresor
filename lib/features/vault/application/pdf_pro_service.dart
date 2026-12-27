@@ -15,7 +15,9 @@ import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 import '../../../core/media/media_store.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
+import '../../../core/pdf/pdf_raster_tools.dart';
 import '../../../core/pdf/pdf_search_index.dart';
+import '../domain/redaction_verification.dart';
 
 class PdfProService {
   PdfProService({required this.mediaStore});
@@ -449,6 +451,68 @@ class PdfProService {
     final result =
         await searchDocument(absolutePath: absolutePath, query: query);
     return result.hits;
+  }
+
+  /// Redaktions-Prüfcheck (Paket 3): Bestimmt auf der ORIGINAL-Seite
+  /// die Wörter, die unter den Schwärzungs-Rechtecken lagen
+  /// (Abdeckung ≥ Schwelle, reine Logik in
+  /// `domain/redaction_verification.dart`), und sucht genau diese
+  /// Begriffe im ERGEBNIS-PDF. Das echte Schwärzungs-Ergebnis ist ein
+  /// Rasterbild ohne Textlayer — der Check weist das zusätzlich über
+  /// die Textebene nach (`resultHasTextLayer`). Nur Begriffe, die im
+  /// Original tatsächlich unter Rechtecken lagen, werden geprüft.
+  Future<RedactionVerification> verifyRedaction({
+    required String originalPath,
+    required int pageNumber,
+    required List<RelativeRect> rects,
+    required String resultPath,
+  }) async {
+    if (rects.isEmpty) {
+      throw ArgumentError('Keine Schwärzungsbereiche angegeben.');
+    }
+    final pageData = await extractPageText(
+      absolutePath: originalPath,
+      pageNumber: pageNumber,
+    );
+    final info = await pageInfo(originalPath, pageNumber);
+    final covered = coveredWordsOnPage(
+      words: [for (final line in pageData.lines) ...line.words],
+      rects: rects,
+      pageWidthPt: info.widthPt,
+      pageHeightPt: info.heightPt,
+      rotationDegrees: info.rotationDegrees,
+    );
+    final terms = coveredTermsOf(covered);
+    final partialTerms = <String>[];
+    final seenPartial = <String>{};
+    for (final word in covered) {
+      if (!word.isCovered &&
+          word.coverageRatio > 0 &&
+          word.text.trim().isNotEmpty &&
+          seenPartial.add(word.text)) {
+        partialTerms.add(word.text);
+      }
+    }
+    final resultPageData = await extractPageText(
+      absolutePath: resultPath,
+      pageNumber: pageNumber,
+    );
+    final stillFound = <String>[];
+    for (final term in terms) {
+      final hits = await findTextMatches(
+        absolutePath: resultPath,
+        query: term,
+      );
+      if (hits.any((hit) => hit.pageNumber == pageNumber)) {
+        stillFound.add(term);
+      }
+    }
+    return RedactionVerification(
+      coveredTerms: terms,
+      stillFoundTerms: stillFound,
+      resultHasTextLayer: resultPageData.hasTextLayer,
+      partiallyCoveredTerms: partialTerms,
+    );
   }
 
   double _overlapArea(PdfPointRect a, PdfPointRect b) {

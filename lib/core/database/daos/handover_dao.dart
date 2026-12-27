@@ -3,6 +3,8 @@
 /// werfen dann eine StateError; Korrekturen laufen über neue Versionen.
 library;
 
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -474,5 +476,356 @@ class HandoverDao {
 
   Future<void> deleteKey(String id) async {
     await (_db.delete(_db.keysInventory)..where((t) => t.id.equals(id))).go();
+  }
+
+  // ------------------------------------------------------- Zusammengehörige
+
+  /// Alle Übergaben, die zu derselben Wohnung gehören wie [handover]:
+  /// gleiche `move_id` oder gleiche Adresse (getrimmt, case-insensitiv —
+  /// dieselbe Heuristik wie `HandoverService.findMoveInFor`), erweitert
+  /// um die Versionskette (`supersedesHandoverId` in beide Richtungen,
+  /// iterativ geschlossen). Sortiert nach Übergabedatum, dann Anlagezeit.
+  Future<List<HandoverRow>> relatedHandovers(HandoverRow handover) async {
+    final all = await watchHandovers().first;
+    bool sameFlat(HandoverRow a, HandoverRow b) {
+      if (a.moveId != null && a.moveId == b.moveId) return true;
+      final addrA = a.propertyAddress.trim().toLowerCase();
+      final addrB = b.propertyAddress.trim().toLowerCase();
+      return addrA.isNotEmpty && addrA == addrB;
+    }
+
+    final result = <String, HandoverRow>{handover.id: handover};
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (final candidate in all) {
+        if (result.containsKey(candidate.id)) continue;
+        final linked = result.values.any((r) =>
+            sameFlat(r, candidate) ||
+            candidate.supersedesHandoverId == r.id ||
+            r.supersedesHandoverId == candidate.id);
+        if (linked) {
+          result[candidate.id] = candidate;
+          changed = true;
+        }
+      }
+    }
+    final list = result.values.toList()
+      ..sort((a, b) {
+        final byDate = a.handoverDate.compareTo(b.handoverDate);
+        return byDate != 0 ? byDate : a.createdAt.compareTo(b.createdAt);
+      });
+    return list;
+  }
+
+  // ---------------------------------------------------------- Kautions-Safe
+
+  Stream<List<DepositRow>> watchDeposits(String handoverId) {
+    return (_db.select(_db.deposits)
+          ..where((t) => t.handoverId.equals(handoverId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .watch();
+  }
+
+  Future<List<DepositRow>> depositsOf(String handoverId) {
+    return (_db.select(_db.deposits)
+          ..where((t) => t.handoverId.equals(handoverId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
+  /// Alle Kautionen (Merkposten in der Übergabe-Liste).
+  Stream<List<DepositRow>> watchAllDeposits() {
+    return (_db.select(_db.deposits)
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .watch();
+  }
+
+  Future<DepositRow?> getDeposit(String id) {
+    return (_db.select(_db.deposits)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+  }
+
+  Future<DepositRow> createDeposit({
+    required String handoverId,
+    required int amountCents,
+    String paymentStatus = 'open',
+    int? paidCents,
+    String returnStatus = 'open',
+    int? returnedCents,
+    DateTime? returnDueDate,
+    DateTime? utilitiesDueDate,
+    String notes = '',
+  }) async {
+    final now = _now();
+    final id = _uuid.v4();
+    await _db.into(_db.deposits).insert(DepositsCompanion.insert(
+          id: id,
+          handoverId: handoverId,
+          amountCents: amountCents,
+          paymentStatus: Value(paymentStatus),
+          paidCents: Value(paidCents),
+          returnStatus: Value(returnStatus),
+          returnedCents: Value(returnedCents),
+          returnDueDate: Value(returnDueDate?.millisecondsSinceEpoch),
+          utilitiesDueDate: Value(utilitiesDueDate?.millisecondsSinceEpoch),
+          notes: Value(notes),
+          createdAt: now,
+          updatedAt: now,
+        ));
+    return (await getDeposit(id))!;
+  }
+
+  Future<void> updateDeposit(DepositRow deposit) async {
+    await _db
+        .update(_db.deposits)
+        .replace(deposit.copyWith(updatedAt: _now()));
+  }
+
+  Future<void> deleteDeposit(String id) async {
+    await (_db.delete(_db.deposits)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<List<DepositDocumentRow>> depositDocumentsOf(String depositId) {
+    return (_db.select(_db.depositDocuments)
+          ..where((t) => t.depositId.equals(depositId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
+  Future<List<String>> linkedDocumentIds(String depositId) async {
+    final rows = await depositDocumentsOf(depositId);
+    return rows.map((r) => r.documentId).toList();
+  }
+
+  Stream<List<DepositDocumentRow>> watchDepositDocuments(String depositId) {
+    return (_db.select(_db.depositDocuments)
+          ..where((t) => t.depositId.equals(depositId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .watch();
+  }
+
+  /// Ersetzt die Dokument-Verknüpfungen einer Kaution vollständig
+  /// (transaktional; Duplikate werden verworfen).
+  Future<void> setDepositDocuments(
+    String depositId,
+    List<String> documentIds,
+  ) async {
+    final now = _now();
+    final unique = documentIds.toSet().toList();
+    await _db.transaction(() async {
+      await (_db.delete(_db.depositDocuments)
+            ..where((t) => t.depositId.equals(depositId)))
+          .go();
+      for (final docId in unique) {
+        await _db.into(_db.depositDocuments).insert(
+              DepositDocumentsCompanion.insert(
+                id: _uuid.v4(),
+                depositId: depositId,
+                documentId: docId,
+                createdAt: now,
+              ),
+            );
+      }
+    });
+  }
+
+  Future<void> linkDepositDocument(String depositId, String documentId) async {
+    final existing = await linkedDocumentIds(depositId);
+    if (existing.contains(documentId)) return;
+    await _db.into(_db.depositDocuments).insert(
+          DepositDocumentsCompanion.insert(
+            id: _uuid.v4(),
+            depositId: depositId,
+            documentId: documentId,
+            createdAt: _now(),
+          ),
+        );
+  }
+
+  Future<void> unlinkDepositDocument(
+      String depositId, String documentId) async {
+    await (_db.delete(_db.depositDocuments)
+          ..where((t) =>
+              t.depositId.equals(depositId) &
+              t.documentId.equals(documentId)))
+        .go();
+  }
+
+  // --------------------------------------------------------- Wohnungs-Presets
+
+  Stream<List<HandoverPresetRow>> watchPresets() {
+    return (_db.select(_db.handoverPresets)
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .watch();
+  }
+
+  Future<List<HandoverPresetRow>> presetsOf() {
+    return (_db.select(_db.handoverPresets)
+          ..orderBy([(t) => OrderingTerm.asc(t.name)]))
+        .get();
+  }
+
+  Future<HandoverPresetRow?> getPreset(String id) {
+    return (_db.select(_db.handoverPresets)..where((t) => t.id.equals(id)))
+        .getSingleOrNull();
+  }
+
+  Future<HandoverPresetRow> createPreset({
+    required String name,
+    String roomsJson = '[]',
+    String metersJson = '[]',
+  }) async {
+    final now = _now();
+    final id = _uuid.v4();
+    await _db.into(_db.handoverPresets).insert(HandoverPresetsCompanion.insert(
+          id: id,
+          name: name,
+          roomsJson: Value(roomsJson),
+          metersJson: Value(metersJson),
+          createdAt: now,
+          updatedAt: now,
+        ));
+    return (await getPreset(id))!;
+  }
+
+  Future<void> updatePreset(HandoverPresetRow preset) async {
+    await _db
+        .update(_db.handoverPresets)
+        .replace(preset.copyWith(updatedAt: _now()));
+  }
+
+  Future<void> deletePreset(String id) async {
+    await (_db.delete(_db.handoverPresets)..where((t) => t.id.equals(id)))
+        .go();
+  }
+
+  /// Erstellt ein Preset aus den Räumen und Zählern einer bestehenden
+  /// Übergabe (Räume als Namensliste, Zähler als {type, meterNumber,
+  /// unit}-Objekte — Format wie `HandoverPresets.roomsJson/metersJson`).
+  Future<HandoverPresetRow> createPresetFromHandover({
+    required String handoverId,
+    required String name,
+  }) async {
+    final rooms = await roomsOf(handoverId);
+    final meters = await metersOf(handoverId);
+    return createPreset(
+      name: name,
+      roomsJson: jsonEncode([for (final r in rooms) r.name]),
+      metersJson: jsonEncode([
+        for (final m in meters)
+          {'type': m.type, 'meterNumber': m.meterNumber, 'unit': m.unit},
+      ]),
+    );
+  }
+
+  /// Wendet ein Preset auf eine (neue, ungesperrte) Übergabe an: die
+  /// vorgesäten Standardräume werden durch die Preset-Räume ersetzt und
+  /// die Preset-Zähler als Ablesungen mit Stand 0 angelegt (der echte
+  /// Stand wird danach im Zähler-Screen erfasst).
+  Future<void> applyPresetToHandover({
+    required HandoverRow handover,
+    required HandoverPresetRow preset,
+  }) async {
+    _ensureEditable(handover);
+    final roomNames = _decodePresetRooms(preset.roomsJson);
+    final presetMeters = _decodePresetMeters(preset.metersJson);
+    final now = _now();
+    await _db.transaction(() async {
+      await (_db.delete(_db.handoverRooms)
+            ..where((t) => t.handoverId.equals(handover.id)))
+          .go();
+      var order = 0;
+      for (final name in roomNames) {
+        await _db.into(_db.handoverRooms).insert(
+              HandoverRoomsCompanion.insert(
+                id: _uuid.v4(),
+                handoverId: handover.id,
+                name: name,
+                sortOrder: Value(order++),
+                createdAt: now,
+                updatedAt: now,
+              ),
+            );
+      }
+      for (final meter in presetMeters) {
+        await _db.into(_db.meterReadings).insert(MeterReadingsCompanion.insert(
+              id: _uuid.v4(),
+              handoverId: handover.id,
+              type: meter['type'] ?? 'other',
+              meterNumber: Value(meter['meterNumber'] ?? ''),
+              currentValue: 0,
+              unit: Value(meter['unit'] ?? ''),
+              createdAt: now,
+              updatedAt: now,
+            ));
+      }
+    });
+  }
+
+  static List<String> _decodePresetRooms(String json) {
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is List) {
+        return decoded.map((e) => e.toString()).toList();
+      }
+    } catch (_) {
+      // Defektes Preset-JSON ergibt eine leere Raumliste statt eines Absturzes.
+    }
+    return const [];
+  }
+
+  static List<Map<String, String>> _decodePresetMeters(String json) {
+    try {
+      final decoded = jsonDecode(json);
+      if (decoded is List) {
+        return [
+          for (final e in decoded)
+            if (e is Map)
+              {
+                'type': e['type']?.toString() ?? 'other',
+                'meterNumber': e['meterNumber']?.toString() ?? '',
+                'unit': e['unit']?.toString() ?? '',
+              },
+        ];
+      }
+    } catch (_) {
+      // Wie oben: leer statt Absturz.
+    }
+    return const [];
+  }
+
+  // --------------------------------------------------- Komponenten-Hashes
+
+  Future<List<HandoverComponentHashRow>> componentHashesOf(
+      String handoverId) {
+    return (_db.select(_db.handoverComponentHashes)
+          ..where((t) => t.handoverId.equals(handoverId))
+          ..orderBy([(t) => OrderingTerm.asc(t.componentKey)]))
+        .get();
+  }
+
+  /// Ersetzt alle Komponenten-Hashes einer Übergabe (beim Signieren).
+  Future<void> replaceComponentHashes(
+    String handoverId,
+    Map<String, String> hashesByKey,
+  ) async {
+    final now = _now();
+    await _db.transaction(() async {
+      await (_db.delete(_db.handoverComponentHashes)
+            ..where((t) => t.handoverId.equals(handoverId)))
+          .go();
+      for (final entry in hashesByKey.entries) {
+        await _db
+            .into(_db.handoverComponentHashes)
+            .insert(HandoverComponentHashesCompanion.insert(
+              id: _uuid.v4(),
+              handoverId: handoverId,
+              componentKey: entry.key,
+              hashHex: entry.value,
+              createdAt: now,
+            ));
+      }
+    });
   }
 }
