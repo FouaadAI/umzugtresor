@@ -1,0 +1,70 @@
+{
+  "id": "kuendigung_fitnessstudio",
+  "title": "Kündigung Fitnessstudio",
+  "version": 1,
+  "description": "Kündigung einer Fitnessstudio-Mitgliedschaft mit Grundangabe und neutralem Hinweis auf Nachweise auf Anfrage. Formulierungshilfe ohne Rechtsberatung.",
+  "category": "Verträge & Kündigung",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Fitnessstudio: Name / Firma",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "mitgliedsnummer",
+      "label": "Mitgliedsnummer",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "kuendigung_zum",
+      "label": "Kündigung zum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "grund",
+      "label": "Grund der Kündigung",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Reguläre Kündigung",
+        "Umzug",
+        "Gesundheitliche Gründe"
+      ]
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift",
+      "type": "signature"
+    }
+  ]
+}

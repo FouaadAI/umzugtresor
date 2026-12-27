@@ -1,0 +1,23 @@
+<h1>Nachlieferung fehlender Schlüssel</h1>
+<table class="meta">
+  <tbody>
+    <tr><th>Wohnung</th><td>{{wohnung_adresse}}</td></tr>
+    <tr><th>Bezug</th><td>Übergabeprotokoll vom {{protokoll_datum}}</td></tr>
+    <tr><th>Übergeberin / Übergeber</th><td>{{uebergeber_name}}</td></tr>
+    <tr><th>Empfängerin / Empfänger</th><td>{{empfaenger_name}}</td></tr>
+    <tr><th>Ort und Datum</th><td>{{ort}}, {{datum}}</td></tr>
+  </tbody>
+</table>
+<p>Im Übergabeprotokoll vom {{protokoll_datum}} wurde festgehalten, dass die nachfolgend aufgeführten Schlüssel noch fehlten. Diese Schlüssel werden nun nachgeliefert; die Empfängerin / der Empfänger bestätigt ihren Erhalt mit der Unterschrift unter diesem Dokument.</p>
+<h2>Nachgelieferte Schlüssel</h2>
+<table class="daten">
+  <thead><tr><th>Bezeichnung</th><th class="c-anzahl">Anzahl</th><th>Schlüsselnummer</th></tr></thead>
+  <tbody data-repeat="nachgelieferte_schluessel">
+    <tr><td>{{bezeichnung}}</td><td>{{anzahl}}</td><td>{{schluesselnummer}}</td></tr>
+  </tbody>
+</table>
+<p>Die nachgelieferten Schlüssel wurden bei der Übergabe gemeinsam gezählt und auf ihre Schlüsselnummern hin verglichen.</p>
+<div class="signaturen">
+  <div data-signature="unterschrift_uebergeber" data-label="Unterschrift Übergeberin / Übergeber"></div>
+  <div data-signature="unterschrift_empfaenger" data-label="Unterschrift Empfängerin / Empfänger"></div>
+</div>

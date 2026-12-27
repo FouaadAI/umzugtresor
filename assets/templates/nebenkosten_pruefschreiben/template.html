@@ -1,0 +1,19 @@
+<p class="absender">{{absender_name}}<br>{{absender_adresse}}</p>
+<p class="empfaenger">{{vermieter_name}}<br>{{vermieter_adresse}}</p>
+<p class="ortdatum">{{ort}}, {{datum}}</p>
+<h1>Rückfragen zur Nebenkostenabrechnung</h1>
+<p class="betreff">Wohnung: {{wohnung_adresse}} — Abrechnungszeitraum: {{abrechnungszeitraum}}, erhalten am {{abrechnung_erhalt}}</p>
+<p>Sehr geehrte Damen und Herren,</p>
+<p>vielen Dank für die Nebenkostenabrechnung für den Zeitraum {{abrechnungszeitraum}}, die mir am {{abrechnung_erhalt}} zugegangen ist. Bei der Durchsicht sind mir die nachfolgenden Punkte aufgefallen, zu denen ich Sie um Erläuterung bitte.</p>
+<table class="daten">
+  <thead><tr><th>Position</th><th>Frage oder Einwand</th></tr></thead>
+  <tbody data-repeat="pruefpunkte">
+    <tr><td>{{position}}</td><td>{{frage_oder_einwand}}</td></tr>
+  </tbody>
+</table>
+<p>Um die Abrechnung nachvollziehen zu können, bitte ich Sie außerdem um die Möglichkeit, die zugrunde liegenden Belege einzusehen, und um einen Terminvorschlag dafür. Bitte erläutern Sie mir insbesondere, wie die genannten Beträge berechnet und auf die Wohnungen verteilt wurden.</p>
+<p>Nach Ihrer Erläuterung werde ich die Abrechnung abschließend prüfen. Vielen Dank für Ihre Unterstützung.</p>
+<p>Mit freundlichen Grüßen</p>
+<div data-signature="unterschrift" data-label="Unterschrift Mieterin / Mieter"></div>
+<p>{{absender_name}}</p>
+<p class="klein">Formulierungshilfe dieser App — keine Rechtsberatung. Innerhalb welcher Fristen Einwände gegen eine Abrechnung mitgeteilt werden sollten und welche Belege eingesehen werden können, hängt vom Einzelfall und den anwendbaren Vorschriften ab.</p>

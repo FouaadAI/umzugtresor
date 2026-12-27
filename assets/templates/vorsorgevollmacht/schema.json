@@ -1,0 +1,118 @@
+{
+  "id": "vorsorgevollmacht",
+  "title": "Vorsorgevollmacht (Entwurf)",
+  "version": 1,
+  "description": "Entwurf einer Vorsorgevollmacht mit bevollmächtigter Person, Ersatzperson, einzeln wählbaren Bereichen und persönlichen Wünschen. Formulierungshilfe ohne Rechtsberatung — Entwurf, keine notarielle oder ärztliche Beratung.",
+  "category": "Verträge & Kündigung",
+  "fields": [
+    {
+      "key": "geber_name",
+      "label": "Vollmachtgeber: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "geber_geburtsdatum",
+      "label": "Vollmachtgeber: Geburtsdatum",
+      "type": "date"
+    },
+    {
+      "key": "geber_adresse",
+      "label": "Vollmachtgeber: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "geber_telefon",
+      "label": "Vollmachtgeber: Telefon",
+      "type": "text"
+    },
+    {
+      "key": "bevoll_name",
+      "label": "Bevollmächtigte Person: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "bevoll_geburtsdatum",
+      "label": "Bevollmächtigte Person: Geburtsdatum",
+      "type": "date"
+    },
+    {
+      "key": "bevoll_adresse",
+      "label": "Bevollmächtigte Person: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "bevoll_telefon",
+      "label": "Bevollmächtigte Person: Telefon",
+      "type": "text"
+    },
+    {
+      "key": "ersatz_name",
+      "label": "Ersatzperson: Name (optional)",
+      "type": "text"
+    },
+    {
+      "key": "ersatz_adresse",
+      "label": "Ersatzperson: Adresse (optional)",
+      "type": "multiline"
+    },
+    {
+      "key": "gesundheit",
+      "label": "Bereich: Gesundheitssorge",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "vermoegen",
+      "label": "Bereich: Vermögenssorge",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "behoerden",
+      "label": "Bereich: Behörden und Gerichte",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "post",
+      "label": "Bereich: Post und Telekommunikation",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "wohnung",
+      "label": "Bereich: Wohnungsangelegenheiten",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "aufenthalt",
+      "label": "Bereich: Aufenthaltsbestimmung",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "wuensche",
+      "label": "Persönliche Wünsche und Hinweise",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift des Vollmachtgebers",
+      "type": "signature"
+    }
+  ]
+}

@@ -26,8 +26,10 @@ import '../../../core/templates/template_css.dart';
 import '../../../core/templates/template_engine.dart';
 import '../../../core/templates/template_pdf.dart';
 import '../../../core/templates/template_schema.dart';
+import '../application/draft_diff.dart';
 import '../application/html_template_service.dart';
 import 'block_preview.dart';
+import 'portfolio_dialog.dart';
 import '../../../core/utils/user_error.dart';
 
 /// Vorbelegung aus einem Modul (Übergabe/Umzug), per go_router-`extra`
@@ -223,11 +225,16 @@ class _HtmlTemplateEditorScreenState
           ),
           PopupMenuButton<String>(
             onSelected: _onMenuAction,
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'preview', child: Text('PDF-Vorschau')),
-              PopupMenuItem(value: 'share', child: Text('PDF teilen')),
-              PopupMenuItem(value: 'export', child: Text('PDF exportieren (SAF)')),
-              PopupMenuItem(value: 'vault', child: Text('PDF im Tresor speichern')),
+            itemBuilder: (context) => [
+              const PopupMenuItem(value: 'preview', child: Text('PDF-Vorschau')),
+              const PopupMenuItem(value: 'share', child: Text('PDF teilen')),
+              const PopupMenuItem(
+                  value: 'export', child: Text('PDF exportieren (SAF)')),
+              const PopupMenuItem(
+                  value: 'vault', child: Text('PDF im Tresor speichern')),
+              if (_package!.id.startsWith('lebenslauf'))
+                const PopupMenuItem(
+                    value: 'mappe', child: Text('Bewerbungsmappe bauen')),
             ],
           ),
         ],
@@ -242,6 +249,18 @@ class _HtmlTemplateEditorScreenState
               ),
               leading: Icon(Icons.info_outline),
               actions: [SizedBox.shrink()],
+            ),
+          if (draftPackageChanged(_draft!, package))
+            MaterialBanner(
+              content: Text(
+                'Diese Vorlage wurde seit dem letzten Speichern dieses '
+                'Entwurfs geändert${_draft!.packageVersion != null ? ' (Entwurf: Version ${_draft!.packageVersion}, Vorlage: Version ${package.schema.version})' : ''}. '
+                'Dein Entwurf bleibt unverändert — neue oder geänderte '
+                'Felder der Vorlage sind hier möglicherweise nicht '
+                'sichtbar. Speichern setzt diesen Hinweis zurück.',
+              ),
+              leading: const Icon(Icons.update_outlined),
+              actions: const [SizedBox.shrink()],
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -299,7 +318,62 @@ class _HtmlTemplateEditorScreenState
         _exportPdf();
       case 'vault':
         _saveToVault();
+      case 'mappe':
+        _buildPortfolio();
     }
+  }
+
+  /// Zeigt vor einem Export die Änderungsübersicht des Entwurfs
+  /// gegenüber der Vorlage (Paket 2). Ohne Änderungen geht es ohne
+  /// Dialog weiter; sonst entscheidet der Nutzer.
+  Future<bool> _confirmExportDiff() async {
+    final values = _collectValues();
+    final fieldChanges = draftFieldChanges(_package!, values);
+    final blockChanges = _draft!.blocks == null
+        ? const <DraftBlockChange>[]
+        : draftBlockChanges(_package!, values, _ensureBlocks());
+    if (fieldChanges.isEmpty && blockChanges.isEmpty) return true;
+    final lines = <String>[
+      for (final c in fieldChanges) '• ${c.label}: ${c.before} → ${c.after}',
+      for (final c in blockChanges)
+        '• Textblock ${c.kind.toLowerCase()}: ${c.after.isEmpty ? c.before : c.after}',
+    ];
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Änderungen gegenüber der Vorlage'),
+        content: SingleChildScrollView(
+          child: Text(
+            'Dieser Entwurf weicht von der leeren Vorlage ab:\n\n'
+            '${lines.join('\n')}',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Zurück'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Trotzdem exportieren'),
+          ),
+        ],
+      ),
+    );
+    return proceed == true;
+  }
+
+  /// Bewerbungsmappe aus diesem Lebenslauf-Entwurf bauen (Paket 2).
+  Future<void> _buildPortfolio() async {
+    if (!_validateForExport()) return;
+    if (_draft!.docId == null) await _saveDraft();
+    if (!mounted) return;
+    await showPortfolioDialog(
+      context: context,
+      cvDraft: _draft!,
+      cvPackage: _package!,
+      buildCvPdf: _buildPdfBytes,
+    );
   }
 
   // ------------------------------------------------------- Formular
@@ -1109,6 +1183,7 @@ class _HtmlTemplateEditorScreenState
 
   Future<void> _sharePdf() async {
     if (!_validateForExport()) return;
+    if (!await _confirmExportDiff()) return;
     final bytes = await _buildPdfBytes();
     final file = await ref
         .read(mediaStoreProvider)
@@ -1118,6 +1193,7 @@ class _HtmlTemplateEditorScreenState
 
   Future<void> _exportPdf() async {
     if (!_validateForExport()) return;
+    if (!await _confirmExportDiff()) return;
     final bytes = await _buildPdfBytes();
     final file = await ref
         .read(mediaStoreProvider)
@@ -1140,6 +1216,7 @@ class _HtmlTemplateEditorScreenState
 
   Future<void> _saveToVault() async {
     if (!_validateForExport()) return;
+    if (!await _confirmExportDiff()) return;
     setState(() => _busy = true);
     try {
       if (_draft!.docId == null) await _saveDraft();

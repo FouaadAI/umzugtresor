@@ -6,6 +6,10 @@
 /// Schnittstelle in template_pdf.dart und liest nur noch Blöcke.
 library;
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
 import 'block_model.dart';
 import 'html_sanitizer.dart';
 import 'template_css.dart';
@@ -19,9 +23,15 @@ class TemplatePackage {
     required this.stylesheet,
     required this.source,
     required this.warnings,
+    required this.contentHash,
   });
 
   final TemplateSchema schema;
+
+  /// SHA-256 über die drei Rohdateien des Pakets (HTML, CSS, Schema).
+  /// Entwürfe merken sich diesen Hash beim Speichern; weicht er später
+  /// ab, hat sich die Vorlage seitdem geändert („Veraltet"-Hinweis).
+  final String contentHash;
 
   /// Bereinigter HTML-Baum (Ausgangspunkt jedes Renderns).
   final SanitizedHtml sanitizedHtml;
@@ -56,6 +66,9 @@ class TemplatePackage {
       stylesheet: stylesheet,
       source: source,
       warnings: [...sanitized.warnings, ...stylesheet.warnings],
+      contentHash: sha256
+          .convert(utf8.encode('$html\u0000$css\u0000$schemaJson'))
+          .toString(),
     );
   }
 }

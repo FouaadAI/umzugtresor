@@ -1,0 +1,15 @@
+@page { margin: 24mm; }
+body { font-family: sans-serif; color: #1a1a1a; font-size: 11pt; line-height: 1.5; }
+h2 { font-size: 12pt; color: #333333; margin-top: 30pt; margin-bottom: 6pt; }
+.deckblatt { text-align: center; margin-top: 50pt; }
+.name-gross { font-size: 32pt; font-weight: bold; margin-bottom: 4pt; line-height: 1.15; }
+.beruf { font-size: 14pt; color: #555555; margin-bottom: 18pt; }
+.bewerbung { font-size: 14pt; margin-top: 18pt; margin-bottom: 24pt; line-height: 1.6; }
+.kontakt { font-size: 11pt; color: #444444; line-height: 1.6; }
+.datum { font-size: 11pt; color: #444444; margin-top: 10pt; }
+hr { border-bottom: 1.5pt solid #1a1a1a; width: 40%; }
+@media print {
+  .beruf, .kontakt, .datum { color: #000000; }
+  h2 { color: #000000; }
+  hr { border-bottom: 1.5pt solid #000000; }
+}

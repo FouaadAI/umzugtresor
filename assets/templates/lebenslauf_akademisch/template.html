@@ -1,0 +1,41 @@
+<h1>{{name}}</h1>
+<p class="titel">{{akademischer_titel}}</p>
+<p class="kontaktzeile">{{adresse}} · {{telefon}} · {{email}}</p>
+<hr>
+
+<h2>{{ueberschrift_forschung}}</h2>
+<p>{{forschungsschwerpunkte}}</p>
+
+<h2>{{ueberschrift_laufbahn}}</h2>
+<table class="cv">
+  <tbody data-repeat="akademische_laufbahn">
+    <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{position}}</strong>, {{institution}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_ausbildung}}</h2>
+<table class="cv">
+  <tbody data-repeat="ausbildung">
+    <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{abschluss}}</strong>, {{institution}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_publikationen}}</h2>
+<table class="cv">
+  <tbody data-repeat="publikationen">
+    <tr><td class="c-jahr">{{jahr}}</td><td>{{titel}}. <em>{{erschienen_in}}</em></td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_lehre}}</h2>
+<table class="cv">
+  <tbody data-repeat="lehre">
+    <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{veranstaltung}}</strong>, {{institution}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_mitgliedschaften}}</h2>
+<p>{{mitgliedschaften}}</p>
+
+<p class="ort">{{ort}}, {{__today__}}</p>
+<div data-signature="unterschrift" data-label="Unterschrift"></div>

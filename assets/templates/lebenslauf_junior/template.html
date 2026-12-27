@@ -1,0 +1,43 @@
+<h1>{{name}}</h1>
+<p class="beruf">{{beruf}}</p>
+<table class="kontakt">
+  <tbody>
+    <tr><td>{{adresse}}</td><td>{{telefon}}</td></tr>
+    <tr><td>{{email}}</td><td></td></tr>
+  </tbody>
+</table>
+<hr>
+
+<h2>{{ueberschrift_ausbildung}}</h2>
+<table class="cv">
+  <tbody data-repeat="ausbildung">
+    <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{abschluss}}</strong>, {{institution}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_praktika}}</h2>
+<table class="cv">
+  <tbody data-repeat="praktika">
+    <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{taetigkeit}}</strong>, {{einrichtung}}<br>{{beschreibung}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_erfahrung}}</h2>
+<table class="cv">
+  <tbody data-repeat="erfahrung">
+    <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{position}}</strong>, {{firma}}<br>{{beschreibung}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_staerken}}</h2>
+<p>{{staerken}}</p>
+
+<h2>{{ueberschrift_kenntnisse}}</h2>
+<table class="cv">
+  <tbody data-repeat="kenntnisse">
+    <tr><td class="c-zeit">{{bereich}}</td><td>{{details}}</td></tr>
+  </tbody>
+</table>
+
+<p class="ort">{{ort}}, {{__today__}}</p>
+<div data-signature="unterschrift" data-label="Unterschrift"></div>

@@ -1,0 +1,71 @@
+{
+  "id": "widerruf",
+  "title": "Widerruf eines Fernabsatz- / Onlinekaufs",
+  "version": 1,
+  "description": "Eindeutiger Widerruf eines online oder auf Distanz geschlossenen Kaufvertrags mit Bitte um Bestätigung und Erstattung. Formulierungshilfe ohne Rechtsberatung.",
+  "category": "Verträge & Kündigung",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Händler: Name / Firma",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "bestelldatum",
+      "label": "Bestelldatum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "bestellnummer",
+      "label": "Bestell- / Auftragsnummer",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ware",
+      "label": "Ware",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ruecksendung",
+      "label": "Angaben zur Rücksendung (optional)",
+      "type": "multiline",
+      "hint": "Zum Beispiel gewünschte Abholung, geplanter Versand oder Fragen zur Rücksendung."
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift",
+      "type": "signature"
+    }
+  ]
+}

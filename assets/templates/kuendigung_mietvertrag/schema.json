@@ -1,0 +1,86 @@
+{
+  "id": "kuendigung_mietvertrag",
+  "title": "Kündigung Mietvertrag durch Mieter",
+  "version": 1,
+  "description": "Kündigung eines Mietvertrags durch die Mieterseite mit Bitte um Bestätigung und Vorschlag für die Wohnungsübergabe. Formulierungshilfe ohne Rechtsberatung.",
+  "category": "Verträge & Kündigung",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Mieter: Name (ggf. alle Mieter)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Vermieter: Name / Firma",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "alle_mieter",
+      "label": "Weitere Mieter (optional)",
+      "type": "text",
+      "hint": "Alle im Mietvertrag genannten Mieter aufführen, wenn gemeinsam gekündigt wird."
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung: Adresse",
+      "type": "multiline",
+      "required": true
+    },
+    {
+      "key": "wohnung_etage",
+      "label": "Wohnung: Etage / Lage",
+      "type": "text",
+      "hint": "Zum Beispiel: 2. Obergeschoss links"
+    },
+    {
+      "key": "mietvertrag_vom",
+      "label": "Mietvertrag vom",
+      "type": "date"
+    },
+    {
+      "key": "kuendigung_zum",
+      "label": "Kündigung zum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "uebergabetermin",
+      "label": "Vorschlag für einen Übergabetermin",
+      "type": "text"
+    },
+    {
+      "key": "neue_adresse",
+      "label": "Neue Adresse (optional)",
+      "type": "multiline"
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift",
+      "type": "signature"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "id": "untermiet_anfrage",
+  "title": "Anfrage Erlaubnis zur Untervermietung",
+  "version": 1,
+  "description": "Entwurf einer Anfrage an die Vermieterin / den Vermieter um Erlaubnis zur Untervermietung mit Angaben zur vorgesehenen Person und zum Zeitraum. Formulierungshilfe — keine Rechtsberatung.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender (Mieterin / Mieter): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "vermieter_name",
+      "label": "Empfänger (Vermieterin / Vermieter): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "vermieter_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "untermieter_name",
+      "label": "Vorgesehene Untermieterin / vorgesehener Untermieter: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "untermieter_geburtsdatum",
+      "label": "Vorgesehene Person: Geburtsdatum",
+      "type": "date"
+    },
+    {
+      "key": "untermieter_beruf",
+      "label": "Vorgesehene Person: Beruf",
+      "type": "text"
+    },
+    {
+      "key": "grund",
+      "label": "Grund der Untervermietung",
+      "type": "select",
+      "options": [
+        "Beruflicher Aufenthalt anderswo",
+        "Wohngemeinschaft",
+        "Partnerin/Partner zieht ein",
+        "Sonstiger Grund"
+      ],
+      "required": true
+    },
+    {
+      "key": "zeitraum_von",
+      "label": "Zeitraum von",
+      "type": "date"
+    },
+    {
+      "key": "zeitraum_bis",
+      "label": "Zeitraum bis",
+      "type": "date"
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift Mieterin / Mieter",
+      "type": "signature"
+    }
+  ]
+}

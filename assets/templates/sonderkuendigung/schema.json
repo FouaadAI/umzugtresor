@@ -1,0 +1,85 @@
+{
+  "id": "sonderkuendigung",
+  "title": "Sonderkündigung",
+  "version": 1,
+  "description": "Sonderkündigung eines Vertrags, zum Beispiel nach einer Mieterhöhung oder Modernisierung, mit Begründung. Formulierungshilfe ohne Rechtsberatung.",
+  "category": "Verträge & Kündigung",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Empfänger: Name / Firma",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "vertragsart",
+      "label": "Vertragsart",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "vertragsnummer",
+      "label": "Vertragsnummer",
+      "type": "text"
+    },
+    {
+      "key": "grund",
+      "label": "Grund der Sonderkündigung",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Mieterhöhung",
+        "Modernisierung mit Mieterhöhung",
+        "Sonstiger gesetzlicher Grund — bitte im Textfeld konkretisieren"
+      ]
+    },
+    {
+      "key": "bezugsdatum",
+      "label": "Datum des Schreibens des Anbieters / Vermieters",
+      "type": "date"
+    },
+    {
+      "key": "kuendigung_zum",
+      "label": "Kündigung zum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "begruendung",
+      "label": "Begründung",
+      "type": "multiline"
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift",
+      "type": "signature"
+    }
+  ]
+}

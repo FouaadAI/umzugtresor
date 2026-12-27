@@ -1,0 +1,28 @@
+<h1>Checkliste Schönheitsreparaturen beim Auszug</h1>
+<table class="meta">
+  <tbody>
+    <tr><th>Wohnung</th><td>{{wohnung_adresse}}</td></tr>
+    <tr><th>Datum der Begehung</th><td>{{datum}}</td></tr>
+  </tbody>
+</table>
+<p>Diese Checkliste wurde bei einer gemeinsamen Begehung der Wohnung erstellt. Für jeden Raum ist vermerkt, in welchem Zustand sich Wände, Decke, Türen, Fenster und Boden befinden und welche Arbeit geplant ist. Sie dient als Arbeitsgrundlage für die Vorbereitung des Auszugs und ersetzt keine Vereinbarung zwischen den Beteiligten.</p>
+<h2>Räume und geplante Arbeiten</h2>
+<table class="daten">
+  <thead><tr><th class="c-raum">Raum</th><th>Wände</th><th>Decke</th><th>Türen / Fenster</th><th>Boden</th><th>Geplante Arbeit</th></tr></thead>
+  <tbody data-repeat="raeume">
+    <tr><td>{{raum}}</td><td>{{waende}}</td><td>{{decke}}</td><td>{{tueren_fenster}}</td><td>{{boden}}</td><td>{{geplante_arbeit}}</td></tr>
+  </tbody>
+</table>
+<h2>Benötigtes Material</h2>
+<table class="daten">
+  <thead><tr><th>Material</th><th>Menge</th></tr></thead>
+  <tbody data-repeat="material">
+    <tr><td>{{material}}</td><td>{{menge}}</td></tr>
+  </tbody>
+</table>
+<h2>Hinweise</h2>
+<p>{{hinweise}}</p>
+<p>Erledigte Arbeiten sollten nach Abschluss je Raum abgehakt und das Ergebnis bei der Wohnungsübergabe im Auszugsprotokoll festgehalten werden.</p>
+<div class="signaturen">
+  <div data-signature="unterschrift" data-label="Unterschrift"></div>
+</div>

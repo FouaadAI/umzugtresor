@@ -43,8 +43,10 @@ Aufwand/Lizenz; Qualität der PDF-Ausgabe (A4, Ränder, Umbrüche, B/W).
   bevor irgendetwas gerendert wird. Das ist stärker als eine
   Laufzeit-Sperre (CSP o. Ä.), weil es nichts zu umgehen gibt.
 - **Testbarkeit:** Schema, Sanitizing, CSS/B&W und Block-Operationen
-  sind reines Dart ohne Plattformkanäle — 32 Tests decken sie ab
-  (inkl. aller 6 gebündelten Pakete und FTS5 über Entwurfsinhalte).
+  sind reines Dart ohne Plattformkanäle — die Engine-Tests decken sie
+  ab; seit Paket 2 (v1.6.0) prüft ein automatischer Katalog-Test alle
+  58 gebündelten Pakete (Dateien, Schema, Sicherheitsgrenze, Rendern,
+  S/W-PDF, Rechts-Hinweise, Registrierung) bei jedem Lauf mit.
 - **Ein Modell, zwei Ausgabekanäle:** Vorschau (nativ, schnell,
   barrierearm) und PDF teilen sich das Blockmodell — was man sieht,
   ist was gedruckt wird, ohne WebView-Rendering dazwischen.

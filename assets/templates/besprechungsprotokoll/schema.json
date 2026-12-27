@@ -1,0 +1,81 @@
+{
+  "id": "besprechungsprotokoll",
+  "title": "Besprechungsprotokoll",
+  "version": 1,
+  "description": "Protokoll einer Besprechung oder Sitzung mit Teilnehmern, Tagesordnung, Beschlüssen und Notizen.",
+  "category": "Finanzen & Alltag",
+  "fields": [
+    {
+      "key": "thema",
+      "label": "Thema der Besprechung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "uhrzeit",
+      "label": "Uhrzeit",
+      "type": "text",
+      "hint": "z. B. 10:00–11:30 Uhr"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "leitung",
+      "label": "Leitung",
+      "type": "text"
+    },
+    {
+      "key": "protokollfuehrung",
+      "label": "Protokollführung",
+      "type": "text"
+    },
+    {
+      "key": "teilnehmer",
+      "label": "Teilnehmer",
+      "type": "multiline"
+    },
+    {
+      "key": "tagesordnung",
+      "label": "Tagesordnung",
+      "type": "multiline"
+    },
+    {
+      "key": "beschluesse",
+      "label": "Beschlüsse",
+      "type": "table",
+      "columns": [
+        {
+          "key": "beschluss",
+          "label": "Beschluss"
+        },
+        {
+          "key": "verantwortlich",
+          "label": "Verantwortlich"
+        },
+        {
+          "key": "frist",
+          "label": "Frist"
+        }
+      ]
+    },
+    {
+      "key": "notizen",
+      "label": "Notizen",
+      "type": "multiline"
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift Protokollführung (optional)",
+      "type": "signature"
+    }
+  ]
+}

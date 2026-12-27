@@ -1,0 +1,53 @@
+{
+  "id": "quittung",
+  "title": "Quittung",
+  "version": 1,
+  "description": "Einfache Quittung über einen erhaltenen Betrag mit Betrag in Ziffern und Worten, Verwendungszweck und Unterschrift.",
+  "category": "Finanzen & Alltag",
+  "fields": [
+    {
+      "key": "empfangen_von",
+      "label": "Empfangen von (Name)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "betrag_ziffern",
+      "label": "Betrag in Ziffern (z. B. 250,00 EUR)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "betrag_worten",
+      "label": "Betrag in Worten",
+      "type": "text",
+      "hint": "z. B. zweihundertfünfzig Euro"
+    },
+    {
+      "key": "verwendungszweck",
+      "label": "Verwendungszweck",
+      "type": "text"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "empfangende_person",
+      "label": "Name der empfangenden Person (für die Unterschrift)",
+      "type": "text"
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift der empfangenden Person",
+      "type": "signature"
+    }
+  ]
+}

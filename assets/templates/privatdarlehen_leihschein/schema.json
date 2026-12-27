@@ -1,0 +1,104 @@
+{
+  "id": "privatdarlehen_leihschein",
+  "title": "Privater Darlehens- / Leihschein",
+  "version": 1,
+  "description": "Privater Schein über ein Gelddarlehen oder eine Sachleihe zwischen zwei Personen. Formulierungshilfe dieser App — keine Rechtsberatung; was vereinbart wurde, ergibt sich aus dem ausgefüllten Schein und den Absprachen der Beteiligten.",
+  "category": "Finanzen & Alltag",
+  "fields": [
+    {
+      "key": "art",
+      "label": "Art",
+      "type": "select",
+      "options": [
+        "Gelddarlehen",
+        "Sachleihe (Gegenstand)"
+      ],
+      "default": "Gelddarlehen"
+    },
+    {
+      "key": "geber_name",
+      "label": "Geber: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "geber_adresse",
+      "label": "Geber: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "nehmer_name",
+      "label": "Nehmer: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "nehmer_adresse",
+      "label": "Nehmer: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum der Übergabe / Auszahlung",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "betrag_ziffern",
+      "label": "Betrag in Ziffern (bei Gelddarlehen, z. B. 500,00 EUR)",
+      "type": "text"
+    },
+    {
+      "key": "betrag_worten",
+      "label": "Betrag in Worten (bei Gelddarlehen)",
+      "type": "text"
+    },
+    {
+      "key": "gegenstandsbeschreibung",
+      "label": "Gegenstandsbeschreibung (bei Sachleihe)",
+      "type": "multiline",
+      "hint": "Art, Zustand und erkennbare Merkmale des Gegenstands"
+    },
+    {
+      "key": "rueckgabe_bis",
+      "label": "Rückgabe / Rückzahlung bis",
+      "type": "date"
+    },
+    {
+      "key": "zinsen",
+      "label": "Zinsen",
+      "type": "select",
+      "options": [
+        "Zinslos",
+        "Wie vereinbart — siehe Zusatzfeld"
+      ],
+      "default": "Zinslos"
+    },
+    {
+      "key": "zinsen_zusatz",
+      "label": "Zusatzfeld Zinsen (optional)",
+      "type": "text"
+    },
+    {
+      "key": "rueckzahlungsweise",
+      "label": "Rückzahlungsweise",
+      "type": "text",
+      "hint": "z. B. in einer Summe, in monatlichen Raten oder durch Rückgabe des Gegenstands"
+    },
+    {
+      "key": "unterschrift_geber",
+      "label": "Unterschrift Geber",
+      "type": "signature"
+    },
+    {
+      "key": "unterschrift_nehmer",
+      "label": "Unterschrift Nehmer",
+      "type": "signature"
+    }
+  ]
+}

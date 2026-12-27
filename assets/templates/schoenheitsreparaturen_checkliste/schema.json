@@ -1,0 +1,77 @@
+{
+  "id": "schoenheitsreparaturen_checkliste",
+  "title": "Checkliste Schönheitsreparaturen beim Auszug",
+  "version": 1,
+  "description": "Arbeits-Checkliste für Schönheitsreparaturen beim Auszug: Zustand je Raum, geplante Arbeiten und benötigtes Material.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "datum",
+      "label": "Datum der Begehung",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "raeume",
+      "label": "Räume und geplante Arbeiten",
+      "type": "table",
+      "columns": [
+        {
+          "key": "raum",
+          "label": "Raum"
+        },
+        {
+          "key": "waende",
+          "label": "Wände"
+        },
+        {
+          "key": "decke",
+          "label": "Decke"
+        },
+        {
+          "key": "tueren_fenster",
+          "label": "Türen / Fenster"
+        },
+        {
+          "key": "boden",
+          "label": "Boden"
+        },
+        {
+          "key": "geplante_arbeit",
+          "label": "Geplante Arbeit"
+        }
+      ]
+    },
+    {
+      "key": "material",
+      "label": "Benötigtes Material",
+      "type": "table",
+      "columns": [
+        {
+          "key": "material",
+          "label": "Material"
+        },
+        {
+          "key": "menge",
+          "label": "Menge"
+        }
+      ]
+    },
+    {
+      "key": "hinweise",
+      "label": "Hinweise",
+      "type": "multiline"
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift",
+      "type": "signature"
+    }
+  ]
+}

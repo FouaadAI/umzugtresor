@@ -1,0 +1,28 @@
+<h1>Schadens- / Retourenprotokoll</h1>
+<table class="meta">
+  <tbody>
+    <tr><th>Datum / Uhrzeit</th><td>{{datum}}, {{uhrzeit}}</td></tr>
+    <tr><th>Beteiligte</th><td>{{beteiligte}}</td></tr>
+    <tr><th>Umzugsunternehmen</th><td>{{umzugsunternehmen}}</td></tr>
+    <tr><th>Zeugen</th><td>{{zeugen}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Festgehaltene Schäden</h2>
+<table class="daten">
+  <thead>
+    <tr><th>Gegenstand</th><th>Schadensbeschreibung</th><th class="c-wert">Geschätzter Wert</th><th class="c-foto">Foto-Nr.</th></tr>
+  </thead>
+  <tbody data-repeat="schaeden">
+    <tr><td>{{gegenstand}}</td><td>{{schadensbeschreibung}}</td><td>{{geschaetzter_wert}}</td><td>{{foto_nr}}</td></tr>
+  </tbody>
+</table>
+<p>Zu jedem Eintrag nach Möglichkeit Fotos anfertigen und die Foto-Nummern in der Tabelle vermerken.</p>
+
+<h2>Hergang</h2>
+<p>{{hergang}}</p>
+<p class="klein">Dieses Protokoll hält Beobachtungen sachlich fest. Es enthält keine Schuldzuweisung und keine Bewertung der Ursache.</p>
+
+<div data-signature="unterschrift_betroffene" data-label="Unterschrift Betroffene/r"></div>
+<div data-signature="unterschrift_unternehmen" data-label="Unterschrift Unternehmen (optional)"></div>
+<p class="klein">Hinweis: Dieses Protokoll ist eine Dokumentationshilfe dieser App — keine Rechtsberatung und kein Rechtsversprechen. Ob und welche Ansprüche bestehen, hängt vom Einzelfall ab.</p>

@@ -1,0 +1,49 @@
+<h1>Selbstauskunft für Mietinteressenten</h1>
+
+<h2>Persönliche Angaben</h2>
+<table class="daten">
+  <tbody>
+    <tr><td class="c-label">Name</td><td>{{name}}</td></tr>
+    <tr><td class="c-label">Geburtsdatum</td><td>{{geburtsdatum}}</td></tr>
+    <tr><td class="c-label">Aktuelle Adresse</td><td>{{adresse}}</td></tr>
+    <tr><td class="c-label">Telefon</td><td>{{telefon}}</td></tr>
+    <tr><td class="c-label">E-Mail</td><td>{{email}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Beruf und Einkommen</h2>
+<table class="daten">
+  <tbody>
+    <tr><td class="c-label">Beruf</td><td>{{beruf}}</td></tr>
+    <tr><td class="c-label">Arbeitgeber</td><td>{{arbeitgeber}}</td></tr>
+    <tr><td class="c-label">Monatliches Nettoeinkommen</td><td>{{nettoeinkommen}} €</td></tr>
+  </tbody>
+</table>
+
+<h2>Zum Einzug</h2>
+<table class="daten">
+  <tbody>
+    <tr><td class="c-label">Gewünschter Einzugstermin</td><td>{{einzugstermin}}</td></tr>
+    <tr><td class="c-label">Anzahl Personen insgesamt</td><td>{{anzahl_personen}}</td></tr>
+    <tr><td class="c-label">Raucher</td><td>{{raucher}}</td></tr>
+    <tr><td class="c-label">Haustiere</td><td>{{haustiere}}</td></tr>
+    <tr><td class="c-label">Musikinstrumente</td><td>{{musikinstrumente}}</td></tr>
+    <tr><td class="c-label">Mietschulden</td><td>{{mietschulden}}</td></tr>
+    <tr><td class="c-label">Insolvenz / eidesstattliche Versicherung</td><td>{{insolvenz}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Weitere einziehende Personen</h2>
+<table class="personen">
+  <thead>
+    <tr><th>Name</th><th>Geburtsdatum</th><th>Verhältnis</th></tr>
+  </thead>
+  <tbody data-repeat="weitere_personen">
+    <tr><td>{{name}}</td><td>{{geburtsdatum}}</td><td>{{verhaeltnis}}</td></tr>
+  </tbody>
+</table>
+
+<p class="ort">{{ort}}, {{__today__}}</p>
+<div data-signature="unterschrift" data-label="Unterschrift"></div>
+<p>{{name}}</p>
+<p class="klein">Hinweis: Diese Angaben erfolgen freiwillig und nach bestem Wissen und Gewissen. Sie dienen ausschließlich der Vorbereitung einer möglichen Wohnungsbewerbung und werden vom Vermieter bzw. der Verwaltung nur für diese Entscheidung verwendet.</p>

@@ -1,0 +1,86 @@
+{
+  "id": "kuendigung_mobilfunk_internet",
+  "title": "Kündigung Mobilfunk / Internet",
+  "version": 1,
+  "description": "Kündigung eines Mobilfunk-, Internet- oder Kombivertrags mit Angabe zur gewünschten Rufnummernmitnahme. Formulierungshilfe ohne Rechtsberatung.",
+  "category": "Verträge & Kündigung",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Anbieter: Name / Firma",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "kundennummer",
+      "label": "Kundennummer",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "rufnummer",
+      "label": "Rufnummer / Anschlusskennung",
+      "type": "text"
+    },
+    {
+      "key": "vertragsart",
+      "label": "Vertragsart",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Mobilfunk",
+        "Internet & Festnetz",
+        "Kombi"
+      ]
+    },
+    {
+      "key": "mitnahme",
+      "label": "Rufnummernmitnahme gewünscht",
+      "type": "select",
+      "options": [
+        "Ja",
+        "Nein",
+        "Nicht zutreffend"
+      ],
+      "default": "Nein"
+    },
+    {
+      "key": "kuendigung_zum",
+      "label": "Kündigung zum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift",
+      "type": "signature"
+    }
+  ]
+}

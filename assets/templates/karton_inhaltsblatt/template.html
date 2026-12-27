@@ -1,0 +1,27 @@
+<p class="karton-label">Karton</p>
+<p class="kartonnummer">{{kartonnummer}}</p>
+<table class="meta">
+  <tbody>
+    <tr><th>Zielraum</th><td class="gross">{{zielraum}}</td></tr>
+    <tr><th>Priorität</th><td class="gross">{{prioritaet}}</td></tr>
+    <tr><th>Geschätztes Gewicht</th><td>{{gewicht}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Inhalt</h2>
+<table class="daten">
+  <thead>
+    <tr><th>Gegenstand</th><th class="c-anzahl">Anzahl</th><th>Besonderheit</th></tr>
+  </thead>
+  <tbody data-repeat="inhalt">
+    <tr><td>{{gegenstand}}</td><td>{{anzahl}}</td><td>{{besonderheit}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Hinweise</h2>
+<p class="hinweise">{{hinweise}}</p>
+<ul>
+  <li>Zerbrechliches bitte obenauf packen und gesondert kennzeichnen.</li>
+  <li>Schwere Gegenstände nach unten, leichte nach oben legen.</li>
+  <li>Diesen Karton im Zielraum abstellen, nicht im Flur.</li>
+</ul>

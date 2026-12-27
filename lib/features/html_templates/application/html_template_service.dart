@@ -22,8 +22,11 @@ import '../../../core/templates/template_package_store.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/user_error.dart';
 
-/// IDs der gebündelten Vorlagen-Pakete (§10.12): die fünf
-/// Pflicht-Vorlagen plus die Kopfband-Variante des Lebenslaufs (§10.13).
+/// IDs der gebündelten Vorlagen-Pakete (§10.12): ursprünglich die fünf
+/// Pflicht-Vorlagen plus die Kopfband-Variante des Lebenslaufs (§10.13),
+/// seit Paket 2 (v1.6.0) der volle Katalog mit 58 Paketen — der
+/// Katalog-Test (test/template_catalog_test.dart) hält diese Liste,
+/// die Asset-Verzeichnisse und die Dateien auf Platte synchron.
 const List<String> bundledTemplatePackageIds = [
   'uebergabe_protokoll',
   'umzug_inventar_checkliste',
@@ -31,6 +34,59 @@ const List<String> bundledTemplatePackageIds = [
   'lebenslauf_cv_kopfband',
   'kuendigungsschreiben',
   'wohnungsbewerbung',
+  // Paket 2 (v1.6.0): Katalog-Ausbau auf 58 Pakete.
+  'lebenslauf_klassisch',
+  'lebenslauf_modern',
+  'lebenslauf_kompakt',
+  'lebenslauf_kreativ',
+  'lebenslauf_tech',
+  'lebenslauf_junior',
+  'lebenslauf_akademisch',
+  'lebenslauf_bilingual',
+  'anschreiben_wohnung',
+  'anschreiben_job',
+  'initiativbewerbung',
+  'selbstauskunft',
+  'deckblatt_bewerbungsmappe',
+  'einzugsprotokoll',
+  'auszugsprotokoll',
+  'wohnungsgeberbestaetigung',
+  'maengelanzeige',
+  'fristsetzung_maengelbeseitigung',
+  'uebergabe_vollmacht',
+  'kautionsrueckforderung',
+  'nebenkosten_pruefschreiben',
+  'schluesselquittung',
+  'schluessel_nachlieferung',
+  'hausordnung_bestaetigung',
+  'schoenheitsreparaturen_checkliste',
+  'untermiet_anfrage',
+  'nachmieter_vorschlag',
+  'kuendigung_mietvertrag',
+  'sonderkuendigung',
+  'kuendigung_abo',
+  'kuendigung_mobilfunk_internet',
+  'kuendigung_fitnessstudio',
+  'kuendigung_versicherung',
+  'kuendigung_mitgliedschaft',
+  'widerruf',
+  'vollmacht_allgemein',
+  'vorsorgevollmacht',
+  'inventar_wertliste',
+  'karton_inhaltsblatt',
+  'umzugshelfer_plan',
+  'transport_checkliste',
+  'halteverbot_antrag',
+  'schadensprotokoll',
+  'ummelde_checkliste',
+  'nachsende_adressaenderung',
+  'rechnung_kleinunternehmer',
+  'quittung',
+  'zahlungserinnerung',
+  'ratenzahlungsvereinbarung',
+  'privatdarlehen_leihschein',
+  'besprechungsprotokoll',
+  'einladung',
 ];
 
 /// template_id-Präfix für Engine-Entwürfe in template_documents —
@@ -48,6 +104,28 @@ const String htmlTemplateEntityType = 'template_doc';
 const Set<String> legalHintPackageIds = {
   'kuendigungsschreiben',
   'wohnungsbewerbung',
+  // Paket 2: alle brief-/vertragsartigen rechts-nahen Pakete.
+  'selbstauskunft',
+  'wohnungsgeberbestaetigung',
+  'maengelanzeige',
+  'fristsetzung_maengelbeseitigung',
+  'uebergabe_vollmacht',
+  'kautionsrueckforderung',
+  'nebenkosten_pruefschreiben',
+  'untermiet_anfrage',
+  'kuendigung_mietvertrag',
+  'sonderkuendigung',
+  'kuendigung_abo',
+  'kuendigung_mobilfunk_internet',
+  'kuendigung_fitnessstudio',
+  'kuendigung_versicherung',
+  'kuendigung_mitgliedschaft',
+  'widerruf',
+  'vollmacht_allgemein',
+  'vorsorgevollmacht',
+  'zahlungserinnerung',
+  'ratenzahlungsvereinbarung',
+  'privatdarlehen_leihschein',
 };
 
 /// Ein bearbeitbarer Entwurf der HTML-Engine.
@@ -60,6 +138,8 @@ class HtmlTemplateDraft {
     this.blocks,
     this.blackAndWhite = false,
     this.vaultDocumentId,
+    this.packageHash,
+    this.packageVersion,
   });
 
   /// ID in template_documents (null = noch nicht gespeichert).
@@ -73,12 +153,24 @@ class HtmlTemplateDraft {
   bool blackAndWhite;
   String? vaultDocumentId;
 
+  /// Inhalts-Hash des Vorlagen-Pakets beim letzten Speichern
+  /// ([TemplatePackage.contentHash]); null bei Alt-Entwürfen ohne
+  /// Stempel. Weicht er vom aktuellen Paket ab, zeigt der Editor den
+  /// „Veraltet"-Hinweis ([draftPackageChanged]).
+  String? packageHash;
+
+  /// Schema-Version des Pakets beim letzten Speichern (Anzeige im
+  /// „Veraltet"-Hinweis).
+  int? packageVersion;
+
   Map<String, Object?> toDataJson() => {
         'engine': 'html',
         'packageId': packageId,
         'values': values,
         if (blocks != null) 'blocks': blocksToJson(blocks!),
         'renderMode': blackAndWhite ? 'bw' : 'color',
+        if (packageHash != null) 'packageHash': packageHash,
+        if (packageVersion != null) 'packageVersion': packageVersion,
       };
 
   String encodeDataJson() => jsonEncode(toDataJson());
@@ -120,6 +212,11 @@ class HtmlTemplateDraft {
           decoded['blocks'] != null ? blocksFromJson(decoded['blocks']) : null,
       blackAndWhite: decoded['renderMode'] == 'bw',
       vaultDocumentId: row.vaultDocumentId,
+      packageHash:
+          decoded['packageHash'] is String ? decoded['packageHash'] as String : null,
+      packageVersion: decoded['packageVersion'] is int
+          ? decoded['packageVersion'] as int
+          : null,
     );
   }
 
@@ -139,6 +236,12 @@ class HtmlTemplateDraft {
     return parts.join('\n');
   }
 }
+
+/// True, wenn sich das Vorlagen-Paket seit dem letzten Speichern des
+/// Entwurfs geändert hat (Inhalts-Hash weicht ab). Alt-Entwürfe ohne
+/// Stempel gelten nicht als veraltet — es gibt nichts zu vergleichen.
+bool draftPackageChanged(HtmlTemplateDraft draft, TemplatePackage package) =>
+    draft.packageHash != null && draft.packageHash != package.contentHash;
 
 class HtmlTemplateService {
   HtmlTemplateService({Future<String> Function(String path)? assetReader})
@@ -229,6 +332,10 @@ class HtmlTemplateService {
     TemplatePackage package,
     HtmlTemplateDraft draft,
   ) async {
+    // Stempel des aktuellen Paket-Stands: setzt den „Veraltet"-Hinweis
+    // zurück und macht spätere Paket-Änderungen erkennbar.
+    draft.packageHash = package.contentHash;
+    draft.packageVersion = package.schema.version;
     if (draft.docId == null) {
       final row = await dao.createDocument(
         templateId: '$htmlTemplateIdPrefix${draft.packageId}',

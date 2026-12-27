@@ -1,0 +1,73 @@
+{
+  "id": "schluessel_nachlieferung",
+  "title": "Nachlieferung fehlender Schlüssel",
+  "version": 1,
+  "description": "Dokumentation der Nachlieferung fehlender Schlüssel mit Bezug auf das Übergabeprotokoll, Schlüsselverzeichnis und Unterschriften.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "protokoll_datum",
+      "label": "Übergabeprotokoll vom",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "nachgelieferte_schluessel",
+      "label": "Nachgelieferte Schlüssel",
+      "type": "table",
+      "columns": [
+        {
+          "key": "bezeichnung",
+          "label": "Bezeichnung"
+        },
+        {
+          "key": "anzahl",
+          "label": "Anzahl"
+        },
+        {
+          "key": "schluesselnummer",
+          "label": "Schlüsselnummer"
+        }
+      ]
+    },
+    {
+      "key": "uebergeber_name",
+      "label": "Übergeberin / Übergeber",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Empfängerin / Empfänger",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum der Nachlieferung",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "unterschrift_uebergeber",
+      "label": "Unterschrift Übergeberin / Übergeber",
+      "type": "signature"
+    },
+    {
+      "key": "unterschrift_empfaenger",
+      "label": "Unterschrift Empfängerin / Empfänger",
+      "type": "signature"
+    }
+  ]
+}

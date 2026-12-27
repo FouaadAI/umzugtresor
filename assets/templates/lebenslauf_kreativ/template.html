@@ -1,0 +1,26 @@
+<p class="name-gross">{{name}}</p>
+<p class="beruf">{{beruf}}</p>
+<p class="kontaktzeile">{{adresse}} · {{telefon}} · {{email}}</p>
+
+<h2>{{ueberschrift_profil}}</h2>
+<p>{{profil}}</p>
+
+<h2>{{ueberschrift_portfolio}}</h2>
+<p>{{portfolio}}</p>
+
+<h2>{{ueberschrift_erfahrung}}</h2>
+<table class="cv">
+  <tbody data-repeat="erfahrung">
+    <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{position}}</strong>, {{firma}}<br>{{beschreibung}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_skills}}</h2>
+<table class="cv">
+  <tbody data-repeat="skills">
+    <tr><td class="c-zeit">{{bereich}}</td><td>{{details}}</td></tr>
+  </tbody>
+</table>
+
+<p class="ort">{{ort}}, {{__today__}}</p>
+<div data-signature="unterschrift" data-label="Unterschrift"></div>

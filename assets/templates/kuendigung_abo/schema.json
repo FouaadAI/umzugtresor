@@ -1,0 +1,72 @@
+{
+  "id": "kuendigung_abo",
+  "title": "Kündigung Abo / Streaming",
+  "version": 1,
+  "description": "Kündigung eines Abonnements oder Streamingdienstes mit Bitte um Bestätigung und optionalem Widerruf der Einzugsermächtigung. Formulierungshilfe ohne Rechtsberatung.",
+  "category": "Verträge & Kündigung",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Anbieter: Name / Firma",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "kundennummer",
+      "label": "Kunden- / Vertragsnummer",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "abo_name",
+      "label": "Abo- / Produktname",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "kuendigung_zum",
+      "label": "Kündigung zum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "widerruf_einzug",
+      "label": "Einzugsermächtigung zum Vertragsende widerrufen",
+      "type": "boolean",
+      "default": false,
+      "hint": "Auf Ja setzen, wenn die Einzugsermächtigung zum Vertragsende widerrufen werden soll."
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift",
+      "type": "signature"
+    }
+  ]
+}

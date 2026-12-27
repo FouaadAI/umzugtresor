@@ -1,7 +1,7 @@
 name: umzugtresor
 description: "UmzugTresor – Übergabe, Umzug und Fristen. Offline-first, ohne Konto, ohne Werbung, ohne Tracking. Internet nur für die Update-Prüfung."
 publish_to: "none"
-version: 1.5.1+7
+version: 1.6.0+8
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -85,3 +85,55 @@ flutter:
     - assets/templates/lebenslauf_cv_kopfband/
     - assets/templates/kuendigungsschreiben/
     - assets/templates/wohnungsbewerbung/
+    - assets/templates/lebenslauf_klassisch/
+    - assets/templates/lebenslauf_modern/
+    - assets/templates/lebenslauf_kompakt/
+    - assets/templates/lebenslauf_kreativ/
+    - assets/templates/lebenslauf_tech/
+    - assets/templates/lebenslauf_junior/
+    - assets/templates/lebenslauf_akademisch/
+    - assets/templates/lebenslauf_bilingual/
+    - assets/templates/anschreiben_wohnung/
+    - assets/templates/anschreiben_job/
+    - assets/templates/initiativbewerbung/
+    - assets/templates/selbstauskunft/
+    - assets/templates/deckblatt_bewerbungsmappe/
+    - assets/templates/einzugsprotokoll/
+    - assets/templates/auszugsprotokoll/
+    - assets/templates/wohnungsgeberbestaetigung/
+    - assets/templates/maengelanzeige/
+    - assets/templates/fristsetzung_maengelbeseitigung/
+    - assets/templates/uebergabe_vollmacht/
+    - assets/templates/kautionsrueckforderung/
+    - assets/templates/nebenkosten_pruefschreiben/
+    - assets/templates/schluesselquittung/
+    - assets/templates/schluessel_nachlieferung/
+    - assets/templates/hausordnung_bestaetigung/
+    - assets/templates/schoenheitsreparaturen_checkliste/
+    - assets/templates/untermiet_anfrage/
+    - assets/templates/nachmieter_vorschlag/
+    - assets/templates/kuendigung_mietvertrag/
+    - assets/templates/sonderkuendigung/
+    - assets/templates/kuendigung_abo/
+    - assets/templates/kuendigung_mobilfunk_internet/
+    - assets/templates/kuendigung_fitnessstudio/
+    - assets/templates/kuendigung_versicherung/
+    - assets/templates/kuendigung_mitgliedschaft/
+    - assets/templates/widerruf/
+    - assets/templates/vollmacht_allgemein/
+    - assets/templates/vorsorgevollmacht/
+    - assets/templates/inventar_wertliste/
+    - assets/templates/karton_inhaltsblatt/
+    - assets/templates/umzugshelfer_plan/
+    - assets/templates/transport_checkliste/
+    - assets/templates/halteverbot_antrag/
+    - assets/templates/schadensprotokoll/
+    - assets/templates/ummelde_checkliste/
+    - assets/templates/nachsende_adressaenderung/
+    - assets/templates/rechnung_kleinunternehmer/
+    - assets/templates/quittung/
+    - assets/templates/zahlungserinnerung/
+    - assets/templates/ratenzahlungsvereinbarung/
+    - assets/templates/privatdarlehen_leihschein/
+    - assets/templates/besprechungsprotokoll/
+    - assets/templates/einladung/

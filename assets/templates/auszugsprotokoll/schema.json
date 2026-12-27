@@ -1,0 +1,140 @@
+{
+  "id": "auszugsprotokoll",
+  "title": "Auszugsprotokoll",
+  "version": 1,
+  "description": "Protokoll zum Auszug: Raumzustand im Vergleich zum Einzug, Schäden, Zählerstände, Schlüsselrückgabe und Hinweis zur Kaution.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "objekt_adresse",
+      "label": "Objekt / Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "datum",
+      "label": "Datum des Auszugs",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "mieter_name",
+      "label": "Mieterin / Mieter",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "vermieter_name",
+      "label": "Vermieterin / Vermieter bzw. Verwalter",
+      "type": "text"
+    },
+    {
+      "key": "neue_adresse",
+      "label": "Neue Adresse der Mieterin / des Mieters",
+      "type": "text"
+    },
+    {
+      "key": "raeume",
+      "label": "Räume und Zustand",
+      "type": "table",
+      "columns": [
+        {
+          "key": "raum",
+          "label": "Raum"
+        },
+        {
+          "key": "zustand_bei_einzug",
+          "label": "Zustand bei Einzug"
+        },
+        {
+          "key": "zustand_bei_auszug",
+          "label": "Zustand bei Auszug"
+        },
+        {
+          "key": "anmerkung",
+          "label": "Anmerkung"
+        }
+      ]
+    },
+    {
+      "key": "schaeden",
+      "label": "Festgestellte Schäden",
+      "type": "table",
+      "columns": [
+        {
+          "key": "gegenstand",
+          "label": "Gegenstand"
+        },
+        {
+          "key": "schaden",
+          "label": "Schaden"
+        },
+        {
+          "key": "vereinbarung",
+          "label": "Vereinbarung"
+        }
+      ]
+    },
+    {
+      "key": "zaehler",
+      "label": "Zählerstände",
+      "type": "table",
+      "columns": [
+        {
+          "key": "art",
+          "label": "Zählerart"
+        },
+        {
+          "key": "nummer",
+          "label": "Zählernummer"
+        },
+        {
+          "key": "stand",
+          "label": "Stand"
+        },
+        {
+          "key": "einheit",
+          "label": "Einheit"
+        }
+      ]
+    },
+    {
+      "key": "schluessel_rueckgabe",
+      "label": "Schlüsselrückgabe",
+      "type": "table",
+      "columns": [
+        {
+          "key": "bezeichnung",
+          "label": "Bezeichnung"
+        },
+        {
+          "key": "anzahl_uebergeben",
+          "label": "Bei Einzug übergeben"
+        },
+        {
+          "key": "anzahl_zurueck",
+          "label": "Zurückgegeben"
+        },
+        {
+          "key": "fehlend",
+          "label": "Fehlend"
+        }
+      ]
+    },
+    {
+      "key": "kaution_hinweis",
+      "label": "Hinweis zur Kaution",
+      "type": "multiline"
+    },
+    {
+      "key": "unterschrift_mieter",
+      "label": "Unterschrift Mieterin / Mieter",
+      "type": "signature"
+    },
+    {
+      "key": "unterschrift_vermieter",
+      "label": "Unterschrift Vermieterin / Vermieter",
+      "type": "signature"
+    }
+  ]
+}

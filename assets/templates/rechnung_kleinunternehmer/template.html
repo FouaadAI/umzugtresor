@@ -1,0 +1,26 @@
+<p class="absender">{{absender_name}}<br>{{absender_adresse}}<br>Steuernummer: {{absender_steuernummer}}<br>USt-IdNr.: {{absender_ust_idnr}}</p>
+<p class="empfaenger">{{empfaenger_name}}<br>{{empfaenger_adresse}}</p>
+<p class="ortdatum">Rechnungsdatum: {{rechnungsdatum}}</p>
+
+<h1>Rechnung Nr. {{rechnungsnummer}}</h1>
+<p>Sehr geehrte Damen und Herren,</p>
+<p>für die nachfolgend aufgeführten Leistungen erlaube ich mir, Ihnen den untenstehenden Betrag in Rechnung zu stellen. Das Leistungsdatum bzw. der Leistungszeitraum ist: {{leistungsdatum}}.</p>
+
+<table class="daten">
+  <thead>
+    <tr><th>Beschreibung</th><th>Menge</th><th class="betrag">Einzelpreis (EUR)</th><th class="betrag">Betrag (EUR)</th></tr>
+  </thead>
+  <tbody data-repeat="positionen">
+    <tr><td>{{beschreibung}}</td><td>{{menge}}</td><td class="betrag">{{einzelpreis_eur}}</td><td class="betrag">{{betrag_eur}}</td></tr>
+  </tbody>
+</table>
+
+<p class="gesamt">Gesamtbetrag: {{gesamtbetrag}}</p>
+<p>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.</p>
+<p>Bitte überweisen Sie den Gesamtbetrag innerhalb von {{zahlungsziel}} ab Rechnungserhalt unter Angabe der Rechnungsnummer {{rechnungsnummer}}.</p>
+<p>Bankverbindung:<br>{{bankverbindung}}</p>
+<p>Vielen Dank für Ihren Auftrag.</p>
+<p>Mit freundlichen Grüßen</p>
+
+<div data-signature="unterschrift" data-label="Unterschrift"></div>
+<p>{{absender_name}}</p>

@@ -1,0 +1,72 @@
+{
+  "id": "kautionsrueckforderung",
+  "title": "Kautionsrückforderung",
+  "version": 1,
+  "description": "Entwurf eines Schreibens zur Bitte um Abrechnung und Rückzahlung der Mietkaution nach dem Auszug. Formulierungshilfe — keine Rechtsberatung.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender (Mieterin / Mieter): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "vermieter_name",
+      "label": "Empfänger (Vermieterin / Vermieter): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "vermieter_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "auszugsdatum",
+      "label": "Auszugsdatum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "kautionsbetrag",
+      "label": "Geleistete Kaution",
+      "type": "number",
+      "unit": "€",
+      "min": 0
+    },
+    {
+      "key": "kontoverbindung",
+      "label": "Kontoverbindung für die Rückzahlung (optional)",
+      "type": "text",
+      "hint": "Nur angeben, wenn die Rückzahlung auf dieses Konto erfolgen soll."
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift Mieterin / Mieter",
+      "type": "signature"
+    }
+  ]
+}

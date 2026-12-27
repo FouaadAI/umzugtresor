@@ -1,0 +1,80 @@
+{
+  "id": "fristsetzung_maengelbeseitigung",
+  "title": "Fristsetzung zur Mängelbeseitigung",
+  "version": 1,
+  "description": "Entwurf eines Schreibens, mit dem nach einer Mängelanzeige eine Frist zur Beseitigung der Mängel gesetzt wird. Formulierungshilfe — keine Rechtsberatung.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender (Mieterin / Mieter): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Empfänger (Vermieterin / Vermieter bzw. Verwaltung): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "maengelanzeige_datum",
+      "label": "Datum der Mängelanzeige",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "maengel",
+      "label": "Noch bestehende Mängel",
+      "type": "table",
+      "columns": [
+        {
+          "key": "raum",
+          "label": "Raum"
+        },
+        {
+          "key": "mangel",
+          "label": "Mangel"
+        }
+      ]
+    },
+    {
+      "key": "fristdatum",
+      "label": "Frist zur Beseitigung bis",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift Mieterin / Mieter",
+      "type": "signature"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<p class="absender">{{absender_name}}<br>{{absender_adresse}}</p>
+<p class="empfaenger">{{vermieter_name}}<br>{{vermieter_adresse}}</p>
+<p class="ortdatum">{{ort}}, {{datum}}</p>
+<h1>Vorschlag von Nachmieterinnen und Nachmietern</h1>
+<p class="betreff">Wohnung: {{wohnung_adresse}} — gewünschtes Auszugsdatum: {{auszugsdatum_wunsch}}</p>
+<p>Sehr geehrte Damen und Herren,</p>
+<p>ich plane, die oben genannte Wohnung zum {{auszugsdatum_wunsch}} zu verlassen. Um Ihnen die Suche nach einer Nachfolge zu erleichtern, schlage ich Ihnen die nachfolgenden Personen vor, die sich für die Wohnung interessieren und sie gern besichtigen würden.</p>
+<table class="daten">
+  <thead><tr><th>Name</th><th>Beruf</th><th>Nettoeinkommen</th><th>Einzug möglich ab</th></tr></thead>
+  <tbody data-repeat="kandidaten">
+    <tr><td>{{name}}</td><td>{{beruf}}</td><td>{{nettoeinkommen}}</td><td>{{einzug_moeglich_ab}}</td></tr>
+  </tbody>
+</table>
+<p>Ich bitte Sie, die Vorschläge zu prüfen und mir mitzuteilen, ob Sie mit einer oder einem der Kandidatinnen und Kandidaten einen Besichtigungstermin vereinbaren möchten. Die genannten Personen stellen Ihnen auf Wunsch gern die üblichen Unterlagen wie Einkommensnachweise und eine Selbstauskunft zur Verfügung.</p>
+<p>Für Ihre Rückmeldung und die weitere Abstimmung zum Auszugstermin danke ich Ihnen im Voraus.</p>
+<p>Mit freundlichen Grüßen</p>
+<div data-signature="unterschrift" data-label="Unterschrift Mieterin / Mieter"></div>
+<p>{{absender_name}}</p>

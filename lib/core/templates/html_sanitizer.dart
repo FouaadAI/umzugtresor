@@ -98,12 +98,24 @@ final RegExp _urlSchemePattern = RegExp(r'^\s*([a-z][a-z0-9+.\-]*):', caseSensit
 
 /// Prüft eine URL/Referenz: erlaubt sind nur lokale relative Namen und
 /// Fragment-Anker (#...). Alles mit Schema oder Protokoll-relativ (//)
-/// ist extern und wird abgelehnt.
+/// ist extern und wird abgelehnt. Auch verschleierte Schemata werden
+/// erkannt: Steht ein Doppelpunkt vor dem ersten Pfad-/Anker-Trenner
+/// (/, #, ?), ist der Wert ein Schema-Versuch — selbst wenn der Name
+/// durch Tabulatoren, Zeilenumbrüche oder Leerzeichen im Inneren vom
+/// strikten Schema-Muster abweicht (z. B. „java\tscript:...").
 bool isExternalReference(String value) {
   final v = value.trim();
   if (v.startsWith('//')) return true;
-  final m = _urlSchemePattern.firstMatch(v);
-  if (m != null) return true;
+  if (_urlSchemePattern.hasMatch(v)) return true;
+  final colon = v.indexOf(':');
+  if (colon >= 0) {
+    var firstSeparator = v.length;
+    for (final separator in const ['/', '#', '?']) {
+      final i = v.indexOf(separator);
+      if (i >= 0 && i < firstSeparator) firstSeparator = i;
+    }
+    if (colon < firstSeparator) return true;
+  }
   return false;
 }
 

@@ -1,0 +1,39 @@
+<h1>Transport- / LKW-Checkliste</h1>
+<table class="meta">
+  <tbody>
+    <tr><th>Fahrzeug</th><td>{{fahrzeug}}</td></tr>
+    <tr><th>Abholung</th><td>{{abholung_datum}}, {{abholung_uhrzeit}}</td></tr>
+    <tr><th>Rückgabe</th><td>{{rueckgabe_datum}}, {{rueckgabe_uhrzeit}}</td></tr>
+    <tr><th>Kilometerstand Abholung</th><td>{{km_abholung}}</td></tr>
+    <tr><th>Kilometerstand Rückgabe</th><td>{{km_rueckgabe}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Prüfschritte</h2>
+<ul>
+  <li>Fahrzeug außen und innen auf vorhandene Schäden prüfen und Schäden dokumentieren.</li>
+  <li>Tankstand bei Abholung notieren und den vereinbarten Tankstand bei Rückgabe einhalten.</li>
+  <li>Ladungssicherung prüfen: Spanngurte, Zurrschienen und Befestigungspunkte kontrollieren.</li>
+  <li>Ausreichend Spanngurte für schwere Möbel und Geräte bereitlegen.</li>
+  <li>Umzugsdecken zum Schutz von Möbeln, Geräten und Wänden einladen.</li>
+  <li>Sackkarre und gegebenenfalls Möbelroller einladen und auf Funktion prüfen.</li>
+  <li>Werkzeug bereitlegen: Schraubendreher, Inbusschlüssel, Zange, Maßband, Taschenlampe.</li>
+  <li>Reifen, Licht, Spiegel und Ladebordwand bzw. Rampe kurz kontrollieren.</li>
+  <li>Schwere Gegenstände zuerst und unten laden, Ladung gegen Verrutschen sichern.</li>
+  <li>Vor der Rückgabe Ladefläche besenrein hinterlassen und persönliche Gegenstände entfernen.</li>
+</ul>
+
+<h2>Vorhandene Schäden am Fahrzeug</h2>
+<p>{{schaeden_fahrzeug}}</p>
+
+<h2>Ladungssicherung vorhanden</h2>
+<table class="daten">
+  <thead>
+    <tr><th>Material</th><th class="c-anzahl">Anzahl</th><th>Vorhanden (ja/nein)</th></tr>
+  </thead>
+  <tbody data-repeat="ladungssicherung">
+    <tr><td>{{material}}</td><td>{{anzahl}}</td><td>{{vorhanden}}</td></tr>
+  </tbody>
+</table>
+
+<div data-signature="unterschrift" data-label="Unterschrift"></div>

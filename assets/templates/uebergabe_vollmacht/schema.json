@@ -1,0 +1,75 @@
+{
+  "id": "uebergabe_vollmacht",
+  "title": "Vollmacht für Wohnungs- und Schlüsselübergabe",
+  "version": 1,
+  "description": "Entwurf einer Vollmacht, mit der eine andere Person die Wohnungs- oder Schlüsselübergabe wahrnehmen darf. Formulierungshilfe — keine Rechtsberatung.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "vollmachtgeber_name",
+      "label": "Vollmachtgeberin / Vollmachtgeber: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "vollmachtgeber_adresse",
+      "label": "Vollmachtgeberin / Vollmachtgeber: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "bevollmaechtigter_name",
+      "label": "Bevollmächtigte Person: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "bevollmaechtigter_adresse",
+      "label": "Bevollmächtigte Person: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "termin_datum",
+      "label": "Übergabetermin: Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "termin_uhrzeit",
+      "label": "Übergabetermin: Uhrzeit",
+      "type": "text",
+      "hint": "z. B. 14:00 Uhr"
+    },
+    {
+      "key": "umfang",
+      "label": "Umfang der Vollmacht",
+      "type": "select",
+      "options": [
+        "Nur Schlüsselübergabe",
+        "Vollständige Wohnungsübergabe inkl. Protokoll"
+      ],
+      "required": true,
+      "default": "Nur Schlüsselübergabe"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date"
+    },
+    {
+      "key": "unterschrift_vollmachtgeber",
+      "label": "Unterschrift Vollmachtgeberin / Vollmachtgeber",
+      "type": "signature"
+    }
+  ]
+}

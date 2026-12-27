@@ -1,0 +1,77 @@
+{
+  "id": "maengelanzeige",
+  "title": "Mängelanzeige an Vermieter",
+  "version": 1,
+  "description": "Entwurf einer Mängelanzeige an Vermieterin / Vermieter oder Verwaltung mit Mängelliste und Bitte um Besichtigung und Beseitigung. Formulierungshilfe — keine Rechtsberatung.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender (Mieterin / Mieter): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Empfänger (Vermieterin / Vermieter bzw. Verwaltung): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "maengel",
+      "label": "Festgestellte Mängel",
+      "type": "table",
+      "columns": [
+        {
+          "key": "raum",
+          "label": "Raum"
+        },
+        {
+          "key": "mangel",
+          "label": "Mangel"
+        },
+        {
+          "key": "seit_wann",
+          "label": "Seit wann"
+        }
+      ]
+    },
+    {
+      "key": "beeintraechtigung",
+      "label": "Beeinträchtigung im Alltag",
+      "type": "multiline"
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift Mieterin / Mieter",
+      "type": "signature"
+    }
+  ]
+}

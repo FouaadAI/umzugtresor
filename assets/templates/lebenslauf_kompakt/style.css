@@ -1,0 +1,14 @@
+@page { margin: 12mm; }
+body { font-family: sans-serif; color: #1a1a1a; font-size: 10pt; line-height: 1.25; }
+h1 { font-size: 17pt; margin-bottom: 0pt; }
+h2 { font-size: 10.5pt; margin-top: 8pt; margin-bottom: 2pt; border-bottom: 0.5pt solid #888888; padding-bottom: 1pt; }
+.beruf { font-size: 10.5pt; color: #444444; margin-bottom: 1pt; }
+.kontaktzeile { font-size: 9pt; color: #555555; margin-bottom: 4pt; }
+.schwerpunkte { font-size: 10pt; margin-bottom: 2pt; }
+table.cv td { font-size: 10pt; padding: 1.5pt; vertical-align: top; }
+.c-zeit { width: 20%; color: #444444; }
+.ort { margin-top: 10pt; font-size: 10pt; }
+@media print {
+  .beruf, .kontaktzeile, .c-zeit { color: #000000; }
+  h2 { border-bottom: 0.5pt solid #000000; }
+}

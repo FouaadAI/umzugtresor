@@ -1,0 +1,20 @@
+<p class="absender">{{absender_name}}<br>{{absender_adresse}}</p>
+<p class="empfaenger">{{empfaenger_name}}<br>{{empfaenger_adresse}}</p>
+<p class="ortdatum">{{ort}}, {{datum}}</p>
+<h1>Mängelanzeige</h1>
+<p class="betreff">Wohnung: {{wohnung_adresse}}</p>
+<p>Sehr geehrte Damen und Herren,</p>
+<p>in der oben genannten Wohnung sind die nachfolgend aufgeführten Mängel aufgetreten. Ich zeige Ihnen diese Mängel hiermit an und bitte Sie, sie zu besichtigen und beseitigen zu lassen.</p>
+<table class="daten">
+  <thead><tr><th>Raum</th><th>Mangel</th><th>Seit wann</th></tr></thead>
+  <tbody data-repeat="maengel">
+    <tr><td>{{raum}}</td><td>{{mangel}}</td><td>{{seit_wann}}</td></tr>
+  </tbody>
+</table>
+<h2>Beeinträchtigung</h2>
+<p>{{beeintraechtigung}}</p>
+<p>Bitte teilen Sie mir einen Termin für eine Besichtigung mit und lassen Sie mich wissen, bis wann die Mängel beseitigt werden. Für eine Terminabsprache erreichen Sie mich über die oben genannte Adresse. Fotos der Mängel stelle ich Ihnen auf Wunsch gern zur Verfügung.</p>
+<p>Mit freundlichen Grüßen</p>
+<div data-signature="unterschrift" data-label="Unterschrift Mieterin / Mieter"></div>
+<p>{{absender_name}}</p>
+<p class="klein">Formulierungshilfe dieser App — keine Rechtsberatung. Ob und in welcher Form eine Mängelanzeige erforderlich ist und welche Fristen gelten, hängt vom Einzelfall und den anwendbaren Vorschriften ab.</p>

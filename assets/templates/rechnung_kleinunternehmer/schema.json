@@ -1,0 +1,105 @@
+{
+  "id": "rechnung_kleinunternehmer",
+  "title": "Rechnung (Kleinunternehmer)",
+  "version": 1,
+  "description": "Rechnung für Kleinunternehmer und Freelancer mit Positionen, Gesamtbetrag und Hinweis nach § 19 UStG.",
+  "category": "Finanzen & Alltag",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "absender_steuernummer",
+      "label": "Absender: Steuernummer",
+      "type": "text"
+    },
+    {
+      "key": "absender_ust_idnr",
+      "label": "Absender: USt-IdNr. (optional)",
+      "type": "text"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Empfänger: Name / Firma",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "rechnungsnummer",
+      "label": "Rechnungsnummer",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "rechnungsdatum",
+      "label": "Rechnungsdatum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "leistungsdatum",
+      "label": "Leistungsdatum / Leistungszeitraum",
+      "type": "date"
+    },
+    {
+      "key": "positionen",
+      "label": "Positionen",
+      "type": "table",
+      "columns": [
+        {
+          "key": "beschreibung",
+          "label": "Beschreibung"
+        },
+        {
+          "key": "menge",
+          "label": "Menge"
+        },
+        {
+          "key": "einzelpreis_eur",
+          "label": "Einzelpreis (EUR)"
+        },
+        {
+          "key": "betrag_eur",
+          "label": "Betrag (EUR)"
+        }
+      ]
+    },
+    {
+      "key": "gesamtbetrag",
+      "label": "Gesamtbetrag (z. B. 450,00 EUR)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "zahlungsziel",
+      "label": "Zahlungsziel",
+      "type": "text",
+      "default": "14 Tage",
+      "hint": "z. B. 14 Tage nach Rechnungserhalt"
+    },
+    {
+      "key": "bankverbindung",
+      "label": "Bankverbindung (optional)",
+      "type": "multiline",
+      "hint": "Optional, z. B. Kontoinhaber und IBAN"
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift (optional)",
+      "type": "signature"
+    }
+  ]
+}

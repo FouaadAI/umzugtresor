@@ -1,0 +1,19 @@
+<p class="absender">{{absender_name}}<br>{{absender_adresse}}</p>
+<p class="empfaenger">{{empfaenger_name}}<br>{{empfaenger_adresse}}</p>
+<p class="ortdatum">{{ort}}, {{datum}}</p>
+<h1>Fristsetzung zur Mängelbeseitigung</h1>
+<p class="betreff">Wohnung: {{wohnung_adresse}} — Bezug: Mängelanzeige vom {{maengelanzeige_datum}}</p>
+<p>Sehr geehrte Damen und Herren,</p>
+<p>mit meiner Mängelanzeige vom {{maengelanzeige_datum}} habe ich Sie über Mängel in der oben genannten Wohnung informiert. Die nachfolgend aufgeführten Mängel bestehen weiterhin.</p>
+<table class="daten">
+  <thead><tr><th>Raum</th><th>Mangel</th></tr></thead>
+  <tbody data-repeat="maengel">
+    <tr><td>{{raum}}</td><td>{{mangel}}</td></tr>
+  </tbody>
+</table>
+<p>Ich bitte Sie, diese Mängel bis zum {{fristdatum}} beseitigen zu lassen und mir einen Termin für die Besichtigung und die Arbeiten rechtzeitig vorher mitzuteilen. Sollten Sie weitere Informationen oder Zugang zur Wohnung benötigen, sprechen Sie mich bitte an, damit wir einen Termin abstimmen können.</p>
+<p>Über eine Rückmeldung zum weiteren Vorgehen würde ich mich freuen, damit die Angelegenheit gemeinsam und ohne weiteren Schriftwechsel geklärt werden kann.</p>
+<p>Mit freundlichen Grüßen</p>
+<div data-signature="unterschrift" data-label="Unterschrift Mieterin / Mieter"></div>
+<p>{{absender_name}}</p>
+<p class="klein">Formulierungshilfe dieser App — keine Rechtsberatung. Welche Fristen im Einzelfall angemessen sind und welche weiteren Schritte möglich wären, hängt von den Umständen und den anwendbaren Vorschriften ab.</p>

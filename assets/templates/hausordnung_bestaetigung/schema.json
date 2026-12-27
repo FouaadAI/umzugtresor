@@ -1,0 +1,49 @@
+{
+  "id": "hausordnung_bestaetigung",
+  "title": "Bestätigung Hausordnung",
+  "version": 1,
+  "description": "Bestätigung der Mieterin / des Mieters, die Hausordnung in der angegebenen Fassung erhalten und zur Kenntnis genommen zu haben.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "mieter_name",
+      "label": "Mieterin / Mieter: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "erhalten_datum",
+      "label": "Hausordnung erhalten am",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "hausordnung_stand",
+      "label": "Stand / Version der Hausordnung",
+      "type": "text",
+      "required": true,
+      "hint": "z. B. Fassung vom 01.03. dieses Jahres"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date"
+    },
+    {
+      "key": "unterschrift_mieter",
+      "label": "Unterschrift Mieterin / Mieter",
+      "type": "signature"
+    }
+  ]
+}

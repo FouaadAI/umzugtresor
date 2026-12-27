@@ -1,0 +1,73 @@
+{
+  "id": "kuendigung_versicherung",
+  "title": "Kündigung Versicherung",
+  "version": 1,
+  "description": "Kündigung einer Versicherung nach Sparte mit Versicherungsnummer und gewünschtem Vertragsende. Formulierungshilfe ohne Rechtsberatung.",
+  "category": "Verträge & Kündigung",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Versicherer: Name / Firma",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "versicherungsnummer",
+      "label": "Versicherungsnummer",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "sparte",
+      "label": "Versicherungssparte",
+      "type": "select",
+      "required": true,
+      "options": [
+        "Hausrat",
+        "Private Haftpflicht",
+        "Kfz",
+        "Rechtsschutz",
+        "Private Krankenversicherung",
+        "Sonstige"
+      ]
+    },
+    {
+      "key": "kuendigung_zum",
+      "label": "Kündigung zum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift",
+      "type": "signature"
+    }
+  ]
+}

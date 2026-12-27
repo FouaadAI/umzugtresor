@@ -1,0 +1,64 @@
+{
+  "id": "wohnungsgeberbestaetigung",
+  "title": "Wohnungsgeberbestätigung (Entwurf)",
+  "version": 1,
+  "description": "Entwurf einer Wohnungsgeberbestätigung zum Ausfüllen und Unterschreiben durch die Vermieterin / den Vermieter. Formulierungshilfe — keine Rechtsberatung.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "vermieter_name",
+      "label": "Vermieterin / Vermieter: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "vermieter_adresse",
+      "label": "Vermieterin / Vermieter: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "mieter_name",
+      "label": "Mieterin / Mieter: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "mieter_geburtsdatum",
+      "label": "Mieterin / Mieter: Geburtsdatum",
+      "type": "date"
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung: Adresse",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "wohnung_lage",
+      "label": "Wohnung: Etage / Lage",
+      "type": "text",
+      "hint": "z. B. 2. Obergeschoss links"
+    },
+    {
+      "key": "einzugsdatum",
+      "label": "Einzugsdatum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date"
+    },
+    {
+      "key": "unterschrift_vermieter",
+      "label": "Unterschrift Vermieterin / Vermieter",
+      "type": "signature"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+<h1>Helfer-Plan für den Umzugstag</h1>
+<table class="meta">
+  <tbody>
+    <tr><th>Umzug</th><td>{{umzugstitel}}</td></tr>
+    <tr><th>Datum</th><td>{{datum}}</td></tr>
+    <tr><th>Treffpunkt</th><td>{{treffpunkt_zeit}} — {{treffpunkt_ort}}</td></tr>
+  </tbody>
+</table>
+<p>Bitte pünktlich am Treffpunkt sein, bequeme Kleidung und feste Schuhe tragen. Fragen am Umzugstag bitte direkt an die verantwortliche Person des jeweiligen Schritts richten.</p>
+
+<h2>Ablauf</h2>
+<table class="daten">
+  <thead>
+    <tr><th class="c-zeit">Zeit</th><th>Schritt</th><th>Verantwortlich</th></tr>
+  </thead>
+  <tbody data-repeat="ablauf">
+    <tr><td>{{zeit}}</td><td>{{schritt}}</td><td>{{verantwortlich}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Helferinnen und Helfer</h2>
+<table class="daten">
+  <thead>
+    <tr><th>Name</th><th>Aufgabe</th><th>Telefon</th></tr>
+  </thead>
+  <tbody data-repeat="helfer">
+    <tr><td>{{name}}</td><td>{{aufgabe}}</td><td>{{telefon}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Fahrzeug</h2>
+<p>{{fahrzeug_notizen}}</p>
+
+<h2>Verpflegung</h2>
+<p>{{verpflegung}}</p>
+<p class="klein">Pausen sind eingeplant. Bitte schwere Möbel nur zu zweit oder mit Tragegurten bewegen und auf Treppen und Türrahmen achten.</p>

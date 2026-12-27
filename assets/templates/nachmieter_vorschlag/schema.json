@@ -1,0 +1,81 @@
+{
+  "id": "nachmieter_vorschlag",
+  "title": "Nachmieter-Vorschlag",
+  "version": 1,
+  "description": "Schreiben an die Vermieterin / den Vermieter mit Vorschlägen für Nachmieterinnen und Nachmieter und der Bitte um Prüfung der Kandidaten.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender (Mieterin / Mieter): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "vermieter_name",
+      "label": "Empfänger (Vermieterin / Vermieter): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "vermieter_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "auszugsdatum_wunsch",
+      "label": "Gewünschtes Auszugsdatum",
+      "type": "date"
+    },
+    {
+      "key": "kandidaten",
+      "label": "Vorgeschlagene Kandidatinnen / Kandidaten",
+      "type": "table",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name"
+        },
+        {
+          "key": "beruf",
+          "label": "Beruf"
+        },
+        {
+          "key": "nettoeinkommen",
+          "label": "Nettoeinkommen"
+        },
+        {
+          "key": "einzug_moeglich_ab",
+          "label": "Einzug möglich ab"
+        }
+      ]
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift Mieterin / Mieter",
+      "type": "signature"
+    }
+  ]
+}

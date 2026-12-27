@@ -1,0 +1,35 @@
+<h1>Besprechungsprotokoll</h1>
+<p class="betreff">{{thema}}</p>
+
+<table class="daten">
+  <tbody>
+    <tr><th>Datum</th><td>{{datum}}</td></tr>
+    <tr><th>Uhrzeit</th><td>{{uhrzeit}}</td></tr>
+    <tr><th>Ort</th><td>{{ort}}</td></tr>
+    <tr><th>Leitung</th><td>{{leitung}}</td></tr>
+    <tr><th>Protokollführung</th><td>{{protokollfuehrung}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Teilnehmer</h2>
+<p>{{teilnehmer}}</p>
+
+<h2>Tagesordnung</h2>
+<p>{{tagesordnung}}</p>
+
+<h2>Beschlüsse</h2>
+<table class="daten">
+  <thead>
+    <tr><th>Beschluss</th><th>Verantwortlich</th><th>Frist</th></tr>
+  </thead>
+  <tbody data-repeat="beschluesse">
+    <tr><td>{{beschluss}}</td><td>{{verantwortlich}}</td><td>{{frist}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Notizen</h2>
+<p>{{notizen}}</p>
+
+<div data-signature="unterschrift" data-label="Unterschrift Protokollführung"></div>
+<p>{{protokollfuehrung}} (Protokollführung)</p>
+<p class="klein">Erstellt am {{__today__}}. Dieses Protokoll gibt den festgehaltenen Verlauf und die Beschlüsse der Besprechung nach den Angaben der Protokollführung wieder.</p>

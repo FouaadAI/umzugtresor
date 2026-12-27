@@ -1,0 +1,80 @@
+{
+  "id": "zahlungserinnerung",
+  "title": "Freundliche Zahlungserinnerung",
+  "version": 1,
+  "description": "Freundlich-neutrale Zahlungserinnerung zu einer offenen Rechnung. Formulierungshilfe dieser App — keine Rechtsberatung; ob ein Betrag offen ist, ergibt sich aus der zugrunde liegenden Rechnung.",
+  "category": "Finanzen & Alltag",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Empfänger: Name / Firma",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum dieser Erinnerung",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "rechnungsnummer",
+      "label": "Rechnungsnummer (Bezug)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "rechnungsdatum",
+      "label": "Rechnungsdatum (Bezug)",
+      "type": "date"
+    },
+    {
+      "key": "offener_betrag",
+      "label": "Offener Betrag (z. B. 180,00 EUR)",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "faelligkeit_urspruenglich",
+      "label": "Ursprüngliche Fälligkeit",
+      "type": "date"
+    },
+    {
+      "key": "zahlung_bis",
+      "label": "Bitte um Zahlung bis",
+      "type": "date"
+    },
+    {
+      "key": "bankverbindung",
+      "label": "Bankverbindung (optional)",
+      "type": "multiline",
+      "hint": "Optional, z. B. Kontoinhaber und IBAN"
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift",
+      "type": "signature"
+    }
+  ]
+}

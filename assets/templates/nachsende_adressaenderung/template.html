@@ -1,0 +1,25 @@
+<h1>Nachsende- / Adressänderungsliste</h1>
+<table class="meta">
+  <tbody>
+    <tr><th>Alte Adresse</th><td>{{alte_adresse}}</td></tr>
+    <tr><th>Neue Adresse</th><td>{{neue_adresse}}</td></tr>
+    <tr><th>Nachsendeauftrag</th><td>{{nachsende_von}} bis {{nachsende_bis}}</td></tr>
+    <tr><th>Anbieter</th><td>{{anbieter}}</td></tr>
+  </tbody>
+</table>
+<p>Der Nachsendeauftrag leitet Post an die alte Adresse für den angegebenen Zeitraum an die neue Adresse weiter. Er ersetzt nicht die Adressänderung bei den einzelnen Stellen — diese Liste hält fest, wer bereits benachrichtigt wurde und wer die neue Adresse bestätigt hat.</p>
+
+<h2>Stellen und Firmen</h2>
+<table class="daten">
+  <thead>
+    <tr><th>Stelle / Firma</th><th class="c-datum">Benachrichtigt am</th><th class="c-bestaetigt">Bestätigt (ja/nein)</th></tr>
+  </thead>
+  <tbody data-repeat="stellen">
+    <tr><td>{{stelle_oder_firma}}</td><td>{{benachrichtigt_am}}</td><td>{{bestaetigt}}</td></tr>
+  </tbody>
+</table>
+<p>Als Stellen kommen zum Beispiel in Frage: Banken, Versicherungen, Strom- und Internetanbieter, Beitragsservice, Arbeitgeber, Krankenkasse, Vereine, Abonnements und Online-Shops mit gespeicherter Lieferadresse.</p>
+
+<h2>Notizen</h2>
+<p>{{notizen}}</p>
+<p class="klein">Vor Ablauf des Nachsendezeitraums prüfen, ob alle wichtigen Stellen die neue Adresse bestätigt haben, und den Auftrag bei Bedarf verlängern.</p>

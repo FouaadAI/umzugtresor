@@ -1,0 +1,22 @@
+<h1>Schlüsselquittung</h1>
+<table class="meta">
+  <tbody>
+    <tr><th>Wohnung</th><td>{{wohnung_adresse}}</td></tr>
+    <tr><th>Übergeberin / Übergeber</th><td>{{uebergeber_name}}</td></tr>
+    <tr><th>Empfängerin / Empfänger</th><td>{{empfaenger_name}}</td></tr>
+    <tr><th>Ort und Datum</th><td>{{ort}}, {{datum}}</td></tr>
+  </tbody>
+</table>
+<p>Die Empfängerin / der Empfänger bestätigt den Erhalt der nachfolgend aufgeführten Schlüssel von der Übergeberin / dem Übergeber.</p>
+<h2>Übergebene Schlüssel</h2>
+<table class="daten">
+  <thead><tr><th>Bezeichnung</th><th class="c-anzahl">Anzahl</th><th>Schlüsselnummer</th></tr></thead>
+  <tbody data-repeat="schluessel">
+    <tr><td>{{bezeichnung}}</td><td>{{anzahl}}</td><td>{{schluesselnummer}}</td></tr>
+  </tbody>
+</table>
+<p>Die Schlüssel wurden bei der Übergabe gemeinsam gezählt. Fehlende oder nachzuliefernde Schlüssel sind in dieser Quittung nicht enthalten und werden gegebenenfalls gesondert dokumentiert.</p>
+<div class="signaturen">
+  <div data-signature="unterschrift_uebergeber" data-label="Unterschrift Übergeberin / Übergeber"></div>
+  <div data-signature="unterschrift_empfaenger" data-label="Unterschrift Empfängerin / Empfänger"></div>
+</div>

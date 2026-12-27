@@ -1,0 +1,28 @@
+<h1>Inventar- &amp; Wertliste</h1>
+<p class="titel">{{titel}}</p>
+<table class="meta">
+  <tbody>
+    <tr><th>Erstellt am</th><td>{{datum}}</td></tr>
+    <tr><th>Stand</th><td>{{__today__}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Gegenstände</h2>
+<p>Alle wichtigen Gegenstände mit Raum, Zustand und eigenem Schätzwert. Seriennummern und Kaufdaten helfen, einen Gegenstand später eindeutig zuzuordnen.</p>
+<table class="daten">
+  <thead>
+    <tr><th>Gegenstand</th><th>Raum</th><th>Zustand</th><th class="c-wert">Wert (EUR)</th><th>Seriennummer / Kaufinfo</th></tr>
+  </thead>
+  <tbody data-repeat="gegenstaende">
+    <tr><td>{{gegenstand}}</td><td>{{raum}}</td><td>{{zustand}}</td><td>{{wert_eur}}</td><td>{{serien_oder_kaufinfo}}</td></tr>
+  </tbody>
+</table>
+
+<h2>Gesamtwert</h2>
+<p>{{gesamtwert}}</p>
+<p class="klein">Die Werte sind eigene Schätzwerte zur Übersicht, z. B. für die Hausratversicherung. Sie sind keine Wertermittlung und keine Zusage eines Versicherers.</p>
+
+<h2>Hinweise</h2>
+<p>{{hinweise}}</p>
+
+<div data-signature="unterschrift" data-label="Unterschrift"></div>

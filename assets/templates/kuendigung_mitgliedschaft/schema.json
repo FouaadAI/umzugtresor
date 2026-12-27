@@ -1,0 +1,63 @@
+{
+  "id": "kuendigung_mitgliedschaft",
+  "title": "Kündigung Mitgliedschaft (Verein / Verband)",
+  "version": 1,
+  "description": "Kündigung einer Vereins- oder Verbandsmitgliedschaft mit Austrittsdatum, optionalem Grund und Bitte um Bestätigung. Formulierungshilfe ohne Rechtsberatung.",
+  "category": "Verträge & Kündigung",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "empfaenger_name",
+      "label": "Verein / Verband: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "empfaenger_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "mitgliedsnummer",
+      "label": "Mitgliedsnummer",
+      "type": "text"
+    },
+    {
+      "key": "austritt_zum",
+      "label": "Austritt zum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "grund",
+      "label": "Grund (optional)",
+      "type": "multiline"
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift",
+      "type": "signature"
+    }
+  ]
+}

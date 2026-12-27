@@ -1,0 +1,61 @@
+{
+  "id": "einladung",
+  "title": "Einladung",
+  "version": 1,
+  "description": "Ansprechende Einladung zu einem Anlass mit Datum, Ort, Programm, Hinweisen und Rückmeldung.",
+  "category": "Finanzen & Alltag",
+  "fields": [
+    {
+      "key": "anlass",
+      "label": "Anlass",
+      "type": "text",
+      "required": true,
+      "hint": "z. B. Geburtstagsfeier, Einweihung oder gemeinsames Abendessen"
+    },
+    {
+      "key": "einladende_person",
+      "label": "Einladende Person",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "uhrzeit",
+      "label": "Uhrzeit",
+      "type": "text",
+      "hint": "z. B. ab 18:00 Uhr"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "programm",
+      "label": "Programm / Ablauf",
+      "type": "multiline"
+    },
+    {
+      "key": "rueckmeldung_bis",
+      "label": "Rückmeldung erbeten bis",
+      "type": "date"
+    },
+    {
+      "key": "rueckmeldung_kontakt",
+      "label": "Kontakt für Rückmeldung",
+      "type": "text",
+      "hint": "z. B. Telefonnummer oder E-Mail-Adresse"
+    },
+    {
+      "key": "hinweise",
+      "label": "Hinweise",
+      "type": "multiline",
+      "hint": "z. B. Dresscode, Mitbringsel oder Parkmöglichkeiten"
+    }
+  ]
+}

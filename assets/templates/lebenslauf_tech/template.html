@@ -1,0 +1,44 @@
+<h1>{{name}}</h1>
+<p class="beruf">{{beruf}}</p>
+<p class="kontaktzeile">{{adresse}} | {{telefon}} | {{email}}</p>
+
+<h2>{{ueberschrift_kernkompetenzen}}</h2>
+<p>{{kernkompetenzen}}</p>
+
+<h2>{{ueberschrift_tech_stack}}</h2>
+<table class="stack">
+  <tbody data-repeat="tech_stack">
+    <tr><td class="c-bereich">{{bereich}}</td><td>{{details}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_projekte}}</h2>
+<table class="cv">
+  <tbody data-repeat="projekte">
+    <tr><td><strong>{{projekt}}</strong> — {{rolle}}<br><em>{{technologien}}</em><br>{{beschreibung}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_erfahrung}}</h2>
+<table class="cv">
+  <tbody data-repeat="erfahrung">
+    <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{position}}</strong>, {{firma}}<br>{{beschreibung}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_ausbildung}}</h2>
+<table class="cv">
+  <tbody data-repeat="ausbildung">
+    <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{abschluss}}</strong>, {{institution}}</td></tr>
+  </tbody>
+</table>
+
+<h2>{{ueberschrift_sprachen}}</h2>
+<table class="stack">
+  <tbody data-repeat="sprachen">
+    <tr><td class="c-bereich">{{sprache}}</td><td>{{niveau}}</td></tr>
+  </tbody>
+</table>
+
+<p class="ort">{{ort}}, {{__today__}}</p>
+<div data-signature="unterschrift" data-label="Unterschrift"></div>

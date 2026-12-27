@@ -1,0 +1,49 @@
+<h1>Einzugsprotokoll</h1>
+<table class="meta">
+  <tbody>
+    <tr><th>Objekt</th><td>{{objekt_adresse}}</td></tr>
+    <tr><th>Datum</th><td>{{datum}}</td></tr>
+    <tr><th>Uhrzeit</th><td>{{uhrzeit}}</td></tr>
+    <tr><th>Mieterin / Mieter</th><td>{{mieter_name}}</td></tr>
+    <tr><th>Vermieterin / Vermieter bzw. Verwalter</th><td>{{vermieter_name}}</td></tr>
+    <tr><th>Anwesende Personen</th><td>{{anwesende_personen}}</td></tr>
+  </tbody>
+</table>
+<p>Bei der gemeinsamen Besichtigung der oben genannten Wohnung am Einzugstag wurde der Zustand der Räume, der vorhandenen Einrichtungen und der Zählerstände wie folgt festgehalten. Festgestellte Mängel wurden gesondert aufgeführt und, soweit vorhanden, durch Fotos mit der angegebenen Foto-Nummer dokumentiert.</p>
+<h2>Räume und Zustand</h2>
+<table class="daten">
+  <thead><tr><th class="c-raum">Raum</th><th>Zustand</th><th>Anmerkungen</th></tr></thead>
+  <tbody data-repeat="raeume">
+    <tr><td>{{raum}}</td><td>{{zustand}}</td><td>{{anmerkungen}}</td></tr>
+  </tbody>
+</table>
+<h2>Mängel bei Einzug</h2>
+<table class="daten">
+  <thead><tr><th class="c-raum">Raum</th><th>Mangel</th><th>Foto-Nr.</th></tr></thead>
+  <tbody data-repeat="maengel_bei_einzug">
+    <tr><td>{{raum}}</td><td>{{mangel}}</td><td>{{foto_nr}}</td></tr>
+  </tbody>
+</table>
+<h2>Zählerstände</h2>
+<table class="daten">
+  <thead><tr><th>Zählerart</th><th>Zählernummer</th><th>Stand</th><th>Einheit</th></tr></thead>
+  <tbody data-repeat="zaehler">
+    <tr><td>{{art}}</td><td>{{nummer}}</td><td>{{stand}}</td><td>{{einheit}}</td></tr>
+  </tbody>
+</table>
+<h2>Übergebene Schlüssel</h2>
+<table class="daten">
+  <thead><tr><th>Bezeichnung</th><th class="c-anzahl">Anzahl</th></tr></thead>
+  <tbody data-repeat="schluessel">
+    <tr><td>{{bezeichnung}}</td><td>{{anzahl}}</td></tr>
+  </tbody>
+</table>
+<h2>Kaution und Vereinbarungen</h2>
+<p>Vereinbarte Kaution: {{kaution}} €</p>
+<p>{{vereinbarungen}}</p>
+<p>Die unterzeichnenden Personen bestätigen, dass die Angaben in diesem Protokoll den bei der Besichtigung festgestellten Zustand wiedergeben.</p>
+<div class="signaturen">
+  <div data-signature="unterschrift_mieter" data-label="Unterschrift Mieterin / Mieter"></div>
+  <div data-signature="unterschrift_vermieter" data-label="Unterschrift Vermieterin / Vermieter"></div>
+</div>
+<p class="klein">Dieses Protokoll wurde lokal auf dem Gerät erstellt. Die Unterschriften sind einfache elektronische Signaturen und keine qualifizierte elektronische Signatur nach eIDAS.</p>

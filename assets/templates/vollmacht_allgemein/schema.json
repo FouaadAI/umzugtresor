@@ -1,0 +1,69 @@
+{
+  "id": "vollmacht_allgemein",
+  "title": "Allgemeine Vollmacht",
+  "version": 1,
+  "description": "Allgemeine Vollmacht mit Angaben zu Vollmachtgeber und bevollmächtigter Person sowie konkret beschriebenem Umfang. Formulierungshilfe ohne Rechtsberatung.",
+  "category": "Verträge & Kündigung",
+  "fields": [
+    {
+      "key": "geber_name",
+      "label": "Vollmachtgeber: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "geber_geburtsdatum",
+      "label": "Vollmachtgeber: Geburtsdatum",
+      "type": "date"
+    },
+    {
+      "key": "geber_adresse",
+      "label": "Vollmachtgeber: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "bevoll_name",
+      "label": "Bevollmächtigte Person: Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "bevoll_geburtsdatum",
+      "label": "Bevollmächtigte Person: Geburtsdatum",
+      "type": "date"
+    },
+    {
+      "key": "bevoll_adresse",
+      "label": "Bevollmächtigte Person: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "umfang",
+      "label": "Umfang der Vollmacht (konkrete Aufgaben)",
+      "type": "multiline",
+      "required": true,
+      "hint": "Die konkreten Aufgaben einzeln und verständlich beschreiben."
+    },
+    {
+      "key": "gueltig_bis",
+      "label": "Gültig bis (optional)",
+      "type": "date"
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift des Vollmachtgebers",
+      "type": "signature"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "id": "nebenkosten_pruefschreiben",
+  "title": "Prüfschreiben zur Nebenkostenabrechnung",
+  "version": 1,
+  "description": "Entwurf eines Schreibens, mit dem Fragen und Einwände zu einer Nebenkostenabrechnung mitgeteilt und Belegeinsicht erbeten wird. Formulierungshilfe — keine Rechtsberatung.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "absender_name",
+      "label": "Absender (Mieterin / Mieter): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "absender_adresse",
+      "label": "Absender: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "vermieter_name",
+      "label": "Empfänger (Vermieterin / Vermieter bzw. Verwaltung): Name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "vermieter_adresse",
+      "label": "Empfänger: Adresse",
+      "type": "multiline"
+    },
+    {
+      "key": "wohnung_adresse",
+      "label": "Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "ort",
+      "label": "Ort",
+      "type": "text"
+    },
+    {
+      "key": "datum",
+      "label": "Datum",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "abrechnungszeitraum",
+      "label": "Abrechnungszeitraum",
+      "type": "text",
+      "required": true,
+      "hint": "z. B. 01.01. bis 31.12. des Vorjahres"
+    },
+    {
+      "key": "abrechnung_erhalt",
+      "label": "Datum des Erhalts der Abrechnung",
+      "type": "date"
+    },
+    {
+      "key": "pruefpunkte",
+      "label": "Prüfpunkte",
+      "type": "table",
+      "columns": [
+        {
+          "key": "position",
+          "label": "Position"
+        },
+        {
+          "key": "frage_oder_einwand",
+          "label": "Frage oder Einwand"
+        }
+      ]
+    },
+    {
+      "key": "unterschrift",
+      "label": "Unterschrift Mieterin / Mieter",
+      "type": "signature"
+    }
+  ]
+}

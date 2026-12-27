@@ -1,0 +1,142 @@
+{
+  "id": "einzugsprotokoll",
+  "title": "Einzugsprotokoll",
+  "version": 1,
+  "description": "Detailliertes Protokoll zum Einzug: Zustand der Räume, Mängel bei Einzug, Zählerstände, Schlüssel, Kaution und Unterschriften.",
+  "category": "Wohnen & Übergabe",
+  "fields": [
+    {
+      "key": "objekt_adresse",
+      "label": "Objekt / Wohnung",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "datum",
+      "label": "Datum des Einzugs",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "uhrzeit",
+      "label": "Uhrzeit",
+      "type": "text",
+      "required": true,
+      "hint": "z. B. 10:30 Uhr"
+    },
+    {
+      "key": "mieter_name",
+      "label": "Mieterin / Mieter",
+      "type": "text",
+      "required": true
+    },
+    {
+      "key": "vermieter_name",
+      "label": "Vermieterin / Vermieter bzw. Verwalter",
+      "type": "text"
+    },
+    {
+      "key": "anwesende_personen",
+      "label": "Anwesende Personen",
+      "type": "text"
+    },
+    {
+      "key": "raeume",
+      "label": "Räume und Zustand",
+      "type": "table",
+      "columns": [
+        {
+          "key": "raum",
+          "label": "Raum"
+        },
+        {
+          "key": "zustand",
+          "label": "Zustand"
+        },
+        {
+          "key": "anmerkungen",
+          "label": "Anmerkungen"
+        }
+      ]
+    },
+    {
+      "key": "maengel_bei_einzug",
+      "label": "Mängel bei Einzug",
+      "type": "table",
+      "columns": [
+        {
+          "key": "raum",
+          "label": "Raum"
+        },
+        {
+          "key": "mangel",
+          "label": "Mangel"
+        },
+        {
+          "key": "foto_nr",
+          "label": "Foto-Nr."
+        }
+      ]
+    },
+    {
+      "key": "zaehler",
+      "label": "Zählerstände",
+      "type": "table",
+      "columns": [
+        {
+          "key": "art",
+          "label": "Zählerart"
+        },
+        {
+          "key": "nummer",
+          "label": "Zählernummer"
+        },
+        {
+          "key": "stand",
+          "label": "Stand"
+        },
+        {
+          "key": "einheit",
+          "label": "Einheit"
+        }
+      ]
+    },
+    {
+      "key": "schluessel",
+      "label": "Übergebene Schlüssel",
+      "type": "table",
+      "columns": [
+        {
+          "key": "bezeichnung",
+          "label": "Bezeichnung"
+        },
+        {
+          "key": "anzahl",
+          "label": "Anzahl"
+        }
+      ]
+    },
+    {
+      "key": "kaution",
+      "label": "Vereinbarte Kaution",
+      "type": "number",
+      "unit": "€",
+      "min": 0
+    },
+    {
+      "key": "vereinbarungen",
+      "label": "Vereinbarungen",
+      "type": "multiline"
+    },
+    {
+      "key": "unterschrift_mieter",
+      "label": "Unterschrift Mieterin / Mieter",
+      "type": "signature"
+    },
+    {
+      "key": "unterschrift_vermieter",
+      "label": "Unterschrift Vermieterin / Vermieter",
+      "type": "signature"
+    }
+  ]
+}
