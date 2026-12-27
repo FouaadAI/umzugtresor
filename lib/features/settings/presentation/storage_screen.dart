@@ -12,6 +12,7 @@ import 'package:path/path.dart' as p;
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
+import 'health_audit_screen.dart';
 
 class _StorageReport {
   const _StorageReport({
@@ -37,9 +38,9 @@ final storageReportProvider = FutureProvider<_StorageReport>((ref) async {
   final total = await store.totalSizeBytes();
   final mediaPaths = await store.listMediaRelativePaths();
 
-  final integrityRows =
-      await db.customSelect('PRAGMA integrity_check').get();
-  final integrityOk = integrityRows.isNotEmpty &&
+  final integrityRows = await db.customSelect('PRAGMA integrity_check').get();
+  final integrityOk =
+      integrityRows.isNotEmpty &&
       integrityRows.first.data.values.first?.toString() == 'ok';
 
   // Referenzierte relative Pfade aus allen Tabellen mit Dateibezug.
@@ -54,16 +55,19 @@ final storageReportProvider = FutureProvider<_StorageReport>((ref) async {
 
   await collect('SELECT photo_path FROM defect_photos');
   await collect(
-      'SELECT receipt_path FROM ledger_entries WHERE receipt_path IS NOT NULL');
+    'SELECT receipt_path FROM ledger_entries WHERE receipt_path IS NOT NULL',
+  );
   await collect(
-      'SELECT file_path FROM vault_documents WHERE file_path IS NOT NULL');
+    'SELECT file_path FROM vault_documents WHERE file_path IS NOT NULL',
+  );
   await collect(
-      'SELECT tenant_sig_path FROM handovers WHERE tenant_sig_path IS NOT NULL');
+    'SELECT tenant_sig_path FROM handovers WHERE tenant_sig_path IS NOT NULL',
+  );
   await collect(
-      'SELECT landlord_sig_path FROM handovers WHERE landlord_sig_path IS NOT NULL');
+    'SELECT landlord_sig_path FROM handovers WHERE landlord_sig_path IS NOT NULL',
+  );
   // Signatur-PNGs liegen neben den SVGs gleichen Namens.
-  for (final sig
-      in referenced.where((r) => r.endsWith('.svg')).toList()) {
+  for (final sig in referenced.where((r) => r.endsWith('.svg')).toList()) {
     referenced.add('$sig.png');
   }
 
@@ -110,6 +114,20 @@ class StorageScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           children: [
             ListTile(
+              leading: const Icon(Icons.health_and_safety_outlined),
+              title: const Text('Gesundheits- & Schutz-Audit'),
+              subtitle: const Text(
+                'Erweiterte Prüfung: Datenbank, Suchindex, Dateien, '
+                'Hashketten, Berechtigungen, Update- und Offline-Stand. '
+                'Rein lesend; Reparaturen nur auf ausdrückliche Aktion.',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const HealthAuditScreen()),
+              ),
+            ),
+            const Divider(),
+            ListTile(
               leading: const Icon(Icons.storage_outlined),
               title: Text('Gesamtgröße: ${_formatBytes(r.totalBytes)}'),
               subtitle: Text('${r.mediaCount} Mediendateien'),
@@ -121,12 +139,16 @@ class StorageScreen extends ConsumerWidget {
                     ? null
                     : Theme.of(context).colorScheme.error,
               ),
-              title: Text(r.integrityOk
-                  ? 'Datenbank-Integrität: in Ordnung'
-                  : 'Datenbank-Integrität: FEHLER'),
-              subtitle: const Text('Geprüft mit PRAGMA integrity_check. '
-                  'Bei Fehlern bitte ein Backup aus einer intakten Datei '
-                  'wiederherstellen.'),
+              title: Text(
+                r.integrityOk
+                    ? 'Datenbank-Integrität: in Ordnung'
+                    : 'Datenbank-Integrität: FEHLER',
+              ),
+              subtitle: const Text(
+                'Geprüft mit PRAGMA integrity_check. '
+                'Bei Fehlern bitte ein Backup aus einer intakten Datei '
+                'wiederherstellen.',
+              ),
             ),
             const SectionHeader('Mediendateien ohne Referenz (Waisen)'),
             if (r.orphans.isEmpty)
@@ -135,8 +157,9 @@ class StorageScreen extends ConsumerWidget {
               ListTile(
                 title: Text('${r.orphans.length} Datei(en) ohne Referenz'),
                 subtitle: const Text(
-                    'Diese Dateien werden von keinem Eintrag mehr '
-                    'verwendet. Löschen ist endgültig.'),
+                  'Diese Dateien werden von keinem Eintrag mehr '
+                  'verwendet. Löschen ist endgültig.',
+                ),
               ),
               for (final rel in r.orphans)
                 ListTile(
@@ -170,8 +193,7 @@ class StorageScreen extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.file_present_outlined),
                   title: Text(p.basename(file.path)),
-                  subtitle:
-                      FutureBuilder<int>(
+                  subtitle: FutureBuilder<int>(
                     future: file.length(),
                     builder: (context, snap) =>
                         Text(_formatBytes(snap.data ?? 0)),

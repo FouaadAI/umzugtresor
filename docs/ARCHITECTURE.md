@@ -125,3 +125,7 @@ SAF/Share-Sheet.
 - Diese Grenzen sind bewusst dokumentiert statt versteckt; wer mehr
   braucht (echter Word-Editor inkl. arabischer Schrift), nutzt das
   dafür vorgesehene Paket F.
+
+## Verträge für Folgepakete (`lib/core/contracts/`, Paket 4)
+
+`lib/core/contracts/` enthält abhängigkeitsfreie Schnittstellen-Verträge für noch nicht gebaute Folgepakete: `editor/` (Dokument-Modell `RichDocument`/`TableBlock`, `UtdocStore`, `DocumentExportPort` für Paket F), `ocr/` (`OcrPort`, hOCR-artiges `OcrResult`-Modell) und `l10n/` (`TermAidEntry`, `TermAidPort` für die Begriffshilfe). Regeln: Verträge sind reines Dart ohne Flutter-/Paket-Imports (Ausnahme: `dart:typed_data` im OCR-Eingabetyp), sie werden von keinem App-Code importiert, und ihre Modelle sind die einzigen getesteten Teile. Wer ein Folgepaket baut, implementiert die Ports gegen die bestehenden Muster (VaultDao/MediaStore für Ablage, `pdf_fonts.dart` für PDF-Exporte, `saf_export.dart` für die Auslieferung, `user_error.dart` für Fehlertexte) statt neue Wege einzuführen. Verbindliche Fassung: SPEC §10.17.
