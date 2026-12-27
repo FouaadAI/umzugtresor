@@ -28,6 +28,7 @@ import '../../../core/pdf/pdf_raster_tools.dart';
 import '../application/pdf_tools_service.dart';
 import 'document_kind.dart';
 import 'vault_home_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 class DocumentViewerScreen extends ConsumerStatefulWidget {
   const DocumentViewerScreen({super.key, required this.id});
@@ -99,7 +100,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             'angezeigt werden.',
       );
     } catch (e) {
-      setState(() => _error = 'Dokument konnte nicht geladen werden: $e');
+      setState(() => _error = errorWithDetail(e, 'Dokument konnte nicht geladen werden'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -119,7 +120,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         _rendered = rendered;
       });
     } catch (e) {
-      setState(() => _error = 'Seite konnte nicht gerendert werden: $e');
+      setState(() => _error = errorWithDetail(e, 'Seite konnte nicht gerendert werden'));
     } finally {
       if (mounted) setState(() => _pageBusy = false);
     }
@@ -134,7 +135,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         subject: doc.title,
       );
     } catch (e) {
-      if (mounted) showMessage(context, 'Teilen fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Teilen'));
     }
   }
 

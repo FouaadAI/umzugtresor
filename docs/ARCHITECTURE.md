@@ -44,16 +44,17 @@ Aufwand/Lizenz; Qualität der PDF-Ausgabe (A4, Ränder, Umbrüche, B/W).
   Laufzeit-Sperre (CSP o. Ä.), weil es nichts zu umgehen gibt.
 - **Testbarkeit:** Schema, Sanitizing, CSS/B&W und Block-Operationen
   sind reines Dart ohne Plattformkanäle — 32 Tests decken sie ab
-  (inkl. aller 5 gebündelten Pakete und FTS5 über Entwurfsinhalte).
+  (inkl. aller 6 gebündelten Pakete und FTS5 über Entwurfsinhalte).
 - **Ein Modell, zwei Ausgabekanäle:** Vorschau (nativ, schnell,
   barrierearm) und PDF teilen sich das Blockmodell — was man sieht,
   ist was gedruckt wird, ohne WebView-Rendering dazwischen.
 - **Erweiterbarkeit:** Neue Pakete sind Dateien, kein Code; der
   Renderer ist hinter einer Schnittstelle austauschbar.
 - **Preis:** Die CSS-Teilmenge ist bewusst klein (keine
-  Nachfahren-Selektoren, kein `colspan`), und die PDF-Schriften sind
-  die Standardschriften des `pdf`-Pakets (WinAnsi) — Grenzen sind in
-  SPEC §10.12 ehrlich benannt.
+  Nachfahren-Selektoren, kein `colspan`); die PDF-Schriften sind seit
+  v1.5.1 die eingebetteten Schriften der zentralen Schrift-Strategie
+  (SPEC §10.13) — die frühere WinAnsi-Grenze ist damit behoben,
+  arabisches Shaping/RTL bleibt eine Grenze des `pdf`-Pakets.
 
 ### Verworfen: WebView-basiertes Rendering (z. B. `printing.convertHtml`, `flutter_widget_from_html`, InAppWebView)
 
@@ -97,7 +98,7 @@ Medien-/SVG-Tags, `on*`-Handler, jede externe Referenz (Schema oder
 werden unbekannte Tags (neutrale Container), `<style>`-Blöcke,
 Inline-Styles und `<img>`. Geprüft wird beim ZIP-Import **und** bei
 jedem Laden eines Pakets; Schriften nur lokal (`@font-face` mit
-lokaler Quelle, Abbildung auf Standardschriften).
+lokaler Quelle, Abbildung auf die eingebetteten Schriften, §10.13).
 
 ## Datenhaltung
 
@@ -113,9 +114,9 @@ SAF/Share-Sheet.
 
 ## Bekannte Grenzen
 
-- WinAnsi-Standardschriften: Umlaute/€/–/— korrekt; Zeichen außerhalb
-  von WinAnsi (✓, →, Emoji) und arabisches Shaping/RTL sind in
-  diesem PDF-Renderer nicht darstellbar.
+- Eingebettete Schriften (seit v1.5.1, §10.13): • · – — „ " ' ' € ✓ →
+  rendern korrekt; arabisches Shaping/RTL ist in diesem PDF-Renderer
+  weiterhin nicht darstellbar (Glyphen unverbunden).
 - CSS-Teilmenge: keine Nachfahren-Selektoren, Inline-Formatierung
   nur Fett/Kursiv, kein `colspan`; `page-break-inside: avoid` wird
   geparst, vom Mehrseiten-Renderer nicht garantiert.

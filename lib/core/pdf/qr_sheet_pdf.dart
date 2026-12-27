@@ -10,6 +10,8 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_fonts.dart';
+
 class QrLabelData {
   const QrLabelData({
     required this.qrPayload,
@@ -80,7 +82,9 @@ Future<Uint8List> buildQrLabelSheetPdf(
   List<QrLabelData> labels, {
   QrSheetLayout layout = QrSheetLayout.compact,
 }) async {
+  final fonts = await PdfFonts.load();
   final doc = pw.Document(
+    theme: fonts.theme,
     title: 'UmzugTresor — QR-Etiketten',
     author: 'UmzugTresor',
     creator: 'UmzugTresor (lokal)',
@@ -100,7 +104,7 @@ Future<Uint8List> buildQrLabelSheetPdf(
     return doc.save();
   }
   if (layout == QrSheetLayout.list) {
-    doc.addPage(_listPage(labels));
+    doc.addPage(_listPage(labels, fonts));
     return doc.save();
   }
   final cols = layout == QrSheetLayout.large ? 2 : 3;
@@ -126,6 +130,7 @@ Future<Uint8List> buildQrLabelSheetPdf(
                   child: idx < pageLabels.length
                       ? _labelCell(
                           pageLabels[idx],
+                          fonts,
                           large: layout == QrSheetLayout.large,
                         )
                       : pw.SizedBox(),
@@ -143,7 +148,7 @@ Future<Uint8List> buildQrLabelSheetPdf(
 }
 
 /// Listenlayout: eine Zeile je Karton (Nummer, Raum, Label, Inhalte).
-pw.MultiPage _listPage(List<QrLabelData> labels) {
+pw.MultiPage _listPage(List<QrLabelData> labels, PdfFontSet fonts) {
   return pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
     margin: const pw.EdgeInsets.all(36),
@@ -184,6 +189,12 @@ pw.MultiPage _listPage(List<QrLabelData> labels) {
                     data: label.qrPayload,
                     width: 42,
                     height: 42,
+                    textStyle: pw.TextStyle(
+                      font: fonts.resolve(PdfFontFamily.dejavuMono),
+                      fontNormal: fonts.resolve(PdfFontFamily.dejavuMono),
+                      fontBold: fonts.resolve(PdfFontFamily.dejavuMono,
+                          weight: PdfFontWeightLevel.bold),
+                    ),
                   ),
                 ),
                 pw.Padding(
@@ -235,7 +246,8 @@ pw.Widget _listHeaderCell(String text) {
   );
 }
 
-pw.Widget _labelCell(QrLabelData label, {bool large = false}) {
+pw.Widget _labelCell(QrLabelData label, PdfFontSet fonts,
+    {bool large = false}) {
   final qrSize = large ? 96.0 : 62.0;
   final contents = labelContentsPreview(label.contents);
   return pw.Container(
@@ -261,6 +273,12 @@ pw.Widget _labelCell(QrLabelData label, {bool large = false}) {
               data: label.qrPayload,
               width: qrSize,
               height: qrSize,
+              textStyle: pw.TextStyle(
+                font: fonts.resolve(PdfFontFamily.dejavuMono),
+                fontNormal: fonts.resolve(PdfFontFamily.dejavuMono),
+                fontBold: fonts.resolve(PdfFontFamily.dejavuMono,
+                    weight: PdfFontWeightLevel.bold),
+              ),
             ),
             pw.SizedBox(width: 8),
             pw.Expanded(

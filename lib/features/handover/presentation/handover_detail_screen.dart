@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/user_error.dart';
 
 final handoverDetailProvider =
     StreamProvider.family<HandoverRow?, String>((ref, id) {
@@ -173,7 +174,7 @@ class HandoverDetailScreen extends ConsumerWidget {
                       );
                     } catch (e) {
                       if (context.mounted) {
-                        showMessage(context, 'Prüfung fehlgeschlagen: $e');
+                        showMessage(context, operationFailedText(e, 'Prüfung'));
                       }
                     }
                   },

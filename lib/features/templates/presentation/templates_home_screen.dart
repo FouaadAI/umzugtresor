@@ -12,6 +12,7 @@ import '../../html_templates/application/html_template_service.dart'
     show htmlTemplateIdPrefix;
 import '../../html_templates/presentation/html_templates_section.dart';
 import '../domain/template_definitions.dart';
+import '../../../core/utils/user_error.dart';
 
 /// Material-Icon zu einem Icon-Namen aus der Registry.
 IconData templateIcon(String name) {
@@ -149,7 +150,7 @@ class TemplatesHomeScreen extends ConsumerWidget {
             ),
             error: (e, _) => Padding(
               padding: const EdgeInsets.all(16),
-              child: Text('Fehler beim Laden: $e'),
+              child: Text(errorWithDetail(e, 'Fehler beim Laden')),
             ),
           ),
         ],

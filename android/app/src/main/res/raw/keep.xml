@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- flutter_local_notifications zeigt Benachrichtigungen mit dem
+     Launcher-Icon (@mipmap/ic_launcher). Ohne diese Regel darf der
+     Resource-Shrinker (isShrinkResources) das Icon aus dem Release-Build
+     entfernen; das Plugin empfiehlt diese keep.xml im Android-Setup. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@mipmap/ic_launcher" />

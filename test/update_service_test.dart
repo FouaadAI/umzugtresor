@@ -170,4 +170,52 @@ void main() {
       );
     });
   });
+
+  group('Offline-Modus erzwingen (§13)', () {
+    UpdateChecker checkerWithCounter(
+      void Function() onFetch, {
+      required Future<bool> Function() offlineForced,
+    }) {
+      return UpdateChecker(
+        fetchJson: (_) async {
+          onFetch();
+          return _bodyNewer;
+        },
+        currentVersion: AppVersion.tryParse('1.3.0', build: 4)!,
+        offlineForced: offlineForced,
+      );
+    }
+
+    test('Aktiv: Fetcher wird nie aufgerufen, Ergebnis ist blockiert',
+        () async {
+      var calls = 0;
+      final result = await checkerWithCounter(
+        () => calls++,
+        offlineForced: () async => true,
+      ).check();
+      expect(result, isA<UpdateCheckBlocked>());
+      expect(calls, 0);
+    });
+
+    test('Inaktiv: Prüfung läuft normal über den Fetcher', () async {
+      var calls = 0;
+      final result = await checkerWithCounter(
+        () => calls++,
+        offlineForced: () async => false,
+      ).check();
+      expect(result, isA<UpdateAvailable>());
+      expect(calls, 1);
+    });
+
+    test('Lesefehler der Einstellung blockiert sicherheitshalber',
+        () async {
+      var calls = 0;
+      final result = await checkerWithCounter(
+        () => calls++,
+        offlineForced: () async => throw StateError('DB nicht lesbar'),
+      ).check();
+      expect(result, isA<UpdateCheckBlocked>());
+      expect(calls, 0);
+    });
+  });
 }

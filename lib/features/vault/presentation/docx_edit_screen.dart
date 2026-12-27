@@ -17,6 +17,7 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/docs/docx_text.dart';
+import '../../../core/utils/user_error.dart';
 
 class DocxEditScreen extends ConsumerStatefulWidget {
   const DocxEditScreen({super.key, required this.id});
@@ -67,7 +68,7 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
     } on DocxTextException catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
-      setState(() => _error = 'Dokument konnte nicht geladen werden: $e');
+      setState(() => _error = errorWithDetail(e, 'Dokument konnte nicht geladen werden'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -100,7 +101,7 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
         showMessage(context, 'Speichern fehlgeschlagen: ${e.message}');
       }
     } catch (e) {
-      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

@@ -10,6 +10,7 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/dates.dart';
+import '../../../core/utils/user_error.dart';
 
 class HandoverFormScreen extends ConsumerStatefulWidget {
   const HandoverFormScreen({super.key, this.id});
@@ -98,7 +99,7 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
         if (mounted) context.go('/handover/${_existing!.id}');
       }
     } catch (e) {
-      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

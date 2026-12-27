@@ -15,6 +15,7 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
 import '../application/pdf_pro_service.dart';
+import '../../../core/utils/user_error.dart';
 
 class PdfObjectsScreen extends ConsumerStatefulWidget {
   const PdfObjectsScreen({super.key, required this.pdfPath});
@@ -52,7 +53,7 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
         _selectedFields.clear();
       });
     } catch (e) {
-      setState(() => _status = 'Objekte konnten nicht gelesen werden: $e');
+      setState(() => _status = errorWithDetail(e, 'Objekte konnten nicht gelesen werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -87,7 +88,7 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
       });
       await _load();
     } catch (e) {
-      setState(() => _status = 'Entfernen fehlgeschlagen: $e');
+      setState(() => _status = errorWithDetail(e, 'Entfernen fehlgeschlagen'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -19,6 +19,7 @@ import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
 import 'placement_screen.dart';
 import 'saved_signatures_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 class PdfToolsScreen extends ConsumerStatefulWidget {
   const PdfToolsScreen({super.key});
@@ -40,7 +41,7 @@ class _PdfToolsScreenState extends ConsumerState<PdfToolsScreen> {
       final text = await action();
       if (mounted) setState(() => _resultText = text);
     } catch (e) {
-      if (mounted) setState(() => _resultText = 'Fehler: $e');
+      if (mounted) setState(() => _resultText = errorWithDetail(e, 'Fehler'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

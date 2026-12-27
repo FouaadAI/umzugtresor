@@ -10,6 +10,8 @@
 /// beider Entitäten und der App-Bootstrap (rescheduleAll).
 library;
 
+import 'package:flutter/foundation.dart' show debugPrint;
+
 import '../../../core/database/daos/settings_dao.dart';
 import '../../../core/database/daos/vault_dao.dart';
 import '../../../core/database/database.dart';
@@ -62,6 +64,28 @@ class ReminderSync {
   final ReminderScheduler scheduler;
   final VaultDao vaultDao;
   final SettingsDao settingsDao;
+
+  /// Scheduler-/Plugin-Fehler dürfen nie in die Aufrufer durchschlagen
+  /// (v1.5.1, Fehler 1/§10.14): Erinnerungen sind eine Komfort-Funktion,
+  /// der Datensatz ist zum Zeitpunkt des Abgleichs längst gespeichert —
+  /// ein PlatformException-Volltext im Speicher-Formular ließ die App
+  /// kaputt wirken, obwohl alles gespeichert war. Fehler werden nur
+  /// intern geloggt; der Abgleich gilt dann als erledigt.
+  Future<T> _guarded<T>(Future<T> Function() op, T fallback) async {
+    try {
+      return await op();
+    } catch (e) {
+      debugPrint(
+          'ReminderSync: Benachrichtigungs-Abgleich fehlgeschlagen: $e');
+      return fallback;
+    }
+  }
+
+  Future<void> _guardedVoid(Future<void> Function() op) =>
+      _guarded<bool>(() async {
+        await op();
+        return true;
+      }, false);
 
   /// Einstellbare Enddatum-Vorläufe aus den Einstellungen (Standard
   /// "14,3" wie bisher im Dokument-Formular).
@@ -173,6 +197,12 @@ class ReminderSync {
   Future<bool> syncDocument(
     VaultDocumentRow doc, {
     bool askPermission = true,
+  }) =>
+      _guarded(() => _syncDocument(doc, askPermission: askPermission), true);
+
+  Future<bool> _syncDocument(
+    VaultDocumentRow doc, {
+    required bool askPermission,
   }) async {
     final leadDays = await _settingsLeadDays();
     final customs =
@@ -237,6 +267,13 @@ class ReminderSync {
   Future<bool> syncSubscription(
     SubscriptionRow sub, {
     bool askPermission = true,
+  }) =>
+      _guarded(() => _syncSubscription(sub, askPermission: askPermission),
+          true);
+
+  Future<bool> _syncSubscription(
+    SubscriptionRow sub, {
+    required bool askPermission,
   }) async {
     final customs =
         await vaultDao.customRemindersFor(reminderEntitySubscription, sub.id);
@@ -274,31 +311,34 @@ class ReminderSync {
   Future<void> cancelDocumentReminders(
     String documentId,
     List<CustomReminderRow> customs,
-  ) async {
-    final leadDays = await _settingsLeadDays();
-    await scheduler.cancelForEntity(
-      entityType: reminderEntityDocument,
-      entityId: documentId,
-      leadKeys: [for (final d in leadDays) ReminderScheduler.leadDaysKey(d)],
-    );
-    await _cancelCustom(reminderEntityDocument, documentId, customs);
-  }
+  ) =>
+      _guardedVoid(() async {
+        final leadDays = await _settingsLeadDays();
+        await scheduler.cancelForEntity(
+          entityType: reminderEntityDocument,
+          entityId: documentId,
+          leadKeys: [
+            for (final d in leadDays) ReminderScheduler.leadDaysKey(d)
+          ],
+        );
+        await _cancelCustom(reminderEntityDocument, documentId, customs);
+      });
 
   /// Storniert nur die Erinnerungen eines Abos (Lösch-Pfad, siehe
   /// [cancelDocumentReminders]).
   Future<void> cancelSubscriptionReminders(
     String subscriptionId,
     List<CustomReminderRow> customs,
-  ) async {
-    await _cancelCustom(reminderEntitySubscription, subscriptionId, customs);
-  }
+  ) =>
+      _guardedVoid(() =>
+          _cancelCustom(reminderEntitySubscription, subscriptionId, customs));
 
   /// Plant nach App-Start (und damit auch nach Restore, der einen
   /// Neustart verlangt) alle Erinnerungen neu: erst alles stornieren,
   /// dann jede aktive Entität mit ihrem aktuellen Stand abgleichen —
   /// ohne Berechtigungs-Rückfrage (Komfort-Funktion, §12).
   Future<void> rescheduleAll() async {
-    await scheduler.cancelAll();
+    await _guardedVoid(() => scheduler.cancelAll());
     for (final doc in await vaultDao.documentsWithReminders()) {
       await syncDocument(doc, askPermission: false);
     }

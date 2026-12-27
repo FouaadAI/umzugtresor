@@ -14,6 +14,7 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/templates/template_engine.dart';
 import '../application/html_template_service.dart';
+import '../../../core/utils/user_error.dart';
 
 class HtmlTemplatesSection extends ConsumerStatefulWidget {
   const HtmlTemplatesSection({super.key});
@@ -58,7 +59,7 @@ class _HtmlTemplatesSectionState extends ConsumerState<HtmlTemplatesSection> {
       setState(_reload);
     } catch (e) {
       if (mounted) {
-        showMessage(context, 'Import abgelehnt: $e');
+        showMessage(context, errorWithDetail(e, 'Import abgelehnt'));
       }
     } finally {
       if (mounted) setState(() => _importing = false);

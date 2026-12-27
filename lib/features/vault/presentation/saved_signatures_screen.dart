@@ -104,11 +104,51 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
   final nameController = TextEditingController();
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('Signatur zeichnen'),
-      content: SizedBox(
-        width: 340,
-        child: SingleChildScrollView(
+    builder: (context) {
+      // Kein Scrollen im Dialog (v1.5.1, Fehler 2/§10.6): Das Layout
+      // passt sich der verfügbaren Höhe an — im Querformat breit mit
+      // Namensfeld daneben, im Hochformat gestapelt. Kopf- und
+      // Buttonzeilen bleiben immer sichtbar, das Signaturfeld bekommt
+      // den restlichen Platz (Mindesthöhe 96).
+      final media = MediaQuery.of(context);
+      final landscape = media.orientation == Orientation.landscape;
+      final availW = media.size.width - 80; // Dialog-Außenabstände
+      final nameField = TextField(
+        controller: nameController,
+        decoration: const InputDecoration(
+          labelText: 'Name der Signatur',
+          hintText: 'z. B. Mein Name',
+        ),
+      );
+      // Die Konstanten sind an echten Dialog-Maßen kalibriert
+      // (Widget-Tests in test/v151_fixes_test.dart): verfügbarer
+      // Inhalt = Bildschirmhöhe − 216 (Querformat) bzw. − 288
+      // (Hochformat, dort plus Namensfeld und Abstand im Stapel).
+      final Widget content;
+      if (landscape) {
+        final fieldHeight = (media.size.height - 264).clamp(48.0, 260.0);
+        content = SizedBox(
+          width: availW < 640 ? availW : 640,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: SignaturePad(
+                  key: padKey,
+                  controller: controller,
+                  label: 'Unterschrift',
+                  height: fieldHeight,
+                ),
+              ),
+              const SizedBox(width: 16),
+              SizedBox(width: 180, child: nameField),
+            ],
+          ),
+        );
+      } else {
+        final fieldHeight = (media.size.height - 412).clamp(64.0, 200.0);
+        content = SizedBox(
+          width: availW < 380 ? availW : 380,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -116,30 +156,29 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
                 key: padKey,
                 controller: controller,
                 label: 'Unterschrift',
+                height: fieldHeight,
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Name der Signatur',
-                  hintText: 'z. B. Mein Name',
-                ),
-              ),
+              nameField,
             ],
           ),
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Abbrechen'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Speichern'),
-        ),
-      ],
-    ),
+        );
+      }
+      return AlertDialog(
+        title: const Text('Signatur zeichnen'),
+        content: content,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Abbrechen'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Speichern'),
+          ),
+        ],
+      );
+    },
   );
   if (confirmed != true) {
     controller.dispose();
@@ -165,7 +204,10 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
   }
   final padState = padKey.currentState;
   final png = await padState?.toTransparentPngBytes();
-  final size = padKey.currentContext?.size ?? const Size(340, 180);
+  // SVG-Maße aus den Feldgrenzen des Controllers (stabile Quelle,
+  // unabhängig vom Dialog-Layout).
+  final size =
+      controller.bounds ?? padKey.currentContext?.size ?? const Size(340, 180);
   final svg = controller.toSvg(width: size.width, height: size.height);
   controller.dispose();
   nameController.dispose();

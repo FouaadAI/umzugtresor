@@ -3,7 +3,9 @@
 /// die Prüfung ist strikt optional. Sie blockiert nichts, erzwingt
 /// nichts, und jeder Fehler (kein Netz, Timeout, kaputte Antwort)
 /// endet still in [UpdateCheckFailed]; die App läuft in allen Fällen
-/// vollständig offline weiter.
+/// vollständig offline weiter. Hat der Nutzer den Offline-Modus
+/// erzwungen (Einstellung, §13), findet gar kein Abruf statt —
+/// die Prüfung endet dann mit [UpdateCheckBlocked].
 ///
 /// Ablauf: kleine JSON-Datei per GET abrufen
 /// ({"latest_version":"1.3.0","build":4,"url":"…","notes":"…"}) und
@@ -168,6 +170,13 @@ class UpdateCheckFailed extends UpdateCheckResult {
   final String reason;
 }
 
+/// Die Prüfung wurde gar nicht erst ausgeführt, weil der Nutzer den
+/// Offline-Modus erzwungen hat (Einstellungen, §13): Es fand
+/// keinerlei Netzaufruf statt — auch nicht bei einem manuellen Check.
+class UpdateCheckBlocked extends UpdateCheckResult {
+  const UpdateCheckBlocked();
+}
+
 /// Führt die Update-Prüfung aus. Wirft nie: Jeder Fehler wird zu
 /// [UpdateCheckFailed].
 class UpdateChecker {
@@ -176,10 +185,18 @@ class UpdateChecker {
     required this.currentVersion,
     Uri? endpoint,
     this.timeout = const Duration(seconds: 8),
+    this.offlineForced,
   }) : endpoint = endpoint ?? defaultUpdateEndpoint;
 
   /// Injizierter Abruf (Produktiv: HTTP-GET; Tests: Fake).
   final UpdateJsonFetcher fetchJson;
+
+  /// Liefert true, wenn der Nutzer den Offline-Modus erzwungen hat
+  /// (Einstellung `force_offline`, §13). Dann endet [check], ohne den
+  /// Fetcher aufzurufen, mit [UpdateCheckBlocked]. Schlägt das Lesen
+  /// der Einstellung fehl, wird sicherheitshalber blockiert statt
+  /// geprüft — der erzwungene Offline-Modus ist eine harte Invariante.
+  final Future<bool> Function()? offlineForced;
 
   /// Die installierte Version, gegen die verglichen wird.
   final AppVersion currentVersion;
@@ -191,6 +208,18 @@ class UpdateChecker {
   final Duration timeout;
 
   Future<UpdateCheckResult> check() async {
+    final forced = offlineForced;
+    if (forced != null) {
+      bool isForced;
+      try {
+        isForced = await forced();
+      } catch (_) {
+        // Lesbarkeit der Einstellung ist nicht herstellbar — im
+        // Zweifel gilt der erzwungene Offline-Modus (harte Invariante).
+        isForced = true;
+      }
+      if (isForced) return const UpdateCheckBlocked();
+    }
     final String body;
     try {
       body = await fetchJson(endpoint).timeout(timeout);

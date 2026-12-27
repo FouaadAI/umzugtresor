@@ -21,6 +21,7 @@ import '../../../core/database/database.dart';
 import '../../../core/media/image_edit.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
 import 'document_kind.dart';
+import '../../../core/utils/user_error.dart';
 
 enum _ImageEditMode { crop, rotate, draw }
 
@@ -75,7 +76,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
       setState(() => _doc = doc);
       await _setBytes(bytes, markChanged: false);
     } catch (e) {
-      setState(() => _error = 'Bild konnte nicht geladen werden: $e');
+      setState(() => _error = errorWithDetail(e, 'Bild konnte nicht geladen werden'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -104,7 +105,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
       _cropRect = null;
       await _setBytes(rotated, markChanged: true);
     } catch (e) {
-      if (mounted) showMessage(context, 'Drehen fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Drehen'));
     }
   }
 
@@ -118,7 +119,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
       setState(() => _cropRect = null);
       await _setBytes(cropped, markChanged: true);
     } catch (e) {
-      if (mounted) showMessage(context, 'Zuschneiden fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Zuschneiden'));
     }
   }
 
@@ -198,7 +199,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
         }
       }
     } catch (e) {
-      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

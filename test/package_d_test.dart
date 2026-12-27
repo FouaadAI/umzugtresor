@@ -10,6 +10,9 @@ import 'package:umzugtresor/features/handover/domain/handover_comparison.dart';
 import 'package:umzugtresor/features/handover/domain/handover_completeness.dart';
 
 void main() {
+  // Der zentrale Font-Service lädt Schriften per rootBundle (§10.13).
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('D1 Kündigungsfrist-Engine', () {
     test('Tage (Bestand) unverändert', () {
       expect(

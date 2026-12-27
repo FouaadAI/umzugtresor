@@ -10,6 +10,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../utils/money.dart';
 import 'pdf_common.dart';
+import 'pdf_fonts.dart';
 
 class InventoryItemData {
   const InventoryItemData({
@@ -55,7 +56,9 @@ class InventoryData {
 }
 
 Future<Uint8List> buildInventoryPdf(InventoryData data) async {
+  final fonts = await PdfFonts.load();
   final doc = pw.Document(
+    theme: fonts.theme,
     title: 'Inventar — ${data.moveTitle}',
     author: 'UmzugTresor',
     creator: 'UmzugTresor (lokal)',

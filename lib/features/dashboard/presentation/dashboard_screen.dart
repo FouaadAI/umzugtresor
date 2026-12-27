@@ -15,6 +15,7 @@ import '../../../core/database/database.dart';
 import '../../../core/utils/dates.dart';
 import '../../handover/presentation/handover_list_screen.dart';
 import '../../move/presentation/move_list_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 class _Deadline {
   const _Deadline(this.title, this.date, this.route);
@@ -146,7 +147,7 @@ class DashboardScreen extends ConsumerWidget {
               return _ActiveMoveCard(move: move);
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => ListTile(title: Text('Fehler: $e')),
+            error: (e, _) => ListTile(title: Text(errorWithDetail(e, 'Fehler'))),
           ),
           const SectionHeader('Nächste Fristen'),
           deadlines.when(
@@ -179,7 +180,7 @@ class DashboardScreen extends ConsumerWidget {
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => ListTile(title: Text('Fehler: $e')),
+            error: (e, _) => ListTile(title: Text(errorWithDetail(e, 'Fehler'))),
           ),
           const SectionHeader('Letzte Übergabe'),
           handovers.when(
@@ -206,7 +207,7 @@ class DashboardScreen extends ConsumerWidget {
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => ListTile(title: Text('Fehler: $e')),
+            error: (e, _) => ListTile(title: Text(errorWithDetail(e, 'Fehler'))),
           ),
           const SizedBox(height: 8),
           const Card(

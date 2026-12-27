@@ -11,6 +11,7 @@ import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
+import '../../../core/utils/user_error.dart';
 
 class MoveFormScreen extends ConsumerStatefulWidget {
   const MoveFormScreen({super.key, this.id});
@@ -101,7 +102,7 @@ class _MoveFormScreenState extends ConsumerState<MoveFormScreen> {
         if (mounted) context.go('/move/${_existing!.id}');
       }
     } catch (e) {
-      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

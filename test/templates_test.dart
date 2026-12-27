@@ -9,6 +9,9 @@ import 'package:umzugtresor/features/templates/domain/template_definitions.dart'
 import 'package:drift/native.dart';
 
 void main() {
+  // Der zentrale Font-Service lädt Schriften per rootBundle (§10.13).
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('Registry-Vollständigkeit', () {
     test('Mindestmenge der SPEC-Typen vorhanden', () {
       final ids = templateDefinitions.map((d) => d.id).toSet();

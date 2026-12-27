@@ -11,6 +11,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../pdf/pdf_common.dart';
+import '../pdf/pdf_fonts.dart';
 import 'block_model.dart';
 import 'template_css.dart';
 
@@ -54,10 +55,11 @@ class PwTemplatePdfRenderer implements TemplatePdfRenderer {
   }) async {
     final effective =
         options.blackAndWhite ? applyBlackAndWhite(blocks) : blocks;
-    final doc = pw.Document();
+    final fonts = await PdfFonts.load();
+    final doc = pw.Document(theme: fonts.theme);
     final widgets = <pw.Widget>[];
     for (final block in effective) {
-      widgets.addAll(_blockWidgets(block, signatureImages));
+      widgets.addAll(_blockWidgets(block, signatureImages, fonts));
     }
     if (widgets.isEmpty) {
       widgets.add(pw.Text(''));
@@ -73,32 +75,27 @@ class PwTemplatePdfRenderer implements TemplatePdfRenderer {
     return doc.save();
   }
 
-  pw.Font _font(TemplateFontFamily family, bool bold, bool italic) {
-    switch (family) {
-      case TemplateFontFamily.serif:
-        if (bold && italic) return pw.Font.timesBoldItalic();
-        if (bold) return pw.Font.timesBold();
-        if (italic) return pw.Font.timesItalic();
-        return pw.Font.times();
-      case TemplateFontFamily.mono:
-        if (bold && italic) return pw.Font.courierBoldOblique();
-        if (bold) return pw.Font.courierBold();
-        if (italic) return pw.Font.courierOblique();
-        return pw.Font.courier();
-      case TemplateFontFamily.sans:
-        if (bold && italic) return pw.Font.helveticaBoldOblique();
-        if (bold) return pw.Font.helveticaBold();
-        if (italic) return pw.Font.helveticaOblique();
-        return pw.Font.helvetica();
-    }
+  /// Familien-Abbildung auf die eingebetteten Schriften (§10.13):
+  /// sans → Noto Sans, serif → DejaVu Serif, mono → DejaVu Sans Mono.
+  pw.Font _font(
+      PdfFontSet fonts, TemplateFontFamily family, bool bold, bool italic) {
+    final mapped = switch (family) {
+      TemplateFontFamily.serif => PdfFontFamily.dejavuSerif,
+      TemplateFontFamily.mono => PdfFontFamily.dejavuMono,
+      TemplateFontFamily.sans => PdfFontFamily.notoSans,
+    };
+    return fonts.resolve(mapped,
+        weight: bold ? PdfFontWeightLevel.bold : PdfFontWeightLevel.regular,
+        italic: italic);
   }
 
-  pw.TextStyle _textStyle(ResolvedStyle style,
+  pw.TextStyle _textStyle(PdfFontSet fonts, ResolvedStyle style,
       {bool? bold, bool? italic, double? fontSize}) {
     final b = bold ?? style.bold;
     final i = italic ?? style.italic;
     return pw.TextStyle(
-      font: _font(style.fontFamily, b, i),
+      font: _font(fonts, style.fontFamily, b, i),
+      fontFallback: fonts.fallbackFonts,
       fontSize: fontSize ?? style.fontSizePt,
       color: PdfColor.fromInt(style.colorArgb),
       lineSpacing: (style.lineHeight - 1) * (fontSize ?? style.fontSizePt),
@@ -115,16 +112,16 @@ class PwTemplatePdfRenderer implements TemplatePdfRenderer {
         TemplateAlign.left => pw.TextAlign.left,
       };
 
-  pw.Widget _runsWidget(List<TextRun> runs, ResolvedStyle style) {
+  pw.Widget _runsWidget(PdfFontSet fonts, List<TextRun> runs, ResolvedStyle style) {
     return pw.RichText(
       textAlign: _align(style.align),
       text: pw.TextSpan(
-        style: _textStyle(style),
+        style: _textStyle(fonts, style),
         children: [
           for (final run in runs)
             pw.TextSpan(
               text: run.text,
-              style: _textStyle(style, bold: run.bold, italic: run.italic),
+              style: _textStyle(fonts, style, bold: run.bold, italic: run.italic),
             ),
         ],
       ),
@@ -152,13 +149,13 @@ class PwTemplatePdfRenderer implements TemplatePdfRenderer {
     return widget;
   }
 
-  List<pw.Widget> _blockWidgets(
-      TemplateBlock block, Map<String, Uint8List> signatureImages) {
+  List<pw.Widget> _blockWidgets(TemplateBlock block,
+      Map<String, Uint8List> signatureImages, PdfFontSet fonts) {
     switch (block) {
       case HeadingBlock b:
-        return [_withBlockChrome(_runsWidget(b.runs, b.style), b.style)];
+        return [_withBlockChrome(_runsWidget(fonts, b.runs, b.style), b.style)];
       case ParagraphBlock b:
-        return [_withBlockChrome(_runsWidget(b.runs, b.style), b.style)];
+        return [_withBlockChrome(_runsWidget(fonts, b.runs, b.style), b.style)];
       case ListBlock b:
         final items = <pw.Widget>[];
         for (var i = 0; i < b.items.length; i++) {
@@ -170,9 +167,9 @@ class PwTemplatePdfRenderer implements TemplatePdfRenderer {
                 pw.SizedBox(
                   width: 14,
                   child: pw.Text(b.ordered ? '${i + 1}.' : '•',
-                      style: _textStyle(b.style)),
+                      style: _textStyle(fonts, b.style)),
                 ),
-                pw.Expanded(child: _runsWidget(b.items[i], b.style)),
+                pw.Expanded(child: _runsWidget(fonts, b.items[i], b.style)),
               ],
             ),
           ));
@@ -181,7 +178,7 @@ class PwTemplatePdfRenderer implements TemplatePdfRenderer {
           _withBlockChrome(pw.Column(children: items), b.style),
         ];
       case TableBlock b:
-        return [_withBlockChrome(_tableWidget(b), b.style)];
+        return [_withBlockChrome(_tableWidget(fonts, b), b.style)];
       case SignatureBlock b:
         final image = signatureImages[b.fieldKey];
         return [
@@ -208,7 +205,7 @@ class PwTemplatePdfRenderer implements TemplatePdfRenderer {
                   padding: const pw.EdgeInsets.only(top: 3),
                   child: pw.Text(
                     b.label,
-                    style: _textStyle(b.style, fontSize: 8.5),
+                    style: _textStyle(fonts, b.style, fontSize: 8.5),
                   ),
                 ),
               ],
@@ -231,7 +228,7 @@ class PwTemplatePdfRenderer implements TemplatePdfRenderer {
     }
   }
 
-  pw.Widget _tableWidget(TableBlock block) {
+  pw.Widget _tableWidget(PdfFontSet fonts, TableBlock block) {
     final columnCount = block.columnCount;
     if (columnCount == 0) return pw.SizedBox();
     final widths = <int, pw.TableColumnWidth>{};
@@ -252,7 +249,7 @@ class PwTemplatePdfRenderer implements TemplatePdfRenderer {
       return pw.Padding(
         padding: pw.EdgeInsets.all(style.paddingPt > 0 ? style.paddingPt : 4),
         child: _runsWidget(
-            cell.runs, style.copyWith(align: cell.align)),
+            fonts, cell.runs, style.copyWith(align: cell.align)),
       );
     }
 

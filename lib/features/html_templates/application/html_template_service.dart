@@ -20,12 +20,15 @@ import '../../../core/templates/template_engine.dart';
 import '../../../core/templates/template_package_store.dart';
 
 import '../../../core/utils/money.dart';
+import '../../../core/utils/user_error.dart';
 
-/// IDs der fünf gebündelten Pflicht-Vorlagen (§10.12).
+/// IDs der gebündelten Vorlagen-Pakete (§10.12): die fünf
+/// Pflicht-Vorlagen plus die Kopfband-Variante des Lebenslaufs (§10.13).
 const List<String> bundledTemplatePackageIds = [
   'uebergabe_protokoll',
   'umzug_inventar_checkliste',
   'lebenslauf_cv',
+  'lebenslauf_cv_kopfband',
   'kuendigungsschreiben',
   'wohnungsbewerbung',
 ];
@@ -183,7 +186,7 @@ class HtmlTemplateService {
         final pkg = await store.loadPackage(id);
         if (pkg != null) packages.add(pkg);
       } catch (e) {
-        errors.add('Importierte Vorlage "$id" wurde abgelehnt: $e');
+        errors.add('Importierte Vorlage "$id" wurde abgelehnt: ${userErrorText(e)}');
       }
     }
     return (packages: packages, importErrors: errors);

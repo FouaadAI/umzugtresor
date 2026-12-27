@@ -24,6 +24,7 @@ import '../../../core/pdf/pdf_raster_tools.dart';
 import '../application/pdf_tools_service.dart';
 import 'pdf_studio_color.dart';
 import 'placement_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 class PdfCoverScreen extends ConsumerStatefulWidget {
   const PdfCoverScreen({super.key, required this.pdfPath});
@@ -63,7 +64,7 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
       setState(() => _pageCount = count);
       await _render(1);
     } catch (e) {
-      setState(() => _status = 'PDF konnte nicht gelesen werden: $e');
+      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -83,7 +84,7 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
         _rendered = rendered;
       });
     } catch (e) {
-      setState(() => _status = 'Seite konnte nicht gerendert werden: $e');
+      setState(() => _status = errorWithDetail(e, 'Seite konnte nicht gerendert werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -158,7 +159,7 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
       });
       await _render(_page);
     } catch (e) {
-      setState(() => _status = 'Abdecken fehlgeschlagen: $e');
+      setState(() => _status = errorWithDetail(e, 'Abdecken fehlgeschlagen'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

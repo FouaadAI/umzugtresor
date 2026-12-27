@@ -14,6 +14,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/user_error.dart';
 
 class TextEditorScreen extends ConsumerStatefulWidget {
   const TextEditorScreen({super.key, required this.id});
@@ -62,7 +63,7 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen> {
             'bearbeitet werden.',
       );
     } catch (e) {
-      setState(() => _error = 'Datei konnte nicht geladen werden: $e');
+      setState(() => _error = errorWithDetail(e, 'Datei konnte nicht geladen werden'));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -84,7 +85,7 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen> {
         context.go('/vault/doc/${doc.id}/view');
       }
     } catch (e) {
-      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

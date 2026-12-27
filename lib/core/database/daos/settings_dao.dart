@@ -23,6 +23,10 @@ abstract final class SettingKeys {
 
   /// Backup-Erinnerung aktiviert.
   static const backupReminderEnabled = 'backup_reminder_enabled';
+
+  /// Offline-Modus erzwingen: blockiert jede Update-Prüfung (§13) —
+  /// bei aktivem Schalter findet keinerlei Netzaufruf statt.
+  static const forceOffline = 'force_offline';
 }
 
 class SettingsDao {

@@ -12,6 +12,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../features/handover/domain/handover_comparison.dart';
 import '../utils/money.dart';
 import 'pdf_common.dart';
+import 'pdf_fonts.dart';
 
 /// Alle Angaben für den Vergleichsbericht.
 class ComparisonPdfData {
@@ -36,7 +37,9 @@ class ComparisonPdfData {
 
 /// Erzeugt den Vergleichsbericht als PDF-Bytes.
 Future<Uint8List> buildComparisonPdf(ComparisonPdfData data) async {
+  final fonts = await PdfFonts.load();
   final doc = pw.Document(
+    theme: fonts.theme,
     title: 'Vergleich Einzug/Auszug — ${data.propertyAddress}',
     author: 'UmzugTresor',
     creator: 'UmzugTresor (lokal)',

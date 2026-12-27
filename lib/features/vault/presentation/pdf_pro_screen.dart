@@ -23,6 +23,7 @@ import 'pdf_pages_screen.dart';
 import 'pdf_replace_text_screen.dart';
 import 'placement_screen.dart';
 import 'saved_signatures_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 class PdfProScreen extends ConsumerStatefulWidget {
   const PdfProScreen({super.key});
@@ -49,7 +50,7 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
         _status = null;
       });
     } catch (e) {
-      setState(() => _status = 'PDF konnte nicht gelesen werden: $e');
+      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -310,7 +311,7 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
         };
       });
     } catch (e) {
-      setState(() => _status = 'Fehler: $e');
+      setState(() => _status = errorWithDetail(e, 'Fehler'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

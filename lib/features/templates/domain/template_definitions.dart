@@ -146,6 +146,38 @@ const List<TemplateDesign> cvDesigns = [
     description: 'Großer Akzent-Kopfbereich mit Name und Beruf.',
     accentHex: '6A1B9A',
   ),
+  TemplateDesign(
+    id: 'cv_zweispaltig_dunkel',
+    name: 'Zweispaltig Dunkel',
+    description:
+        'Dunkles Kopfband mit rundem Foto und Titel, zwei Spalten mit '
+        'Trennlinie und Rauten, Kopfband auf jeder Seite.',
+    accentHex: '37474F',
+  ),
+  TemplateDesign(
+    id: 'cv_sidebar_hell',
+    name: 'Sidebar Hell',
+    description: 'Helle Sidebar mit rundem Foto, Kontakt, Skills und Sprachen.',
+    accentHex: '607D8B',
+  ),
+  TemplateDesign(
+    id: 'cv_serif',
+    name: 'Serif Klassisch',
+    description: 'Einspaltig in Serifenschrift, gesperrte Überschriften.',
+    accentHex: '5D4037',
+  ),
+  TemplateDesign(
+    id: 'cv_zeitstrahl',
+    name: 'Zeitstrahl',
+    description: 'Erfahrung und Ausbildung an einer Zeitlinie mit Rauten.',
+    accentHex: '00695C',
+  ),
+  TemplateDesign(
+    id: 'cv_zentriert',
+    name: 'Zentriert',
+    description: 'Zentrierter Kopf mit rundem Foto und mittigen Überschriften.',
+    accentHex: '283593',
+  ),
 ];
 
 const List<TemplateDesign> invoiceDesigns = [
@@ -238,7 +270,7 @@ final List<TemplateDefinition> templateDefinitions = [
     title: 'Lebenslauf',
     iconName: 'contact_page',
     category: 'Beruf & Bewerbung',
-    description: 'Tabellarischer Lebenslauf mit 4 Designs, Foto optional.',
+    description: 'Tabellarischer Lebenslauf mit 9 Designs, Foto optional.',
     kind: TemplateKind.cv,
     designs: cvDesigns,
     fields: const [
@@ -284,6 +316,11 @@ final List<TemplateDefinition> templateDefinitions = [
         label: 'Sprachen (eine pro Zeile, mit Stufe)',
         type: TemplateFieldType.multiline,
         hint: 'z. B. Deutsch: B2',
+      ),
+      TemplateFieldDef(
+        key: 'ort_datum',
+        label: 'Ort und Datum (Abschlusszeile, optional)',
+        hint: 'z. B. Berlin, Dezember 2026',
       ),
     ],
   ),
@@ -613,6 +650,7 @@ class CvData {
     this.education = const [],
     this.skills = const [],
     this.languages = const [],
+    this.ortDatum = '',
   });
 
   final String name;
@@ -627,6 +665,9 @@ class CvData {
   final List<CvEducation> education;
   final List<CvNamedLevel> skills;
   final List<CvNamedLevel> languages;
+
+  /// Abschlusszeile „Ort, Datum" (optional, z. B. Kopfband-Design).
+  final String ortDatum;
 
   factory CvData.fromDataMap(Map<String, dynamic> data) {
     List<CvNamedLevel> parseLines(String key) => [
@@ -646,6 +687,7 @@ class CvData {
       education: [for (final e in dataEntries(data, 'ausbildung')) CvEducation.fromJson(e)],
       skills: parseLines('skills'),
       languages: parseLines('sprachen'),
+      ortDatum: dataString(data, 'ort_datum'),
     );
   }
 
@@ -662,6 +704,7 @@ class CvData {
         'ausbildung': [for (final e in education) e.toJson()],
         'skills': [for (final s in skills) s.toLine()].join('\n'),
         'sprachen': [for (final s in languages) s.toLine()].join('\n'),
+        'ort_datum': ortDatum,
       };
 
   Map<String, dynamic> toJson() => toDataMap();

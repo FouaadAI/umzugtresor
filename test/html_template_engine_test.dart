@@ -408,7 +408,7 @@ void main() {
   });
 
   group('Gebündelte Pakete (Assets)', () {
-    test('alle 5 Pflicht-Vorlagen laden und rendern fehlerfrei', () async {
+    test('alle gebündelten Vorlagen-Pakete laden und rendern fehlerfrei', () async {
       final service = HtmlTemplateService();
       for (final id in bundledTemplatePackageIds) {
         final package = await service.loadPackage(id);

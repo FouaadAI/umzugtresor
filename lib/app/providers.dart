@@ -146,6 +146,10 @@ final themeModeSettingProvider = StreamProvider<String?>((ref) {
 final updateCheckerProvider = Provider<UpdateChecker>((ref) {
   return UpdateChecker(
     currentVersion: currentAppVersion(),
+    offlineForced: () async {
+      final dao = ref.read(settingsDaoProvider);
+      return dao.getBool(SettingKeys.forceOffline, defaultValue: false);
+    },
     fetchJson: (url) async {
       final response = await http.get(url);
       if (response.statusCode != 200) {

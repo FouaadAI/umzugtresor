@@ -8,6 +8,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'pdf_common.dart';
+import 'pdf_fonts.dart';
 
 class EmergencyCardData {
   const EmergencyCardData({
@@ -44,7 +45,9 @@ class EmergencyCardData {
 }
 
 Future<Uint8List> buildEmergencyCardPdf(EmergencyCardData data) async {
+  final fonts = await PdfFonts.load();
   final doc = pw.Document(
+    theme: fonts.theme,
     title: 'Notfallkarte — UmzugTresor',
     author: 'UmzugTresor',
     creator: 'UmzugTresor (lokal)',

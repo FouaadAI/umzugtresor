@@ -32,6 +32,7 @@ import '../../../core/pdf/pdf_pro_planner.dart';
 import '../application/pdf_pro_service.dart';
 import 'pdf_studio_color.dart';
 import 'saved_signatures_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 class _ElementDraft {
   _ElementDraft({
@@ -608,7 +609,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
             'die Dokumentenliste im Viewer öffenbar.';
       });
     } catch (e) {
-      setState(() => _status = 'Erstellen fehlgeschlagen: $e');
+      setState(() => _status = errorWithDetail(e, 'Erstellen fehlgeschlagen'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

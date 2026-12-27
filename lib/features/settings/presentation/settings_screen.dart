@@ -1,7 +1,8 @@
 /// Einstellungen: Theme-Modus, Erinnerungs-Vorlauf, EXIF-Standard,
-/// Backup-Erinnerung, Update-Prüfung und ein Diagnose-Bereich zum
-/// Kopieren (es wird nichts gesendet; der einzige Netz-Zugriff der
-/// App ist die Update-Prüfung, Spezifikation §13).
+/// Backup-Erinnerung, Update-Prüfung (inkl. „Offline-Modus
+/// erzwingen") und ein Diagnose-Bereich zum Kopieren (es wird
+/// nichts gesendet; der einzige Netz-Zugriff der App ist die
+/// Update-Prüfung, Spezifikation §13).
 library;
 
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _leadDays = '14,3';
   bool _stripExif = true;
   bool _backupReminder = true;
+  bool _forceOffline = false;
   bool _loaded = false;
   bool _checkingUpdate = false;
   String? _updateCheckMessage;
@@ -49,6 +51,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _updateCheckMessage = 'Version ${info.version} ist verfügbar.';
         case UpdateUpToDate():
           _updateCheckMessage = 'Du bist auf dem neuesten Stand.';
+        case UpdateCheckBlocked():
+          _updateCheckMessage =
+              'Die Update-Prüfung ist durch den erzwungenen '
+              'Offline-Modus blockiert.';
         case UpdateCheckFailed():
           _updateCheckMessage =
               'Prüfung gerade nicht möglich (kein Netz oder Server '
@@ -70,12 +76,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final exif = await dao.getBool(SettingKeys.stripExif, defaultValue: true);
     final reminder = await dao.getBool(SettingKeys.backupReminderEnabled,
         defaultValue: true);
+    final forceOffline =
+        await dao.getBool(SettingKeys.forceOffline, defaultValue: false);
     if (mounted) {
       setState(() {
         _themeMode = theme;
         _leadDays = lead;
         _stripExif = exif;
         _backupReminder = reminder;
+        _forceOffline = forceOffline;
         _loaded = true;
       });
     }
@@ -216,6 +225,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               'nichts von selbst.',
             ),
           ),
+          SwitchListTile(
+            value: _forceOffline,
+            title: const Text('Offline-Modus erzwingen'),
+            subtitle: const Text(
+                'Blockiert die Update-Prüfung vollständig: Es findet '
+                'keinerlei Internet-Zugriff statt — auch nicht bei '
+                '„Nach Updates suchen".'),
+            onChanged: (v) async {
+              setState(() => _forceOffline = v);
+              await dao.setBool(SettingKeys.forceOffline, v);
+            },
+          ),
+          if (_forceOffline)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Text(
+                'Die Update-Prüfung ist durch den erzwungenen '
+                'Offline-Modus blockiert.',
+              ),
+            ),
           if (ref.watch(availableUpdateProvider) case final updateInfo?)
             ...[
             const SizedBox(height: 8),

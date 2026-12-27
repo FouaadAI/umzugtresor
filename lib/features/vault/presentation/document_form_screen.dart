@@ -24,6 +24,7 @@ import '../application/reminder_sync.dart';
 import 'document_kind.dart';
 import 'notice_reminders_field.dart';
 import 'vault_home_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 class DocumentFormScreen extends ConsumerStatefulWidget {
   const DocumentFormScreen({super.key, this.id});
@@ -237,7 +238,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
       }
       if (mounted) context.go('/vault');
     } catch (e) {
-      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

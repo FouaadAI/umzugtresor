@@ -15,6 +15,7 @@ import '../../../core/database/daos/settings_dao.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/utils/validation.dart';
 import '../application/backup_service.dart';
+import '../../../core/utils/user_error.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
   const BackupScreen({super.key});
@@ -83,7 +84,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         };
       });
     } catch (e) {
-      setState(() => _status = 'Backup fehlgeschlagen: $e');
+      setState(() => _status = errorWithDetail(e, 'Backup fehlgeschlagen'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -158,8 +159,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       );
     } catch (e) {
       setState(() => _status =
-          'Wiederherstellung fehlgeschlagen: $e — die bisherigen Daten '
-              'wurden nicht ersetzt.');
+          '${operationFailedText(e, 'Wiederherstellung')} '
+              'Die bisherigen Daten wurden nicht ersetzt.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }

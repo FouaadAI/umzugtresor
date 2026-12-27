@@ -14,6 +14,7 @@ import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/comparison_pdf.dart';
 import 'handover_detail_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 class HandoverCompareScreen extends ConsumerStatefulWidget {
   const HandoverCompareScreen({super.key, required this.handoverId});
@@ -55,7 +56,7 @@ class _HandoverCompareScreenState extends ConsumerState<HandoverCompareScreen> {
       }
       setState(() => _pdfFuture = buildComparisonPdf(data));
     } catch (e) {
-      if (mounted) setState(() => _error = 'Vergleich fehlgeschlagen: $e');
+      if (mounted) setState(() => _error = errorWithDetail(e, 'Vergleich fehlgeschlagen'));
     }
   }
 

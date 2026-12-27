@@ -14,6 +14,7 @@ import '../../../core/utils/money.dart';
 import '../application/reminder_sync.dart';
 import '../domain/subscription_projection.dart';
 import 'notice_reminders_field.dart';
+import '../../../core/utils/user_error.dart';
 
 class SubscriptionFormScreen extends ConsumerStatefulWidget {
   const SubscriptionFormScreen({super.key, this.id});
@@ -151,7 +152,7 @@ class _SubscriptionFormScreenState
       }
       if (mounted) context.go('/vault/subs');
     } catch (e) {
-      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

@@ -36,6 +36,7 @@ import '../../../core/pdf/pdf_search_index.dart';
 import '../application/pdf_tools_service.dart';
 import 'pdf_studio_color.dart';
 import 'saved_signatures_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 enum _EditorMode { lines, elements }
 
@@ -136,7 +137,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
       setState(() => _pageCount = count);
       await _loadPage(1);
     } catch (e) {
-      setState(() => _status = 'PDF konnte nicht gelesen werden: $e');
+      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -161,7 +162,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
         _selectedElement = null;
       });
     } catch (e) {
-      setState(() => _status = 'Seite konnte nicht geladen werden: $e');
+      setState(() => _status = errorWithDetail(e, 'Seite konnte nicht geladen werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -312,7 +313,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
             'in der Datei enthalten und kopierbar.');
       }
     } catch (e) {
-      setState(() => _status = 'Ersetzen fehlgeschlagen: $e');
+      setState(() => _status = errorWithDetail(e, 'Ersetzen fehlgeschlagen'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -560,7 +561,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
             '(neue Datei).');
       }
     } catch (e) {
-      setState(() => _status = 'Anwenden fehlgeschlagen: $e');
+      setState(() => _status = errorWithDetail(e, 'Anwenden fehlgeschlagen'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

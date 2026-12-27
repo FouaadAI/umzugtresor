@@ -1,0 +1,46 @@
+<table class="band">
+  <tbody>
+    <tr><td class="bandzelle"><p class="bandtitel">{{beruf}}</p></td></tr>
+  </tbody>
+</table>
+<h1 class="name">{{name}}</h1>
+
+<table class="koerper">
+  <tbody>
+    <tr>
+      <td class="links">
+        <h2>{{ueberschrift_kontakt}}</h2>
+        <p>{{adresse}}</p>
+        <p>{{telefon}}</p>
+        <p>{{email}}</p>
+        <p>{{geburtsdatum}}</p>
+        <h2>{{ueberschrift_profil}}</h2>
+        <p>{{profil}}</p>
+        <h2>{{ueberschrift_kenntnisse}}</h2>
+        <table class="cv">
+          <tbody data-repeat="kenntnisse">
+            <tr><td class="c-bereich">{{bereich}}</td><td>{{details}}</td></tr>
+          </tbody>
+        </table>
+      </td>
+      <td class="linie"><p class="raute">◆</p></td>
+      <td class="rechts">
+        <h2>{{ueberschrift_erfahrung}}</h2>
+        <table class="cv">
+          <tbody data-repeat="erfahrung">
+            <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{position}}</strong>, {{firma}}<br>{{beschreibung}}</td></tr>
+          </tbody>
+        </table>
+        <h2>{{ueberschrift_ausbildung}}</h2>
+        <table class="cv">
+          <tbody data-repeat="ausbildung">
+            <tr><td class="c-zeit">{{zeitraum}}</td><td><strong>{{abschluss}}</strong>, {{institution}}</td></tr>
+          </tbody>
+        </table>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="ort">{{ort}}, {{__today__}}</p>
+<div data-signature="unterschrift" data-label="Unterschrift"></div>

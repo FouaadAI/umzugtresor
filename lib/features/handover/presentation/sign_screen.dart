@@ -12,6 +12,7 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import 'handover_detail_screen.dart';
 import 'signature_pad.dart';
+import '../../../core/utils/user_error.dart';
 
 class SignScreen extends ConsumerStatefulWidget {
   const SignScreen({super.key, required this.handoverId});
@@ -132,7 +133,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
         ref.invalidate(handoverDetailProvider(widget.handoverId));
       }
     } catch (e) {
-      if (mounted) showMessage(context, 'Unterschreiben fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Unterschreiben'));
     } finally {
       if (mounted) setState(() => _signing = false);
     }
@@ -221,7 +222,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Fehler: $e')),
+        error: (e, _) => Center(child: Text(errorWithDetail(e, 'Fehler'))),
       ),
     );
   }

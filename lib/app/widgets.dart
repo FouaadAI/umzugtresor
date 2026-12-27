@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/utils/dates.dart';
 import '../core/utils/money.dart';
+import '../core/utils/user_error.dart';
 
 /// Zeigt einen AsyncValue mit den vier Standardzuständen an.
 class AsyncValueView<T> extends StatelessWidget {
@@ -57,7 +58,7 @@ class AsyncValueView<T> extends StatelessWidget {
               const Icon(Icons.error_outline, size: 40),
               const SizedBox(height: 12),
               Text(
-                'Etwas ist schiefgegangen.\n$error',
+                'Etwas ist schiefgegangen.\n${userErrorText(error)}',
                 textAlign: TextAlign.center,
               ),
               if (onRetry != null) ...[

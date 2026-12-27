@@ -12,6 +12,7 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../utils/money.dart';
 import 'pdf_common.dart';
+import 'pdf_fonts.dart';
 
 class HandoverPdfDefect {
   const HandoverPdfDefect({
@@ -158,7 +159,10 @@ class HandoverPdfData {
 
 /// Erzeugt das vollständige Übergabeprotokoll als PDF-Bytes.
 Future<Uint8List> buildHandoverPdf(HandoverPdfData data) async {
+  final fonts = await PdfFonts.load();
+  final monoFont = fonts.resolve(PdfFontFamily.dejavuMono);
   final doc = pw.Document(
+    theme: fonts.theme,
     title: 'Übergabeprotokoll ${data.typeLabel} — ${data.propertyAddress}',
     author: 'UmzugTresor',
     creator: 'UmzugTresor (lokal)',
@@ -305,7 +309,7 @@ Future<Uint8List> buildHandoverPdf(HandoverPdfData data) async {
                     child: pw.Text(
                       shortenSha256(e.sha256),
                       style: pw.TextStyle(
-                          fontSize: 8, font: pw.Font.courier()),
+                          fontSize: 8, font: monoFont),
                     ),
                   ),
                 ]),
@@ -428,12 +432,12 @@ Future<Uint8List> buildHandoverPdf(HandoverPdfData data) async {
         pw.Text('Vorheriger Hash (prev_hash):',
             style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
         pw.Text(data.prevHashHex,
-            style: pw.TextStyle(fontSize: 8, font: pw.Font.courier())),
+            style: pw.TextStyle(fontSize: 8, font: monoFont)),
         pw.SizedBox(height: 4),
         pw.Text('Protokoll-Hash (chain_hash):',
             style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold)),
         pw.Text(data.chainHashHex,
-            style: pw.TextStyle(fontSize: 8, font: pw.Font.courier())),
+            style: pw.TextStyle(fontSize: 8, font: monoFont)),
         pw.SizedBox(height: 8),
         pw.Row(children: [
           pw.BarcodeWidget(
@@ -441,6 +445,12 @@ Future<Uint8List> buildHandoverPdf(HandoverPdfData data) async {
             data: 'UT-HASH:${data.chainHashHex}',
             width: 84,
             height: 84,
+            textStyle: pw.TextStyle(
+              font: monoFont,
+              fontNormal: monoFont,
+              fontBold: fonts.resolve(PdfFontFamily.dejavuMono,
+                  weight: PdfFontWeightLevel.bold),
+            ),
           ),
           pw.SizedBox(width: 12),
           pw.Expanded(

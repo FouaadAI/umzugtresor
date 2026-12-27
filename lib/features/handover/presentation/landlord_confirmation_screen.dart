@@ -14,6 +14,7 @@ import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/landlord_confirmation_pdf.dart';
 import 'handover_detail_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 class LandlordConfirmationScreen extends ConsumerStatefulWidget {
   const LandlordConfirmationScreen({super.key, required this.handoverId});
@@ -98,7 +99,7 @@ class _LandlordConfirmationScreenState
           );
       if (mounted) showMessage(context, 'PDF im Tresor gespeichert.');
     } catch (e) {
-      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
     } finally {
       if (mounted) setState(() => _savingToVault = false);
     }

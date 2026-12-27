@@ -23,6 +23,7 @@ import '../../../core/pdf/pdf_pro_planner.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
 import '../application/pdf_tools_service.dart';
 import 'pdf_studio_color.dart';
+import '../../../core/utils/user_error.dart';
 
 class PdfReplaceTextScreen extends ConsumerStatefulWidget {
   const PdfReplaceTextScreen({super.key, required this.pdfPath});
@@ -76,7 +77,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
       setState(() => _pageCount = count);
       await _render(1);
     } catch (e) {
-      setState(() => _status = 'PDF konnte nicht gelesen werden: $e');
+      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -97,7 +98,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
         _selected = null;
       });
     } catch (e) {
-      setState(() => _status = 'Seite konnte nicht gerendert werden: $e');
+      setState(() => _status = errorWithDetail(e, 'Seite konnte nicht gerendert werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -145,7 +146,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                   '${result.pagesWithoutTextLayer.join(', ')} haben '
                   'keinen Textlayer (Scan) und wurden nicht durchsucht.'}');
     } catch (e) {
-      setState(() => _status = 'Suche fehlgeschlagen: $e');
+      setState(() => _status = errorWithDetail(e, 'Suche fehlgeschlagen'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -290,7 +291,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
         };
       });
     } catch (e) {
-      setState(() => _status = 'Ersetzen fehlgeschlagen: $e');
+      setState(() => _status = errorWithDetail(e, 'Ersetzen fehlgeschlagen'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

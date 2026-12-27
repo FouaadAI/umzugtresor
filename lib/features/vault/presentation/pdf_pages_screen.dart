@@ -14,6 +14,7 @@ import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
+import '../../../core/utils/user_error.dart';
 
 class PdfPagesScreen extends ConsumerStatefulWidget {
   const PdfPagesScreen({super.key, required this.pdfPath});
@@ -63,7 +64,7 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
         setState(() => _thumbs[i] = thumb);
       }
     } catch (e) {
-      setState(() => _status = 'PDF konnte nicht gelesen werden: $e');
+      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -103,7 +104,7 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
       final result = await action();
       await _applyResult(result, message);
     } catch (e) {
-      setState(() => _status = 'Fehler: $e');
+      setState(() => _status = errorWithDetail(e, 'Fehler'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -339,7 +340,7 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
         };
       });
     } catch (e) {
-      setState(() => _status = 'Fehler: $e');
+      setState(() => _status = errorWithDetail(e, 'Fehler'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

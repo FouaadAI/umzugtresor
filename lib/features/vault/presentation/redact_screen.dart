@@ -14,6 +14,7 @@ import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
 import '../application/pdf_tools_service.dart';
+import '../../../core/utils/user_error.dart';
 
 class RedactScreen extends ConsumerStatefulWidget {
   const RedactScreen({super.key});
@@ -52,7 +53,7 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
       });
       await _render(1);
     } catch (e) {
-      setState(() => _status = 'PDF konnte nicht gelesen werden: $e');
+      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -74,7 +75,7 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
         _rendered = rendered;
       });
     } catch (e) {
-      setState(() => _status = 'Seite konnte nicht gerendert werden: $e');
+      setState(() => _status = errorWithDetail(e, 'Seite konnte nicht gerendert werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -132,7 +133,7 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
         };
       });
     } catch (e) {
-      setState(() => _status = 'Schwärzung fehlgeschlagen: $e');
+      setState(() => _status = errorWithDetail(e, 'Schwärzung fehlgeschlagen'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -21,6 +21,7 @@ import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
 import '../application/pdf_tools_service.dart';
+import '../../../core/utils/user_error.dart';
 
 /// Wohin das platzierte Element beim Bestätigen geschrieben wird.
 enum PlacementTarget { rasterSignatur, pdfPro }
@@ -110,7 +111,7 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
       setState(() => _pageCount = count);
       await _render(1);
     } catch (e) {
-      setState(() => _status = 'PDF konnte nicht gelesen werden: $e');
+      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -127,7 +128,7 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
         _rendered = rendered;
       });
     } catch (e) {
-      setState(() => _status = 'Seite konnte nicht gerendert werden: $e');
+      setState(() => _status = errorWithDetail(e, 'Seite konnte nicht gerendert werden'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -249,7 +250,7 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
         };
       });
     } catch (e) {
-      setState(() => _status = 'Platzieren fehlgeschlagen: $e');
+      setState(() => _status = errorWithDetail(e, 'Platzieren fehlgeschlagen'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -22,7 +22,9 @@ import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/template_pdf.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
+import '../domain/cv_typography.dart';
 import '../domain/template_definitions.dart';
+import '../../../core/utils/user_error.dart';
 
 /// Lädt ein gespeichertes Dokument und öffnet den Ablauf mit seinen Daten.
 class TemplateDocScreen extends ConsumerWidget {
@@ -87,6 +89,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
   late final TemplateDefinition _def;
   int _step = 0;
   late String _designId;
+  late CvTypography _typo;
   String? _docId;
   String? _vaultDocumentId;
   bool _savingToVault = false;
@@ -114,6 +117,10 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
     _docId = widget.existingId;
     _vaultDocumentId = widget.initialVaultDocumentId;
     final data = widget.initialData ?? const <String, dynamic>{};
+    _typo = CvTypography.fromJson(
+      data['typografie'],
+      design: _def.designById(_designId),
+    );
     for (final field in _def.fields) {
       switch (field.type) {
         case TemplateFieldType.entries:
@@ -252,6 +259,11 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
     if (_hasTextStep && _textController.text.isNotEmpty) {
       data['dokumenttext'] = _textController.text;
     }
+    if (_def.kind == TemplateKind.cv) {
+      // Typografie pro Entwurf speichern (§10.13), damit sie beim
+      // erneuten Öffnen erhalten bleibt.
+      data['typografie'] = _typo.toJson();
+    }
     return data;
   }
 
@@ -287,6 +299,13 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
 
   Future<void> _goToResult() async {
     if (!_validateForm()) return;
+    await _persistAndBuild();
+  }
+
+  /// Persistiert den Entwurf (anlegen oder aktualisieren) und baut die
+  /// PDF-Vorschau neu. Wird vom Ergebnis-Schritt und nach einer
+  /// Typografie-Änderung genutzt.
+  Future<void> _persistAndBuild() async {
     final data = _collectData();
     if (_hasTextStep) {
       data['dokumenttext'] = _textController.text;
@@ -321,9 +340,36 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
         data: data,
         editedText: _hasTextStep ? _textController.text : null,
         photoBytes: _photoBytes,
+        typography: _def.kind == TemplateKind.cv ? _typo : null,
       );
       _step = _hasTextStep ? 3 : 2;
     });
+  }
+
+  /// Designwechsel setzt die Typografie auf die Voreinstellungen des
+  /// neuen Designs zurück (§10.13).
+  void _selectDesign(String designId) {
+    if (designId == _designId) return;
+    setState(() {
+      _designId = designId;
+      if (_def.kind == TemplateKind.cv) {
+        _typo = CvTypography.defaultsFor(_def.designById(designId));
+      }
+    });
+  }
+
+  Future<void> _editTypography() async {
+    final result = await showModalBottomSheet<CvTypography>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => _CvTypoSheet(
+        design: _def.designById(_designId),
+        initial: _typo,
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() => _typo = result);
+    await _persistAndBuild();
   }
 
   void _nextFromDesign() => setState(() => _step = 1);
@@ -386,7 +432,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
       showMessage(context, 'PDF im Tresor gespeichert.');
     } catch (e) {
       if (mounted) {
-        showMessage(context, 'Speichern fehlgeschlagen: $e');
+        showMessage(context, operationFailedText(e, 'Speichern'));
       }
     } finally {
       if (mounted) setState(() => _savingToVault = false);
@@ -460,7 +506,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
       groupValue: _designId,
       onChanged: (v) {
         if (v == null) return;
-        setState(() => _designId = v);
+        _selectDesign(v);
       },
       child: ListView(
         padding: const EdgeInsets.all(16),
@@ -490,7 +536,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
                 ),
               ),
               child: InkWell(
-                onTap: () => setState(() => _designId = design.id),
+                onTap: () => _selectDesign(design.id),
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Row(
@@ -897,10 +943,364 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
                 icon: const Icon(Icons.palette_outlined),
                 label: const Text('Design wechseln'),
               ),
+              if (_def.kind == TemplateKind.cv)
+                OutlinedButton.icon(
+                  onPressed: _editTypography,
+                  icon: const Icon(Icons.text_fields_outlined),
+                  label: const Text('Typografie'),
+                ),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Typografie-Einstellungen des CV-Builders (§10.13): Größen-Skalen,
+/// echte Schriftgewichte, Familie, Akzent-/Textfarbe (Palette + freie
+/// Hex-Wahl), Zeilenabstand, Überschriften-Laufweite und Kopf-
+/// Ausrichtung. Die Regler begrenzen auf den Bereich, in dem die
+/// Layouts sauber bleiben; bei großen Skalen warnt das Blatt ehrlich
+/// vor Überlauf/Mehrseiten-Effekten statt still abzuschneiden.
+class _CvTypoSheet extends StatefulWidget {
+  const _CvTypoSheet({required this.design, required this.initial});
+
+  final TemplateDesign design;
+  final CvTypography initial;
+
+  @override
+  State<_CvTypoSheet> createState() => _CvTypoSheetState();
+}
+
+class _CvTypoSheetState extends State<_CvTypoSheet> {
+  late CvTypography _value;
+  late final TextEditingController _accentHexController;
+  late final TextEditingController _textHexController;
+
+  @override
+  void initState() {
+    super.initState();
+    _value = widget.initial;
+    _accentHexController =
+        TextEditingController(text: widget.initial.accentHex ?? '');
+    _textHexController =
+        TextEditingController(text: widget.initial.textHex ?? '');
+  }
+
+  @override
+  void dispose() {
+    _accentHexController.dispose();
+    _textHexController.dispose();
+    super.dispose();
+  }
+
+  bool get _overflowRisk =>
+      _value.fontScale *
+          (_value.headingScale > _value.bodyScale
+              ? _value.headingScale
+              : _value.bodyScale) >
+      1.25;
+
+  void _applyHex(String raw, {required bool accent}) {
+    final v = raw.trim().replaceAll('#', '').toUpperCase();
+    if (v.isEmpty) {
+      setState(() => _value = accent
+          ? _value.copyWith(clearAccent: true)
+          : _value.copyWith(clearText: true));
+      return;
+    }
+    if (!RegExp(r'^[0-9A-Fa-f]{6}$').hasMatch(v)) return;
+    setState(() => _value = accent
+        ? _value.copyWith(accentHex: v)
+        : _value.copyWith(textHex: v));
+  }
+
+  Widget _colorRow({
+    required String label,
+    required List<String> palette,
+    required String? selected,
+    required String fallbackHex,
+    required void Function(String? hex) onPick,
+    required TextEditingController hexController,
+  }) {
+    final effective = selected ?? fallbackHex;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final hex in palette)
+              GestureDetector(
+                onTap: () {
+                  hexController.text = hex;
+                  onPick(hex);
+                },
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: Color(int.parse('FF$hex', radix: 16)),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: effective == hex
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.outlineVariant,
+                      width: effective == hex ? 3 : 1,
+                    ),
+                  ),
+                ),
+              ),
+            TextButton(
+              onPressed: () {
+                hexController.clear();
+                onPick(null);
+              },
+              child: const Text('Standard'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: hexController,
+          decoration: const InputDecoration(
+            labelText: 'Eigene Farbe (Hex, z. B. 37474F)',
+            isDense: true,
+          ),
+          onChanged: (v) => _applyHex(v, accent: label.startsWith('Akzent')),
+        ),
+      ],
+    );
+  }
+
+  Widget _slider({
+    required String label,
+    required double value,
+    required double min,
+    required double max,
+    required int divisions,
+    required String display,
+    required void Function(double) onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.titleSmall),
+            Text(display),
+          ],
+        ),
+        Slider(
+          value: value,
+          min: min,
+          max: max,
+          divisions: divisions,
+          onChanged: (v) => setState(() => onChanged(v)),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    String pct(double v) => '${(v * 100).round()} %';
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 16,
+        bottom: 16 + MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Typografie',
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text('Design: ${widget.design.name} — Änderungen werden mit '
+                'dem Entwurf gespeichert.'),
+            const SizedBox(height: 12),
+            _slider(
+              label: 'Schriftgröße gesamt',
+              value: _value.fontScale,
+              min: 0.7,
+              max: 1.4,
+              divisions: 14,
+              display: pct(_value.fontScale),
+              onChanged: (v) => _value = _value.copyWith(fontScale: v),
+            ),
+            _slider(
+              label: 'Überschriften',
+              value: _value.headingScale,
+              min: 0.7,
+              max: 1.5,
+              divisions: 16,
+              display: pct(_value.headingScale),
+              onChanged: (v) => _value = _value.copyWith(headingScale: v),
+            ),
+            _slider(
+              label: 'Fließtext',
+              value: _value.bodyScale,
+              min: 0.7,
+              max: 1.5,
+              divisions: 16,
+              display: pct(_value.bodyScale),
+              onChanged: (v) => _value = _value.copyWith(bodyScale: v),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<CvFontWeight>(
+                    initialValue: _value.headingWeight,
+                    decoration: const InputDecoration(
+                        labelText: 'Gewicht Überschriften'),
+                    items: [
+                      for (final w in CvFontWeight.values)
+                        DropdownMenuItem(value: w, child: Text(w.label)),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) {
+                        setState(() => _value =
+                            _value.copyWith(headingWeight: v));
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DropdownButtonFormField<CvFontWeight>(
+                    initialValue: _value.bodyWeight,
+                    decoration:
+                        const InputDecoration(labelText: 'Gewicht Text'),
+                    items: [
+                      for (final w in CvFontWeight.values)
+                        DropdownMenuItem(value: w, child: Text(w.label)),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) {
+                        setState(
+                            () => _value = _value.copyWith(bodyWeight: v));
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<CvFontFamily>(
+              initialValue: _value.family,
+              decoration: const InputDecoration(labelText: 'Schriftfamilie'),
+              items: [
+                for (final f in CvFontFamily.values)
+                  DropdownMenuItem(value: f, child: Text(f.label)),
+              ],
+              onChanged: (v) {
+                if (v != null) {
+                  setState(() => _value = _value.copyWith(family: v));
+                }
+              },
+            ),
+            const SizedBox(height: 16),
+            _colorRow(
+              label: 'Akzent-/Kopfband-Farbe',
+              palette: CvTypography.accentPalette,
+              selected: _value.accentHex,
+              fallbackHex: widget.design.accentHex,
+              onPick: (hex) => setState(() => _value = hex == null
+                  ? _value.copyWith(clearAccent: true)
+                  : _value.copyWith(accentHex: hex)),
+              hexController: _accentHexController,
+            ),
+            const SizedBox(height: 16),
+            _colorRow(
+              label: 'Textfarbe',
+              palette: CvTypography.textPalette,
+              selected: _value.textHex,
+              fallbackHex: '212121',
+              onPick: (hex) => setState(() => _value = hex == null
+                  ? _value.copyWith(clearText: true)
+                  : _value.copyWith(textHex: hex)),
+              hexController: _textHexController,
+            ),
+            const SizedBox(height: 8),
+            _slider(
+              label: 'Zeilenabstand',
+              value: _value.lineSpacing,
+              min: 1.0,
+              max: 1.7,
+              divisions: 14,
+              display: _value.lineSpacing.toStringAsFixed(2),
+              onChanged: (v) => _value = _value.copyWith(lineSpacing: v),
+            ),
+            _slider(
+              label: 'Laufweite Überschriften',
+              value: _value.headingLetterSpacing,
+              min: 0,
+              max: 3,
+              divisions: 12,
+              display: '${_value.headingLetterSpacing.toStringAsFixed(1)} pt',
+              onChanged: (v) =>
+                  _value = _value.copyWith(headingLetterSpacing: v),
+            ),
+            const SizedBox(height: 4),
+            Text('Kopfausrichtung',
+                style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 6),
+            SegmentedButton<CvHeaderAlign>(
+              segments: [
+                for (final a in CvHeaderAlign.values)
+                  ButtonSegment(value: a, label: Text(a.label)),
+              ],
+              selected: {_value.headerAlign},
+              onSelectionChanged: (sel) => setState(
+                  () => _value = _value.copyWith(headerAlign: sel.first)),
+            ),
+            if (_overflowRisk) ...[
+              const SizedBox(height: 12),
+              Text(
+                'Hinweis: Die gewählte Größe ist sehr groß. Lange '
+                'Abschnitte können dadurch auf weitere Seiten fließen '
+                'oder in festen Layouts (Sidebar/Kopfband) überlaufen — '
+                'die Vorschau zeigt das Ergebnis unverändert.',
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                TextButton(
+                  onPressed: () => setState(() {
+                    _value =
+                        CvTypography.defaultsFor(widget.design);
+                    _accentHexController.clear();
+                    _textHexController.clear();
+                  }),
+                  child: const Text('Zurücksetzen'),
+                ),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Abbrechen'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(_value),
+                  child: const Text('Anwenden'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -924,7 +1324,96 @@ class DesignMiniature extends StatelessWidget {
       color: Theme.of(context).colorScheme.outlineVariant,
     );
     Widget sketch;
-    if (designId == 'cv_modern') {
+    if (designId == 'cv_zweispaltig_dunkel') {
+      sketch = Column(
+        children: [
+          Container(
+            height: 18,
+            color: accent,
+            child: Row(
+              children: [
+                const SizedBox(width: 4),
+                Container(
+                  width: 11,
+                  height: 11,
+                  decoration: const BoxDecoration(
+                      shape: BoxShape.circle, color: Colors.white70),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: Column(children: [line, line, line])),
+              Container(width: 1, height: 30, color: accent),
+              const SizedBox(width: 4),
+              Expanded(
+                  flex: 2, child: Column(children: [line, line, line])),
+            ],
+          ),
+        ],
+      );
+    } else if (designId == 'cv_sidebar_hell') {
+      sketch = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 22,
+            height: 64,
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            child: Column(
+              children: [
+                const SizedBox(height: 4),
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration:
+                      BoxDecoration(shape: BoxShape.circle, color: accent),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 5),
+          Expanded(child: Column(children: [line, line, line, line])),
+        ],
+      );
+    } else if (designId == 'cv_zeitstrahl') {
+      sketch = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            children: [
+              Container(width: 5, height: 5, color: accent),
+              Container(width: 1, height: 26, color: accent),
+              Container(width: 5, height: 5, color: accent),
+              Container(width: 1, height: 20, color: accent),
+            ],
+          ),
+          const SizedBox(width: 6),
+          Expanded(child: Column(children: [line, line, line, line])),
+        ],
+      );
+    } else if (designId == 'cv_zentriert') {
+      sketch = Column(
+        children: [
+          Container(
+            width: 13,
+            height: 13,
+            decoration:
+                BoxDecoration(shape: BoxShape.circle, color: accent),
+          ),
+          const SizedBox(height: 4),
+          Container(height: 5, width: 40, color: accent),
+          const SizedBox(height: 3),
+          Container(height: 2, color: accent),
+          const SizedBox(height: 5),
+          line,
+          line,
+        ],
+      );
+    } else if (designId == 'cv_modern') {
       sketch = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

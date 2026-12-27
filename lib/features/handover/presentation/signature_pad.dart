@@ -16,17 +16,49 @@ class SignaturePadController extends ChangeNotifier {
   final List<List<Offset>> _strokes = [];
   List<Offset>? _current;
 
+  /// Feldgrenzen in lokalen Koordinaten (vom Pad per Layout gesetzt).
+  /// Punkte außerhalb werden nie übernommen: Ein Strich, der das Feld
+  /// verlässt, endet an der Kante und wird nicht über den Dialog
+  /// weitergezogen (v1.5.1, Fehler 2/§10.6).
+  Size? bounds;
+
   List<List<Offset>> get strokes => List.unmodifiable(_strokes);
   bool get isEmpty => _strokes.every((s) => s.isEmpty);
 
+  /// Setzt die Feldgröße (aus dem Layout des Pads). Kein notify: reine
+  /// Geometrie, kein sichtbarer Zustand.
+  void setBounds(Size size) {
+    if (bounds != size) bounds = size;
+  }
+
+  bool _inside(Offset point) {
+    final b = bounds;
+    if (b == null) return true;
+    return point.dx >= 0 &&
+        point.dy >= 0 &&
+        point.dx <= b.width &&
+        point.dy <= b.height;
+  }
+
   void startStroke(Offset point) {
+    if (!_inside(point)) {
+      _current = null;
+      return;
+    }
     _current = [point];
     _strokes.add(_current!);
     notifyListeners();
   }
 
   void addPoint(Offset point) {
-    _current?.add(point);
+    if (_current == null) return;
+    if (!_inside(point)) {
+      // Feld verlassen: Strich an der Kante beenden statt ihn über das
+      // Feld hinaus zu verbinden.
+      endStroke();
+      return;
+    }
+    _current!.add(point);
     notifyListeners();
   }
 
@@ -120,22 +152,36 @@ class SignaturePadState extends State<SignaturePad> {
               border: Border.all(color: scheme.outline),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: GestureDetector(
-              onPanStart: widget.enabled
-                  ? (d) => widget.controller.startStroke(d.localPosition)
-                  : null,
-              onPanUpdate: widget.enabled
-                  ? (d) => widget.controller.addPoint(d.localPosition)
-                  : null,
-              onPanEnd: widget.enabled
-                  ? (_) => widget.controller.endStroke()
-                  : null,
-              child: AnimatedBuilder(
-                animation: widget.controller,
-                builder: (context, _) => CustomPaint(
-                  size: Size.infinite,
-                  painter: _SignaturePainter(widget.controller.strokes),
-                ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Feldgrenzen an den Controller melden, damit Striche
+                  // strikt innerhalb des Feldes bleiben (§10.6).
+                  widget.controller.setBounds(
+                      Size(constraints.maxWidth, widget.height));
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onPanStart: widget.enabled
+                        ? (d) =>
+                            widget.controller.startStroke(d.localPosition)
+                        : null,
+                    onPanUpdate: widget.enabled
+                        ? (d) =>
+                            widget.controller.addPoint(d.localPosition)
+                        : null,
+                    onPanEnd: widget.enabled
+                        ? (_) => widget.controller.endStroke()
+                        : null,
+                    child: AnimatedBuilder(
+                      animation: widget.controller,
+                      builder: (context, _) => CustomPaint(
+                        size: Size.infinite,
+                        painter: _SignaturePainter(widget.controller.strokes),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -229,7 +275,12 @@ class _SignaturePainter extends CustomPainter {
   final List<List<Offset>> strokes;
 
   @override
-  void paint(Canvas canvas, Size size) => drawSignatureStrokes(canvas, strokes);
+  void paint(Canvas canvas, Size size) {
+    // Hartes Clipping auf die Feldfläche: selbst ein bereits
+    // gespeicherter Punkt außerhalb kann nicht sichtbar herausragen.
+    canvas.clipRect(Offset.zero & size);
+    drawSignatureStrokes(canvas, strokes);
+  }
 
   @override
   bool shouldRepaint(_SignaturePainter oldDelegate) => true;

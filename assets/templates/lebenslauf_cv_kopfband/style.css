@@ -1,0 +1,19 @@
+@page { margin: 12mm; }
+body { font-family: sans-serif; color: #212121; font-size: 10.5pt; line-height: 1.35; }
+table.band td { padding: 0; }
+.bandzelle { background-color: #37474F; padding: 10pt; }
+.bandtitel { color: #FFFFFF; font-size: 12pt; font-weight: bold; text-align: right; }
+h1.name { font-size: 19pt; color: #212121; margin-top: 8pt; margin-bottom: 4pt; }
+h2 { font-size: 11pt; color: #37474F; margin-top: 10pt; margin-bottom: 3pt; }
+table.koerper td { padding: 3pt; }
+.links { width: 32%; }
+.linie { width: 1%; background-color: #BDBDBD; }
+.raute { color: #616161; font-size: 8pt; text-align: center; }
+.rechts { width: 67%; }
+table.cv td { font-size: 10.5pt; padding: 3pt; }
+.c-zeit { width: 24%; color: #444444; }
+.c-bereich { width: 38%; color: #444444; }
+.ort { margin-top: 16pt; }
+@media print {
+  h1.name, h2 { color: #000000; }
+}

@@ -28,6 +28,7 @@ import '../../../core/templates/template_pdf.dart';
 import '../../../core/templates/template_schema.dart';
 import '../application/html_template_service.dart';
 import 'block_preview.dart';
+import '../../../core/utils/user_error.dart';
 
 /// Vorbelegung aus einem Modul (Übergabe/Umzug), per go_router-`extra`
 /// an den Editor übergeben.
@@ -132,7 +133,7 @@ class _HtmlTemplateEditorScreenState
         _initControllers();
       });
     } catch (e) {
-      if (mounted) setState(() => _loadError = e.toString());
+      if (mounted) setState(() => _loadError = userErrorText(e));
     }
   }
 
@@ -1020,7 +1021,7 @@ class _HtmlTemplateEditorScreenState
           );
       if (mounted) showMessage(context, 'Entwurf gespeichert.');
     } catch (e) {
-      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1185,7 +1186,7 @@ class _HtmlTemplateEditorScreenState
         context.go('/vault/doc/${vaultDoc.id}/view');
       }
     } catch (e) {
-      if (mounted) showMessage(context, 'Speichern fehlgeschlagen: $e');
+      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -14,6 +14,7 @@ import '../../../core/database/database.dart';
 import '../../../core/utils/money.dart';
 import 'handover_detail_screen.dart';
 import 'rooms_screen.dart';
+import '../../../core/utils/user_error.dart';
 
 final roomDefectsProvider =
     StreamProvider.family<List<HandoverDefectRow>, String>((ref, roomId) {
@@ -376,7 +377,7 @@ class _DefectCard extends ConsumerWidget {
                 ],
               ),
               loading: () => const CircularProgressIndicator(),
-              error: (e, _) => Text('Fotos konnten nicht geladen werden: $e'),
+              error: (e, _) => Text(errorWithDetail(e, 'Fotos konnten nicht geladen werden')),
             ),
           ],
         ),
@@ -398,7 +399,7 @@ class _DefectCard extends ConsumerWidget {
           );
     } catch (e) {
       if (context.mounted) {
-        showMessage(context, 'Foto konnte nicht importiert werden: $e');
+        showMessage(context, errorWithDetail(e, 'Foto konnte nicht importiert werden'));
       }
     }
   }

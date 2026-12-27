@@ -10,6 +10,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'pdf_common.dart';
+import 'pdf_fonts.dart';
 
 /// Die vier Angaben der Wohnungsgeberbestätigung.
 class LandlordConfirmationData {
@@ -37,7 +38,9 @@ class LandlordConfirmationData {
 Future<Uint8List> buildLandlordConfirmationPdf(
   LandlordConfirmationData data,
 ) async {
+  final fonts = await PdfFonts.load();
   final doc = pw.Document(
+    theme: fonts.theme,
     title: 'Wohnungsgeberbestätigung — ${data.tenantName}',
     author: 'UmzugTresor',
     creator: 'UmzugTresor (lokal)',
