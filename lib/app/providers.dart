@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
+import '../core/contracts/editor/editor_ports.dart';
 import '../core/database/daos/handover_dao.dart';
 import '../core/database/daos/ledger_dao.dart';
 import '../core/database/daos/move_dao.dart';
@@ -15,6 +16,9 @@ import '../core/database/daos/signature_dao.dart';
 import '../core/database/daos/template_dao.dart';
 import '../core/database/daos/vault_dao.dart';
 import '../core/database/database.dart';
+import '../core/editor/docx_export.dart';
+import '../core/editor/markdown_export.dart';
+import '../core/editor/pdf_export.dart';
 import '../core/media/media_store.dart';
 import '../core/media/photo_import_service.dart';
 import '../core/notifications/reminder_scheduler.dart';
@@ -26,6 +30,7 @@ import '../features/vault/application/document_file_service.dart';
 import '../features/vault/application/reminder_sync.dart';
 import '../features/vault/application/pdf_tools_service.dart';
 import '../features/vault/application/pdf_pro_service.dart';
+import '../features/vault/application/utdoc_store.dart';
 import '../features/vault/application/signature_service.dart';
 
 /// Die geöffnete App-Datenbank (wird in main() gesetzt).
@@ -102,6 +107,32 @@ final documentFileServiceProvider = Provider<DocumentFileService>(
     dao: ref.watch(vaultDaoProvider),
   ),
 );
+
+/// Rich-Text-Dokumente (Paket F, §10.19): Speicher-Port auf
+/// VaultDao/MediaStore inkl. Suchindex-Pflege.
+final utdocStoreProvider = Provider<UtdocStore>(
+  (ref) => VaultUtdocStore(
+    dao: ref.watch(vaultDaoProvider),
+    mediaStore: ref.watch(mediaStoreProvider),
+    searchDao: ref.watch(searchDaoProvider),
+  ),
+);
+
+/// Die drei Dokument-Exporte von Paket F (PDF/DOCX/Markdown) mit
+/// Bild-Auflösung über den MediaStore.
+final utdocExportPortsProvider = Provider<List<DocumentExportPort>>((ref) {
+  final mediaStore = ref.watch(mediaStoreProvider);
+  Future<List<int>?> resolveImage(String relativePath) async {
+    if (!await mediaStore.exists(relativePath)) return null;
+    return mediaStore.readBytes(relativePath);
+  }
+
+  return [
+    UtdocPdfExport(imageResolver: resolveImage),
+    UtdocDocxExport(imageResolver: resolveImage),
+    const UtdocMarkdownExport(),
+  ];
+});
 
 final pdfToolsServiceProvider = Provider<PdfToolsService>(
   (ref) => PdfToolsService(mediaStore: ref.watch(mediaStoreProvider)),

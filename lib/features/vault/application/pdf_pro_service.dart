@@ -24,6 +24,55 @@ class PdfProService {
 
   final MediaStore mediaStore;
 
+  /// Zeichen-Unterstützung der Syncfusion-Standardschriften
+  /// (WinAnsi-Tabelle): `measureString` wirft für jedes Zeichen
+  /// außerhalb der Tabelle (z. B. 🎉, ✓, →, ł) ein ArgumentError —
+  /// der „PDF erstellen"-Absturz aus Fouaads v1.8.1-Gerätetest
+  /// (langer Text mit Emoji). Die Prüfung erfolgt einmal je Rune
+  /// gegen eine Probe-Schrift (die unterstützte Zeichenmenge ist
+  /// bei allen 14 Standardschriften dieselbe WinAnsi-Menge) und
+  /// wird hier zwischengespeichert.
+  final Set<int> _standardFontSupportedRunes = <int>{};
+  final Set<int> _standardFontUnsupportedRunes = <int>{};
+  late final PdfFont _standardFontProbe =
+      PdfStandardFont(PdfFontFamily.helvetica, 10);
+
+  bool _isStandardFontSupported(int rune) {
+    if (_standardFontSupportedRunes.contains(rune)) return true;
+    if (_standardFontUnsupportedRunes.contains(rune)) return false;
+    try {
+      _standardFontProbe.measureString(String.fromCharCode(rune));
+      _standardFontSupportedRunes.add(rune);
+      return true;
+    } on ArgumentError {
+      _standardFontUnsupportedRunes.add(rune);
+      return false;
+    }
+  }
+
+  /// Misst [text] mit einer Standardschrift, ohne an nicht
+  /// unterstützten Zeichen zu scheitern: Für die BREITE zählt jedes
+  /// nicht darstellbare Zeichen wie ein „?" (annähernd zeichenbreit;
+  /// ein Emoji zählt einmal, nicht pro Surrogat-Hälfte). Der
+  /// Originaltext bleibt unverändert und wird auch so gezeichnet —
+  /// die Standardschriften lassen nicht darstellbare Zeichen beim
+  /// Zeichnen aus (Engine-Grenze, SPEC §10.7); abgestürzt wird
+  /// nicht mehr. Steuerzeichen (Tab/CR/LF) misst die Engine mit
+  /// Breite 0 und behält sie.
+  double _measureStandardFontText(PdfFont font, String text) {
+    final buffer = StringBuffer();
+    for (final rune in text.runes) {
+      if (rune == 0x09 || rune == 0x0A || rune == 0x0D) {
+        buffer.writeCharCode(rune);
+      } else if (_isStandardFontSupported(rune)) {
+        buffer.writeCharCode(rune);
+      } else {
+        buffer.write('?');
+      }
+    }
+    return font.measureString(buffer.toString()).width;
+  }
+
   Future<PdfDocument> _load(String absolutePath) async {
     final bytes = await File(absolutePath).readAsBytes();
     return PdfDocument(inputBytes: bytes);
@@ -641,7 +690,7 @@ class PdfProService {
     final lines = wrapComposeText(
       text: replacement,
       maxWidthPt: wrapWidth,
-      measure: (s) => font.measureString(s).width,
+      measure: (s) => _measureStandardFontText(font, s),
     );
     final lineHeight = fontSize * 1.25;
     for (var i = 0; i < lines.length; i++) {
@@ -701,7 +750,7 @@ class PdfProService {
     return wrapComposeText(
       text: text,
       maxWidthPt: maxWidthPt,
-      measure: (s) => font.measureString(s).width,
+      measure: (s) => _measureStandardFontText(font, s),
     );
   }
 
@@ -883,7 +932,7 @@ class PdfProService {
         final lines = wrapComposeText(
           text: element.text,
           maxWidthPt: element.rect.width,
-          measure: (s) => font.measureString(s).width,
+          measure: (s) => _measureStandardFontText(font, s),
         );
         final lineHeight = element.fontSize * 1.25;
         for (var i = 0; i < lines.length; i++) {

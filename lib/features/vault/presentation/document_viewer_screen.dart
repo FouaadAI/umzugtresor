@@ -21,12 +21,15 @@ import 'package:path/path.dart' as p;
 
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
+import '../../../core/contracts/editor/editor_ports.dart';
+import '../../../core/contracts/editor/rich_document.dart';
 import '../../../core/database/database.dart';
 import '../../../core/docs/docx_text.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
 import '../application/pdf_tools_service.dart';
 import 'document_kind.dart';
+import 'rich_document_view.dart';
 import 'vault_home_screen.dart';
 import '../../../core/utils/user_error.dart';
 
@@ -57,6 +60,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   String? _text;
   List<String>? _paragraphs;
   bool _showPreview = false;
+
+  // Rich-Text-Zustand (Paket F)
+  RichDocument? _richDocument;
 
   @override
   void initState() {
@@ -90,6 +96,16 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         case DocumentKind.docx:
           final bytes = await service.readBytes(doc);
           setState(() => _paragraphs = extractDocxParagraphs(bytes));
+        case DocumentKind.utdoc:
+          final rich = await ref.read(utdocStoreProvider).load(widget.id);
+          if (rich == null) {
+            setState(
+              () => _error =
+                  'Das Rich-Text-Dokument konnte nicht gelesen werden.',
+            );
+          } else {
+            setState(() => _richDocument = rich);
+          }
         case DocumentKind.other:
           break;
       }
@@ -139,6 +155,41 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     }
   }
 
+  /// Export eines Rich-Text-Dokuments (Paket F) über die Export-Ports
+  /// und das bestehende SAF-/Share-Muster.
+  Future<void> _exportRich(DocumentExportFormat format) async {
+    final document = _richDocument;
+    if (document == null) return;
+    final port = ref
+        .read(utdocExportPortsProvider)
+        .firstWhere((p) => p.format == format);
+    try {
+      final bytes = await port.export(document);
+      final fileName =
+          '${port.suggestedBaseName(document)}.${format.fileExtension}';
+      final fallback = await ref
+          .read(mediaStoreProvider)
+          .writeAtomic('exports/$fileName', bytes);
+      final outcome = await exportBytesViaSaf(
+        fileName: fileName,
+        bytes: bytes,
+        fallbackSharePath: fallback.path,
+      );
+      if (mounted) {
+        showMessage(
+          context,
+          switch (outcome) {
+            ExportOutcome.saved => 'Export gespeichert: $fileName',
+            ExportOutcome.shared => 'Export wird geteilt: $fileName',
+            ExportOutcome.cancelled => 'Export abgebrochen.',
+          },
+        );
+      }
+    } catch (e) {
+      if (mounted) showMessage(context, operationFailedText(e, 'Export'));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final doc = _doc;
@@ -157,6 +208,39 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
               icon: const Icon(Icons.edit_outlined),
               tooltip: 'Text bearbeiten',
               onPressed: () => context.go('/vault/doc/${doc.id}/edit'),
+            ),
+          if (doc != null && isEditableText(doc))
+            IconButton(
+              icon: const Icon(Icons.edit_note_outlined),
+              tooltip: 'Im Rich-Text-Editor öffnen',
+              onPressed: () =>
+                  context.go('/vault/doc/${doc.id}/rich-convert'),
+            ),
+          if (doc != null && isRichDocument(doc))
+            IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              tooltip: 'Im Editor bearbeiten',
+              onPressed: () => context.go('/vault/doc/${doc.id}/rich-edit'),
+            ),
+          if (doc != null && isRichDocument(doc))
+            PopupMenuButton<DocumentExportFormat>(
+              icon: const Icon(Icons.ios_share_outlined),
+              tooltip: 'Exportieren',
+              onSelected: _exportRich,
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: DocumentExportFormat.pdf,
+                  child: Text('Als PDF exportieren'),
+                ),
+                PopupMenuItem(
+                  value: DocumentExportFormat.docx,
+                  child: Text('Als DOCX exportieren'),
+                ),
+                PopupMenuItem(
+                  value: DocumentExportFormat.markdown,
+                  child: Text('Als Markdown exportieren'),
+                ),
+              ],
             ),
           if (doc != null && _kind == DocumentKind.docx)
             IconButton(
@@ -230,8 +314,21 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       DocumentKind.image => _buildImage(),
       DocumentKind.markdown || DocumentKind.text => _buildText(),
       DocumentKind.docx => _buildDocx(),
+      DocumentKind.utdoc => _buildRich(),
       DocumentKind.other => _buildMetadata(),
     };
+  }
+
+  Widget _buildRich() {
+    final document = _richDocument;
+    if (document == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final mediaStore = ref.read(mediaStoreProvider);
+    return RichDocumentView(
+      document: document,
+      resolveImagePath: (relPath) => mediaStore.resolve(relPath),
+    );
   }
 
   Widget _buildPdf() {

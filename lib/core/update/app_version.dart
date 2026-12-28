@@ -5,7 +5,7 @@
 library;
 
 /// Versionsname (SemVer, ohne Build-Nummer), z. B. '1.4.0'.
-const String appVersionName = '1.8.1';
+const String appVersionName = '1.9.0';
 
 /// Build-Nummer (der Teil hinter dem '+' in der pubspec-Version).
-const int appBuildNumber = 11;
+const int appBuildNumber = 12;

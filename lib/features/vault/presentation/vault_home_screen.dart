@@ -51,6 +51,44 @@ class VaultHomeScreen extends ConsumerStatefulWidget {
 class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
   String? _categoryFilter;
 
+  /// Anlage-Auswahl: Datei importieren (Bestand) oder ein neues
+  /// Rich-Text-Dokument im Editor schreiben (Paket F).
+  void _showCreateSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.upload_file_outlined),
+              title: const Text('Datei importieren'),
+              subtitle: const Text(
+                'Bestehende Datei (PDF, Bild, Text …) in den Tresor legen',
+              ),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                context.go('/vault/doc/new');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.edit_note_outlined),
+              title: const Text('Neues Textdokument'),
+              subtitle: const Text(
+                'Im Editor schreiben — mit Formatierung, Tabellen und '
+                'Bildern, jederzeit wieder bearbeitbar',
+              ),
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                context.go('/vault/doc/rich/new');
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final documents = ref.watch(documentsProvider);
@@ -66,7 +104,7 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go('/vault/doc/new'),
+        onPressed: _showCreateSheet,
         icon: const Icon(Icons.add),
         label: const Text('Dokument'),
       ),

@@ -696,6 +696,16 @@ List<String> wrapComposeText({
           }
         }
         if (cut == 0) cut = 1; // mindestens ein Zeichen pro Zeile
+        // Niemals ein Surrogat-Paar (z. B. Emoji) in der Mitte
+        // trennen: Die Zeile behält das Paar ganz, auch wenn sie
+        // dadurch minimal über die Zielbreite ragt.
+        if (cut < rest.length &&
+            rest.codeUnitAt(cut - 1) >= 0xD800 &&
+            rest.codeUnitAt(cut - 1) <= 0xDBFF &&
+            rest.codeUnitAt(cut) >= 0xDC00 &&
+            rest.codeUnitAt(cut) <= 0xDFFF) {
+          cut += 1;
+        }
         lines.add(rest.substring(0, cut));
         rest = rest.substring(cut);
       }

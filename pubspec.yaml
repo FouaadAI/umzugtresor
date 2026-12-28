@@ -1,7 +1,7 @@
 name: umzugtresor
 description: "UmzugTresor – Übergabe, Umzug und Fristen. Offline-first, ohne Konto, ohne Werbung, ohne Tracking. Internet nur für die Update-Prüfung."
 publish_to: "none"
-version: 1.8.1+11
+version: 1.9.0+12
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -47,6 +47,11 @@ dependencies:
   # exakter Pin, damit die Auflösung nicht auf eine spätere 1.x mit
   # höherer SDK-Anforderung springt.
   flutter_markdown_plus: 1.1.0
+  # Rich-Text-Editor (Paket F, §10.19): flutter_quill exakt 11.5.0 —
+  # 11.6.0 verlangt Dart >=3.12 (CI hat 3.9.0). Reine UI-/Dokument-
+  # Bibliothek, kein Netz, kein Tracking; der Editor wird nur hinter
+  # den Editor-Ports (lib/core/contracts/editor/) angesprochen.
+  flutter_quill: 11.5.0
   # DOCX-Textebene (§10.8): xml 7.x verlangt Dart ^3.14.0 (zu neu für
   # die CI mit Dart 3.9.0); die 6.x-Linie endet bei 6.6.1 mit sdk
   # ^3.8.0 — ^6.6.1 bleibt sicher unter 7.0.0.
@@ -69,6 +74,8 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   drift_dev: ^2.31.0
   build_runner: ^2.10.4
+  # Widget-Test-Helfer für den Paket-F-Editor (quillEnterText).
+  flutter_quill_test: 11.1.0
 
 flutter:
   uses-material-design: true

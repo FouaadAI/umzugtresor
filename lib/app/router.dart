@@ -50,6 +50,7 @@ import '../features/vault/presentation/document_links_screen.dart';
 import '../features/vault/presentation/document_viewer_screen.dart';
 import '../features/vault/presentation/docx_edit_screen.dart';
 import '../features/vault/presentation/image_editor_screen.dart';
+import '../features/vault/presentation/rich_editor_screen.dart';
 import '../features/vault/presentation/text_editor_screen.dart';
 import '../features/vault/presentation/emergency_card_screen.dart';
 import '../features/vault/presentation/pdf_pro_screen.dart';
@@ -276,6 +277,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const DocumentFormScreen(),
               ),
               GoRoute(
+                path: 'doc/rich/new',
+                builder: (context, state) => const RichEditorScreen(),
+              ),
+              GoRoute(
                 path: 'doc/:id',
                 builder: (context, state) => DocumentFormScreen(
                     id: state.pathParameters['id']),
@@ -294,6 +299,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'docx-edit',
                     builder: (context, state) => DocxEditScreen(
                         id: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'rich-edit',
+                    builder: (context, state) => RichEditorScreen(
+                        id: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'rich-convert',
+                    builder: (context, state) => RichEditorScreen(
+                        convertFromId: state.pathParameters['id']!),
                   ),
                   GoRoute(
                     path: 'image-edit',

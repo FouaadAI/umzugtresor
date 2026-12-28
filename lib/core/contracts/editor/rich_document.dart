@@ -1,19 +1,20 @@
-/// Dokument-Modell für den späteren Word-artigen Editor (Paket F,
-/// Schnittstellen-Vorbereitung in Paket 4 — vorbereitet, nicht gebaut).
+/// Dokument-Modell für den Word-artigen Editor (Paket F; als Vertrag
+/// in Paket 4 vorbereitet, in Paket F gebaut).
 ///
 /// Das Modell ist reines Dart ohne Flutter- und ohne Paket-Abhängigkeit
 /// und ist bewusst Delta-nah gehalten: Ein Dokument ist eine geordnete
-/// Folge von Blöcken. Textblöcke tragen Text plus ein Attribut-Map
-/// (Schlüssel/Werte im Stil der Delta-Attribute, z. B. `bold`, `header`,
-/// `list`), Tabellen sind ein eigener Block-Typ ([TableBlock]) und
-/// werden in der Delta-Sicht als Custom-Embed (`utdocTable`)
-/// serialisiert — genau so wird Paket F sie in das Delta-JSON einer
-/// `.utdoc`-Datei einbetten.
+/// Folge von Blöcken. Textblöcke tragen Absätze mit Inline-Läufen
+/// ([TextRun], je Lauf eigene Inline-Attribute wie `bold` oder `color`)
+/// plus Block-Attributen (`header`, `list`, `align` …), Tabellen sind
+/// ein eigener Block-Typ ([TableBlock]) und Bilder ein eigener
+/// Block-Typ ([ImageBlock]); beide werden in der Delta-Sicht als
+/// Custom-Embeds (`utdocTable` / `utdocImage`) serialisiert — genau so
+/// bettet Paket F sie in das Delta-JSON einer `.utdoc`-Datei ein.
 ///
 /// Dieses Modell ist die gemeinsame Sprache zwischen Editor,
 /// [UtdocStore] und den Export-Ports; es enthält keine Editor-Logik,
 /// keine Auswahl-/Cursor-Zustände und keine Undo-Historie — das bleibt
-/// Paket F vorbehalten.
+/// der Editor-Implementierung in Paket F vorbehalten.
 library;
 
 import 'dart:convert';
@@ -24,6 +25,47 @@ const String kUtdocFormat = 'utdoc';
 /// Aktuelle Formatversion des `.utdoc`-Containers. Paket F erhöht sie
 /// nur bei inkompatiblen Modelländerungen.
 const int kUtdocFormatVersion = 1;
+
+/// Inline-Attributschlüssel (wirken auf Textläufe innerhalb eines
+/// Absatzes, Delta-Semantik von Paket F).
+const Set<String> inlineAttributeKeys = {
+  'bold',
+  'italic',
+  'underline',
+  'strike',
+  'color',
+  'background',
+  'size',
+  'font',
+  'link',
+  'code',
+  'script',
+};
+
+/// Block-Attributschlüssel (wirken auf den ganzen Absatz; sie stehen
+/// in der Delta-Sicht auf dem Zeilenumbruch-Op).
+const Set<String> blockAttributeKeys = {
+  'header',
+  'list',
+  'align',
+  'direction',
+  'indent',
+  'blockquote',
+  'code-block',
+  'line-height',
+};
+
+/// Die Inline-Teilmenge einer Attribut-Map (neue Map, Eingabe bleibt).
+Map<String, dynamic> inlineAttributesOf(Map<String, dynamic> attributes) => {
+  for (final entry in attributes.entries)
+    if (inlineAttributeKeys.contains(entry.key)) entry.key: entry.value,
+};
+
+/// Die Block-Teilmenge einer Attribut-Map (neue Map, Eingabe bleibt).
+Map<String, dynamic> blockAttributesOf(Map<String, dynamic> attributes) => {
+  for (final entry in attributes.entries)
+    if (blockAttributeKeys.contains(entry.key)) entry.key: entry.value,
+};
 
 /// Ein Block eines [RichDocument]. Jeder Block kennt seine JSON-Form
 /// (mit `type`-Diskriminator) und seine Delta-Sicht ([toDeltaOp]).
@@ -45,13 +87,14 @@ abstract class RichBlock {
     final type = json['type'];
     if (type == TextBlock.blockType) return TextBlock.fromJson(json);
     if (type == TableBlock.blockType) return TableBlock.fromJson(json);
+    if (type == ImageBlock.blockType) return ImageBlock.fromJson(json);
     throw FormatException('Unbekannter Block-Typ: $type');
   }
 
   /// Liest einen Block aus einem Delta-Op. Text-Ops werden zu
-  /// [TextBlock], das Custom-Embed `utdocTable` zu [TableBlock].
-  /// Wirft eine [FormatException] bei anderen Ops (z. B. Bild-Embeds —
-  /// die definiert erst Paket F).
+  /// [TextBlock], die Custom-Embeds `utdocTable` / `utdocImage` zu
+  /// [TableBlock] / [ImageBlock]. Wirft eine [FormatException] bei
+  /// anderen Ops (z. B. fremde Embeds, die das Format nicht kennt).
   factory RichBlock.fromDeltaOp(Map<String, dynamic> op) {
     final insert = op['insert'];
     if (insert is String) {
@@ -70,33 +113,150 @@ abstract class RichBlock {
         Map<String, dynamic>.from(insert['utdocTable'] as Map),
       );
     }
+    if (insert is Map && insert['utdocImage'] is Map) {
+      return ImageBlock.fromJson(
+        Map<String, dynamic>.from(insert['utdocImage'] as Map),
+      );
+    }
     throw FormatException('Nicht unterstütztes Delta-Op: $op');
   }
 }
 
+/// Ein Inline-Lauf eines [TextBlock]: zusammenhängender Text mit
+/// einheitlichen Inline-Attributen (z. B. ein fett gedrucktes Wort
+/// mitten im Satz). Block-Attribute stehen nicht am Lauf, sondern am
+/// [TextBlock].
+class TextRun {
+  const TextRun(this.text, [this.attributes = const {}]);
+
+  /// Lauftext (ohne Zeilenumbruch; der Absatz endet am Block).
+  final String text;
+
+  /// Inline-Attribute dieses Laufs (nur Schlüssel aus
+  /// [inlineAttributeKeys], z. B. `{'bold': true}`, `{'color': '#c00000'}`).
+  final Map<String, dynamic> attributes;
+
+  Map<String, dynamic> toJson() => {
+    'text': text,
+    if (attributes.isNotEmpty) 'attributes': attributes,
+  };
+
+  factory TextRun.fromJson(Map<String, dynamic> json) {
+    final text = json['text'];
+    if (text is! String) {
+      throw const FormatException('TextRun ohne Text.');
+    }
+    final attributes = json['attributes'];
+    return TextRun(
+      text,
+      attributes is Map
+          ? attributes.map((k, v) => MapEntry(k.toString(), v))
+          : const {},
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is TextRun &&
+      other.text == text &&
+      _deepEquals(other.attributes, attributes);
+
+  @override
+  int get hashCode => Object.hash(text, _deepHash(attributes));
+
+  @override
+  String toString() => 'TextRun("$text", $attributes)';
+}
+
 /// Ein Textblock: ein Absatz (ohne Zeilenumbruch am Ende; der Umbruch
-/// ist in der Delta-Sicht implizit) plus Delta-artige Attribute.
+/// ist in der Delta-Sicht implizit).
+///
+/// Zwei Formen, die über ihre kanonische Sicht ([inlineRuns] +
+/// [blockAttributes]) gleich sind:
+/// - **Einfach** (Paket-4-Form): [text] plus eine gemeinsame
+///   Attribut-Map [attributes], die Inline- und Block-Schlüssel
+///   gemischt tragen darf. [runs] ist `null`.
+/// - **Lauf-Form** (Paket F): [runs] hält die Inline-Läufe des Absatzes
+///   (gemischte Formatierung im Satz); [attributes] trägt dann nur
+///   Block-Attribute und [text] ist die Verkettung der Lauftexte.
 class TextBlock extends RichBlock {
-  const TextBlock({required this.text, this.attributes = const {}});
+  const TextBlock({required this.text, this.attributes = const {}})
+    : runs = null;
+
+  const TextBlock._rich({
+    required this.text,
+    required this.attributes,
+    required this.runs,
+  });
+
+  /// Absatz mit Inline-Läufen (Paket F). [attributes] darf nur
+  /// Block-Schlüssel tragen — Inline-Schlüssel gehören an die Läufe
+  /// und werden mit [ArgumentError] abgelehnt statt still verschoben.
+  factory TextBlock.rich({
+    required List<TextRun> runs,
+    Map<String, dynamic> attributes = const {},
+  }) {
+    if (runs.isEmpty) {
+      throw ArgumentError('Ein TextBlock braucht mindestens einen Lauf.');
+    }
+    for (final key in attributes.keys) {
+      if (inlineAttributeKeys.contains(key)) {
+        throw ArgumentError(
+          'Inline-Attribut "$key" gehört an einen TextRun, nicht an den Block.',
+        );
+      }
+    }
+    return TextBlock._rich(
+      text: runs.map((run) => run.text).join(),
+      attributes: attributes,
+      runs: List.unmodifiable(runs),
+    );
+  }
 
   static const String blockType = 'text';
 
-  /// Absatztext ohne abschließenden Zeilenumbruch.
+  /// Absatztext ohne abschließenden Zeilenumbruch. In der Lauf-Form
+  /// die Verkettung aller Lauftexte.
   final String text;
 
-  /// Delta-artige Attribute (z. B. `{'bold': true}`, `{'header': 1}`,
-  /// `{'list': 'bullet'}`). Werte müssen JSON-skalare Werte sein.
+  /// Attribute des Blocks. In der einfachen Form Delta-artige
+  /// Attribute gemischt (z. B. `{'bold': true}`, `{'header': 1}`,
+  /// `{'list': 'bullet'}`); in der Lauf-Form nur Block-Attribute.
+  /// Werte müssen JSON-skalare Werte sein.
   final Map<String, dynamic> attributes;
+
+  /// Inline-Läufe des Absatzes oder `null` in der einfachen Form.
+  final List<TextRun>? runs;
+
+  /// Die Inline-Läufe in kanonischer Sicht: in der einfachen Form ein
+  /// einziger Lauf mit den Inline-Attributen aus [attributes].
+  List<TextRun> get inlineRuns =>
+      runs ?? [TextRun(text, inlineAttributesOf(attributes))];
+
+  /// Die Block-Attribute in kanonischer Sicht: in der einfachen Form
+  /// die Block-Teilmenge von [attributes], sonst [attributes] selbst.
+  Map<String, dynamic> get blockAttributes =>
+      runs == null ? blockAttributesOf(attributes) : attributes;
 
   @override
   String get type => blockType;
 
   @override
-  Map<String, dynamic> toJson() => {
-    'type': blockType,
-    'text': text,
-    if (attributes.isNotEmpty) 'attributes': attributes,
-  };
+  Map<String, dynamic> toJson() {
+    final currentRuns = runs;
+    if (currentRuns == null) {
+      return {
+        'type': blockType,
+        'text': text,
+        if (attributes.isNotEmpty) 'attributes': attributes,
+      };
+    }
+    return {
+      'type': blockType,
+      'runs': [for (final run in currentRuns) run.toJson()],
+      if (attributes.isNotEmpty) 'attributes': attributes,
+    };
+  }
 
   @override
   Map<String, dynamic> toDeltaOp() => {
@@ -105,6 +265,26 @@ class TextBlock extends RichBlock {
   };
 
   factory TextBlock.fromJson(Map<String, dynamic> json) {
+    final runsJson = json['runs'];
+    if (runsJson is List) {
+      final runs = [
+        for (final run in runsJson)
+          TextRun.fromJson(Map<String, dynamic>.from(run as Map)),
+      ];
+      final text = json['text'];
+      if (text is String && text != runs.map((r) => r.text).join()) {
+        throw const FormatException(
+          'TextBlock: "text" widerspricht den Läufen ("runs").',
+        );
+      }
+      final attributes = json['attributes'];
+      return TextBlock.rich(
+        runs: runs,
+        attributes: attributes is Map
+            ? attributes.map((k, v) => MapEntry(k.toString(), v))
+            : const {},
+      );
+    }
     final text = json['text'];
     if (text is! String) {
       throw const FormatException('TextBlock ohne Text.');
@@ -122,13 +302,17 @@ class TextBlock extends RichBlock {
   bool operator ==(Object other) =>
       other is TextBlock &&
       other.text == text &&
-      _deepEquals(other.attributes, attributes);
+      _deepEquals(other.blockAttributes, blockAttributes) &&
+      _deepEquals(other.inlineRuns, inlineRuns);
 
   @override
-  int get hashCode => Object.hash(text, _deepHash(attributes));
+  int get hashCode =>
+      Object.hash(text, _deepHash(blockAttributes), _deepHash(inlineRuns));
 
   @override
-  String toString() => 'TextBlock("$text", $attributes)';
+  String toString() => runs == null
+      ? 'TextBlock("$text", $attributes)'
+      : 'TextBlock.rich($runs, $attributes)';
 }
 
 /// Eine Zelle einer [TableBlock]-Tabelle.
@@ -243,6 +427,89 @@ class TableBlock extends RichBlock {
   String toString() => 'TableBlock(${rowCount}x$columnCount)';
 }
 
+/// Ein Bild-Block (Paket F): Das Bild selbst liegt als Datei im
+/// MediaStore; der Block trägt nur den relativen Pfad (Ablage-Regel
+/// §7: nie ein BLOB im Dokument), einen Alternativtext und — wenn beim
+/// Einfügen ermittelbar — die Pixelmaße als Anzeige-Hinweis.
+class ImageBlock extends RichBlock {
+  const ImageBlock({
+    required this.relativePath,
+    this.alt = '',
+    this.width,
+    this.height,
+  });
+
+  static const String blockType = 'image';
+
+  /// MediaStore-relativer Pfad der Bilddatei.
+  final String relativePath;
+
+  /// Alternativtext (Barrierefreiheit, Markdown-Export).
+  final String alt;
+
+  /// Bildbreite in Pixeln, falls bekannt.
+  final int? width;
+
+  /// Bildhöhe in Pixeln, falls bekannt.
+  final int? height;
+
+  @override
+  String get type => blockType;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'type': blockType,
+    'path': relativePath,
+    if (alt.isNotEmpty) 'alt': alt,
+    if (width != null) 'width': width,
+    if (height != null) 'height': height,
+  };
+
+  /// Delta-Sicht: Das Bild reist als ein Custom-Embed-Op
+  /// (`utdocImage`) plus abschließender Zeilenumbruch.
+  @override
+  Map<String, dynamic> toDeltaOp() => {
+    'insert': {'utdocImage': _embedJson()},
+  };
+
+  Map<String, dynamic> _embedJson() => {
+    'path': relativePath,
+    if (alt.isNotEmpty) 'alt': alt,
+    if (width != null) 'width': width,
+    if (height != null) 'height': height,
+  };
+
+  factory ImageBlock.fromJson(Map<String, dynamic> json) {
+    final path = json['path'];
+    if (path is! String || path.isEmpty) {
+      throw const FormatException('ImageBlock ohne Pfad.');
+    }
+    final alt = json['alt'];
+    final width = json['width'];
+    final height = json['height'];
+    return ImageBlock(
+      relativePath: path,
+      alt: alt is String ? alt : '',
+      width: width is num ? width.toInt() : null,
+      height: height is num ? height.toInt() : null,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ImageBlock &&
+      other.relativePath == relativePath &&
+      other.alt == alt &&
+      other.width == width &&
+      other.height == height;
+
+  @override
+  int get hashCode => Object.hash(relativePath, alt, width, height);
+
+  @override
+  String toString() => 'ImageBlock($relativePath)';
+}
+
 /// Ein vollständiges Rich-Text-Dokument (`.utdoc`-Inhalt).
 ///
 /// [toJson] ist die Container-Form (Format, Version, Titel, Blöcke),
@@ -270,8 +537,12 @@ class RichDocument {
   /// Nur die Tabellenblöcke des Dokuments, in Reihenfolge.
   Iterable<TableBlock> get tableBlocks => blocks.whereType<TableBlock>();
 
+  /// Nur die Bildblöcke des Dokuments, in Reihenfolge.
+  Iterable<ImageBlock> get imageBlocks => blocks.whereType<ImageBlock>();
+
   /// Reiner Fließtext aller Textblöcke und Tabellenzellen (für Suche,
-  /// Vorschau und Exporte ohne Formatierung).
+  /// Vorschau und Exporte ohne Formatierung). Bilder tragen ihren
+  /// Alternativtext bei, sofern einer gesetzt ist.
   String get plainText {
     final parts = <String>[];
     for (final block in blocks) {
@@ -281,6 +552,7 @@ class RichDocument {
           parts.add(row.map((cell) => cell.text).join('\t'));
         }
       }
+      if (block is ImageBlock && block.alt.isNotEmpty) parts.add(block.alt);
     }
     return parts.join('\n');
   }
@@ -326,28 +598,103 @@ class RichDocument {
   factory RichDocument.decode(String source) =>
       RichDocument.fromJson(jsonDecode(source) as Map<String, dynamic>);
 
-  /// Delta-Sicht: Liste der Ops aller Blöcke. Tabellen erscheinen als
-  /// `utdocTable`-Embed plus eigenem Zeilenumbruch-Op, damit die
-  /// Blockfolge im Delta verlustfrei bleibt.
+  /// Delta-Sicht: Liste der Ops aller Blöcke. Textblöcke in der
+  /// Lauf-Form zerfallen in ihre Lauf-Ops plus ein Umbruch-Op mit den
+  /// Block-Attributen; Tabellen und Bilder erscheinen als Embed-Ops
+  /// (`utdocTable` / `utdocImage`) plus eigenem Zeilenumbruch-Op,
+  /// damit die Blockfolge im Delta verlustfrei bleibt.
   List<Map<String, dynamic>> toDelta() => [
     for (final block in blocks) ...[
-      block.toDeltaOp(),
-      if (block is TableBlock) const {'insert': '\n'},
+      if (block is TextBlock && block.runs != null) ...[
+        for (final run in block.runs!)
+          {
+            'insert': run.text,
+            if (run.attributes.isNotEmpty) 'attributes': run.attributes,
+          },
+        {
+          'insert': '\n',
+          if (block.attributes.isNotEmpty) 'attributes': block.attributes,
+        },
+      ] else
+        block.toDeltaOp(),
+      if (block is TableBlock || block is ImageBlock) const {'insert': '\n'},
     ],
   ];
 
   /// Baut ein Dokument aus Delta-Ops ([toDelta] ist die Umkehrung).
+  ///
+  /// Der Parser versteht beide Delta-Schreibweisen: die Modell-Form
+  /// (ein Op je Absatz, Text und Umbruch gemeinsam, Attribute gemischt
+  /// am selben Op) und die Editor-Form (Lauf-Ops mit Inline-Attributen,
+  /// Umbruch als eigenes Op mit den Block-Attributen). Absätze mit
+  /// genau einem Lauf werden in die einfache [TextBlock]-Form
+  /// kanonisiert, Absätze mit mehreren Läufen in die Lauf-Form — so
+  /// sind Hin- und Rückweg für beide Schreibweisen verlustfrei.
   factory RichDocument.fromDelta(
     List<Map<String, dynamic>> ops, {
     String title = '',
   }) {
     final blocks = <RichBlock>[];
-    for (final op in ops) {
-      final insert = op['insert'];
-      // Der Zeilenumbruch nach einem Tabellen-Embed gehört zur Tabelle.
-      if (insert == '\n' && blocks.lastOrNull is TableBlock) continue;
-      blocks.add(RichBlock.fromDeltaOp(op));
+    var runs = <TextRun>[];
+    var paragraphOpen = false;
+    var afterEmbed = false;
+
+    void closeParagraph(Map<String, dynamic> newlineAttributes) {
+      final blockAttributes = blockAttributesOf(newlineAttributes);
+      if (runs.isEmpty) {
+        blocks.add(TextBlock(text: '', attributes: blockAttributes));
+      } else if (runs.length == 1) {
+        blocks.add(
+          TextBlock(
+            text: runs.single.text,
+            attributes: {...runs.single.attributes, ...blockAttributes},
+          ),
+        );
+      } else {
+        blocks.add(TextBlock.rich(runs: runs, attributes: blockAttributes));
+      }
+      runs = <TextRun>[];
+      paragraphOpen = false;
     }
+
+    for (final op in ops) {
+      var insert = op['insert'];
+      final rawAttributes = op['attributes'];
+      final attributes = rawAttributes is Map
+          ? rawAttributes.map((k, v) => MapEntry(k.toString(), v))
+          : const <String, dynamic>{};
+      if (insert is String) {
+        // Der Zeilenumbruch direkt nach einem Embed gehört zum Embed
+        // (Editor-Deltas verschmelzen ihn ggf. mit folgendem Text zu
+        // einem Op — nur das erste Zeichen wird verworfen).
+        if (afterEmbed && attributes.isEmpty && insert.startsWith('\n')) {
+          insert = insert.substring(1);
+          afterEmbed = false;
+          if (insert.isEmpty) continue;
+        }
+        afterEmbed = false;
+        if (insert.isEmpty) continue;
+        final segments = insert.split('\n');
+        for (var i = 0; i < segments.length; i++) {
+          if (i > 0) closeParagraph(attributes);
+          final segment = segments[i];
+          if (segment.isNotEmpty) {
+            runs.add(TextRun(segment, inlineAttributesOf(attributes)));
+            paragraphOpen = true;
+          }
+        }
+      } else if (insert is Map) {
+        // Ein Embed bildet einen eigenen Block; ein noch offener
+        // Absatz wird vorher ohne Block-Attribute geschlossen.
+        if (runs.isNotEmpty || paragraphOpen) closeParagraph(const {});
+        afterEmbed = false;
+        blocks.add(RichBlock.fromDeltaOp(op));
+        afterEmbed = true;
+      } else {
+        throw FormatException('Nicht unterstütztes Delta-Op: $op');
+      }
+    }
+    if (runs.isNotEmpty || paragraphOpen) closeParagraph(const {});
     return RichDocument(title: title, blocks: blocks);
   }
 

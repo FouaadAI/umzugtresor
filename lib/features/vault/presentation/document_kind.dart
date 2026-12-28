@@ -8,7 +8,7 @@ import 'package:path/path.dart' as p;
 import '../../../core/database/database.dart';
 
 /// Anzeigbarer Dokumenttyp im Viewer.
-enum DocumentKind { pdf, image, markdown, text, docx, other }
+enum DocumentKind { pdf, image, markdown, text, docx, utdoc, other }
 
 /// Dateiendung (klein, ohne Punkt) aus dem gespeicherten Pfad.
 String documentExtension(VaultDocumentRow doc) {
@@ -21,6 +21,9 @@ String documentExtension(VaultDocumentRow doc) {
 DocumentKind documentKindOf(VaultDocumentRow doc) {
   final ext = documentExtension(doc);
   final mime = doc.mimeType.toLowerCase();
+  if (mime == 'application/x-utdoc' || ext == 'utdoc') {
+    return DocumentKind.utdoc;
+  }
   if (mime == 'application/pdf' || ext == 'pdf') return DocumentKind.pdf;
   if (mime ==
           'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
@@ -54,3 +57,7 @@ bool isEditableText(VaultDocumentRow doc) {
   final kind = documentKindOf(doc);
   return kind == DocumentKind.markdown || kind == DocumentKind.text;
 }
+
+/// Ob dieses Dokument ein Rich-Text-Dokument (`.utdoc`, Paket F) ist.
+bool isRichDocument(VaultDocumentRow doc) =>
+    documentKindOf(doc) == DocumentKind.utdoc;
