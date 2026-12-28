@@ -10,6 +10,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import 'app/app.dart';
 import 'app/providers.dart';
+import 'core/l10n/app_locales.dart';
+import 'l10n/generated/app_localizations.dart';
 import 'app/router.dart';
 import 'core/database/daos/settings_dao.dart';
 import 'core/database/daos/vault_dao.dart';
@@ -36,6 +38,15 @@ Future<void> main() async {
       vaultDao: VaultDao(db),
       settingsDao: settings,
     );
+    // Benachrichtigungstexte in der aufgelösten Sprache (§10.20):
+    // manuelle Einstellung vor Gerätesprache, sonst Englisch.
+    final languageSetting = await settings.get(SettingKeys.appLanguage);
+    final locale = resolveAppLocale(
+      settingValue: languageSetting,
+      deviceLocale: WidgetsBinding.instance.platformDispatcher.locale,
+    );
+    final l10n = await AppLocalizations.delegate.load(locale);
+    reminderSync.setLocalizations(l10n);
     await reminderSync.rescheduleAll();
   } catch (_) {
     // Bewusst verschluckt: ohne geplante Benachrichtigungen startet

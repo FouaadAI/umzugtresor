@@ -347,7 +347,10 @@ class BackupService {
   }) async {
     final selected = areas ?? BackupArea.values.toSet();
     if (selected.isEmpty) {
-      throw VaultException('Bitte mindestens einen Bereich auswählen.');
+      throw VaultException(
+        'Bitte mindestens einen Bereich auswählen.',
+        messageKey: 'errSelectArea',
+      );
     }
     final isFull = selected.length == BackupArea.values.length;
     final stamp = DateTime.now();

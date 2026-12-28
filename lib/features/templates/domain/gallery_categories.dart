@@ -6,9 +6,13 @@
 /// Fachgebiet zuordnen lässt (z. B. importierte Pakete mit fremder
 /// Kategorie), landet ehrlich in „Sonstiges".
 ///
-/// Reines Dart ohne Flutter-Imports, damit die Zuordnung im Harness
-/// unit-getestet wird.
+/// Die Zuordnung selbst ist reines Dart ohne Flutter-Imports, damit
+/// sie im Harness unit-getestet wird; nur die Anzeige-Schicht
+/// ([galleryAreaLabel], §10.20) hängt an den generierten
+/// Übersetzungen.
 library;
+
+import '../../../l10n/generated/app_localizations.dart';
 
 /// Die Fachgebiete der Galerie in Anzeige-Reihenfolge.
 /// „Sonstiges" steht immer zuletzt.
@@ -26,6 +30,33 @@ const List<String> galleryCategories = [
 
 /// Auffang-Fachgebiet für alles ohne klare Zuordnung.
 const String galleryFallbackCategory = 'Sonstiges';
+
+/// Lokalisierte Anzeige eines Fachgebiets (§10.20): Die internen
+/// Gebiets-Konstanten oben bleiben die Zuordnungs-Schlüssel; angezeigt
+/// wird ausschließlich über diese Funktion. Unbekannte Gebiete fallen
+/// auf „Sonstiges".
+String galleryAreaLabel(AppLocalizations l10n, String area) {
+  switch (area) {
+    case 'Beruf & Bewerbung':
+      return l10n.galleryAreaCareer;
+    case 'Wohnen & Übergabe':
+      return l10n.galleryAreaHousing;
+    case 'Umzug':
+      return l10n.galleryAreaMoving;
+    case 'Kündigungen':
+      return l10n.galleryAreaTerminations;
+    case 'Recht & Vollmachten':
+      return l10n.galleryAreaLegal;
+    case 'Geld & Geschäft':
+      return l10n.galleryAreaMoney;
+    case 'Privat & Feiern':
+      return l10n.galleryAreaPrivate;
+    case 'Arbeit & Organisation':
+      return l10n.galleryAreaWork;
+    default:
+      return l10n.galleryAreaOther;
+  }
+}
 
 /// Fachgebiet einer klassischen Vorlage (§10.10): Ihre Kategorie ist
 /// bereits ein Fachgebiet; Unbekanntes fällt auf „Sonstiges".

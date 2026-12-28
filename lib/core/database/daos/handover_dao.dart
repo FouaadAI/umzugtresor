@@ -8,8 +8,11 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/generated/app_localizations_de.dart';
 import '../database.dart';
 import '../seed.dart';
+import '../seed_text.dart';
 
 class HandoverDao {
   HandoverDao(this._db);
@@ -49,7 +52,9 @@ class HandoverDao {
     String tenantName = '',
     String? moveId,
     String notes = '',
+    AppLocalizations? seedL10n,
   }) async {
+    final l10n = seedL10n ?? AppLocalizationsDe();
     final now = _now();
     final id = _uuid.v4();
     await _db.transaction(() async {
@@ -66,12 +71,12 @@ class HandoverDao {
             updatedAt: now,
           ));
       var order = 0;
-      for (final roomName in standardRooms) {
+      for (final roomKey in standardRoomKeys) {
         await _db.into(_db.handoverRooms).insert(
               HandoverRoomsCompanion.insert(
                 id: _uuid.v4(),
                 handoverId: id,
-                name: roomName,
+                name: seedText(l10n, roomKey),
                 sortOrder: Value(order++),
                 createdAt: now,
                 updatedAt: now,

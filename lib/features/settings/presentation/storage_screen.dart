@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import 'health_audit_screen.dart';
@@ -102,25 +103,22 @@ class StorageScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final report = ref.watch(storageReportProvider);
     final store = ref.watch(mediaStoreProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Speicher & Integrität')),
+      appBar: AppBar(title: Text(l10n.storageTitle)),
       body: AsyncValueView<_StorageReport>(
         value: report,
-        emptyText: 'Kein Bericht verfügbar.',
+        emptyText: l10n.storageEmptyReport,
         onRetry: () => ref.invalidate(storageReportProvider),
         data: (r) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
             ListTile(
               leading: const Icon(Icons.health_and_safety_outlined),
-              title: const Text('Gesundheits- & Schutz-Audit'),
-              subtitle: const Text(
-                'Erweiterte Prüfung: Datenbank, Suchindex, Dateien, '
-                'Hashketten, Berechtigungen, Update- und Offline-Stand. '
-                'Rein lesend; Reparaturen nur auf ausdrückliche Aktion.',
-              ),
+              title: Text(l10n.healthTitle),
+              subtitle: Text(l10n.storageHealthSubtitle),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const HealthAuditScreen()),
@@ -129,8 +127,8 @@ class StorageScreen extends ConsumerWidget {
             const Divider(),
             ListTile(
               leading: const Icon(Icons.storage_outlined),
-              title: Text('Gesamtgröße: ${_formatBytes(r.totalBytes)}'),
-              subtitle: Text('${r.mediaCount} Mediendateien'),
+              title: Text(l10n.storageTotalSize(_formatBytes(r.totalBytes))),
+              subtitle: Text(l10n.storageMediaCount(r.mediaCount)),
             ),
             ListTile(
               leading: Icon(
@@ -141,25 +139,18 @@ class StorageScreen extends ConsumerWidget {
               ),
               title: Text(
                 r.integrityOk
-                    ? 'Datenbank-Integrität: in Ordnung'
-                    : 'Datenbank-Integrität: FEHLER',
+                    ? l10n.storageIntegrityOk
+                    : l10n.storageIntegrityError,
               ),
-              subtitle: const Text(
-                'Geprüft mit PRAGMA integrity_check. '
-                'Bei Fehlern bitte ein Backup aus einer intakten Datei '
-                'wiederherstellen.',
-              ),
+              subtitle: Text(l10n.storageIntegrityNote),
             ),
-            const SectionHeader('Mediendateien ohne Referenz (Waisen)'),
+            SectionHeader(l10n.storageOrphansSection),
             if (r.orphans.isEmpty)
-              const ListTile(title: Text('Keine Waisen gefunden.'))
+              ListTile(title: Text(l10n.storageNoOrphans))
             else ...[
               ListTile(
-                title: Text('${r.orphans.length} Datei(en) ohne Referenz'),
-                subtitle: const Text(
-                  'Diese Dateien werden von keinem Eintrag mehr '
-                  'verwendet. Löschen ist endgültig.',
-                ),
+                title: Text(l10n.storageOrphanCount(r.orphans.length)),
+                subtitle: Text(l10n.storageOrphanNote),
               ),
               for (final rel in r.orphans)
                 ListTile(
@@ -168,14 +159,12 @@ class StorageScreen extends ConsumerWidget {
                   subtitle: Text(rel),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),
-                    tooltip: 'Datei löschen',
+                    tooltip: l10n.storageDeleteFileTooltip,
                     onPressed: () async {
                       final ok = await showConfirmDialog(
                         context,
-                        title: 'Datei löschen?',
-                        message:
-                            '„$rel“ wird endgültig gelöscht. Das kann nicht '
-                            'rückgängig gemacht werden.',
+                        title: l10n.storageDeleteFileTitle,
+                        message: l10n.storageDeleteFileMessage(rel),
                       );
                       if (ok) {
                         await store.deleteFile(rel);
@@ -185,9 +174,9 @@ class StorageScreen extends ConsumerWidget {
                   ),
                 ),
             ],
-            const SectionHeader('Exporte'),
+            SectionHeader(l10n.storageExportsSection),
             if (r.exports.isEmpty)
-              const ListTile(title: Text('Keine Exportdateien vorhanden.'))
+              ListTile(title: Text(l10n.storageNoExports))
             else
               for (final file in r.exports)
                 ListTile(
@@ -200,14 +189,14 @@ class StorageScreen extends ConsumerWidget {
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),
-                    tooltip: 'Export löschen',
+                    tooltip: l10n.storageDeleteExportTooltip,
                     onPressed: () async {
                       final ok = await showConfirmDialog(
                         context,
-                        title: 'Export löschen?',
-                        message:
-                            '„${p.basename(file.path)}“ wird endgültig '
-                            'gelöscht.',
+                        title: l10n.storageDeleteExportTitle,
+                        message: l10n.storageDeleteExportMessage(
+                          p.basename(file.path),
+                        ),
                       );
                       if (ok) {
                         await file.delete();

@@ -49,20 +49,6 @@ String formatCountDe(int value) {
   return buffer.toString();
 }
 
-/// Kompakte Kennzahlen-Zeile, z. B. „1.234 Zeichen · 210 Wörter ·
-/// 12 Zeilen". Leerer Text ergibt „0 Zeichen".
-String formatTextStats(String text) {
-  final chars = countCharacters(text);
-  if (chars == 0) return '0 Zeichen';
-  final words = countWords(text);
-  final lines = countLines(text);
-  final parts = <String>[
-    '${formatCountDe(chars)} Zeichen',
-    '${formatCountDe(words)} ${words == 1 ? 'Wort' : 'Wörter'}',
-    '${formatCountDe(lines)} ${lines == 1 ? 'Zeile' : 'Zeilen'}',
-  ];
-  return parts.join(' · ');
-}
 
 /// Geschätzte Seitenzahl für bereits umbrochenen Text: Wie viele
 /// volle Seiten à [linesPerPage] Zeilen füllt ein Text mit

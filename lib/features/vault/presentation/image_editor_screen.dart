@@ -15,6 +15,7 @@ import 'package:flutter/material.dart' hide RelativeRect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -76,7 +77,11 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
       setState(() => _doc = doc);
       await _setBytes(bytes, markChanged: false);
     } catch (e) {
-      setState(() => _error = errorWithDetail(e, 'Bild konnte nicht geladen werden'));
+      setState(() => _error = errorWithDetail(
+            e,
+            context.l10n.imageLoadFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -105,7 +110,13 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
       _cropRect = null;
       await _setBytes(rotated, markChanged: true);
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Drehen'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.imageRotate,
+              l10n: context.l10n),
+        );
+      }
     }
   }
 
@@ -119,7 +130,13 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
       setState(() => _cropRect = null);
       await _setBytes(cropped, markChanged: true);
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Zuschneiden'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.imageCrop,
+              l10n: context.l10n),
+        );
+      }
     }
   }
 
@@ -146,30 +163,26 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
     final doc = _doc;
     if (doc == null || _bytes == null) return;
     if (!_hasChanges) {
-      showMessage(context, 'Keine Änderungen.');
+      showMessage(context, context.l10n.imageNoChanges);
       return;
     }
     final choice = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Bearbeitetes Bild speichern'),
-        content: const Text(
-          'Als neue Datei speichern legt ein neues Dokument im Tresor an '
-          'und das Original bleibt unverändert. Ersetzen überschreibt das '
-          'Original unwiderruflich.',
-        ),
+        title: Text(context.l10n.imageSaveTitle),
+        content: Text(context.l10n.imageSaveBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop('new'),
-            child: const Text('Als neue Datei speichern'),
+            child: Text(context.l10n.imageSaveAsNew),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop('replace'),
-            child: const Text('Ersetzen'),
+            child: Text(context.l10n.imageReplace),
           ),
         ],
       ),
@@ -182,24 +195,29 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
       if (choice == 'replace') {
         await service.replaceBytes(doc, bytes);
         if (mounted) {
-          showMessage(context, 'Bild ersetzt.');
+          showMessage(context, context.l10n.imageReplaced);
           context.go('/vault/doc/${doc.id}/view');
         }
       } else {
         final created = await service.saveAsNewDocument(
           source: doc,
           bytes: bytes,
-          title: '${doc.title} (bearbeitet)',
+          title: context.l10n.imageTitleEdited(doc.title),
           extension: documentExtension(doc),
           mimeType: doc.mimeType,
         );
         if (mounted) {
-          showMessage(context, 'Als neues Dokument gespeichert.');
+          showMessage(context, context.l10n.imageSavedAsNew);
           context.go('/vault/doc/${created.id}/view');
         }
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -227,11 +245,11 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_doc?.title ?? 'Bild bearbeiten'),
+        title: Text(_doc?.title ?? context.l10n.imageEditTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.save_outlined),
-            tooltip: 'Speichern',
+            tooltip: context.l10n.save,
             onPressed: _saving || _doc == null ? null : _save,
           ),
         ],
@@ -260,21 +278,21 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         SegmentedButton<_ImageEditMode>(
-          segments: const [
+          segments: [
             ButtonSegment(
               value: _ImageEditMode.crop,
-              icon: Icon(Icons.crop),
-              label: Text('Zuschneiden'),
+              icon: const Icon(Icons.crop),
+              label: Text(context.l10n.imageCrop),
             ),
             ButtonSegment(
               value: _ImageEditMode.rotate,
-              icon: Icon(Icons.rotate_right),
-              label: Text('Drehen'),
+              icon: const Icon(Icons.rotate_right),
+              label: Text(context.l10n.imageRotate),
             ),
             ButtonSegment(
               value: _ImageEditMode.draw,
-              icon: Icon(Icons.draw_outlined),
-              label: Text('Zeichnen'),
+              icon: const Icon(Icons.draw_outlined),
+              label: Text(context.l10n.imageDraw),
             ),
           ],
           selected: {_mode},
@@ -320,7 +338,9 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
         FilledButton.icon(
           onPressed: _saving ? null : _save,
           icon: const Icon(Icons.save_outlined),
-          label: Text(_saving ? 'Speichern …' : 'Fertig — speichern'),
+          label: Text(_saving
+              ? context.l10n.imageSaving
+              : context.l10n.imageDoneSave),
         ),
       ],
     );
@@ -351,12 +371,12 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
     switch (_mode) {
       case _ImageEditMode.crop:
         return [
-          const Text('Bereich mit dem Finger oder der Maus aufziehen.'),
+          Text(context.l10n.imageDragHint),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: _cropRect == null ? null : _applyCrop,
             icon: const Icon(Icons.crop),
-            label: const Text('Zuschneiden anwenden'),
+            label: Text(context.l10n.imageApplyCrop),
           ),
         ];
       case _ImageEditMode.rotate:
@@ -384,20 +404,21 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
         ];
       case _ImageEditMode.draw:
         return [
-          const Text(
-            'Mit dem Finger oder der Maus auf dem Bild zeichnen '
-            '(rot).',
-          ),
+          Text(context.l10n.imageDrawHint),
           const SizedBox(height: 8),
           Row(
             children: [
-              const Text('Strich:'),
+              Text(context.l10n.imageStrokeLabel),
               const SizedBox(width: 8),
               for (var i = 0; i < _strokeWidthsDisplay.length; i++)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ChoiceChip(
-                    label: Text(['Dünn', 'Mittel', 'Dick'][i]),
+                    label: Text([
+                      context.l10n.imageStrokeThin,
+                      context.l10n.imageStrokeMedium,
+                      context.l10n.imageStrokeThick,
+                    ][i]),
                     selected: _widthStep == i,
                     onSelected: (_) => setState(() => _widthStep = i),
                   ),
@@ -408,7 +429,7 @@ class _ImageEditorScreenState extends ConsumerState<ImageEditorScreen> {
                     ? null
                     : () => setState(() => _strokes.clear()),
                 icon: const Icon(Icons.clear),
-                label: const Text('Striche löschen'),
+                label: Text(context.l10n.imageClearStrokes),
               ),
             ],
           ),

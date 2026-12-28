@@ -14,8 +14,12 @@ import '../pdf/pdf_raster_tools.dart';
 
 /// Fehler beim Bearbeiten eines Bildes (defekte Datei, leerer Bereich).
 class ImageEditException implements Exception {
-  ImageEditException(this.message);
+  ImageEditException(this.message, {this.messageKey});
   final String message;
+
+  /// Optionaler l10n-Meldungsschlüssel (§10.20).
+  final String? messageKey;
+  final Map<String, Object> messageArgs = const {};
   @override
   String toString() => 'ImageEditException: $message';
 }
@@ -25,6 +29,7 @@ img.Image _decode(Uint8List bytes) {
   if (decoded == null) {
     throw ImageEditException(
       'Das Bild konnte nicht gelesen werden (unbekanntes oder defektes Format).',
+      messageKey: 'errImageUnreadable',
     );
   }
   return img.bakeOrientation(decoded);
@@ -51,7 +56,10 @@ Uint8List cropImageBytes(Uint8List bytes, RelativeRect rect) {
   final w = (r.width * source.width).round();
   final h = (r.height * source.height).round();
   if (w <= 0 || h <= 0) {
-    throw ImageEditException('Der Zuschnitt-Bereich ist leer.');
+    throw ImageEditException(
+      'Der Zuschnitt-Bereich ist leer.',
+      messageKey: 'errCropEmpty',
+    );
   }
   final cropped = img.copyCrop(source, x: x, y: y, width: w, height: h);
   return _encodeLike(cropped, bytes);

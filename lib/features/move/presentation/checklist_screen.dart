@@ -6,9 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../../app/labels.dart';
+import '../../../app/l10n_ext.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/dates.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'move_list_screen.dart';
 
 final checklistProvider = StreamProvider.family<List<ChecklistItemRow>, String>(
@@ -17,18 +20,18 @@ final checklistProvider = StreamProvider.family<List<ChecklistItemRow>, String>(
   },
 );
 
-String checklistCategoryLabel(String category) {
+String checklistCategoryLabel(AppLocalizations l10n, String category) {
   switch (category) {
     case 'admin':
-      return 'Behörden & Anmeldung';
+      return l10n.checklistCategoryAdmin;
     case 'contracts':
-      return 'Verträge';
+      return l10n.checklistCategoryContracts;
     case 'home':
-      return 'Wohnung & Packen';
+      return l10n.checklistCategoryHome;
     case 'finance':
-      return 'Finanzen';
+      return l10n.checklistCategoryFinance;
     default:
-      return 'Sonstiges';
+      return l10n.checklistCategoryOther;
   }
 }
 
@@ -39,19 +42,20 @@ class ChecklistScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final items = ref.watch(checklistProvider(moveId));
     final move = ref.watch(moveDetailProvider(moveId));
     final dao = ref.watch(moveDaoProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Checkliste')),
+      appBar: AppBar(title: Text(l10n.checklistTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addItem(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('Aufgabe'),
+        label: Text(l10n.checklistAddTask),
       ),
       body: AsyncValueView<List<ChecklistItemRow>>(
         value: items,
-        emptyText: 'Keine Aufgaben vorhanden.',
+        emptyText: l10n.checklistEmpty,
         onRetry: () => ref.invalidate(checklistProvider(moveId)),
         data: (list) {
           final moveRow = move.valueOrNull;
@@ -59,18 +63,15 @@ class ChecklistScreen extends ConsumerWidget {
           return Column(
             children: [
               ListTile(
-                title: Text('Fortschritt: $doneCount von ${list.length}'),
+                title: Text(l10n.checklistProgress(doneCount, list.length)),
                 subtitle: LinearProgressIndicator(
                   value: list.isEmpty ? 0 : doneCount / list.length,
                 ),
               ),
               if (moveRow?.targetDate == null)
-                const ListTile(
-                  leading: Icon(Icons.info_outline),
-                  title: Text(
-                    'Kein Umzugstag festgelegt — Fristen werden ohne Datum '
-                    'angezeigt. Umzugstag im Umzug eintragen.',
-                  ),
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(l10n.checklistNoMovingDay),
                 ),
               Expanded(
                 child: ListView.builder(
@@ -107,8 +108,8 @@ class ChecklistScreen extends ConsumerWidget {
                           ),
                         ),
                         subtitle: Text(
-                          '${checklistCategoryLabel(item.category)}'
-                          '${due != null ? ' · fällig ${formatDateLabel(due)} (${deadlineLabel(DateTime.now(), due)})' : ' · Offset ${item.daysOffset} Tage'}'
+                          '${checklistCategoryLabel(l10n, item.category)}'
+                          '${due != null ? l10n.checklistDue(formatDate(due, l10n.localeName), deadlineLabel(l10n, DateTime.now(), due)) : l10n.checklistOffset(item.daysOffset)}'
                           '${item.description.isNotEmpty ? '\n${item.description}' : ''}',
                         ),
                         isThreeLine: item.description.isNotEmpty,
@@ -124,13 +125,11 @@ class ChecklistScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.all(12),
+              Padding(
+                padding: const EdgeInsets.all(12),
                 child: Text(
-                  'Fristen (z. B. Ummeldung) sind übliche Orientierungswerte '
-                  'und je nach Kommune verschieden — bitte örtlich prüfen. '
-                  'Keine Rechtsberatung.',
-                  style: TextStyle(fontSize: 12),
+                  l10n.checklistDisclaimer,
+                  style: const TextStyle(fontSize: 12),
                 ),
               ),
             ],
@@ -141,6 +140,7 @@ class ChecklistScreen extends ConsumerWidget {
   }
 
   Future<void> _addItem(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final titleController = TextEditingController();
     final descController = TextEditingController();
     final offsetController = TextEditingController(text: '0');
@@ -149,7 +149,7 @@ class ChecklistScreen extends ConsumerWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Eigene Aufgabe'),
+          title: Text(l10n.checklistCustomTaskTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -157,17 +157,23 @@ class ChecklistScreen extends ConsumerWidget {
                 TextField(
                   controller: titleController,
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Titel *'),
+                  decoration: InputDecoration(
+                    labelText: l10n.checklistFieldTitle,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: descController,
-                  decoration: const InputDecoration(labelText: 'Beschreibung'),
+                  decoration: InputDecoration(
+                    labelText: l10n.checklistFieldDescription,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: category,
-                  decoration: const InputDecoration(labelText: 'Kategorie'),
+                  decoration: InputDecoration(
+                    labelText: l10n.checklistFieldCategory,
+                  ),
                   items: [
                     for (final c in [
                       'admin',
@@ -178,7 +184,7 @@ class ChecklistScreen extends ConsumerWidget {
                     ])
                       DropdownMenuItem(
                         value: c,
-                        child: Text(checklistCategoryLabel(c)),
+                        child: Text(checklistCategoryLabel(l10n, c)),
                       ),
                   ],
                   onChanged: (v) => setState(() => category = v ?? category),
@@ -189,9 +195,9 @@ class ChecklistScreen extends ConsumerWidget {
                   keyboardType: const TextInputType.numberWithOptions(
                     signed: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Tage relativ zum Umzugstag',
-                    helperText: 'z. B. -14 = 14 Tage vorher, 7 = danach',
+                  decoration: InputDecoration(
+                    labelText: l10n.checklistFieldOffsetLabel,
+                    helperText: l10n.checklistFieldOffsetHelper,
                   ),
                 ),
               ],
@@ -200,11 +206,11 @@ class ChecklistScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Hinzufügen'),
+              child: Text(l10n.add),
             ),
           ],
         ),

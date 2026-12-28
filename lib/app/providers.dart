@@ -2,6 +2,7 @@
 /// In Tests über ProviderScope.overrides ersetzbar (Spezifikation §4.1).
 library;
 
+import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -19,10 +20,14 @@ import '../core/database/database.dart';
 import '../core/editor/docx_export.dart';
 import '../core/editor/markdown_export.dart';
 import '../core/editor/pdf_export.dart';
+import '../core/contracts/l10n/term_aid.dart';
+import '../core/l10n/app_locales.dart';
+import '../core/l10n/asset_term_aid_port.dart';
 import '../core/media/media_store.dart';
 import '../core/media/photo_import_service.dart';
 import '../core/notifications/reminder_scheduler.dart';
 import '../core/update/update_service.dart';
+import '../l10n/generated/app_localizations.dart';
 import '../features/handover/application/handover_service.dart';
 import '../features/html_templates/application/html_template_service.dart';
 import '../features/settings/application/backup_service.dart';
@@ -158,12 +163,23 @@ final reminderSchedulerProvider = Provider<ReminderScheduler>(
 );
 
 /// Gemeinsamer Erinnerungs-Abgleich für Dokumente und Abos (§12, v4).
+/// Die Benachrichtigungstexte folgen der aufgelösten UI-Sprache
+/// (§10.20): der Provider hört auf [appLocalizationsProvider] und
+/// reicht neue Texte an die Sync-Instanz weiter.
 final reminderSyncProvider = Provider<ReminderSync>(
-  (ref) => ReminderSync(
-    scheduler: ref.watch(reminderSchedulerProvider),
-    vaultDao: ref.watch(vaultDaoProvider),
-    settingsDao: ref.watch(settingsDaoProvider),
-  ),
+  (ref) {
+    final sync = ReminderSync(
+      scheduler: ref.watch(reminderSchedulerProvider),
+      vaultDao: ref.watch(vaultDaoProvider),
+      settingsDao: ref.watch(settingsDaoProvider),
+    );
+    final current = ref.read(appLocalizationsProvider).valueOrNull;
+    if (current != null) sync.setLocalizations(current);
+    ref.listen(appLocalizationsProvider, (previous, next) {
+      next.whenData(sync.setLocalizations);
+    });
+    return sync;
+  },
 );
 
 /// Theme-Modus aus den Einstellungen: system | light | dark.
@@ -218,3 +234,39 @@ final stripExifSettingProvider = StreamProvider<bool>((ref) async* {
       .watch(SettingKeys.stripExif)
       .map((v) => v == null ? true : (v == 'true' || v == '1'));
 });
+
+/// Manuell gewählte App-Sprache (§10.20): leer/fehlend = System.
+final languageSettingProvider = StreamProvider<String?>((ref) {
+  return ref.watch(settingsDaoProvider).watch(SettingKeys.appLanguage);
+});
+
+/// Die effektive Locale der App: manuelle Wahl vor Geräte-Sprache
+/// vor Englisch (nie ein Mix, §10.17/§10.20).
+final appLocaleProvider = Provider<Locale>((ref) {
+  final setting = ref.watch(languageSettingProvider).valueOrNull;
+  final device = WidgetsBinding.instance.platformDispatcher.locale;
+  return resolveAppLocale(settingValue: setting, deviceLocale: device);
+});
+
+/// Die Übersetzungen zur effektiven Locale für Code ohne
+/// BuildContext (Erinnerungen, Seed, Services). Lädt über die
+/// generierte Delegate — vollständig offline.
+final appLocalizationsProvider = FutureProvider<AppLocalizations>((ref) {
+  final locale = ref.watch(appLocaleProvider);
+  return AppLocalizations.delegate.load(locale);
+});
+
+/// Begriffshilfe Deutsch (§10.17/§10.20): kuratierte Fachbegriffe,
+/// rein lokal aus dem App-Asset geladen.
+final termAidPortProvider = Provider<TermAidPort>((ref) {
+  return AssetTermAidPort();
+});
+
+/// Begriffshilfe-Einträge einer Zielsprache (für den
+/// Begriffshilfe-Screen; leere Suche = alle Einträge der Sprache).
+final termAidEntriesForLanguageProvider =
+    FutureProvider.family<List<TermAidEntry>, String>((ref, language) {
+      return ref
+          .watch(termAidPortProvider)
+          .search(targetLanguage: language, query: '');
+    });

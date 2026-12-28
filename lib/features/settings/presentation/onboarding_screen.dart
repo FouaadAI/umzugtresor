@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/router.dart';
 import '../../../core/database/daos/settings_dao.dart';
@@ -37,36 +38,29 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final pages = <(IconData, String, String)>[
       (
         Icons.lock_outlined,
-        'Offline-first',
-        'UmzugTresor braucht kein Konto und keine Cloud. Alle Funktionen '
-            'laufen auf diesem Gerät und alle Daten bleiben hier. Das '
-            'Internet nutzt die App nur für die Update-Prüfung — eine '
-            'kleine Versionsdatei, ohne dass Daten dein Gerät verlassen.',
+        l10n.onboardingPage1Title,
+        l10n.onboardingPage1Text,
       ),
       (
         Icons.key_outlined,
-        'Übergabe, Umzug, Tresor',
-        'Übergabeprotokolle mit Hashkette und Unterschriften, Kartons mit '
-            'QR-Etiketten und Scanner, Checkliste mit Fristen — plus Tresor '
-            'für Dokumente, Abos und die Notfallkarte.',
+        l10n.onboardingPage2Title,
+        l10n.onboardingPage2Text,
       ),
       (
         Icons.backup_outlined,
-        'Backup ist deine Aufgabe',
-        'Weil nichts in einer Cloud liegt, sicherst du deine Daten selbst: '
-            'als verschlüsselte .utvault-Datei mit deinem Passwort. '
-            'Passwort verloren = Backup verloren. Erstelle regelmäßig ein '
-            'Backup unter „Mehr → Backup“.',
+        l10n.onboardingPage3Title,
+        l10n.onboardingPage3Text,
       ),
     ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Willkommen'),
+        title: Text(l10n.onboardingWelcome),
         actions: [
-          TextButton(onPressed: _finish, child: const Text('Überspringen')),
+          TextButton(onPressed: _finish, child: Text(l10n.onboardingSkip)),
         ],
       ),
       body: Column(
@@ -124,7 +118,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   _finish();
                 }
               },
-              child: Text(_page < pages.length - 1 ? 'Weiter' : 'Loslegen'),
+              child: Text(
+                _page < pages.length - 1
+                    ? l10n.onboardingNext
+                    : l10n.onboardingStart,
+              ),
             ),
           ),
         ],

@@ -1,0 +1,3737 @@
+
+### lib/app/app.dart (1)
+28: UmzugTresor & Editor
+
+### lib/app/providers.dart (3)
+41: databaseProvider muss in main() überschrieben werden.
+46: mediaStoreProvider muss in main() überschrieben werden.
+190: HTTP ${response.statusCode}
+
+### lib/app/router.dart (1)
+484: Übergabe
+
+### lib/app/widgets.dart (10)
+62: Etwas ist schiefgegangen.\n${userErrorText(error)}
+69: Erneut versuchen
+86: Löschen
+143: Bitte Betrag eingeben
+145: Kein gültiger Betrag (z. B. 12,50)
+146: Betrag darf nicht negativ sein
+259: Weniger anzeigen
+259: Volltext anzeigen
+290: ${date.day.toString().padLeft(2, 
+291: ${date.month.toString().padLeft(2, 
+
+### lib/core/crypto/hash_chain.dart (2)
+57: Nicht unterstützter Typ im Hash-Input: ${value.runtimeType}
+133: prev_hash muss 32 Bytes lang sein
+
+### lib/core/crypto/vault_archive.dart (8)
+39: Unsicherer Pfad im Backup: $name
+51: Backup-Archiv ist beschädigt.
+59: Doppelter Eintrag im Backup: ${file.name}
+63: Eintrag im Backup ist zu groß: ${file.name}
+67: Backup ist entpackt zu groß.
+72: Backup-Archiv ist leer.
+81: manifest.json fehlt im Backup.
+86: manifest.json im Backup ist beschädigt.
+
+### lib/core/crypto/vault_packer.dart (16)
+40: VaultException: $message
+47: Passwort falsch oder Datei beschädigt.
+53: Das Backup stammt aus einer neueren App-Version 
+54: (Schema $backupSchemaVersion, unterstützt: $supportedVersion). 
+55: Bitte zuerst die App aktualisieren.
+119: Backup-Header ist beschädigt.
+150: Das Passwort muss mindestens 10 Zeichen lang sein.
+201: Datei ist zu kurz für ein .utvault-Backup.
+205: Keine gültige .utvault-Datei.
+212: Backup-Header ist beschädigt.
+219: Backup-Header ist beschädigt.
+224: Unbekannte Formatversion ${header.formatVersion}.
+228: Backup-Header ist beschädigt.
+232: Backup-Inhalt ist beschädigt.
+255: Unbekanntes KDF-Verfahren: ${header.kdfType}
+272: Prüfsumme des Backup-Inhalts stimmt nicht überein.
+
+### lib/core/database/database.dart (6)
+17: Kündigung
+20: CREATE VIRTUAL TABLE IF NOT EXISTS search_index USING fts5(
+21: entity_type UNINDEXED, entity_id UNINDEXED, title, body, 
+31: CREATE UNIQUE INDEX IF NOT EXISTS idx_boxes_qr_payload 
+32: ON boxes (qr_payload)
+162: PRAGMA foreign_keys = ON
+
+### lib/core/database/database.g.dart (404)
+420: targetDate: $targetDate, 
+421: oldAddress: $oldAddress, 
+422: newAddress: $newAddress, 
+423: budgetCents: $budgetCents, 
+426: createdAt: $createdAt, 
+427: updatedAt: $updatedAt
+602: targetDate: $targetDate, 
+603: oldAddress: $oldAddress, 
+604: newAddress: $newAddress, 
+605: budgetCents: $budgetCents, 
+608: createdAt: $createdAt, 
+609: updatedAt: $updatedAt, 
+639: REFERENCES moves (id) ON DELETE CASCADE
+715: CHECK ("open_first" IN (0, 1))
+1102: moveId: $moveId, 
+1103: boxNumber: $boxNumber, 
+1107: qrPayload: $qrPayload, 
+1109: openFirst: $openFirst, 
+1110: labelPrintedAt: $labelPrintedAt, 
+1111: createdAt: $createdAt, 
+1112: updatedAt: $updatedAt
+1312: moveId: $moveId, 
+1313: boxNumber: $boxNumber, 
+1317: qrPayload: $qrPayload, 
+1319: openFirst: $openFirst, 
+1320: labelPrintedAt: $labelPrintedAt, 
+1321: createdAt: $createdAt, 
+1322: updatedAt: $updatedAt, 
+1353: REFERENCES boxes (id) ON DELETE CASCADE
+1858: boxId: $boxId, 
+1861: estimatedValueCents: $estimatedValueCents, 
+1862: photoPath: $photoPath, 
+1865: doorWidthCm: $doorWidthCm, 
+1866: stairsNote: $stairsNote, 
+1867: disassemblyNote: $disassemblyNote, 
+1868: createdAt: $createdAt, 
+1869: updatedAt: $updatedAt
+2081: boxId: $boxId, 
+2084: estimatedValueCents: $estimatedValueCents, 
+2085: photoPath: $photoPath, 
+2088: doorWidthCm: $doorWidthCm, 
+2089: stairsNote: $stairsNote, 
+2090: disassemblyNote: $disassemblyNote, 
+2091: createdAt: $createdAt, 
+2092: updatedAt: $updatedAt, 
+2123: REFERENCES moves (id) ON DELETE CASCADE
+2191: CHECK ("is_done" IN (0, 1))
+2215: CHECK ("is_custom" IN (0, 1))
+2619: moveId: $moveId, 
+2623: daysOffset: $daysOffset, 
+2624: dueDateOverride: $dueDateOverride, 
+2625: isDone: $isDone, 
+2626: doneAt: $doneAt, 
+2627: isCustom: $isCustom, 
+2628: sortOrder: $sortOrder, 
+2629: createdAt: $createdAt, 
+2630: updatedAt: $updatedAt
+2841: moveId: $moveId, 
+2845: daysOffset: $daysOffset, 
+2846: dueDateOverride: $dueDateOverride, 
+2847: isDone: $isDone, 
+2848: doneAt: $doneAt, 
+2849: isCustom: $isCustom, 
+2850: sortOrder: $sortOrder, 
+2851: createdAt: $createdAt, 
+2852: updatedAt: $updatedAt, 
+2883: REFERENCES moves (id) ON DELETE SET NULL
+3031: REFERENCES handovers (id) ON DELETE SET NULL
+3611: moveId: $moveId, 
+3613: propertyAddress: $propertyAddress, 
+3614: handoverDate: $handoverDate, 
+3615: landlordName: $landlordName, 
+3616: tenantName: $tenantName, 
+3617: tenantSigPath: $tenantSigPath, 
+3618: landlordSigPath: $landlordSigPath, 
+3619: tenantSigSha256: $tenantSigSha256, 
+3620: landlordSigSha256: $landlordSigSha256, 
+3621: signedAt: $signedAt, 
+3622: prevHash: $prevHash, 
+3623: chainHash: $chainHash, 
+3624: supersedesHandoverId: $supersedesHandoverId, 
+3626: createdAt: $createdAt, 
+3627: updatedAt: $updatedAt
+3901: moveId: $moveId, 
+3903: propertyAddress: $propertyAddress, 
+3904: handoverDate: $handoverDate, 
+3905: landlordName: $landlordName, 
+3906: tenantName: $tenantName, 
+3907: tenantSigPath: $tenantSigPath, 
+3908: landlordSigPath: $landlordSigPath, 
+3909: tenantSigSha256: $tenantSigSha256, 
+3910: landlordSigSha256: $landlordSigSha256, 
+3911: signedAt: $signedAt, 
+3912: prevHash: $prevHash, 
+3913: chainHash: $chainHash, 
+3914: supersedesHandoverId: $supersedesHandoverId, 
+3916: createdAt: $createdAt, 
+3917: updatedAt: $updatedAt, 
+3950: REFERENCES handovers (id) ON DELETE CASCADE
+4263: handoverId: $handoverId, 
+4267: sortOrder: $sortOrder, 
+4268: createdAt: $createdAt, 
+4269: updatedAt: $updatedAt
+4420: handoverId: $handoverId, 
+4424: sortOrder: $sortOrder, 
+4425: createdAt: $createdAt, 
+4426: updatedAt: $updatedAt, 
+4457: REFERENCES handover_rooms (id) ON DELETE CASCADE
+4790: roomId: $roomId, 
+4794: repairCostCents: $repairCostCents, 
+4795: createdAt: $createdAt, 
+4796: updatedAt: $updatedAt
+4947: roomId: $roomId, 
+4951: repairCostCents: $repairCostCents, 
+4952: createdAt: $createdAt, 
+4953: updatedAt: $updatedAt, 
+4986: REFERENCES handover_defects (id) ON DELETE CASCADE
+5272: defectId: $defectId, 
+5273: photoPath: $photoPath, 
+5274: photoSha256: $photoSha256, 
+5276: sortOrder: $sortOrder, 
+5277: createdAt: $createdAt
+5416: defectId: $defectId, 
+5417: photoPath: $photoPath, 
+5418: photoSha256: $photoSha256, 
+5420: sortOrder: $sortOrder, 
+5421: createdAt: $createdAt, 
+5454: REFERENCES handovers (id) ON DELETE CASCADE
+5542: CHECK ("warning_acknowledged" IN (0, 1))
+5966: handoverId: $handoverId, 
+5968: meterNumber: $meterNumber, 
+5969: previousValue: $previousValue, 
+5970: currentValue: $currentValue, 
+5972: photoPath: $photoPath, 
+5973: photoSha256: $photoSha256, 
+5974: warningAcknowledged: $warningAcknowledged, 
+5976: createdAt: $createdAt, 
+5977: updatedAt: $updatedAt
+6190: handoverId: $handoverId, 
+6192: meterNumber: $meterNumber, 
+6193: previousValue: $previousValue, 
+6194: currentValue: $currentValue, 
+6196: photoPath: $photoPath, 
+6197: photoSha256: $photoSha256, 
+6198: warningAcknowledged: $warningAcknowledged, 
+6200: createdAt: $createdAt, 
+6201: updatedAt: $updatedAt, 
+6234: REFERENCES handovers (id) ON DELETE CASCADE
+6281: CHECK ("handed_over" IN (0, 1))
+6552: handoverId: $handoverId, 
+6553: keyType: $keyType, 
+6556: handedOver: $handedOver, 
+6557: createdAt: $createdAt, 
+6558: updatedAt: $updatedAt
+6709: handoverId: $handoverId, 
+6710: keyType: $keyType, 
+6713: handedOver: $handedOver, 
+6714: createdAt: $createdAt, 
+6715: updatedAt: $updatedAt, 
+7137: refId: $refId, 
+7139: amountCents: $amountCents, 
+7140: entryDate: $entryDate, 
+7141: receiptPath: $receiptPath, 
+7143: createdAt: $createdAt, 
+7144: updatedAt: $updatedAt
+7322: refId: $refId, 
+7324: amountCents: $amountCents, 
+7325: entryDate: $entryDate, 
+7326: receiptPath: $receiptPath, 
+7328: createdAt: $createdAt, 
+7329: updatedAt: $updatedAt, 
+7429: CHECK ("is_encrypted" IN (0, 1))
+7532: CHECK ("reminder_enabled" IN (0, 1))
+8157: filePath: $filePath, 
+8158: fileSha256: $fileSha256, 
+8159: mimeType: $mimeType, 
+8160: fileSizeBytes: $fileSizeBytes, 
+8161: isEncrypted: $isEncrypted, 
+8162: ocrText: $ocrText, 
+8164: cancelledAt: $cancelledAt, 
+8165: contractEndDate: $contractEndDate, 
+8166: noticePeriodDays: $noticePeriodDays, 
+8167: noticePeriodUnit: $noticePeriodUnit, 
+8168: warrantyUntil: $warrantyUntil, 
+8169: guaranteeUntil: $guaranteeUntil, 
+8170: reminderEnabled: $reminderEnabled, 
+8172: createdAt: $createdAt, 
+8173: updatedAt: $updatedAt
+8469: filePath: $filePath, 
+8470: fileSha256: $fileSha256, 
+8471: mimeType: $mimeType, 
+8472: fileSizeBytes: $fileSizeBytes, 
+8473: isEncrypted: $isEncrypted, 
+8474: ocrText: $ocrText, 
+8476: cancelledAt: $cancelledAt, 
+8477: contractEndDate: $contractEndDate, 
+8478: noticePeriodDays: $noticePeriodDays, 
+8479: noticePeriodUnit: $noticePeriodUnit, 
+8480: warrantyUntil: $warrantyUntil, 
+8481: guaranteeUntil: $guaranteeUntil, 
+8482: reminderEnabled: $reminderEnabled, 
+8484: createdAt: $createdAt, 
+8485: updatedAt: $updatedAt, 
+8596: REFERENCES vault_documents (id) ON DELETE SET NULL
+8610: CHECK ("is_cancelled" IN (0, 1))
+9086: amountCents: $amountCents, 
+9087: billingCycle: $billingCycle, 
+9088: nextRenewalDate: $nextRenewalDate, 
+9089: noticePeriodDays: $noticePeriodDays, 
+9090: noticePeriodUnit: $noticePeriodUnit, 
+9091: linkedDocumentId: $linkedDocumentId, 
+9092: isCancelled: $isCancelled, 
+9093: cancelledAt: $cancelledAt, 
+9095: createdAt: $createdAt, 
+9096: updatedAt: $updatedAt
+9321: amountCents: $amountCents, 
+9322: billingCycle: $billingCycle, 
+9323: nextRenewalDate: $nextRenewalDate, 
+9324: noticePeriodDays: $noticePeriodDays, 
+9325: noticePeriodUnit: $noticePeriodUnit, 
+9326: linkedDocumentId: $linkedDocumentId, 
+9327: isCancelled: $isCancelled, 
+9328: cancelledAt: $cancelledAt, 
+9330: createdAt: $createdAt, 
+9331: updatedAt: $updatedAt, 
+9609: svgPath: $svgPath, 
+9610: pngPath: $pngPath, 
+9612: createdAt: $createdAt
+9735: svgPath: $svgPath, 
+9736: pngPath: $pngPath, 
+9738: createdAt: $createdAt, 
+9814: REFERENCES vault_documents (id) ON DELETE SET NULL
+10100: templateId: $templateId, 
+10101: designId: $designId, 
+10103: dataJson: $dataJson, 
+10104: vaultDocumentId: $vaultDocumentId, 
+10105: createdAt: $createdAt, 
+10106: updatedAt: $updatedAt
+10258: templateId: $templateId, 
+10259: designId: $designId, 
+10261: dataJson: $dataJson, 
+10262: vaultDocumentId: $vaultDocumentId, 
+10263: createdAt: $createdAt, 
+10264: updatedAt: $updatedAt, 
+10590: entityType: $entityType, 
+10591: entityId: $entityId, 
+10592: offsetValue: $offsetValue, 
+10593: offsetUnit: $offsetUnit, 
+10595: createdAt: $createdAt
+10734: entityType: $entityType, 
+10735: entityId: $entityId, 
+10736: offsetValue: $offsetValue, 
+10737: offsetUnit: $offsetUnit, 
+10739: createdAt: $createdAt, 
+11201: fullName: $fullName, 
+11202: bloodType: $bloodType, 
+11205: emergencyContact1: $emergencyContact1, 
+11206: emergencyContact2: $emergencyContact2, 
+11207: healthInsurance: $healthInsurance, 
+11208: policyNumber: $policyNumber, 
+11210: updatedAt: $updatedAt
+11394: fullName: $fullName, 
+11395: bloodType: $bloodType, 
+11398: emergencyContact1: $emergencyContact1, 
+11399: emergencyContact2: $emergencyContact2, 
+11400: healthInsurance: $healthInsurance, 
+11401: policyNumber: $policyNumber, 
+11403: updatedAt: $updatedAt, 
+11644: REFERENCES handovers (id) ON DELETE CASCADE
+12143: handoverId: $handoverId, 
+12144: amountCents: $amountCents, 
+12145: paymentStatus: $paymentStatus, 
+12146: paidCents: $paidCents, 
+12147: returnStatus: $returnStatus, 
+12148: returnedCents: $returnedCents, 
+12149: returnDueDate: $returnDueDate, 
+12150: utilitiesDueDate: $utilitiesDueDate, 
+12152: createdAt: $createdAt, 
+12153: updatedAt: $updatedAt
+12352: handoverId: $handoverId, 
+12353: amountCents: $amountCents, 
+12354: paymentStatus: $paymentStatus, 
+12355: paidCents: $paidCents, 
+12356: returnStatus: $returnStatus, 
+12357: returnedCents: $returnedCents, 
+12358: returnDueDate: $returnDueDate, 
+12359: utilitiesDueDate: $utilitiesDueDate, 
+12361: createdAt: $createdAt, 
+12362: updatedAt: $updatedAt, 
+12395: REFERENCES deposits (id) ON DELETE CASCADE
+12409: REFERENCES vault_documents (id) ON DELETE CASCADE
+12584: depositId: $depositId, 
+12585: documentId: $documentId, 
+12586: createdAt: $createdAt
+12683: depositId: $depositId, 
+12684: documentId: $documentId, 
+12685: createdAt: $createdAt, 
+12871: Küche
+12969: roomsJson: $roomsJson, 
+12970: metersJson: $metersJson, 
+12971: createdAt: $createdAt, 
+12972: updatedAt: $updatedAt
+13093: roomsJson: $roomsJson, 
+13094: metersJson: $metersJson, 
+13095: createdAt: $createdAt, 
+13096: updatedAt: $updatedAt, 
+13129: REFERENCES handovers (id) ON DELETE CASCADE
+13366: handoverId: $handoverId, 
+13367: componentKey: $componentKey, 
+13368: hashHex: $hashHex, 
+13369: createdAt: $createdAt
+13480: handoverId: $handoverId, 
+13481: componentKey: $componentKey, 
+13482: hashHex: $hashHex, 
+13483: createdAt: $createdAt, 
+13835: entityType: $entityType, 
+13836: entityId: $entityId, 
+13837: moveId: $moveId, 
+13838: fromStatus: $fromStatus, 
+13839: toStatus: $toStatus, 
+13841: createdAt: $createdAt
+13992: entityType: $entityType, 
+13993: entityId: $entityId, 
+13994: moveId: $moveId, 
+13995: fromStatus: $fromStatus, 
+13996: toStatus: $toStatus, 
+13998: createdAt: $createdAt, 
+14029: REFERENCES moves (id) ON DELETE CASCADE
+14083: REFERENCES vault_documents (id) ON DELETE SET NULL
+14435: moveId: $moveId, 
+14440: linkedDocumentId: $linkedDocumentId, 
+14441: amountCents: $amountCents, 
+14442: createdAt: $createdAt, 
+14443: updatedAt: $updatedAt
+14619: moveId: $moveId, 
+14624: linkedDocumentId: $linkedDocumentId, 
+14625: amountCents: $amountCents, 
+14626: createdAt: $createdAt, 
+14627: updatedAt: $updatedAt, 
+14658: REFERENCES move_cases (id) ON DELETE CASCADE
+14945: caseId: $caseId, 
+14946: photoPath: $photoPath, 
+14947: photoSha256: $photoSha256, 
+14949: sortOrder: $sortOrder, 
+14950: createdAt: $createdAt
+15089: caseId: $caseId, 
+15090: photoPath: $photoPath, 
+15091: photoSha256: $photoSha256, 
+15093: sortOrder: $sortOrder, 
+15094: createdAt: $createdAt, 
+15125: REFERENCES moves (id) ON DELETE CASCADE
+15372: moveId: $moveId, 
+15375: createdAt: $createdAt, 
+15376: updatedAt: $updatedAt
+15496: moveId: $moveId, 
+15499: createdAt: $createdAt, 
+15500: updatedAt: $updatedAt, 
+15533: REFERENCES cost_scenarios (id) ON DELETE CASCADE
+15821: scenarioId: $scenarioId, 
+15823: amountCents: $amountCents, 
+15824: sortOrder: $sortOrder, 
+15825: createdAt: $createdAt, 
+15826: updatedAt: $updatedAt
+15966: scenarioId: $scenarioId, 
+15968: amountCents: $amountCents, 
+15969: sortOrder: $sortOrder, 
+15970: createdAt: $createdAt, 
+15971: updatedAt: $updatedAt, 
+16004: REFERENCES vault_documents (id) ON DELETE CASCADE
+16018: REFERENCES vault_documents (id) ON DELETE CASCADE
+16269: fromDocumentId: $fromDocumentId, 
+16270: toDocumentId: $toDocumentId, 
+16273: createdAt: $createdAt
+16393: fromDocumentId: $fromDocumentId, 
+16394: toDocumentId: $toDocumentId, 
+16397: createdAt: $createdAt, 
+16430: REFERENCES vault_documents (id) ON DELETE CASCADE
+16444: REFERENCES template_documents (id) ON DELETE SET NULL
+16834: documentId: $documentId, 
+16835: templateDocumentId: $templateDocumentId, 
+16837: sentDate: $sentDate, 
+16838: sentVia: $sentVia, 
+16839: trackingNumber: $trackingNumber, 
+16841: createdAt: $createdAt, 
+16842: updatedAt: $updatedAt
+17018: documentId: $documentId, 
+17019: templateDocumentId: $templateDocumentId, 
+17021: sentDate: $sentDate, 
+17022: sentVia: $sentVia, 
+17023: trackingNumber: $trackingNumber, 
+17025: createdAt: $createdAt, 
+17026: updatedAt: $updatedAt, 
+17279: regionsJson: $regionsJson, 
+17280: createdAt: $createdAt, 
+17281: updatedAt: $updatedAt
+17390: regionsJson: $regionsJson, 
+17391: createdAt: $createdAt, 
+17392: updatedAt: $updatedAt, 
+17609: stampText: $stampText, 
+17610: colorValue: $colorValue, 
+17611: createdAt: $createdAt
+17708: stampText: $stampText, 
+17709: colorValue: $colorValue, 
+17710: createdAt: $createdAt, 
+
+### lib/core/database/database_connection.dart (1)
+48: VACUUM INTO '$escaped'
+
+### lib/core/database/seed.dart (29)
+30: Mietvertrag neue Wohnung unterschrieben, Kaution geklärt
+35: Alte Wohnung fristgerecht kündigen
+36: Frist im eigenen Mietvertrag prüfen.
+41: Umzugsfirma/Transport buchen oder Helfer organisieren
+46: Strom/Gas: Abmeldung alt, Anmeldung neu
+47: Zählerstände am Übergabetag notieren (Übergabe-Modul).
+52: Internet/Telefon ummelden oder neu abschließen
+57: Nachsendeauftrag bei der Post einrichten
+62: Kartons, Verpackung, Etiketten besorgen; ausmisten
+67: Arbeitgeber, Krankenkasse, Bank über neue Adresse informieren
+72: Daueraufträge und Abos auf neue Adresse/Kosten prüfen
+77: Schlüsselübergabe-Termine alt/neu vereinbaren
+82: Kühlschrank abtauen, Gefriergut verbrauchen
+87: Zählerstände alte Wohnung fotografieren
+88: Am besten direkt im Übergabe-Modul erfassen.
+93: Umzugstag: Kartons zählen, QR-Scan beim Ein-/Ausladen
+98: Übergabeprotokoll alte und neue Wohnung mit Fotos + Signatur
+103: Namensschilder Klingel/Briefkasten, Wohnung auf Mängel prüfen
+108: Ummeldung beim Bürgeramt
+109: Übliche Frist: 14 Tage nach Einzug — bitte örtlich prüfen.
+114: Rundfunkbeitrag ummelden
+119: Kfz ummelden (falls vorhanden), Versicherungen Adresse ändern
+124: Kautionsrückzahlung alte Wohnung verfolgen
+125: Im Kautions-Ledger der Übergabe dokumentieren.
+130: Alle Kartons ausgepackt? Inventar für Hausratversicherung exportieren
+140: Küche
+152: Haustür
+164: Küche
+168: Büro
+
+### lib/core/database/tables.dart (26)
+68: FOREIGN KEY (move_id) REFERENCES moves (id) ON DELETE CASCADE
+113: FOREIGN KEY (box_id) REFERENCES boxes (id) ON DELETE CASCADE
+146: FOREIGN KEY (move_id) REFERENCES moves (id) ON DELETE CASCADE
+199: FOREIGN KEY (move_id) REFERENCES moves (id) ON DELETE SET NULL
+200: FOREIGN KEY (supersedes_handover_id) REFERENCES handovers (id) ON DELETE SET NULL
+228: FOREIGN KEY (handover_id) REFERENCES handovers (id) ON DELETE CASCADE
+260: FOREIGN KEY (room_id) REFERENCES handover_rooms (id) ON DELETE CASCADE
+286: FOREIGN KEY (defect_id) REFERENCES handover_defects (id) ON DELETE CASCADE
+320: FOREIGN KEY (handover_id) REFERENCES handovers (id) ON DELETE CASCADE
+346: FOREIGN KEY (handover_id) REFERENCES handovers (id) ON DELETE CASCADE
+458: FOREIGN KEY (linked_document_id) REFERENCES vault_documents (id) ON DELETE SET NULL
+511: FOREIGN KEY (vault_document_id) REFERENCES vault_documents (id) ON DELETE SET NULL
+615: FOREIGN KEY (handover_id) REFERENCES handovers (id) ON DELETE CASCADE
+635: FOREIGN KEY (deposit_id) REFERENCES deposits (id) ON DELETE CASCADE
+636: FOREIGN KEY (document_id) REFERENCES vault_documents (id) ON DELETE CASCADE
+655: Küche
+691: FOREIGN KEY (handover_id) REFERENCES handovers (id) ON DELETE CASCADE
+754: FOREIGN KEY (move_id) REFERENCES moves (id) ON DELETE CASCADE
+755: FOREIGN KEY (linked_document_id) REFERENCES vault_documents (id) ON DELETE SET NULL
+776: FOREIGN KEY (case_id) REFERENCES move_cases (id) ON DELETE CASCADE
+800: FOREIGN KEY (move_id) REFERENCES moves (id) ON DELETE CASCADE
+821: FOREIGN KEY (scenario_id) REFERENCES cost_scenarios (id) ON DELETE CASCADE
+846: FOREIGN KEY (from_document_id) REFERENCES vault_documents (id) ON DELETE CASCADE
+847: FOREIGN KEY (to_document_id) REFERENCES vault_documents (id) ON DELETE CASCADE
+887: FOREIGN KEY (document_id) REFERENCES vault_documents (id) ON DELETE CASCADE
+888: FOREIGN KEY (template_document_id) REFERENCES template_documents (id) ON DELETE SET NULL
+
+### lib/core/database/daos/handover_dao.dart (2)
+25: Diese Übergabe ist unterschrieben und gesperrt. 
+26: Bitte eine neue Version erstellen.
+
+### lib/core/database/daos/move_dao.dart (1)
+448: karton ${b.boxNumber}
+
+### lib/core/database/daos/pdf_studio_dao.dart (6)
+51: Bitte einen Stempeltext eingeben.
+63: Stempel-Favorit wurde nicht gespeichert.
+97: Bitte einen Profilnamen eingeben.
+100: Ein Profil braucht mindestens einen Bereich.
+124: Bitte einen Profilnamen eingeben.
+127: Ein Profil braucht mindestens einen Bereich.
+
+### lib/core/database/daos/search_dao.dart (1)
+88: DELETE FROM $searchIndexTable
+
+### lib/core/database/daos/vault_dao.dart (2)
+324: Beide Dokumente der Verknüpfung müssen 
+325: im Tresor vorhanden sein.
+
+### lib/core/media/image_edit.dart (4)
+20: ImageEditException: $message
+27: Das Bild konnte nicht gelesen werden (unbekanntes oder defektes Format).
+54: Der Zuschnitt-Bereich ist leer.
+65: Nur 90, 180 oder 270 Grad sind erlaubt.
+
+### lib/core/media/image_pipeline.dart (3)
+70: ImageProcessingException: $message
+134: Das Bild konnte nicht gelesen werden (unbekanntes oder defektes Format).
+138: Das Bild konnte nicht gelesen werden (unbekanntes oder defektes Format).
+
+### lib/core/pdf/comparison_pdf.dart (21)
+43: Vergleich Einzug/Auszug — ${data.propertyAddress}
+45: UmzugTresor (lokal)
+57: Vergleich Einzug / Auszug mit Kautionsabrechnung
+72: Erstellt am
+75: Gegenüberstellung je Raum
+77: keine Einträge
+94: Zustand Einzug
+95: Zustand Auszug
+98: Unverändert
+114: Differenzliste der Mängel
+117: Keine Mängel in beiden Protokollen erfasst.
+126: Raum: ${room.name}
+173: Hinterlegte Kaution (laut Kaution & Miete)
+180: Reparaturkosten neuer Mängel (${settlement.newDefectCount} 
+181: Mängel, davon ${settlement.unpricedNewDefects} nicht 
+196: Nachforderung (Kosten übersteigen die Kaution)
+197: Restbetrag zugunsten des Mieters / der Mieterin
+222: Hinweis: ${settlement.unpricedNewDefects} neue Mängel sind 
+223: nicht beziffert und in der Summe nicht enthalten.
+229: Diese Abrechnung ist eine rechnerische Gegenüberstellung der in 
+230: der App erfassten Angaben und keine Rechtsberatung.
+
+### lib/core/pdf/emergency_pdf.dart (18)
+56: Notfallkarte — Nur Notkontakte — UmzugTresor
+58: UmzugTresor (lokal)
+91: Notfallkontakt 1
+92: Notfallkontakt 2
+103: Nur Notkontakte — reduzierte Karte zum Teilen
+107: Erstellt mit UmzugTresor am ${formatDateDe(DateTime.now())}
+111: Keine Angaben hinterlegt.
+122: Nur Notkontakte — reduzierte Karte zum Teilen. Diese 
+123: Karte enthält bewusst keine Gesundheits- oder 
+140: Notfallkarte — UmzugTresor
+142: UmzugTresor (lokal)
+174: Allergien / Unverträglichkeiten
+176: Notfallkontakt 1
+177: Notfallkontakt 2
+191: Erstellt mit UmzugTresor am ${formatDateDe(DateTime.now())}
+195: Keine Angaben hinterlegt.
+206: Diese Karte enthält sensible Gesundheitsdaten. Nur bewusst 
+207: und an vertrauenswürdige Personen weitergeben.
+
+### lib/core/pdf/handover_pdf.dart (40)
+5: keine Einträge
+38: in Ordnung
+38: Mängel
+38: nicht geprüft
+106:  | „Zählerfoto
+166: Übergabeprotokoll ${data.typeLabel} — ${data.propertyAddress}
+168: UmzugTresor (lokal)
+178: Übergabeprotokoll — ${data.typeLabel}
+189: Datum der Übergabe
+192: Erstellt am
+194: Unterschrieben am
+201: Räume im Überblick
+203: keine Einträge
+218: Mängel
+230: Raum: ${room.name}
+231: Zustand: ${room.conditionLabel}
+234: Notizen: ${room.notes}
+237: Keine Mängel erfasst.
+244: Mangel: ${defect.title} (Schweregrad: ${defect.severityLabel})
+276: Jedes Beweisfoto mit Aufnahmezeit und SHA-256-Fingerabdruck, 
+277: damit Zeit und Unverändertheit im Dokument selbst prüfbar sind.
+282: keine Einträge
+299: SHA-256 (gekürzt)
+318: Zählerstände
+320: keine Einträge
+335: Zähler
+336: Zählernummer
+357: Hinweis: Beim Zähler ${m.typeLabel} (${m.meterNumber}) war der 
+358: neue Stand niedriger als der alte. Diese Plausibilitätswarnung 
+359: wurde bei der Erfassung ausdrücklich bestätigt.
+363: Schlüsselverzeichnis
+365: keine Einträge
+382: Übergeben
+394: Kaution & Miete (Auszug)
+396: keine Einträge
+431: Hashkette & Rechtshinweis
+432: Vorheriger Hash (prev_hash):
+437: Protokoll-Hash (chain_hash):
+458: QR-Code mit dem Protokoll-Hash: Ein Ausdruck kann damit in der 
+459: App gegen das gespeicherte Protokoll geprüft werden.
+
+### lib/core/pdf/inventory_pdf.dart (12)
+62: Inventar — ${data.moveTitle}
+64: UmzugTresor (lokal)
+72: Inventar für Hausrat-/Umzugsversicherung
+75: Umzug: ${data.moveTitle} · Erstellt am ${formatDateDe(data.createdAt)}
+78: Die Werte sind Schätzwerte des Nutzers und keine Bewertung durch 
+79: die App oder einen Sachverständigen.
+84: Karton ${box.boxNumber}${box.label.isNotEmpty ? 
+85: ${box.targetRoom.isNotEmpty ? 
+87: keine Einträge
+103: Schätzwert
+121: Summe Karton ${box.boxNumber}: ${formatCentsDeWithCurrency(box.totalCents)}
+128: Gesamtsumme aller Kartons: ${formatCentsDeWithCurrency(data.grandTotalCents)}
+
+### lib/core/pdf/landlord_confirmation_pdf.dart (16)
+44: Wohnungsgeberbestätigung — ${data.tenantName}
+46: UmzugTresor (lokal)
+56: Wohnungsgeberbestätigung
+61: Bestätigung des Wohnungsgebers über den Einzug 
+62: (§ 19 Bundesmeldegesetz)
+67: Ich bestätige als Wohnungsgeber, dass die nachfolgend genannte 
+68: Person in die unten genannte Wohnung eingezogen ist:
+78: Einziehende Person (Mieter/in)
+79: Anschrift der Wohnung
+80: Datum des Einzugs
+81: Wohnungsgeber / Vermieter/in
+93: Ort, Datum
+119: Unterschrift Wohnungsgeber (${data.landlordName})
+143: Erstellt mit UmzugTresor (lokal, ohne Server) am 
+144: ${formatDateDe(DateTime.now())}. Diese Bestätigung ist eine 
+145: Formulierungshilfe und keine Rechtsberatung.
+
+### lib/core/pdf/pdf_common.dart (16)
+2: Seite X von Y
+11: Lokale Geräteuhr — nicht fälschungssicher; keine qualifizierte 
+12: elektronische Signatur nach eIDAS; keine Rechtsberatung
+16: Dieses Protokoll wurde lokal auf dem Gerät erstellt. Zeitangaben 
+17: stammen von der Geräteuhr und sind nicht fälschungssicher. Die 
+18: Unterschriften sind einfache elektronische Signaturen und keine 
+19: qualifizierte elektronische Signatur nach eIDAS. Die Hashkette macht 
+20: nachträgliche Änderungen erkennbar, verhindert sie aber nicht. 
+21: Diese App bietet keine Rechtsberatung.
+31: UmzugTresor — lokal erstellt, ohne Server
+33: Seite ${context.pageNumber} von ${context.pagesCount}
+73: ${d.day.toString().padLeft(2, 
+73: )}.${d.month.toString().padLeft(2, 
+77: ${formatDateDe(d)}, ${d.hour.toString().padLeft(2, 
+77: )}:${d.minute.toString().padLeft(2, 
+77: )} Uhr
+
+### lib/core/pdf/pdf_pro_planner.dart (28)
+40: PdfPointRect($left, $top, ${width}x$height)
+46: Das PDF hat keine Seiten.
+50: Seite $page ist ungültig — das PDF hat $pageCount Seite(n).
+59: Nur Drehungen um 90, 180 oder 270 Grad sind möglich.
+127: Das Seitenverhältnis des Bildes ist ungültig.
+138: Das PDF hat keine Seiten.
+149: Mindestens eine Seite muss im PDF bleiben — lösche nicht alle.
+158: Das PDF hat keine Seiten.
+162: Die neue Reihenfolge muss alle $pageCount Seiten enthalten.
+168: Seite $page kommt in der Reihenfolge doppelt vor.
+181: Der Bereich ist ungültig: Endseite $endPage liegt vor 
+182: Startseite $startPage.
+305: Die Seitengröße ist ungültig.
+340: Unerreichbare Rotation: $rotation
+357: Die Seitengröße ist ungültig.
+373: Unerreichbare Rotation: $rotation
+392: Die Seitengröße ist ungültig.
+432: Die Seitengröße ist ungültig.
+493: Sans (Helvetica)
+494: Serif (Times)
+495: Mono (Courier)
+608: Bitte mindestens eine Seite anlegen.
+616: Ein Element auf Seite ${p + 1} hat keine gültige Größe.
+623: Ein Element auf Seite ${p + 1} liegt außerhalb der Seite.
+630: Ein Text-Element auf Seite ${p + 1} ist leer.
+634: Die Schriftgröße muss größer als 0 sein.
+640: Ein Bild-Element auf Seite ${p + 1} hat keine Daten.
+665: Die Blockbreite muss größer als 0 sein.
+
+### lib/core/pdf/pdf_raster_tools.dart (9)
+66: Seitenbild konnte nicht gelesen werden.
+90: Seite oder Signatur konnte nicht gelesen werden.
+96: Signaturbereich ist leer.
+163: Seitenbild konnte nicht gelesen werden.
+185: Kein Hintergrund um den Bereich abtastbar.
+200: Seitenbild konnte nicht gelesen werden.
+232: Seitenbild konnte nicht gelesen werden.
+243: Keine Seiten zum Zusammenführen.
+248: UmzugTresor (lokal)
+
+### lib/core/pdf/pdf_search_index.dart (2)
+156: Mindestens ein Rechteck wird gebraucht.
+524: Bitte einen Suchtext eingeben.
+
+### lib/core/pdf/qr_sheet_pdf.dart (13)
+48: Kompakt (3 × 7)
+50: Groß (2 × 4)
+52: Liste A4
+74: ${text.substring(0, maxLength - 1).trimRight()}…
+130: Startposition darf nicht negativ sein
+136: UmzugTresor — QR-Etiketten
+138: UmzugTresor (lokal)
+146: Keine Kartons ausgewählt.
+213: Kartonliste mit QR-Codes
+231: Raum / Label
+353: Karton ${label.boxNumber}
+367: Ziel: ${label.targetRoom}
+375: Inhalt: $contents
+
+### lib/core/pdf/template_pdf.dart (29)
+19: Formulierungshilfe, keine Rechtsberatung.
+48: ${definition.title} — UmzugTresor
+50: UmzugTresor (lokal)
+181: Wann: ${dataString(data, 
+183: Wo: ${dataString(data, 
+187: Gastgeber: ${dataString(data, 
+190: Rückmeldung an: ${dataString(data, 
+246: $numberLabel: ${dataString(data, 
+246: )} · $dateLabel: ${germanDate(dataString(data, 
+278: Leistungsdatum: ${germanDate(dataString(data, 
+284: Gültig bis: ${germanDate(dataString(data, 
+321: Netto: ${formatCentsDeWithCurrency(totals.netCents)}
+325: Kein MwSt.-Ausweis: Es wird gemäß § 19 UStG keine Umsatzsteuer berechnet.
+326: MwSt. ${formatVatRate(totals.vatRatePercent)} %: ${formatCentsDeWithCurrency(totals.vatCents)}
+329: Gesamtbetrag: ${formatCentsDeWithCurrency(totals.grossCents)}
+361: #${typo.accentHex ?? design.accentHex}
+363: #${typo.textHex ?? 
+460: ${e.position}${e.company.isEmpty ? 
+475: ${e.degree}${e.institution.isEmpty ? 
+512: Geboren: ${germanDate(cv.birthDate)}
+517: E-Mail: ${cv.email}
+518: Telefon: ${cv.phone}
+520: Adresse: ${cv.address.replaceAll(
+521: Geboren: ${germanDate(cv.birthDate)}
+942: ${e.position}${e.company.isEmpty ? 
+954: ${e.degree}${e.institution.isEmpty ? 
+1069: ${e.position}${e.company.isEmpty ? 
+1081: ${e.degree}${e.institution.isEmpty ? 
+1108: Mein Profil
+
+### lib/core/notifications/reminder_scheduler.dart (1)
+62: Erinnerungen an Kündigungs- und Ablauffristen (lokal, ohne Server).
+
+### lib/core/export/saf_export.dart (2)
+34: Datei speichern
+51: Die zu teilende Datei existiert nicht.
+
+### lib/core/utils/dates.dart (7)
+158: fällig
+158: in X Tagen
+158: vor X Tagen fällig
+161: Frist verstrichen (vor ${-d} Tagen)
+162: heute fällig
+163: morgen fällig
+164: in $d Tagen fällig
+
+### lib/core/utils/money.dart (2)
+20: $sign$buffer,${rest.toString().padLeft(2, 
+24: ${formatCentsDe(cents)} €
+
+### lib/core/utils/qr_payload.dart (2)
+12: Keine gültige UUID
+15: Muss >= 1 sein
+
+### lib/core/utils/signature_svg.dart (3)
+36: M ${_fmt(stroke.first.x)} ${_fmt(stroke.first.y)}
+38:  L ${_fmt(stroke[i].x)} ${_fmt(stroke[i].y)}
+54: viewBox="0 0 ${_fmt(width)} ${_fmt(height)}">
+
+### lib/core/utils/text_stats.dart (5)
+53: . Leerer Text ergibt „0 Zeichen
+56: 0 Zeichen
+60: ${formatCountDe(chars)} Zeichen
+61: ${formatCountDe(words)} ${words == 1 ? 
+62: ${formatCountDe(lines)} ${lines == 1 ? 
+
+### lib/core/utils/user_error.dart (3)
+32: Das hat leider nicht geklappt. Bitte versuche es erneut.
+40: userErrorText: $error
+75: Missing type parameter
+
+### lib/core/utils/validation.dart (1)
+56: Das Passwort muss mindestens 10 Zeichen lang sein.
+
+### lib/core/docs/docx_text.dart (9)
+30: DocxTextException: $message
+59: Die Datei ist kein gültiges DOCX (ZIP defekt).
+70: Die Datei ist kein gültiges DOCX ($docxDocumentEntry fehlt).
+76: Das DOCX-Dokument konnte nicht gelesen werden.
+123: Die Datei ist kein gültiges DOCX (ZIP defekt).
+130: Absatz ${index + 1} existiert nicht (${paragraphs.length} Absätze).
+172: Die Datei ist kein gültiges DOCX ($docxDocumentEntry fehlt).
+186: Validierung fehlgeschlagen: Absatzanzahl hat sich geändert.
+193: Validierung fehlgeschlagen: Absatz ${i + 1} wurde nicht korrekt geschrieben.
+
+### lib/core/update/update_service.dart (3)
+227: Zeitüberschreitung
+229: Abruf fehlgeschlagen: $e
+233: Versionsdatei ungültig
+
+### lib/core/templates/block_model.dart (1)
+125: Unbekannter Blocktyp: ${json[
+
+### lib/core/templates/html_sanitizer.dart (12)
+61: TemplateSecurityException: ${reasons.join(
+139: Verbotenes Element <$tag> gefunden.
+144: <style>-Block entfernt — Gestaltung kommt nur aus style.css.
+150: Bild mit externer Quelle: "$src".
+153: <img> wird von der Engine nicht dargestellt und wurde entfernt.
+158: Unbekanntes Element <$tag> entfernt (Inhalt übernommen).
+167: Event-Handler-Attribut "$name" in <$tag> gefunden.
+172: Inline-style in <$tag> entfernt — Gestaltung kommt nur aus style.css.
+178: Externe Referenz in <$tag $name="$value">.
+180: Attribut "$name" in <$tag> entfernt.
+186: Externer Link in <$tag>: "$value".
+195: Attribut "$name" in <$tag> entfernt.
+
+### lib/core/templates/template_css.dart (6)
+350: @import ist in Vorlagen verboten (keine externen Stylesheets).
+357: Externe Referenz in CSS url(...): "$ref".
+363: CSS-expression()/behavior ist in Vorlagen verboten.
+400: Unbekannte @-Regel übersprungen: "$prelude".
+408: Selektor wird nicht unterstützt und wurde ignoriert: "$sel".
+452: CSS-Eigenschaft "$prop" wird ignoriert.
+
+### lib/core/templates/template_engine.dart (7)
+110: ${iso.day.toString().padLeft(2, 
+111: ${iso.month.toString().padLeft(2, 
+132: ${today.day.toString().padLeft(2, 
+133: ${today.month.toString().padLeft(2, 
+140: Unbekannter Platzhalter "{{$key}}" in der Vorlage.
+382: data-repeat="$fieldKey" verweist auf kein Tabellenfeld des Schemas.
+387: Tabellenfeld "$fieldKey" enthält keine Zeilenliste.
+
+### lib/core/templates/template_package_store.dart (3)
+31: Keine gültige ZIP-Datei: $e
+56: Im ZIP fehlen: ${missing.join(
+56: )}. Ein Vorlagen-Paket braucht alle drei Dateien.
+
+### lib/core/templates/template_pdf.dart (1)
+23: UmzugTresor — lokal erstellt, ohne Server
+
+### lib/core/templates/template_schema.dart (44)
+10: Übergabeprotokoll
+16: Zählerstand
+20: Räume
+25: Unterschrift Mieter
+144: schema.json ist kein gültiges JSON: ${e.message}
+148: schema.json muss ein JSON-Objekt sein.
+153: Feld "id" fehlt oder ist leer.
+156: Feld "id" darf nur Kleinbuchstaben, Ziffern und "_" enthalten: "$id".
+160: Feld "title" fehlt oder ist leer.
+168: Feld "version" muss eine ganze Zahl ≥ 1 sein.
+174: Feld "fields" fehlt oder ist leer.
+181: $where muss ein Objekt sein.
+191: $where: "key" muss mit einem Kleinbuchstaben beginnen und darf nur [a-z0-9_] enthalten: "$key".
+195: $where: doppelter Feld-Schlüssel "$key".
+208: $where ("$key"): unbekannter "type": ${jsonEncode(typeName)}. Erlaubt: ${TemplateFieldType.values.map((t) => t.name).join(
+216: $where ("$key"): Auswahlfeld braucht eine nicht-leere "options"-Liste.
+223: $where ("$key"): Option ist kein nicht-leerer String: ${jsonEncode(o)}.
+233: $where ("$key"): Tabellenfeld braucht eine nicht-leere "columns"-Liste.
+238: $where ("$key"): Spalte muss ein Objekt sein.
+248: $where ("$key"): Spalte braucht gültiges "key" und "label".
+252: $where ("$key"): doppelte Spalte "$ck".
+266: $where ("$key"): "min" muss eine Zahl sein.
+271: $where ("$key"): "max" muss eine Zahl sein.
+276: $where ("$key"): "min" ist größer als "max".
+330: Unbekanntes Feld "$key" (nicht im Schema).
+338: Pflichtfeld fehlt: ${f.label}.
+342: Feld "${f.label}" muss eine Tabelle (Liste) sein.
+346: Pflichtfeld fehlt: ${f.label} (mindestens eine Zeile).
+351: Feld "${f.label}", Zeile ${r + 1}: keine Zeilen-Map.
+357: Feld "${f.label}", Zeile ${r + 1}: unbekannte Spalte "$colKey".
+363: Feld "${f.label}" muss wahr/falsch sein.
+366: Pflichtfeld fehlt: ${f.label}.
+372: Pflichtfeld fehlt: ${f.label}.
+382: Feld "${f.label}" ist keine Zahl: "$s".
+385: Feld "${f.label}" muss mindestens 
+386: ${_formatBound(f.min!)} sein.
+389: Feld "${f.label}" darf höchstens 
+390: ${_formatBound(f.max!)} sein.
+397: Pflichtfeld fehlt: ${f.label}.
+400: Feld "${f.label}" ist kein Datum (TT.MM.JJJJ oder JJJJ-MM-TT): "$s".
+405: Pflichtfeld fehlt: ${f.label}.
+408: Feld "${f.label}": Wert "$s" ist keine der erlaubten Optionen.
+413: Pflichtfeld fehlt: ${f.label}.
+448: TemplateSchemaException: ${errors.join(
+
+### lib/core/contracts/editor/editor_ports.dart (2)
+49: UtdocRef ohne ID oder Pfad.
+69: UtdocRef($vaultDocumentId, $relativePath)
+
+### lib/core/contracts/editor/rich_document.dart (22)
+91: Unbekannter Block-Typ: $type
+121: Nicht unterstütztes Delta-Op: $op
+147: TextRun ohne Text.
+168: TextRun("$text", $attributes)
+200: Ein TextBlock braucht mindestens einen Lauf.
+205: Inline-Attribut "$key" gehört an einen TextRun, nicht an den Block.
+277: TextBlock: "text" widerspricht den Läufen ("runs").
+290: TextBlock ohne Text.
+314: TextBlock("$text", $attributes)
+315: TextBlock.rich($runs, $attributes)
+334: TableCell ohne Text.
+347: TableCell("$text", header: $header)
+360: Eine Tabelle braucht mindestens eine Zeile.
+364: Eine Tabelle braucht mindestens eine Spalte.
+367: Alle Tabellenzeilen brauchen gleich viele Zellen.
+406: TableBlock ohne Zeilenliste.
+485: ImageBlock ohne Pfad.
+573: Kein $kUtdocFormat-Dokument: $format
+578: Dokumentversion $version ist neuer als unterstützt 
+584: Dokument ohne Blockliste.
+694: Nicht unterstütztes Delta-Op: $op
+712: RichDocument("$title", ${blocks.length} Blöcke)
+
+### lib/core/contracts/ocr/ocr_models.dart (9)
+45: Box-Feld "$key" fehlt oder ist keine Zahl.
+68: OcrBoundingBox($x, $y, $width, $height)
+75: Konfidenz muss zwischen 0.0 und 1.0 liegen.
+99: OcrWord unvollständig.
+119: OcrWord("$text", $confidence)
+171: OcrPage unvollständig.
+197: OcrPage($pageIndex, ${words.length} Wörter)
+256: OcrResult unvollständig.
+295: OcrResult(${pages.length} Seiten, ${allWords.length} Wörter)
+
+### lib/core/contracts/ocr/ocr_port.dart (2)
+47: OCR braucht mindestens eine Sprache.
+50: OCR-Eingabe braucht genau eine Quelle.
+
+### lib/core/contracts/l10n/term_aid.dart (2)
+61: TermAidEntry unvollständig.
+92: TermAidEntry($termDe → $targetLanguage)
+
+### lib/core/editor/docx_export.dart (80)
+79: Bild „${block.relativePath}" kann ohne Bildquelle nicht 
+86: Die Bilddatei „${block.relativePath}" fehlt im App-Ordner.
+96: Das Bild „${block.relativePath}" ist nicht lesbar.
+127: version="1.0" encoding="UTF-8" standalone="yes"
+465: rIdImg${index + 1}
+576: <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+583: <w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0">
+584: <w:start w:val="1"/><w:numFmt w:val="bullet"/>
+585: <w:lvlText w:val="•"/><w:lvlJc w:val="left"/>
+586: <w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr>
+591: <w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0">
+592: <w:start w:val="1"/><w:numFmt w:val="decimal"/>
+593: <w:lvlText w:val="%1."/><w:lvlJc w:val="left"/>
+594: <w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr>
+597: <w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>
+600: <w:num w:numId="${i + 2}"><w:abstractNumId w:val="1"/></w:num>
+609: <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+611: <Relationships xmlns="http://schemas.openxmlformats.org/
+615: <Relationship Id="rIdStyles" Type="http://schemas.openxmlformats
+616: .org/officeDocument/2006/relationships/styles" 
+620: <Relationship Id="rIdNumbering" Type="http://schemas.openxml
+621: formats.org/officeDocument/2006/relationships/numbering" 
+626: <Relationship Id="rIdImg${i + 1}" Type="http://schemas.openxml
+627: formats.org/officeDocument/2006/relationships/image" 
+628: Target="media/image${i + 1}.${state.images[i].extension}"/>
+633: <Relationship Id="$relId" Type="http://schemas.openxmlformats
+634: .org/officeDocument/2006/relationships/hyperlink" 
+635: Target="${_escapeAttribute(url)}" TargetMode="External"/>
+649: <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+650: <Types xmlns="http://schemas.openxmlformats.org/package/2006/
+652: <Default Extension="rels" ContentType="application/vnd.openxml
+654: <Default Extension="xml" ContentType="application/xml"/>
+655: <Default Extension="png" ContentType="image/png"/>
+656: <Default Extension="jpg" ContentType="image/jpeg"/>
+657: <Default Extension="jpeg" ContentType="image/jpeg"/>
+658: <Default Extension="gif" ContentType="image/gif"/>
+659: <Default Extension="bmp" ContentType="image/bmp"/>
+660: <Override PartName="/word/document.xml" ContentType="application
+663: <Override PartName="/word/styles.xml" ContentType="application/
+665: <Override PartName="/word/numbering.xml" ContentType="application
+670: <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+671: <Relationships xmlns="http://schemas.openxmlformats.org/package/
+673: <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/
+674: officeDocument/2006/relationships/officeDocument" 
+679: <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+683: <w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>
+684: <w:sz w:val="22"/><w:szCs w:val="22"/>
+686: <w:pPrDefault><w:pPr><w:spacing w:after="120"/></w:pPr>
+688: <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+689: <w:name w:val="Normal"/><w:qFormat/></w:style>
+690: <w:style w:type="paragraph" w:styleId="Title">
+691: <w:name w:val="Title"/><w:basedOn w:val="Normal"/>
+692: <w:next w:val="Normal"/><w:qFormat/>
+693: <w:pPr><w:spacing w:after="300"/></w:pPr>
+694: <w:rPr><w:b/><w:sz w:val="40"/><w:szCs w:val="40"/>
+695: <w:color w:val="223748"/></w:rPr></w:style>
+696: <w:style w:type="paragraph" w:styleId="Heading1">
+697: <w:name w:val="heading 1"/><w:basedOn w:val="Normal"/>
+698: <w:next w:val="Normal"/><w:qFormat/>
+699: <w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/>
+700: <w:outlineLvl w:val="0"/></w:pPr>
+701: <w:rPr><w:b/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr>
+703: <w:style w:type="paragraph" w:styleId="Heading2">
+704: <w:name w:val="heading 2"/><w:basedOn w:val="Normal"/>
+705: <w:next w:val="Normal"/><w:qFormat/>
+706: <w:pPr><w:keepNext/><w:spacing w:before="200" w:after="100"/>
+707: <w:outlineLvl w:val="1"/></w:pPr>
+708: <w:rPr><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr>
+710: <w:style w:type="paragraph" w:styleId="Heading3">
+711: <w:name w:val="heading 3"/><w:basedOn w:val="Normal"/>
+712: <w:next w:val="Normal"/><w:qFormat/>
+713: <w:pPr><w:keepNext/><w:spacing w:before="160" w:after="80"/>
+714: <w:outlineLvl w:val="2"/></w:pPr>
+715: <w:rPr><w:b/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>
+717: <w:style w:type="paragraph" w:styleId="Quote">
+718: <w:name w:val="Quote"/><w:basedOn w:val="Normal"/>
+719: <w:next w:val="Normal"/><w:qFormat/>
+720: <w:pPr><w:ind w:left="720"/></w:pPr>
+721: <w:rPr><w:i/><w:color w:val="595959"/></w:rPr></w:style>
+762: rIdLink${hyperlinkRels.length + 1}
+
+### lib/core/editor/markdown_export.dart (4)
+91:  * header} ${_renderRuns(block)}
+98: $orderedNumber. 
+106: > ${_renderRuns(block)}
+158: | ${List.filled(table.columnCount, 
+
+### lib/core/editor/pdf_export.dart (2)
+53: Bild „${block.relativePath}" kann ohne Bildquelle nicht 
+60: Die Bilddatei „${block.relativePath}" fehlt im App-Ordner.
+
+### lib/core/editor/quill_adapter.dart (2)
+126: Tabellen-Embed ohne Zeilen-Struktur.
+142: Bild-Embed ohne Pfad-Struktur.
+
+### lib/core/l10n/app_locales.dart (2)
+113: Türkçe
+116: Tiếng Việt
+
+### lib/features/handover/presentation/defect_timeline_screen.dart (18)
+68: Mängel-Timeline
+71: Keine Mängel in den Übergaben dieser Wohnung.
+79: Keine Mängel in den Übergaben dieser Wohnung.
+88: Raumzustände im Verlauf
+94: ${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(change.dateMillis))}: 
+95: ${change.fromCondition == null ? 
+95:  : roomConditionLabel(change.fromCondition!)}
+96:  → ${roomConditionLabel(change.toCondition)}
+103: Mängel im Verlauf
+108: ${entry.roomName} — ${entry.title}
+110: ${entry.occurrences.length} Erfassung(en), 
+111: zuerst ${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(entry.firstDateMillis))}
+122: ${occ.handoverType == 
+126: Raumzustand: ${roomConditionLabel(occ.roomCondition)} · 
+127: Schwere: ${occ.severity == 
+128: ${occ.description.isNotEmpty ? 
+129: ${occ.photos.isEmpty ? 
+132: \nFoto ${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(p.capturedAtMillis))} · Hash ${p.sha256.length > 12 ? p.sha256.substring(0, 12) : p.sha256}…
+
+### lib/features/handover/presentation/deposit_screen.dart (47)
+39: vollständig gezahlt
+44: teilweise zurückgezahlt
+45: vollständig zurückgezahlt
+70: Fristen sind eigene Angaben
+72: Die hier eingetragenen Fristen stammen von dir. Die App 
+73: erinnert nur daran — sie prüft keine Rechtslage und gibt 
+74: keine Rechtsberatung.
+82: Noch keine Kaution erfasst.\n
+83: Lege Betrag, Zahlungsstand und deine Fristen an — 
+84: die App erinnert dich daran.
+100: Nächste Frist
+145: Kaution: ${formatCentsDeWithCurrency(deposit.amountCents)}
+147: Zahlung: ${depositPaymentStatuses[deposit.paymentStatus] ?? deposit.paymentStatus}
+148: ${deposit.paidCents != null ? 
+149: Rückzahlung: ${depositReturnStatuses[deposit.returnStatus] ?? deposit.returnStatus}
+150: ${deposit.returnedCents != null ? 
+151: ${deposit.returnDueDate != null ? 
+152: ${deposit.utilitiesDueDate != null ? 
+153: ${linkCount > 0 ? 
+154: ${deposit.notes.isNotEmpty ? 
+232: Kein gültiger Betrag (z. B. 12,50)
+233: Betrag darf nicht negativ sein
+279: Kaution gespeichert.
+293: Kaution löschen?
+294: Der Kautions-Eintrag über 
+295: ${formatCentsDeWithCurrency(deposit.amountCents)} wird mit 
+296: seinen Dokument-Verknüpfungen gelöscht. Die verknüpften 
+297: Dokumente selbst bleiben im Tresor erhalten.
+304: Kaution gelöscht.
+308: Löschen
+318: Kaution anlegen
+318: Kaution bearbeiten
+323: Löschen
+335: Übergabe: ${handover.valueOrNull!.propertyAddress}
+339: Kautionsbetrag *
+357: Gezahlter Betrag (optional)
+366: Rückzahlungsstatus
+380: Zurückgezahlter Betrag (optional)
+387: Frist Rückzahlung (eigene Angabe)
+392: Frist Nebenkostenabrechnung (eigene Angabe)
+402: Verknüpfte Tresor-Dokumente
+407: Keine Dokumente im Tresor. Lege z. B. die 
+408: Kautionsquittung zuerst im Tresor an.
+438: Hinweis: Fristen sind deine eigenen Angaben. Die App 
+439: erinnert nur daran und gibt keine Rechtsberatung.
+444: Speichern …
+476: Frist entfernen
+
+### lib/features/handover/presentation/handover_compare_screen.dart (16)
+46: Übergabe nicht gefunden.
+59: Vergleich fehlgeschlagen
+68: Vergleich + Kaution
+72: PDF teilen
+84: Vergleich Einzug/Auszug mit Kautionsabrechnung
+90: PDF speichern (SAF)
+107: PDF gespeichert.
+108: PDF wurde geteilt.
+109: Export abgebrochen.
+123: Zu dieser Auszugs-Übergabe wurde keine 
+124: Einzugs-Übergabe gefunden (gleicher Umzug oder 
+125: gleiche Adresse). Bitte zuerst die Einzugs-Übergabe 
+136: Der Bericht vergleicht Räume und Mängel des 
+137: Einzugs mit diesem Auszug und rechnet die 
+138: Reparaturkosten neuer Mängel gegen die Kaution 
+139: (Ledger, Bereich Kaution).
+
+### lib/features/handover/presentation/handover_detail_screen.dart (60)
+36: Übergabe
+45: Löschen
+51: Übergabe löschen?
+53: Die Übergabe „${h.propertyAddress}“ wird mit allen Räumen, 
+54: Mängeln, Fotos, Zählerständen und Schlüsseln endgültig 
+55: gelöscht. Das kann nicht rückgängig gemacht werden.
+66: Übergabe nicht gefunden.
+69: Übergabe nicht gefunden.
+77: (ohne Adresse)
+83: Mieter/in: ${h.tenantName.isEmpty ? 
+83:  : h.tenantName} · 
+84: Vermieter/in: ${h.landlordName.isEmpty ? 
+84:  : h.landlordName}
+92: Unterschrieben und gesperrt
+94: Hash: ${h.chainHash}\n
+95: Änderungen sind nur als neue Version möglich.
+103: Räume & Mängel
+104: Raum für Raum prüfen, Mängel mit Fotos erfassen
+109: Zählerstände
+110: Strom, Gas, Wasser, Heizung — mit Plausibilitätsprüfung
+115: Schlüsselverzeichnis
+116: Typ, Anzahl, Beschriftung, übergeben ja/nein
+121: Kaution & Miete
+122: Lokales Ledger — kein Konto, keine IBAN nötig
+129: Betrag, Zahlungs-/Rückzahlungsstand, eigene Fristen 
+130: und verknüpfte Dokumente
+136: Mängel-Timeline
+138: Beweis-Verlauf aller Mängel dieser Wohnung über 
+139: Einzug und Auszug hinweg
+144: Zähler-Verlauf
+146: Ablesungen je Zähler über alle Übergaben, mit 
+147: Verbrauchsdifferenzen und Kurve
+152: Unterschriften ansehen
+154: Signaturen und Hashkette prüfen
+155: Mieter/in und Vermieter/in unterschreiben, Hashkette einfrieren
+161: Erstellen, prüfen und teilen (mit Hashkette)
+167: Vergleich + Kaution
+169: Einzug gegen Auszug vergleichen, Reparaturkosten 
+170: gegen die Kaution abrechnen (PDF)
+176: Wohnungsgeberbestätigung
+178: Einseitige Bestätigung für die Anmeldung beim 
+179: Bürgeramt, aus den Protokolldaten vorbefüllt (PDF)
+187: Protokoll prüfen
+189: Hashkette und Foto-Hashes neu berechnen und vergleichen
+199: Prüfung erfolgreich: Die Hashkette stimmt überein.
+208: Abweichung gefunden: Die gespeicherten Daten 
+209: stimmen nicht mehr mit dem Protokoll-Hash 
+210: überein. Für diese Übergabe liegen keine 
+211: Komponenten-Hashes vor (Altbestand), daher 
+212: kann die Stelle nicht genauer bestimmt werden.
+219: Prüfung
+226: Neue Version erstellen
+228: Kopiert alle Inhalte in eine neue, bearbeitbare Übergabe; 
+229: die alte Version bleibt unverändert erhalten.
+258: Abweichung gefunden
+265: Diese Komponenten stimmen nicht mehr mit dem Stand bei 
+266: der Unterschrift überein. Tippe auf eine Komponente, um 
+267: zur Stelle zu springen:
+284: Schließen
+323: Merkposten Kaution
+
+### lib/features/handover/presentation/handover_form_screen.dart (13)
+54: Übergabe nicht gefunden.
+129: Neue Übergabe
+129: Übergabe bearbeiten
+140: Unterschrieben und gesperrt
+142: Diese Übergabe kann nicht mehr geändert werden. 
+143: Für Korrekturen bitte eine neue Version erstellen.
+169: Wohnungs-Preset (optional)
+171: Füllt Räume und Zähler der neuen Übergabe vor
+176: Kein Preset — Standardräume
+194: Adresse der Wohnung *
+197: Bitte Adresse eingeben
+214: Datum der Übergabe
+238: Speichern …
+
+### lib/features/handover/presentation/handover_ledger_screen.dart (11)
+53: Unbekannter Fehler
+59: Kaution & Miete
+72: Rein lokales Kassenbuch für Kaution und Miete. Es findet 
+73: keine Zahlung statt und es wird keine IBAN benötigt.
+79: Keine Einträge. Kaution und Mietzahlungen hier 
+80: festhalten — sie erscheinen im Übergabeprotokoll.
+113: ${e.notes.isNotEmpty ? 
+124: Eintrag löschen?
+126: Der Eintrag „${e.title}“ wird gelöscht.
+177: Bezeichnung *
+236: Bitte gültigen Betrag eingeben.
+
+### lib/features/handover/presentation/handover_list_screen.dart (7)
+24: Übergaben
+41: Übergabe
+45: Noch keine Übergabe.\n
+46: Lege deine erste Übergabe an — Räume, Zähler und Schlüssel 
+47: werden Schritt für Schritt erfasst.
+61: (ohne Adresse)
+66: ${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(h.handoverDate))} · 
+
+### lib/features/handover/presentation/handover_pdf_screen.dart (16)
+64: Diese Übergabe ist unterschrieben und gesperrt. Die Vorlage 
+65: erzeugt ein neues Dokument; das Original bleibt unverändert.
+78: Übergabeprotokoll – ${handover.propertyAddress}
+108: Als HTML-Vorlage öffnen (mit S/W-Export)
+113: PDF teilen
+124: Übergabeprotokoll
+129: PDF speichern (SAF)
+148: PDF gespeichert.
+149: PDF wurde geteilt.
+150: Export abgebrochen.
+163: Achtung: ${_integrity!.mismatchedPaths.length} Foto(s) 
+164: stimmen nicht mit dem gespeicherten Hash überein oder 
+165: fehlen. Das Protokoll kann so nicht als unverändert 
+172: Erneut prüfen
+179: Diese Übergabe ist noch nicht unterschrieben. Das PDF 
+180: zeigt „nicht unterschrieben“ und keine Hashkette.
+
+### lib/features/handover/presentation/handover_presets_screen.dart (30)
+34: Noch keine Presets.\n
+35: Lege ein Preset an oder erstelle eines aus einer 
+36: bestehenden Übergabe — neue Übergaben werden damit 
+37: mit einem Tipp vorbefüllt.
+50: ${rooms.length} Räume: ${rooms.join(
+51: ${meters.isNotEmpty ? 
+61: Preset löschen?
+63: Das Preset „${preset.name}“ wird gelöscht. 
+64: Bereits erstellte Übergaben bleiben unverändert.
+75: Löschen
+95: Manuell anlegen
+96: Name und Räume eingeben
+101: Aus Übergabe erstellen
+102: Räume und Zähler einer Übergabe übernehmen
+122: Noch keine Übergabe vorhanden.
+128: Übergabe wählen
+134: ${h.propertyAddress.isEmpty ? 
+134:  : h.propertyAddress} · 
+146: Preset: ${picked.propertyAddress}
+151: Preset benennen
+154: Name des Presets
+173: Preset „$name“ erstellt.
+192: Preset anlegen
+192: Preset bearbeiten
+199: Name *
+206: Räume (einer pro Zeile)
+207: Küche\nBad\nFlur
+214: Zähler des Presets bleiben erhalten. Zähler 
+215: änderst du am einfachsten über „Aus Übergabe 
+237: Bitte einen Namen eingeben.
+
+### lib/features/handover/presentation/keys_screen.dart (27)
+33: Schlüsselverzeichnis
+39: Schlüssel
+43: Noch keine Schlüssel erfasst.
+56: Schlüsselquittung erstellen
+58: Vorbefüllte Quittung über die übergebenen 
+59: Schlüssel (HTML-Vorlage, PDF)
+66: Nachlieferung dokumentieren
+68: Fehlende (nicht übergebene) Schlüssel als 
+69: Nachlieferung dokumentieren (HTML-Vorlage, PDF)
+82: ${k.keyType} × ${k.quantity}
+84: ${k.label.isNotEmpty ? k.label : 
+85: ${k.handedOver ? 
+104: Schlüsseleintrag löschen?
+106: Der Eintrag „${k.keyType}“ wird gelöscht.
+120: ${d.year.toString().padLeft(4, 
+121: ${d.month.toString().padLeft(2, 
+122: ${d.day.toString().padLeft(2, 
+143: Alle Schlüssel sind als übergeben markiert — es fehlt 
+144: keiner zur Nachlieferung.
+145: Noch keine Schlüssel erfasst.
+153: ${k.keyType} — ${k.label}
+179: Schlüssel-Nachlieferung – ${handover.propertyAddress}
+194: Schlüsselquittung – ${handover.propertyAddress}
+209: Schlüssel hinzufügen
+216: Schlüsseltyp
+238: Übergeben
+251: Hinzufügen
+
+### lib/features/handover/presentation/landlord_confirmation_screen.dart (17)
+58: Übergabe nicht gefunden.
+93: Wohnungsgeberbestätigung ${_address.text.trim()}
+100: PDF im Tresor gespeichert.
+113: Wohnungsgeberbestätigung
+117: PDF teilen
+129: Wohnungsgeberbestätigung
+135: PDF speichern (SAF)
+152: PDF gespeichert.
+153: PDF wurde geteilt.
+154: Export abgebrochen.
+172: Einziehende Person (Mieter/in) *
+180: Anschrift der Wohnung *
+188: Wohnungsgeber / Vermieter/in *
+194: Datum des Einzugs
+216: Wird gespeichert …
+217: Im Tresor speichern
+228: Bitte alle Angaben ausfüllen — die Vorschau 
+
+### lib/features/handover/presentation/meter_course_screen.dart (9)
+48: Zähler-Verlauf
+51: Noch keine Zählerstände in den Übergaben dieser Wohnung.
+65: ${course.meterNumber.isNotEmpty ? 
+86: Min ${canonicalNumber(course.minValue)} · 
+87: Max ${canonicalNumber(course.maxValue)} ${course.unit}
+88: ${course.totalDelta != null ? 
+98: ${canonicalNumber(point.value)} ${course.unit}
+107: ${point.deltaFromPrevious! >= 0 ? 
+108: ${canonicalNumber(point.deltaFromPrevious!)} ${course.unit}
+
+### lib/features/handover/presentation/meters_screen.dart (27)
+44: Zählerstände
+50: Zähler
+54: Noch keine Zählerstände erfasst.
+65: ${m.meterNumber.isNotEmpty ? 
+68: Alt: ${m.previousValue != null ? canonicalNumber(m.previousValue!) : 
+69: Neu: ${canonicalNumber(m.currentValue)} ${m.unit}
+70: ${m.warningAcknowledged ? 
+83: Zählerstand löschen?
+85: Der Zählerstand für ${meterTypeLabel(m.type)} 
+86: wird gelöscht.
+97: Löschen
+134: Zählerstand hinzufügen
+135: Zählerstand bearbeiten
+142: Zählerart
+161: Zählernummer
+169: Alter Stand (optional)
+178: Neuer Stand *
+196: Foto vorhanden
+197: Kein Foto
+239: Bitte einen gültigen neuen Zählerstand eingeben.
+254: Zählerstand prüfen
+256: Der neue Stand (${canonicalNumber(current)}) ist NIEDRIGER als 
+257: der alte Stand (${canonicalNumber(previous!)}). Das ist ungewöhnlich 
+258: und kann auf einen Ablese- oder Eingabefehler hindeuten.\n\n
+259: Nur speichern, wenn der Wert wirklich stimmt (z. B. Zählertausch). 
+260: Die bestätigte Warnung wird im Protokoll ausgewiesen.
+269: Wert stimmt — speichern
+
+### lib/features/handover/presentation/room_detail_screen.dart (26)
+49: Raum nicht gefunden.
+64: in Ordnung
+69: Mängel
+85: Mängel
+88: Keine Mängel in diesem Raum.
+110: Mangel hinzufügen
+120: Raum löschen?
+122: Der Raum „${room.name}“ wird mit allen Mängeln 
+123: und Fotos gelöscht.
+132: Raum löschen
+168: Mangel hinzufügen
+169: Mangel bearbeiten
+178: Bezeichnung *
+194: Reparaturkosten (optional)
+197: Für die Kautionsabrechnung beim Auszug; leer = 
+226: Kein gültiger Betrag (z. B. 120,50)
+231: Hinzufügen
+307: Mangel bearbeiten
+313: Mangel löschen
+317: Mangel löschen?
+319: Der Mangel „${defect.title}“ wird mit allen 
+320: Fotos gelöscht.
+334: Reparaturkosten: 
+336: Reparaturkosten: nicht beziffert
+380: Fotos konnten nicht geladen werden
+402: Foto konnte nicht importiert werden
+
+### lib/features/handover/presentation/rooms_screen.dart (9)
+22: in Ordnung
+24: Mängel
+26: nicht geprüft
+52: Räume & Mängel
+62: Keine Räume vorhanden.
+73: Zustand: ${roomConditionLabel(room.condition)}
+74: ${room.notes.isNotEmpty ? 
+96: Raum hinzufügen
+110: Hinzufügen
+
+### lib/features/handover/presentation/sign_screen.dart (31)
+47: Beide Unterschriften werden benötigt (bitte richtig unterschreiben, 
+62: Protokoll ist noch unvollständig
+69: Diese Punkte fehlen noch. Sie können jetzt zurück zur 
+70: Prüfung oder bewusst trotzdem unterschreiben.
+91: Zurück zur Prüfung
+95: Trotzdem unterschreiben
+110: Übergabe unterschreiben?
+112: Nach dem Unterschreiben ist das Protokoll gesperrt und kann nicht 
+113: mehr geändert werden. Die Hashkette wird eingefroren. Korrekturen 
+114: sind danach nur als neue Version möglich.
+132: Übergabe unterschrieben und gesperrt.
+151: Übergabe nicht gefunden.
+160: Diese Übergabe ist gesperrt.
+164: Unterschrift Mieter/in (${h.tenantName})
+169: Unterschrift Vermieter/in (${h.landlordName})
+173: prev_hash:\n${h.prevHash ?? 
+175: chain_hash:\n${h.chainHash ?? 
+178: Hinweis: Zeitangaben stammen von der Geräteuhr und sind 
+179: nicht fälschungssicher. Die Unterschriften sind keine 
+180: qualifizierte elektronische Signatur nach eIDAS.
+189: Beide Parteien unterschreiben direkt auf dem Gerät. 
+190: Danach wird die Hashkette berechnet und die Übergabe 
+198: Unterschrift Mieter/in (${h.tenantName})
+204: Unterschrift Vermieter/in (${h.landlordName})
+211: Wird unterschrieben …
+212: Jetzt unterschreiben und sperren
+216: Die Unterschriften sind einfache elektronische Signaturen 
+217: und keine qualifizierte elektronische Signatur nach eIDAS. 
+218: Die Hashkette macht nachträgliche Änderungen erkennbar.
+256: Signatur gespeichert (SVG-Datei)
+260: Datei fehlt!
+
+### lib/features/handover/presentation/signature_pad.dart (2)
+136: Letzten Strich zurücknehmen
+141: Signatur löschen
+
+### lib/features/handover/application/handover_service.dart (22)
+407: Integritätsprüfung fehlgeschlagen: ${integrity.mismatchedPaths.length} 
+408: Foto(s) stimmen nicht mit dem gespeicherten Hash überein. 
+409: Das Protokoll wird nicht unterschrieben.
+508: Diese Übergabe ist nicht unterschrieben.
+548: ${meterTypeLabel(m.type)}${m.meterNumber.isNotEmpty ? 
+555: Kopfdaten (Adresse, Datum, Beteiligte)
+561: Schlüsselverzeichnis
+567: Unterschriften / Signaturzeitpunkt
+575: Raum „$name“
+575: Raum (entfernt)
+585: Mangel „${info.title}“ (${roomNameById[info.roomId] ?? 
+586: Mangel (entfernt)
+596: Zähler $label
+596: Zähler (entfernt)
+641: Raum ${room.name} — Mangel ${defect.title}
+671: Zähler ${meterTypeLabel(meter.type)} (Nr. ${meter.meterNumber})
+672: Zählerfoto
+749: in Ordnung
+751: Mängel
+753: nicht geprüft
+759: ${d.day.toString().padLeft(2, 
+759: )}.${d.month.toString().padLeft(2, 
+
+### lib/features/handover/domain/deposit_deadline.dart (9)
+29: Kautions-Rückzahlung
+71: ${date.day.toString().padLeft(2, 
+72: ${date.month.toString().padLeft(2, 
+74: heute fällig
+76: morgen fällig
+78: in ${info.daysFromNow} Tagen fällig
+80: seit 1 Tag überfällig
+81: seit ${-info.daysFromNow} Tagen überfällig
+82: ${info.kindLabel}: $dateLabel ($when)
+
+### lib/features/handover/domain/handover_comparison.dart (4)
+251: in Ordnung
+253: Mängel
+255: nicht geprüft
+269: unverändert
+
+### lib/features/handover/domain/handover_completeness.dart (9)
+4:  / „Zurück zur Prüfung
+85: Es sind keine Räume erfasst.
+94: Raum „${room.name}" wurde noch nicht geprüft.
+104: Mangel „${defect.title}" (Raum „${room.name}") hat kein Foto.
+115: Zähler ${meter.typeLabel} hat keine Zählernummer.
+123: Zähler ${meter.typeLabel} hat keinen Zählerstand.
+132: Es sind keine Schlüssel erfasst.
+140: Der Name des Mieters / der Mieterin fehlt.
+148: Der Name des Vermieters / der Vermieterin fehlt.
+
+### lib/features/move/presentation/box_detail_screen.dart (44)
+39: beschädigt
+54: Türbreite ${item.doorWidthCm} cm
+87: Noch keine Statusänderungen protokolliert.
+96: ${e.fromStatus == null ? 
+96:  : labelFor(e.fromStatus!)}
+97:  → ${labelFor(e.toStatus)}
+101: ${e.note.isNotEmpty ? 
+106: Verlauf wird geladen …
+108: Verlauf konnte nicht geladen werden.
+126: Karton ${box.boxNumber}
+131: Karton löschen
+136: Karton ${box.boxNumber} löschen?
+138: Der Karton wird mit $count Gegenstand/Gegenständen 
+139: endgültig gelöscht. Die Kartonnummer wird nicht 
+153: Karton nicht gefunden.
+178: Sofort öffnen
+180: Dieser Karton wird am Ziel zuerst gebraucht 
+181: (Badge in der Kartonliste).
+200: Statusverlauf des Kartons
+209: Gegenstände
+212: Noch keine Gegenstände in diesem Karton.
+225: Menge: ${item.quantity}
+226:  · Status: ${itemStatusLabel(item.status)}
+227: ${item.estimatedValueCents != null ? 
+228: ${item.notes.isNotEmpty ? 
+229: ${item.doorWidthCm != null ? 
+230: ${item.stairsNote.isNotEmpty ? 
+231: ${item.disassemblyNote.isNotEmpty ? 
+254: Gegenstand bearbeiten
+260: Gegenstand löschen
+264: Gegenstand löschen?
+266: „${item.name}“ wird aus dem Karton entfernt.
+286: Summe Schätzwerte
+300: Gegenstand hinzufügen
+352: Gegenstand hinzufügen
+353: Gegenstand bearbeiten
+362: Name *
+377: Schätzwert (optional)
+406: Türbreite (cm, optional)
+414: Treppenhaus / Zugang (optional)
+421: Demontage (optional)
+434: Hinzufügen
+557: Karton gespeichert.
+561: Karton speichern
+
+### lib/features/move/presentation/boxes_screen.dart (16)
+27: im Transport
+62: Karton ${box.boxNumber}
+75: Noch keine Kartons. Lege den ersten Karton an — 
+76: die Nummer und der QR-Code werden automatisch vergeben.
+88: Nur Sofort-öffnen-Kartons
+91: ${items.length} von ${all.length} Kartons
+92: Kartons anzeigen, die am Ziel zuerst geöffnet werden
+102: Keine Sofort-öffnen-Kartons markiert. Die 
+103: Markierung wird im Karton gesetzt.
+123: Karton ${box.boxNumber}
+124: ${box.label.isNotEmpty ? 
+133: Sofort öffnen
+139: ${box.room.isNotEmpty ? 
+173: Packquote je Zielraum
+176: ${progress.fold<int>(0, (s, r) => s + r.total)} Kartons gepackt
+190: ${room.percent.toStringAsFixed(0)} %
+
+### lib/features/move/presentation/checklist_screen.dart (16)
+23: Behörden & Anmeldung
+25: Verträge
+27: Wohnung & Packen
+54: Keine Aufgaben vorhanden.
+62: Fortschritt: $doneCount von ${list.length}
+71: Kein Umzugstag festgelegt — Fristen werden ohne Datum 
+72: angezeigt. Umzugstag im Umzug eintragen.
+112: ${item.description.isNotEmpty ? 
+130: Fristen (z. B. Ummeldung) sind übliche Orientierungswerte 
+131: und je nach Kommune verschieden — bitte örtlich prüfen. 
+132: Keine Rechtsberatung.
+152: Eigene Aufgabe
+160: Titel *
+193: Tage relativ zum Umzugstag
+194: z. B. -14 = 14 Tage vorher, 7 = danach
+207: Hinzufügen
+
+### lib/features/move/presentation/costs_screen.dart (43)
+58: Kosten & Budget
+70: Noch keine Kosten erfasst. Umzugskosten hier eintragen — 
+71: mit Belegfoto, wenn vorhanden.
+92: Ausgaben gesamt: ${formatCentsDeWithCurrency(expenses)}
+97: Eingänge: ${formatCentsDeWithCurrency(income)}
+102: Budget: ${formatCentsDeWithCurrency(budget)}
+110: Budget überschritten um 
+111: ${formatCentsDeWithCurrency(expenses - budget)}
+121: Kein Budget gesetzt — im Umzug ein Budget eintragen, 
+122: um den Fortschrittsbalken zu sehen.
+171: Eintrag löschen?
+173: Der Eintrag „${e.title}“ wird gelöscht.
+205: Kosten eintragen
+213: Bezeichnung *
+222: Betrag (Ausgabe)
+244: Belegfoto vorhanden
+245: Kein Belegfoto
+284: Bitte gültigen Betrag eingeben.
+347: Voranschlag, Rechnung und Alternativen vergleichen
+348: ${list.length} Szenario/Szenarien
+354: Szenario anlegen
+362: Szenarien gegenüberstellen
+378: Szenario A
+395: Szenario B
+432: Szenario anlegen
+440: Name *
+497: Szenario löschen
+501: Szenario löschen?
+503: Das Szenario „${scenario.name}“ wird mit allen 
+504: Positionen gelöscht.
+524: Position löschen
+542: Lädt …
+544: Positionen nicht ladbar.
+550: Position hinzufügen
+563: Position hinzufügen
+571: Bezeichnung *
+594: Hinzufügen
+603: Bitte gültigen Betrag eingeben.
+637: Vergleich wird geladen …
+658: ${nameOf(scenarioAId)} → ${nameOf(scenarioBId)} 
+659: (Differenz: B − A)
+675: nur in A
+675: nur in B
+
+### lib/features/move/presentation/inventory_screen.dart (16)
+60: Inventar & Checkliste – ${move.title}
+108: Als HTML-Vorlage öffnen (Inventar & Checkliste, S/W-Druck)
+113: Als CSV exportieren
+121: Schätzwert
+123: Betrag (Cent)
+161: Export abgebrochen.
+162: CSV exportiert.
+174: Inventar von „${move.valueOrNull?.title ?? 
+175: Schätzwerten — für die Hausrat- oder Umzugsversicherung. 
+176: Die Werte sind deine Schätzungen, keine Bewertung.
+181: Übersicht
+199: Keine Kartons vorhanden.
+209: Karton ${box.boxNumber}
+210: ${box.label.isNotEmpty ? 
+221: ${list.length} Gegenstände · 
+224: lädt …
+
+### lib/features/move/presentation/labels_screen.dart (17)
+89: Keine Kartons vorhanden.
+102: Nur noch nicht gedruckte Etiketten
+104: ${included.length} von ${items.length} Kartons auf dem Bogen
+138: Restbogen: Druck beginnt ab Etikett
+142: Startposition verringern
+151: ${_startPosition + 1}
+156: Startposition erhöhen
+171: Im Listen-Layout gibt es keine festen 
+172: Etikettenplätze — die Startposition wird 
+175: Neuer Bogen: Druck beginnt beim ersten Etikett.
+176: $_startPosition Etikett(en) am Anfang des 
+177: ersten Bogens bleiben frei.
+187: Keine ungedruckten Etiketten. Schalter aus, um 
+188: alle Etiketten erneut zu drucken.
+257: Etikettenbogen gespeichert.
+259: Etikettenbogen wurde geteilt.
+261: Export abgebrochen.
+
+### lib/features/move/presentation/move_case_detail_screen.dart (19)
+74: Vorgang löschen
+78: Vorgang löschen?
+80: Der Vorgang „${moveCase.title}“ wird mit 
+81: seinen Foto-Einträgen endgültig gelöscht.
+93: Vorgang nicht gefunden.
+105: ${moveCaseTypeLabel(moveCase.type)} · 
+110: ${moveCase.amountCents != null ? 
+130: Kaufbeleg aus dem Tresor
+172: Foto entfernen
+200: Fotos konnten nicht geladen werden
+227: Foto konnte nicht importiert werden
+251: Kein Beleg verknüpft
+254: Kaufbeleg aus dem Tresor
+255: Optional: Rechnung/Kaufbeleg verknüpfen
+262: Beleg wählen
+266: Keine Verknüpfung
+285: Ändern
+289: Tresor wird geladen …
+291: Tresor konnte nicht geladen werden.
+
+### lib/features/move/presentation/move_cases_screen.dart (9)
+28: in Bearbeitung
+49: Retouren & Schäden
+58: Noch keine Vorgänge. Retouren und Schäden hier 
+59: festhalten — mit Fotos und Kaufbeleg aus dem Tresor.
+74: ${moveCaseTypeLabel(c.type)} · 
+76: ${c.amountCents != null ? 
+97: Vorgang anlegen
+114: Titel *
+129: Betrag (optional)
+
+### lib/features/move/presentation/move_detail_screen.dart (22)
+33: Löschen
+39: Umzug löschen?
+41: Der Umzug „${m.title}“ wird mit allen Kartons, 
+42: Gegenständen, Checklistenpunkten und Kosten endgültig 
+43: gelöscht.
+54: Umzug nicht gefunden.
+57: Umzug nicht gefunden.
+68: ${m.targetDate != null ? 
+69: ${m.oldAddress.isNotEmpty ? 
+70: ${m.newAddress.isNotEmpty ? 
+79: Kartons anlegen, Gegenstände erfassen, Status pflegen
+84: Wo ist …?
+86: Gegenstand suchen — Standort, Zielraum und Status auf einen Blick
+91: Retouren & Schäden
+93: Vorgänge mit Fotos, Status und Kaufbeleg aus dem Tresor
+98: QR-Code scannen
+100: Etikett scannen — der Karton öffnet sich direkt (offline)
+106: Deutsche Umzugscheckliste mit Fristen zum Umzugstag
+111: Kosten & Budget
+113: Umzugskosten mit Budget-Fortschrittsbalken und Belegen
+119: A4-Bogen mit Schneidemarkierungen als PDF
+125: Inventar mit Schätzwerten als PDF exportieren
+
+### lib/features/move/presentation/move_find_screen.dart (19)
+46: Wo ist …?
+55: Gegenstand, Raum oder Notiz suchen
+56: z. B. Bohrmaschine, Küche, Treppenhaus
+78: Suchbegriff eingeben — gesucht wird in Kartons, 
+79: Gegenständen und ihren Notizen (auch Türbreite, 
+80: Treppenhaus und Demontage). Alles offline.
+94: Die Suche konnte nicht ausgeführt werden.
+104: Nichts gefunden für „$_query".
+128: Karton ${box.boxNumber}
+129: ${box.label.isNotEmpty ? 
+130: ${box.openFirst ? 
+133: Standort: 
+134: ${box.room.isNotEmpty ? 
+135:  · Karton ${boxStatusLabel(box.status)}
+157: Status: ${itemStatusLabel(item.status)}
+158: ${item.doorWidthCm != null ? 
+159: ${item.stairsNote.isNotEmpty ? 
+160: ${item.disassemblyNote.isNotEmpty ? 
+161: ${item.notes.isNotEmpty ? 
+
+### lib/features/move/presentation/move_form_screen.dart (14)
+51: Umzug nicht gefunden.
+120: Neuer Umzug
+120: Umzug bearbeiten
+129: Titel *
+131: Bitte Titel eingeben
+137: Alte Adresse
+142: Neue Adresse
+150: Noch nicht festgelegt (Checklisten-Fristen brauchen ihn)
+180: Budget (optional)
+186: Kein gültiger Betrag
+198: In Planung
+213: Speichern …
+219: Beim Anlegen wird die deutsche Umzugscheckliste mit 
+220: relativen Fristen zum Umzugstag automatisch erstellt.
+
+### lib/features/move/presentation/move_list_screen.dart (5)
+31: Umzüge
+48: Noch kein Umzug.\nLege einen Umzug an — die deutsche 
+49: Umzugscheckliste wird automatisch mit Fristen angelegt.
+60: ${m.targetDate != null ? 
+61: ${m.newAddress.isNotEmpty ? 
+
+### lib/features/move/presentation/scan_screen.dart (5)
+61: Dieser Karton wurde nicht gefunden (Karton ${parsed.boxNumber}).
+76: QR-Code scannen
+97: Etikett eines Kartons in den Rahmen halten — 
+98: der Karton öffnet sich direkt. Funktioniert 
+100: Fremder QR-Code (wird nicht ausgeführt):\n$_foreignCode
+
+### lib/features/move/domain/packing_progress.dart (3)
+52: Ohne Zielraum
+60: Ohne Zielraum
+61: Ohne Zielraum
+
+### lib/features/vault/presentation/cancellation_package_screen.dart (38)
+25: Bestätigt
+31: Noch nicht versendet
+35: Persönlich übergeben
+100: Kündigungs-Pakete konnten nicht geladen werden
+122: Kündigungs-Paket anlegen
+130: Noch kein Kündigung-Entwurf vorhanden. Lege zuerst 
+131: im Vorlagen-Bereich eine Kündigung an — das Paket 
+132: kann auch ohne Entwurf angelegt und später 
+133: verknüpft werden.
+139: Kündigung (Vorlagen-Entwurf)
+144: Ohne Entwurf
+152: ${t.title} (andere Vorlage)
+161: Die App versendet die Kündigung nicht — das Paket 
+162: dokumentiert nur deinen eigenen Versand.
+178: Zum Vorlagen-Bereich
+215: Kündigungs-Paket bearbeiten
+223: Kündigung (Vorlagen-Entwurf)
+228: Ohne Entwurf
+292: Sendungsnummer (Freitext, optional)
+343: Kündigungs-Paket löschen?
+344: Das Paket mit seinem Versandnachweis wird gelöscht. 
+345: Vertrag und Kündigung-Entwurf bleiben erhalten.
+352: Löschen
+364: Kündigungs-Paket
+368: Dokument nicht gefunden.
+375: Kündigungs-Paket
+388: Zu: ${_doc!.title}
+390: Die App versendet nichts. Das Paket dokumentiert nur 
+391: deinen eigenen Versand der Kündigung — Entwurf, 
+392: Versandweg, Datum und Sendungsnummer an einem Ort.
+400: Neue Kündigung im Vorlagen-Bereich 
+406: Noch kein Kündigungs-Paket zu diesem Vertrag.
+423: Status: ${_statusLabel(pkg.status)}
+425: Kündigung: ${templateTitle ?? 
+427: Versand: ${_sentViaLabel(pkg.sentVia)}
+428: ${pkg.sentDate != null ? 
+430: Sendungsnummer: ${pkg.trackingNumber}
+445: Löschen
+
+### lib/features/vault/presentation/document_form_screen.dart (44)
+78: Dokument nicht gefunden.
+235: ${saved.notes} ${saved.ocrText ?? 
+247: Benachrichtigungen sind nicht erlaubt — die Frist bleibt in 
+248: der App sichtbar, es kommt aber keine Erinnerung.
+266: Dokument hinzufügen
+271: Löschen
+275: Dokument löschen?
+277: Das Dokument „${_existing!.title}“ und seine Datei 
+278: werden aus dem Tresor gelöscht.
+311: Datei importieren (PDF/Bild/Text/DOCX)
+312: Datei ersetzt: ${_fileSize > 0 ? 
+318: Beliebige Datei importieren (nur speichern/teilen)
+337: Text bearbeiten
+344: Word-Text bearbeiten
+351: Bild bearbeiten
+359: Titel *
+361: Bitte Titel eingeben
+383: Gekündigte und archivierte Dokumente lösen keine 
+384: Erinnerungen mehr aus.
+389: Gekündigt
+399: Vertragsende / Ablaufdatum
+424: Garantie endet am
+449: Gewährleistung endet am (eigene Angabe)
+477: Hinweis: Das Gewährleistungsdatum ist deine eigene 
+478: Angabe/Schätzung. Die App kennt die rechtliche Lage 
+479: deines Einzelfalls nicht — das ist keine 
+480: Rechtsberatung und keine geprüfte Frist.
+492: Kündigungsfrist
+494: Vor dem Vertragsende, in der gewählten Einheit.
+523: Kündigung spätestens am: 
+524: ${formatDateLabel(noticeDeadline(contractEnd: _contractEnd!, noticePeriodDays: int.parse(_noticeDays.text.trim()), noticePeriodUnit: _noticeUnit))} 
+525: (Vertragsende: ${formatDateLabel(_contractEnd)})
+531: Erinnerung aktivieren
+533: Lokale Benachrichtigung vor der Frist (Standard 14 und 3 
+534: Tage vorher, in den Einstellungen änderbar). Gilt mit 
+535: denselben Vorläufen auch für das Garantie- und das 
+536: Gewährleistungsdatum.
+565: Erkannter Text (optional)
+567: Text aus dem Dokument hier einfügen, damit die 
+568: Volltextsuche ihn findet. Automatische Texterkennung 
+569: (OCR) folgt in einer späteren Version — sie braucht 
+570: ein mitgeliefertes Modell, weil die App für solche 
+571: Funktionen kein Internet nutzt.
+577: Speichern …
+
+### lib/features/vault/presentation/document_links_screen.dart (25)
+55: Verknüpfungen konnten nicht 
+67: Gelöschtes Dokument
+78: Es gibt noch kein zweites Dokument im Tresor, mit dem dieses 
+79: Dokument verknüpft werden könnte.
+90: Verknüpfung anlegen
+98: Verweist auf Dokument
+125: Bezeichnung (optional)
+126: z. B. Nachtrag Nr. 2
+139: Verknüpfen
+159: Verknüpfen
+167: Verknüpfung löschen?
+168: Die Verknüpfung wird entfernt. Die Dokumente selbst 
+169: bleiben im Tresor.
+176: Löschen
+192: Dokument nicht gefunden.
+204: Verknüpfung
+208: Noch keine Verknüpfungen.\nVerknüpfe dieses Dokument 
+209: z. B. mit seinem Nachtrag, der zugehörigen Kündigung oder 
+210: einer Rechnung.
+234: Der Stammbaum zeigt, welche Dokumente zusammenhängen 
+235: — z. B. Vertrag, Nachtrag, Kündigung und Rechnung.
+242: Verweist auf
+256: Wird verwiesen von
+286: $relationText · ${link.label}
+290: Verknüpfung löschen
+
+### lib/features/vault/presentation/document_viewer_screen.dart (40)
+104: Das Rich-Text-Dokument konnte nicht gelesen werden.
+115: Die Datei ist keine gültige UTF-8-Textdatei und kann nicht 
+119: Dokument konnte nicht geladen werden
+139: Seite konnte nicht gerendert werden
+182: Export gespeichert: $fileName
+183: Export wird geteilt: $fileName
+184: Export abgebrochen.
+209: Text bearbeiten
+215: Im Rich-Text-Editor öffnen
+222: Im Editor bearbeiten
+233: Als PDF exportieren
+237: Als DOCX exportieren
+241: Als Markdown exportieren
+248: Text bearbeiten
+254: Bild bearbeiten
+260: Vertrags-Stammbaum (Verknüpfungen)
+266: Kündigungs-Paket
+273: Metadaten bearbeiten
+305: Erneut versuchen
+352: Vorherige Seite
+357: Seite $_page von $_pageCount
+360: Nächste Seite
+409: Links werden nicht geöffnet — die App arbeitet 
+410: vollständig offline.
+447: Dieses Bild wird nicht geladen (keine Netz-Bilder in der App).
+464: Textansicht des Word-Dokuments
+466: Gezeigt werden die Absätze des Dokuments. Über „Text 
+467: bearbeiten" (Stift-Symbol oben) lassen sich die Absatztexte 
+468: ändern; Tabellen und Bilder bleiben unverändert erhalten, 
+496: Für diesen Dateityp gibt es keine Vorschau
+498: Die Datei ist im Tresor gespeichert (mit Hash und Größe) 
+499: und kann geteilt bzw. über das Teilen-Menü in einer 
+500: anderen App geöffnet werden.
+514: Größe
+517: ${(doc.fileSizeBytes / 1024).toStringAsFixed(1)} KB
+527: Garantie endet am
+533: Gewährleistung endet am (eigene Angabe)
+538: Hinzugefügt
+542: Zuletzt geändert
+552: Teilen / in anderer App öffnen
+
+### lib/features/vault/presentation/docx_edit_screen.dart (13)
+71: Dokument konnte nicht geladen werden
+88: Keine Änderungen.
+96: Dokument gespeichert.
+101: Speichern fehlgeschlagen: ${e.message}
+114: Word-Text bearbeiten
+145: Textebene des Word-Dokuments
+147: Geänderter Text übernimmt die Formatierung des ersten 
+148: Absatz-Abschnitts (Run). Tabellen und Bilder bleiben 
+149: unverändert erhalten, sind aber nicht editierbar. Vor dem 
+150: Speichern prüft die App das Ergebnis durch erneutes Lesen.
+160: Absatz ${i + 1}
+163: Leerer Absatz — hier Text einfügen möglich
+175: Speichern …
+
+### lib/features/vault/presentation/emergency_card_screen.dart (17)
+97: Notfallkarte — Nur Notkontakte
+113: Notfallkarte gespeichert.
+127: PDF teilen
+166: Sensible Daten
+168: Die Notfallkarte enthält Gesundheitsdaten. 
+169: Sie bleibt auf dem Gerät — teile das PDF nur 
+170: bewusst mit vertrauenswürdigen Personen.
+176: Allergien / Unverträglichkeiten
+178: Notfallkontakt 1 (Name, Telefon)
+179: Notfallkontakt 2 (Name, Telefon)
+182: Weitere Hinweise
+192: Export: Nur Notkontakte
+194: Erzeugt eine reduzierte Karte zum Teilen, 
+195: die ausschließlich Name und die beiden 
+196: Notkontakte enthält — keine Blutgruppe, 
+197: keine Medikamente, keine 
+207: Nur Notkontakte als PDF teilen
+
+### lib/features/vault/presentation/image_editor_screen.dart (17)
+79: Bild konnte nicht geladen werden
+149: Keine Änderungen.
+155: Bearbeitetes Bild speichern
+157: Als neue Datei speichern legt ein neues Dokument im Tresor an 
+158: und das Original bleibt unverändert. Ersetzen überschreibt das 
+159: Original unwiderruflich.
+168: Als neue Datei speichern
+185: Bild ersetzt.
+197: Als neues Dokument gespeichert.
+230: Bild bearbeiten
+323: Speichern …
+323: Fertig — speichern
+354: Bereich mit dem Finger oder der Maus aufziehen.
+359: Zuschneiden anwenden
+388: Mit dem Finger oder der Maus auf dem Bild zeichnen 
+400: Dünn
+411: Striche löschen
+
+### lib/features/vault/presentation/notice_reminders_field.dart (17)
+21: Kündigungstag
+30: 1 Woche
+32: 1 Monat
+34: 1 Tag
+37: $value ${noticePeriodUnitLabel(unit)}
+70: $offset vor dem ${reminderAnchorLabel(draft.anchor)} 
+71: → Ankerdatum fehlt
+75: $offset vorher → Erinnerung am ${formatDateLabel(date)}
+101: Eigene Erinnerungen
+106: Lokale Benachrichtigungen vor dem Kündigungstag oder dem 
+107: Vertragsende. Leer = keine eigenen Erinnerungen.
+111: Keine eigenen Erinnerungen.
+132: Erinnerung hinzufügen
+162: Bitte eine ganze Zahl ab 1 eingeben.
+173: Erinnerung hinzufügen
+216: Kündigungstag
+234: Hinzufügen
+
+### lib/features/vault/presentation/pdf_compose_screen.dart (57)
+119: Neues PDF
+296: Text (mehrzeilig möglich)
+308: Es wird immer der vollständige Text übernommen und 
+309: exportiert — das Feld zeigt bei langem Text nur 
+310: einen Ausschnitt.
+321: Größe (pt)
+379: Der Text wird im Block umbrochen. Verbindlich ist 
+380: der Umbruch der PDF-Schrift beim Export — die 
+381: Vorschau kann minimal abweichen.
+411: Übernehmen
+496: Noch keine gespeicherte Signatur — lege zuerst eine unter 
+497: „Gespeicherte Signaturen" an.
+508: Signatur wählen
+510: Die Unterschrift wird als Bild eingefügt. Das ist 
+511: keine digitale (kryptografische) Signatur.
+578: Seite löschen?
+579: Seite ${_pageIndex + 1} mit ${_page.elements.length} 
+580: Element(en) wird aus der Komposition entfernt.
+581: Löschen
+609: Bitte einen Titel eingeben.
+647: PDF erstellt und im Tresor gespeichert 
+648: (${specs.length} Seite(n), SHA-256: $hash). Es ist über 
+649: die Dokumentenliste im Viewer öffenbar.
+652: Erstellen fehlgeschlagen
+722: PDF zusätzlich gespeichert.
+723: PDF wurde geteilt.
+724: Export abgebrochen.
+736: PDF erstellen
+743: Rückgängig
+760: Titel im Tresor
+800: Seite hinzufügen
+805: Seite löschen
+810: Seite nach vorn
+817: Seite nach hinten
+923: Elemente der Seite (Zeichenreihenfolge):
+929: Noch keine Elemente — oben hinzufügen.
+951: Ein-/Ausblenden (ausgeblendete Elemente 
+959: Nach oben (darüber zeichnen)
+973: Nach unten
+987: Element löschen
+1007: PDF erstellen und im Tresor speichern
+1014: Erstelltes PDF zusätzlich exportieren
+1166: Ausgewählt: ${_labelFor(element)}
+1168: Position: ${(element.relLeft * size.width).round()} × 
+1169: ${(element.relTop * size.height).round()} pt · 
+1170: Breite: ${(element.relWidth * size.width).round()} pt
+1195: Farbwähler
+1223: Text bearbeiten
+1232: Größe: ${element.fontSize.round()}
+1254: ca. ${_wrappedLineCount(element)} umbrochene Zeilen · 
+1255: füllt ca. ${_estimatedPageCount(element)} Seite(n) 
+1256: dieses Formats bei dieser Schriftgröße
+1262: Es wird immer der vollständige Text exportiert.
+1267: Warnung: Der Textblock läuft über den unteren 
+1268: Seitenrand hinaus. Der Export zeichnet ihn wie 
+1269: eingegeben — bitte Position oder Größe prüfen.
+1292: Text: ${element.text.length > 24 ? 
+
+### lib/features/vault/presentation/pdf_cover_screen.dart (28)
+67: PDF konnte nicht gelesen werden
+87: Seite konnte nicht gerendert werden
+117: Farbe aus der Seite übernommen.
+156: Bereich abgedeckt (neue Arbeitsdatei). Jetzt kann 
+157: Text oder ein Bild an dieser Stelle platziert oder das 
+158: Ergebnis exportiert werden.
+162: Abdecken fehlgeschlagen
+178: Neues PDF gespeichert.
+179: Neues PDF wurde geteilt.
+180: Export abgebrochen.
+205: Text an dieser Stelle platzieren
+217: Größe: ${fontSize.round()}
+238: Weiter zur Platzierung
+248: Bitte einen Text eingeben.
+254: Text platzieren
+274: Bild platzieren
+282: Bereich abdecken
+289: Nur visuell abdecken
+291: Das Rechteck wird farbig übermalt. Der Inhalt darunter 
+292: bleibt in der Datei enthalten und kopierbar — zum 
+293: endgültigen Entfernen bitte „Echt schwärzen" nutzen.
+326: Farbwähler
+334: Tippe die Seite an …
+340: Bereich mit dem Finger oder der Maus aufziehen:
+415: Bereich abdecken
+425: Text hier platzieren
+430: Bild hier platzieren
+435: Ergebnis exportieren
+
+### lib/features/vault/presentation/pdf_objects_screen.dart (22)
+56: Objekte konnten nicht gelesen werden
+68: Objekte entfernen?
+69: $_selectedCount Objekt(e) werden aus einer neuen 
+70: Arbeitskopie entfernt. Das Original bleibt unverändert.
+86: $_selectedCount Objekt(e) entfernt (neue 
+87: Arbeitsdatei). Exportiere das Ergebnis, wenn alles passt.
+91: Entfernen fehlgeschlagen
+107: Neues PDF gespeichert.
+108: Neues PDF wurde geteilt.
+109: Export abgebrochen.
+118: Objekte entfernen
+125: Annotationen und Formularfelder
+127: Entfernte Objekte sind im Ergebnis wirklich weg 
+128: (kein Übermalen). Formularfelder erscheinen nicht 
+129: zusätzlich als Annotationen — ihre Widget-Annotation 
+130: wird mit dem Feld entfernt.
+139: Keine Objekte vorhanden
+141: Dieses PDF enthält keine Annotationen und keine 
+164: ${annotation.typeName} · Seite ${annotation.pageNumber}
+190: (ohne Name)
+199: Auswahl entfernen ($_selectedCount)
+205: Aktuellen Stand exportieren
+
+### lib/features/vault/presentation/pdf_page_editor_screen.dart (67)
+141: PDF konnte nicht gelesen werden
+166: Seite konnte nicht geladen werden
+224: Keine Textzeile an dieser Stelle.
+334: Zeile ersetzt (neue Datei). Der ursprüngliche Text bleibt 
+335: in der Datei enthalten und kopierbar.
+338: Ersetzen fehlgeschlagen
+437: Noch keine gespeicherte Signatur — lege zuerst eine unter 
+438: „Gespeicherte Signaturen" an.
+449: Signatur wählen
+451: Die Unterschrift wird als Bild eingefügt. Das ist 
+452: keine digitale (kryptografische) Signatur.
+565: Alle Elemente sind ausgeblendet.
+582: ${specs.length} Element(e) auf Seite $_page geschrieben 
+583: (neue Datei).
+586: Anwenden fehlgeschlagen
+602: Aktueller Stand gespeichert.
+603: Aktueller Stand wurde geteilt.
+604: Export abgebrochen.
+616: Seite bearbeiten
+623: Zwei Wege auf einer Seite
+625: „Zeile bearbeiten": Textzeile antippen und visuell 
+626: ersetzen — der ursprüngliche Text bleibt in der Datei 
+628: werden; endgültiges Entfernen geht nur über 
+629: „Schwärzen". „Elemente": neuen Text, Bilder und 
+630: Signaturen auf die Seite legen. Die Unterschrift wird 
+631: als Bild eingefügt — keine digitale (kryptografische) 
+642: Zeile bearbeiten
+680: ${text.lines.length} Textzeile(n) erkannt — 
+681: tippe eine Zeile an.
+682: Diese Seite hat keinen Textlayer (Scan) — 
+683: Zeilen-Bearbeitung ist nicht möglich, 
+684: Elemente schon.
+694: Erkannte Zeilen einblenden
+735: Rückgängig
+804: Elemente (Zeichenreihenfolge):
+827: Nach oben (darüber zeichnen)
+838: Nach unten
+849: Element löschen
+869: Elemente auf die Seite schreiben
+876: Aktuellen Stand exportieren
+1053: Ausgewählt: ${_labelFor(element)}
+1056: Position: ${(element.relLeft * info.widthPt).round()} × 
+1057: ${(element.relTop * info.heightPt).round()} pt · 
+1058: Breite: ${(element.relWidth * info.widthPt).round()} pt
+1083: Farbwähler
+1114: Größe: ${element.fontSize.round()}
+1148: Text: ${element.text.length > 24 ? 
+1246: Zeile ersetzen (visuell)
+1251: Original: ${widget.fontName.isEmpty ? 
+1251:  : widget.fontName} 
+1252: → neu gezeichnet als ${composeFontFamilyLabel(widget.family)}.
+1255: Die Schrift wird so ähnlich wie möglich nachgebildet. 
+1256: Die Originalschrift ist in der Datei nur teilweise 
+1264: Neuer Zeilentext
+1279: Größe (pt)
+1315: Farbwähler
+1334: Farbwähler
+1341: Hinweis: Über Fotos oder Mustern kann die Abdeckung 
+1342: sichtbar sein. Für solche Stellen ist „Schwärzen" die 
+1343: sauberere Wahl.
+1349: Längerer Ersatztext wird nicht automatisch umgebrochen 
+1350: wie in Word. Prüfe nach dem Ersetzen, ob alles auf die 
+1351: Seite passt.
+1416: Textblock hinzufügen
+1425: Text (mehrzeilig möglich)
+1442: Größe (pt)
+1521: Hinzufügen
+
+### lib/features/vault/presentation/pdf_pages_screen.dart (30)
+67: PDF konnte nicht gelesen werden
+91: PDF gespeichert.
+92: PDF wurde geteilt.
+93: Export abgebrochen.
+119: Seiten verwalten
+126: Text bleibt erhalten
+128: Seiten löschen, sortieren, rotieren und teilen arbeitet 
+129: strukturell — der Text der Seiten bleibt Text. 
+130: Bestehenden Text ändern geht nicht. Das Original bleibt 
+131: unverändert; exportiere am Ende das Ergebnis.
+138: Seiten antippen zum Auswählen.
+139: ${_selectedPositions.length} Seite(n) ausgewählt.
+186: Seite $page
+203: Nach oben
+210: Nach unten
+215: Reihenfolge anwenden
+226: Seite ${_selectedPages.first} um 90° gedreht.
+229: Rotieren (erste Auswahl)
+236: Teilen an Auswahl
+243: Auswahl löschen
+251: Aktuellen Stand exportieren
+310: Neue Reihenfolge übernommen.
+337: Bereich Seite $start–$end als eigene Datei gespeichert.
+338: Bereich wurde geteilt.
+339: Export abgebrochen.
+353: Seiten löschen?
+354: ${pages.length} Seite(n) werden aus der Arbeitskopie 
+355: entfernt (Original bleibt unverändert).
+356: Löschen
+364: ${pages.length} Seite(n) gelöscht.
+
+### lib/features/vault/presentation/pdf_pro_screen.dart (62)
+60: Stempel-Favoriten konnten nicht geladen werden
+77: PDF konnte nicht gelesen werden
+109: Text platzieren
+119: Text platzieren
+134: Stempel platzieren
+152: Stempel platzieren
+215: Bitte zuerst einen Stempeltext eingeben.
+227: Als Favorit speichern
+239: Weiter zur Platzierung
+253: Bitte einen Text eingeben.
+302: Größe: ${fontSize.round()}
+336: Weiter zur Platzierung
+350: Bitte einen Text eingeben.
+365: Bild platzieren
+376: Noch keine Signatur gespeichert — lege zuerst eine an.
+383: Signatur wählen
+399: Signatur platzieren
+410: Auf alle Seiten stempeln
+417: Seitenzahlen („Seite X von Y")
+422: Aktuelles Datum
+455: Gestempeltes PDF gespeichert.
+456: Gestempeltes PDF wurde geteilt.
+457: Export abgebrochen.
+471: PDF Pro
+478: Echtes Editieren mit Textlayer
+480: PDF Pro arbeitet strukturell: Vorhandener Text bleibt 
+481: erhalten und kopierbar. Ehrliche Grenze: Bestehenden 
+482: Text kann man nur visuell ersetzen (abdecken und neu 
+483: schreiben) — der Originaltext bleibt dabei in der Datei 
+484: enthalten; endgültiges Entfernen geht nur über die 
+485: Raster-Schwärzung. Das Original bleibt immer 
+486: unverändert.
+495: PDF auswählen
+496: Andere PDF auswählen (${_path!.split(
+497: $_pageCount Seite(n))
+502: Text platzieren
+503: Freier Text mit Größe und Farbe
+510: Stempel platzieren
+511: Text in Rahmen, rot oder grau
+518: Bild platzieren
+519: Foto oder Bild aus einer Datei
+526: Gespeicherte Signatur platzieren
+527: Wiederverwendbare Signatur einfügen
+534: Seite bearbeiten (Editor)
+536: Zeile antippen und ersetzen — oder Text, Bilder und 
+537: Signaturen auf die Seite legen
+549: Text ersetzen (visuell)
+551: Text suchen, abdecken und neu schreiben — Originaltext 
+552: bleibt in der Datei enthalten
+564: Bereich abdecken
+566: Rechteck farbig abdecken, danach Text/Bild platzieren
+578: Objekte entfernen
+580: Annotationen und Formularfelder auflisten und löschen
+592: PDF erstellen
+594: Leere Seiten komponieren (Text, Bild, Formen) und im 
+595: Tresor speichern
+607: Seiten verwalten
+609: Löschen, umsortieren, rotieren, teilen — mit Vorschau
+621: Seitenzahlen / Datum stempeln
+622: Auf alle Seiten, unten mittig
+629: Gespeicherte Signaturen verwalten
+630: Anlegen, ansehen, löschen
+
+### lib/features/vault/presentation/pdf_replace_text_screen.dart (45)
+89: PDF konnte nicht gelesen werden
+110: Seite konnte nicht gerendert werden
+119: Bitte einen Suchtext eingeben.
+136: Kein Treffer für „$query".
+137: Kein Treffer für „$query". Hinweis: Seite(n) 
+139: keinen Textlayer (Scan) — dort kann nicht gesucht 
+152: ${hits.length} Treffer gefunden. Tippe auf einen 
+153: markierten Treffer, um ihn zu ersetzen.
+154: ${result.pagesWithoutTextLayer.isEmpty ? 
+156: keinen Textlayer (Scan) und wurden nicht durchsucht.
+158: Suche fehlgeschlagen
+235: Hintergrundfarbe aus der Seite übernommen.
+252: Bitte zuerst einen Treffer auswählen.
+256: Bitte einen Ersatztext eingeben.
+263: Die Schriftgröße muss größer als 0 sein.
+320: Neues PDF gespeichert.
+321: Neues PDF wurde geteilt.
+323: Ergebnis liegt im App-Ordner (Export abgebrochen).
+327: Ersetzen fehlgeschlagen
+338: Text ersetzen (visuell)
+345: Visuelles Ersetzen
+347: Der neue Text wird über die abgedeckte Stelle 
+348: geschrieben. Der ursprüngliche Text bleibt in der 
+349: Datei enthalten und kann weiterhin gefunden und 
+350: kopiert werden. Um Text endgültig zu entfernen, 
+351: nutze „Schwärzen".
+380: Groß-/Kleinschreibung beachten
+403: ${_hitsOnPage.length} Treffer auf dieser Seite
+490: Ausgewählt: „${_selected!.text}" 
+491: (Seite ${_selected!.pageNumber}
+492: ${_selected!.fontSize > 0 ? 
+493: ${_selected!.fontName.isNotEmpty ? 
+497: Die Schrift wird so ähnlich wie möglich nachgebildet. 
+498: Die Originalschrift ist in der Datei nur teilweise 
+500: Längerer Ersatztext wird nicht automatisch umgebrochen 
+501: wie in Word — prüfe nach dem Ersetzen, ob alles auf die 
+502: Seite passt.
+526: Größe (pt)
+570: Farbwähler
+583: Farbwähler
+591: Tippe die Seite an …
+598: Hinweis: Über Fotos oder Mustern kann die Abdeckung 
+599: sichtbar sein. Für solche Stellen ist „Schwärzen" die 
+600: sauberere Wahl.
+608: Ersetzen und als neues PDF exportieren
+
+### lib/features/vault/presentation/pdf_studio_color.dart (9)
+45: Weiß
+50: Grün
+86: Farbe wählen
+123: Grün
+135: Übernehmen
+155: Ersatz fällt möglicherweise auf
+158: Der Ersatz bleibt dadurch im Dokument erkennbar. 
+159: Trotzdem ersetzen?
+168: Trotzdem ersetzen
+
+### lib/features/vault/presentation/pdf_tools_screen.dart (33)
+61: Datei gespeichert.
+62: Datei wurde geteilt.
+79: So arbeiten die Werkzeuge
+81: Seiten werden auf dem Gerät als Bilder verarbeitet. Das 
+82: Ergebnis ist ein neues PDF ohne Textlayer (Seiten sind 
+83: nicht durchsuchbar) und ohne Metadaten des Originals. 
+84: Das Original bleibt immer unverändert.
+91: PDFs zusammenführen
+93: Mehrere PDFs in gewählter Reihenfolge zu einem PDF
+101: Bitte mindestens 2 PDFs auswählen.
+105: Zusammengeführt: ${files.length} PDFs → neue Datei erstellt.
+110: PDF komprimieren
+112: Seiten als Bilder neu kodieren — ehrlich mit Größenvergleich
+123: Das Ergebnis (${result.resultBytes} Bytes) ist 
+124: nicht kleiner als das Original 
+125: (${result.originalBytes} Bytes). Es wurde nichts 
+126: exportiert — das Original bleibt die bessere Datei.
+129: Komprimiert: ${result.originalBytes} → 
+130: ${result.resultBytes} Bytes.
+135: Signatur einbetten
+137: Gespeicherte oder neue Signatur frei auf der Seite 
+138: platzieren (keine qualifizierte Signatur)
+145: Echt schwärzen (Redaction)
+147: Bereiche werden als Pixel entfernt — nicht nur übermalt
+154: PDF Pro
+156: Text, Stempel und Bilder platzieren, Seiten verwalten — 
+157: der Textlayer bleibt erhalten
+164: Gespeicherte Signaturen
+166: Signaturen einmal zeichnen und beliebig oft verwenden
+176: Wird verarbeitet — große PDFs brauchen einen Moment.
+212: Signatur platzieren
+227: Signatur wählen
+236: Neu zeichnen …
+
+### lib/features/vault/presentation/placement_screen.dart (11)
+114: PDF konnte nicht gelesen werden
+131: Seite konnte nicht gerendert werden
+234: Unbekanntes Element.
+246: Neues PDF gespeichert.
+247: Neues PDF wurde geteilt.
+249: Ergebnis liegt im App-Ordner (Export abgebrochen).
+253: Platzieren fehlgeschlagen
+268: Element mit dem Finger ziehen, am Eckgriff unten rechts 
+269: skalieren. Das Original bleibt unverändert — das Ergebnis 
+270: ist eine neue Datei.
+368: Platzieren und als neues PDF exportieren
+
+### lib/features/vault/presentation/redact_screen.dart (73)
+76: Profile konnten nicht geladen werden
+92: Bereich ${_rects.length}
+118: Profil speichern
+122: Profilname (z. B. Ausweiskopie)
+149: Profil „$name" gespeichert.
+153: Profil konnte nicht gespeichert werden
+163: Profil „${profile.name}" ist beschädigt
+167: Profil „${profile.name}" hat keine Bereiche.
+172: Profil „${profile.name}" anwenden?
+173: Die aktuellen Bereiche auf dieser Seite werden durch 
+174: die ${regions.length} Bereich(e) des Profils ersetzt. 
+175: Profile sind seitenunabhängig (relative Koordinaten): Auf 
+176: Seiten mit anderem Format liegen die Bereiche relativ 
+177: gleich, decken aber möglicherweise andere Inhalte ab — 
+178: prüfe die Markierungen vor dem Schwärzen.
+202: Profil löschen?
+203: Profil „${profile.name}" wirklich löschen?
+204: Löschen
+213: Profil konnte nicht gelöscht werden
+234: Prüfcheck fehlgeschlagen
+260: PDF konnte nicht gelesen werden
+282: Seite konnte nicht gerendert werden
+307: Wirklich schwärzen?
+308: Die markierten Bereiche werden auf einer Rasterkopie der 
+309: Seite dauerhaft als Pixel geschwärzt. Das Ergebnis ist ein neues 
+310: PDF ohne Textlayer; das Original bleibt unverändert. 
+311: Prüfe das Ergebnis vor dem Weitergeben.
+312: Schwärzen
+340: Geschwärztes PDF gespeichert.
+341: Geschwärztes PDF wurde geteilt.
+343: Ergebnis liegt im App-Ordner (Export abgebrochen).
+347: Schwärzung fehlgeschlagen
+357: Echt schwärzen
+364: Warum Raster-Schwärzung?
+366: Einfaches Übermalen lässt den Text im PDF zurück — er 
+367: bleibt kopierbar. Hier wird die Seite als Bild gerendert 
+368: und die Bereiche werden als Pixel ersetzt. Preis: Das 
+369: Ergebnis ist ein Bild-PDF ohne Textlayer und nicht 
+370: durchsuchbar. Das Original bleibt immer unverändert.
+379: PDF auswählen
+380: Andere PDF auswählen (${_path!.split(
+401: ${_rects.length} Bereich(e)
+408: Bereiche mit dem Finger oder der Maus aufziehen:
+490: Bezeichnung Bereich ${i + 1}
+496: x ${(_rects[i].left * 100).toStringAsFixed(0)} %, 
+497: y ${(_rects[i].top * 100).toStringAsFixed(0)} %, 
+498: ${(_rects[i].width * 100).toStringAsFixed(0)} % × 
+499: ${(_rects[i].height * 100).toStringAsFixed(0)} %
+507: Bereich entfernen
+516: Schwärzen und als neues PDF exportieren
+522: Bereiche als Profil speichern
+528: Gespeicherte Profile
+532: Profile sind seitenunabhängig (relative Koordinaten). 
+533: Anwenden ersetzt die Bereiche der aktuell gewählten 
+534: Seite — immer erst nach Bestätigung.
+553: Profil löschen
+565: Schwärzung prüfen (Prüfcheck)
+618: Prüfcheck der Schwärzung
+627: Unter den geschwärzten Bereichen lag kein lesbarer 
+628: Text (z. B. Scan ohne Textlayer) — der Text-Check 
+629: konnte keine Begriffe prüfen. Kontrolliere das 
+630: Ergebnisbild selbst.
+634: Alle abgedeckten Begriffe sind im Ergebnis nicht 
+639: Warnung: Diese Begriffe wurden im Ergebnis noch 
+640: gefunden: ${v.stillFoundTerms.join(
+645: Das Ergebnis ist ein Rasterbild ohne Textlayer — 
+646: Begriffe sind dort nicht durchsuchbar oder kopierbar.
+652: Im Original abgedeckte Begriffe:
+660: Nur teilweise abgedeckt — bitte im Ergebnisbild 
+661: kontrollieren: ${v.partiallyCoveredTerms.join(
+666: Wichtig: Der Check prüft die Textebene. Was auf dem 
+667: Bild selbst lesbar bliebe, kann er nicht sehen — 
+668: gleiche die Begriffsliste oben mit dem Ergebnisbild 
+
+### lib/features/vault/presentation/rich_document_view.dart (3)
+49: (Leeres Dokument)
+270: Bild fehlt im App-Ordner
+280: Bild kann nicht angezeigt werden
+
+### lib/features/vault/presentation/rich_editor_screen.dart (37)
+106: Dieses Dokument ist kein Rich-Text-Dokument oder 
+107: wurde gelöscht.
+146: Die Datei ist keine gültige UTF-8-Textdatei und kann nicht 
+151: Dokument konnte nicht geladen werden
+177: Dokument gespeichert.
+209: Export gespeichert: $fileName
+210: Export wird geteilt: $fileName
+211: Export abgebrochen.
+281: Bild einfügen
+309: Änderungen verwerfen?
+311: Das Dokument wurde geändert, aber nicht gespeichert.
+316: Weiter bearbeiten
+352: Im Editor öffnen
+354: Neues Dokument
+355: Dokument bearbeiten
+366: Als PDF exportieren
+370: Als DOCX exportieren
+374: Als Markdown exportieren
+425: Der Text wird vollständig übernommen und als neues 
+426: Rich-Text-Dokument gespeichert — das Original bleibt 
+427: unverändert.
+447: Groß
+448: Sehr groß
+455: Bild einfügen
+460: Tabelle einfügen
+473: Text schreiben …
+484: Links werden nicht geöffnet — die App arbeitet 
+485: vollständig offline.
+498: $_charCount Zeichen · Es wird immer der vollständige 
+499: Text übernommen und exportiert.
+507: Speichern …
+539: Tabelle konnte nicht gelesen werden
+554: Tabelle ${table.rowCount}×${table.columnCount}
+562: Tabelle bearbeiten
+625: Bild konnte nicht gelesen werden
+634: Bild fehlt im App-Ordner
+647: Bild kann nicht angezeigt werden
+
+### lib/features/vault/presentation/saved_signatures_screen.dart (24)
+27: Gespeicherte Signaturen
+31: Neu zeichnen
+35: Noch keine Signatur gespeichert.\n
+36: Zeichne eine Signatur und verwende sie beliebig oft zum 
+37: Einbetten in PDFs.
+44: Wofür sind gespeicherte Signaturen?
+46: Einmal zeichnen, beliebig oft auf PDF-Seiten platzieren. 
+47: Gespeichert wird nur die Strichzeichnung (transparent) — 
+48: das ist keine qualifizierte elektronische Signatur 
+49: nach eIDAS.
+60: Erstellt am 
+65: Signatur löschen
+84: Signatur löschen?
+85: Die Signatur „${row.name}" wird mit ihren Dateien 
+86: gelöscht. Bereits erstellte PDFs bleiben unverändert.
+87: Löschen
+91: Signatur gelöscht.
+119: Name der Signatur
+120: z. B. Mein Name
+168: Signatur zeichnen
+192: Die Signatur ist leer oder zu kurz.
+201: Bitte einen Namen für die Signatur angeben.
+216: Die Signatur konnte nicht gerendert werden.
+225: Signatur gespeichert.
+
+### lib/features/vault/presentation/subscription_form_screen.dart (24)
+60: Abo nicht gefunden.
+149: Benachrichtigungen sind nicht erlaubt — die Frist bleibt in 
+150: der App sichtbar, es kommt aber keine Erinnerung.
+169: Abo hinzufügen
+169: Abo bearbeiten
+174: Als gekündigt markieren
+178: Als gekündigt markieren?
+180: Das Abo „${_existing!.title}“ wird als gekündigt 
+181: markiert und zählt nicht mehr zur Monatsbelastung.
+182: Gekündigt
+201: Löschen
+205: Abo löschen?
+206: Das Abo „${_existing!.title}“ wird gelöscht.
+234: Titel *
+236: Bitte Titel eingeben
+268: Hochrechnung: ${formatCentsDeWithCurrency(monthlyCostCents(amountCents: cents, billingCycle: _cycle))} pro Monat · 
+269: ${formatCentsDeWithCurrency(yearlyCostCents(amountCents: cents, billingCycle: _cycle))} pro Jahr
+275: Nächste Verlängerung / Vertragsende
+306: Kündigungsfrist
+308: „Kündigen bis“ = Verlängerung minus Frist.
+337: Kündigung spätestens am: 
+338: ${formatDateLabel(noticeDeadline(contractEnd: _nextRenewal!, noticePeriodDays: int.parse(_noticeDays.text.trim()), noticePeriodUnit: _noticeUnit))} 
+339: (Verlängerung: ${formatDateLabel(_nextRenewal)})
+365: Speichern …
+
+### lib/features/vault/presentation/subscriptions_screen.dart (12)
+27: Abos & Verträge
+35: Keine Abos oder Verträge erfasst.\nTrage deine 
+36: laufenden Verträge ein, um Monats- und Jahreskosten sowie 
+37: Kündigungsfristen im Blick zu behalten.
+53: Monatsbelastung aller Abos
+55: pro Jahr: ${formatCentsDeWithCurrency(monthlyTotal * 12)}
+88: ${s.provider.isNotEmpty ? 
+89: ${formatCentsDeWithCurrency(s.amountCents)} 
+90: ${billingCycleLabel(s.billingCycle)} 
+91: (≈ ${formatCentsDeWithCurrency(monthly)}/Monat)
+92: ${s.nextRenewalDate != null ? 
+93:  — Frist verstrichen!
+
+### lib/features/vault/presentation/table_editor_dialog.dart (5)
+132: Tabelle bearbeiten
+142: Erste Zeile ist Kopfzeile
+165: Spalte ${c + 1} entfernen
+187: Zeile ${r + 1} entfernen
+240: Übernehmen
+
+### lib/features/vault/presentation/text_editor_screen.dart (7)
+62: Die Datei ist keine gültige UTF-8-Textdatei und kann nicht 
+66: Datei konnte nicht geladen werden
+76: Keine Änderungen.
+84: Datei gespeichert.
+98: Text bearbeiten
+137: Text des Dokuments
+156: Speichern …
+
+### lib/features/vault/presentation/vault_home_screen.dart (15)
+65: Datei importieren
+67: Bestehende Datei (PDF, Bild, Text …) in den Tresor legen
+76: Neues Textdokument
+78: Im Editor schreiben — mit Formatierung, Tabellen und 
+79: Bildern, jederzeit wieder bearbeitbar
+97: Tresor & Fristen
+142: Noch keine Dokumente im Tresor.\nDokumente werden 
+143: per Dateiauswahl importiert und bleiben auf dem Gerät.
+151: Keine Dokumente in dieser Kategorie.
+173: ${doc.contractEndDate != null ? 
+175: ${doc.reminderEnabled ? 
+190: Abos & Verträge
+191: Monats-/Jahreskosten und Kündigungsfristen
+198: Notfalldaten als druckbares PDF
+206: Zusammenführen, komprimieren, Signatur einbetten, echt schwärzen
+
+### lib/features/vault/application/document_file_service.dart (4)
+27: Dokument nicht gefunden.
+36: Zu diesem Dokument ist keine Datei gespeichert.
+39: Die Datei des Dokuments fehlt im App-Ordner.
+52: Zu diesem Dokument ist keine Datei gespeichert.
+
+### lib/features/vault/application/pdf_pro_service.dart (25)
+135: Bitte einen Text eingeben.
+141: Die Schriftgröße muss größer als 0 sein.
+165: Bitte einen Stempeltext eingeben.
+197: Das Bild ist leer.
+280: Bitte Seitenzahlen und/oder Datum zum Stempeln wählen.
+285: ${day.day.toString().padLeft(2, 
+286: ${day.month.toString().padLeft(2, 
+292: Seite ${i + 1} von $count
+398: Bitte einen Suchtext eingeben.
+520: Keine Schwärzungsbereiche angegeben.
+594: Bitte einen Ersatztext eingeben.
+617: Die Schriftgröße muss größer als 0 sein.
+669: Bitte einen Ersatztext eingeben.
+672: Die Schriftgröße muss größer als 0 sein.
+768: Der Abdeckbereich ist leer.
+843: Bitte mindestens ein Objekt auswählen.
+850: Formularfeld ${info.index + 1} existiert nicht mehr.
+860: Annotation ${info.index + 1} auf Seite ${info.pageNumber} 
+903: Die Engine hat ein unerwartetes Seitenmaß 
+979: Bitte mindestens ein Element platzieren.
+987: Ein Element hat keine gültige Größe.
+993: Ein Element liegt außerhalb der Seite.
+997: Ein Text-Element ist leer.
+1000: Die Schriftgröße muss größer als 0 sein.
+1006: Ein Bild-Element hat keine Daten.
+
+### lib/features/vault/application/pdf_tools_service.dart (4)
+57: Die Seite konnte nicht gerendert werden.
+62: Die Seite konnte nicht gerendert werden.
+95: Zum Zusammenführen sind mindestens 2 PDFs nötig.
+116: Keine Schwärzungsbereiche angegeben.
+
+### lib/features/vault/application/reminder_sync.dart (18)
+96: ReminderSync: Benachrichtigungs-Abgleich fehlgeschlagen: $e
+186: Kündigung spätestens: $title
+187: Der letzte Kündigungstag rückt näher — jetzt prüfen.
+199: Frist: $title
+200: Vertrag/Dokument läuft bald aus — jetzt prüfen.
+274: Garantie läuft aus: ${doc.title}
+275: Die eingetragene Garantie endet bald — jetzt prüfen.
+287: Gewährleistung (eigene Angabe) endet: ${doc.title}
+288: Das von dir eingetragene Gewährleistungsende rückt 
+289: näher — eigene Angabe, keine Rechtsberatung.
+304: Frist: ${doc.title}
+305: Vertrag/Dokument läuft bald aus — jetzt prüfen.
+420: Kaution: Rückzahlung fällig
+421: Die selbst gesetzte Frist für die Kaution-Rückzahlung 
+422: ist erreicht — Stand prüfen.
+435: Nebenkostenabrechnung: Frist
+436: Die selbst gesetzte Frist für die Nebenkostenabrechnung 
+437: ist erreicht — Stand prüfen.
+
+### lib/features/vault/application/signature_service.dart (2)
+34: Bitte einen Namen für die Signatur angeben.
+37: Die Signatur ist leer.
+
+### lib/features/vault/application/utdoc_store.dart (3)
+59: Neues Dokument
+66: Das Dokument existiert nicht mehr.
+69: Das Dokument ist kein Rich-Text-Dokument.
+
+### lib/features/vault/domain/document_links.dart (7)
+27: Nachtrag / Ergänzung
+28: Kündigung
+30: Sonstiger Bezug
+67: Ein Dokument kann nicht auf sich selbst verweisen.
+70: Unbekannte Verknüpfungs-Art.
+76: Diese Verknüpfung gibt es bereits.
+81: Diese Verknüpfung würde einen Kreis im Vertrags-Stammbaum 
+
+### lib/features/vault/domain/redaction_profile.dart (4)
+43: Region-Feld "$key" fehlt oder ist keine Zahl.
+70: RedactionRegion($left, $top, $width, $height, "$label")
+85: Profil-Regionen sind keine Liste.
+92: Profil-Region ist kein Objekt.
+
+### lib/features/vault/domain/replacement_homogeneity.dart (5)
+81: Die neue Schriftgröße weicht stark von der ursprünglichen 
+82: ab (Faktor ${fontSizeRatio!.toStringAsFixed(2)} statt 
+83: ähnlich groß).
+85: Die neue Textfarbe ist deutlich heller oder dunkler als 
+86: die ursprüngliche — der Ersatz fällt dadurch auf.
+
+### lib/features/vault/domain/subscription_projection.dart (6)
+24: Unbekannter Abrechnungszyklus
+43: Unbekannter Abrechnungszyklus
+68: wöchentlich
+72: vierteljährlich
+74: halbjährlich
+76: jährlich
+
+### lib/features/search/presentation/search_screen.dart (12)
+33: Abos & Verträge
+35: Übergaben
+37: Vorlagen-Entwürfe
+99: Karton nicht mehr vorhanden.
+119: Eintrag nicht mehr vorhanden.
+133: Aufgabe nicht mehr vorhanden.
+136: Für diesen Treffer gibt es keine Detailseite.
+154: z. B. Küchenmaschine, Mietvertrag, Ummeldung …
+164: Die Suche läuft vollständig auf diesem Gerät (FTS5-Index). 
+165: Es werden keine Daten gesendet.
+172: Suchbegriff eingeben, um alle Module zu durchsuchen.
+176: Keine Treffer für „$_query“.
+
+### lib/features/settings/application/backup_service.dart (22)
+51: Übergabe
+350: Bitte mindestens einen Bereich auswählen.
+459: PRAGMA foreign_keys = OFF
+464: DELETE FROM "$table"
+471: DELETE FROM deposit_documents
+477: UPDATE handovers SET move_id = NULL
+483: UPDATE move_cases SET linked_document_id = NULL
+499: PRAGMA foreign_keys = ON
+576: Das Teil-Backup enthält keine gültige Bereichsliste.
+581: Unbekannter Backup-Umfang: $scopeRaw
+610: Das Backup hat eine unbekannte oder neuere Schema-Version.
+615: database.sqlite fehlt im Backup.
+736: PRAGMA foreign_keys = OFF
+740: DELETE FROM "$table"
+780: PRAGMA foreign_keys = ON
+829: UPDATE move_cases SET linked_document_id = NULL 
+834: UPDATE subscriptions SET linked_document_id = NULL 
+839: UPDATE template_documents SET vault_document_id = NULL 
+855: PRAGMA integrity_check
+860: Die Datenbank im Backup ist beschädigt (integrity_check).
+873: PRAGMA $pragma
+896: PRAGMA table_info("$table")
+
+### lib/features/settings/application/health_audit_service.dart (108)
+184: Stichprobe von $checked Dateien (von $total Dateien mit 
+185: gespeichertem Hash; Begrenzung auf $hashSampleLimit aus 
+186: Performance-Gründen, Auswahl in Pfad-Reihenfolge — die 
+187: übrigen ${total - checked} Dateien waren nicht Teil der 
+189: Alle $total Dateien mit gespeichertem Hash wurden geprüft 
+190: (keine Stichproben-Kürzung nötig).
+195: Datei-Hashes (SHA-256)
+197: Keine Dateien mit gespeichertem SHA-256 vorhanden — 
+198: nichts zu prüfen.
+205: Datei-Hashes (SHA-256)
+207: $sampleNote ${mismatches.length} Datei(en) stimmen 
+208: NICHT mit dem gespeicherten Hash überein oder fehlen: 
+210: ${mismatches.length > AuditCheckResult.maxExamples ? 
+217: Datei-Hashes (SHA-256)
+218: $sampleNote Alle geprüften Hashes stimmen überein.
+234: Suchindex (FTS5)
+236: Die FTS5-Tabelle „search_index" existiert nicht — die 
+237: Volltextsuche fällt auf die langsamere LIKE-Suche zurück.
+241: Index-Zeilen: $indexRows.
+244: Das FTS5-Kommando „integrity-check" lief erfolgreich 
+245: (interne Index-Struktur in Ordnung).
+246: Das FTS5-Kommando „integrity-check" meldete einen Fehler.
+248: Das FTS5-Kommando „integrity-check" wird von der gebündelten 
+249: SQLite-Version nicht unterstützt — geprüft wurde stattdessen 
+250: der Verweis-Abgleich unten.
+252: Keine Index-Zeilen verweisen auf gelöschte Datensätze.
+253: $danglingRows Index-Zeile(n) verweisen auf Datensätze, die 
+254: es nicht mehr gibt (veraltete Suchtreffer möglich).
+262: Suchindex (FTS5)
+291: Nur für die Update-Prüfung (kleine Versionsdatei).
+296: QR-Scan und Fotos in der App.
+301: Lokale Erinnerungen an Fristen.
+306: Erinnerungen nach Geräteneustart neu planen.
+311: Vibration bei Benachrichtigungen.
+354: PRAGMA integrity_check
+359: PRAGMA foreign_key_check
+364: Datenbank-Integrität
+365: PRAGMA integrity_check lieferte kein Ergebnis.
+372: Datenbank-Integrität
+374: PRAGMA integrity_check meldete: 
+376: ${fkRows.isNotEmpty ? 
+377: Fremdschlüssel-Verletzung(en) 
+378: (PRAGMA foreign_key_check).
+379: Bitte ein Backup aus einer intakten Datei 
+387: Datenbank-Integrität
+389: PRAGMA integrity_check: „ok" (wörtlich). 
+390: PRAGMA foreign_key_check: keine Verletzungen. 
+391: Schema-Version ${db.schemaVersion}.
+397: Datenbank-Integrität
+399: Die Integritätsprüfung konnte nicht ausgeführt 
+411: AND name = '$searchIndexTable'
+542: Zählerfoto
+546: Gespeicherte Signatur (SVG)
+569: ${rec.onDiskCount} Datei(en) im Medienordner, 
+570: ${rec.referencedCount} referenzierte Pfade, 
+571: ${rec.thumbnailCount} Thumbnail(s) (abgeleitet, ohne eigene 
+572: Referenz). 
+575: Keine verwaisten und keine fehlenden Dateien.
+579: ${rec.orphans.length} verwaiste Datei(en) ohne 
+580: DB-Eintrag. 
+585: ${rec.missing.length} DB-Eintrag/-Einträge ohne 
+586: Datei (fehlend): 
+588: ${rec.missing.length > AuditCheckResult.maxExamples ? 
+624: Hashkette signierter Übergaben
+626: Keine signierten Übergaben vorhanden — nichts zu 
+627: prüfen.
+634: Hashkette signierter Übergaben
+636: $signedCount signierte Übergabe(n) vorhanden, aber 
+637: die Verifikation war in diesem Kontext nicht verfügbar.
+654:  Abweichende Komponente(n): 
+655: ${result.deviatingComponents.map((d) => d.label).join(
+658: Übergabe ${h.propertyAddress.isEmpty ? h.id : h.propertyAddress} 
+659: (${h.id}): Kette stimmt NICHT überein.$deviating
+663: Übergabe ${h.id}: Verifikation fehlgeschlagen ($e).
+667:  Bei $withoutComponents Übergabe(n) liegen keine 
+668: Komponenten-Hashes vor (Altbestand) — dort gilt nur das 
+669: Gesamtergebnis der Kette.
+675: Hashkette signierter Übergaben
+677: $okCount von ${signed.length} signierten Übergabe(n) 
+678: verifiziert, ${failures.length} mit Abweichung/Fehler. 
+687: Hashkette signierter Übergaben
+689: Alle ${signed.length} signierten Übergabe(n) 
+690: verifiziert (Ketten-Hash und, wo vorhanden, 
+691: Komponenten-Hashes stimmen überein).$componentNote
+704: ${entry.relativePath} (${entry.sourceLabel}: 
+705: Datei fehlt)
+712: ${entry.relativePath} (${entry.sourceLabel}: 
+713: Hash weicht ab)
+718: ${entry.relativePath} (${entry.sourceLabel}: 
+746: Laufzeit-Status nicht ermittelbar.
+747: Laufzeit-Status: 
+749: Laufzeit-Status hier nicht abfragbar.
+750: Zur Laufzeit nicht einzeln prüfbar (kein vorhandener 
+751: Mechanismus) — nur deklariert.
+760: ${declaredPermissions.length} Berechtigungen sind im 
+761: Manifest deklariert. ${lines.join(
+775: Letzter Update-Check
+777: Nicht gespeichert: Die App speichert Zeitpunkt und 
+778: Ergebnis der Update-Prüfung derzeit nicht dauerhaft — 
+779: das Ergebnis ist nur während der laufenden Sitzung in 
+780: den Einstellungen („Nach Updates suchen") sichtbar. Ein 
+781: älterer Zeitpunkt kann daher ehrlich nicht angezeigt 
+796: „Offline-Modus erzwingen" ist AN: Die Update-Prüfung 
+797: ist vollständig blockiert, es findet keinerlei 
+798: Internet-Zugriff statt.
+799: „Offline-Modus erzwingen" ist AUS: Die einzige 
+800: Netz-Nutzung der App bleibt die optionale 
+801: Update-Prüfung; alle Funktionen arbeiten offline.
+
+### lib/features/settings/presentation/backup_screen.dart (89)
+67: Übersicht konnte nicht geladen werden
+85: Die Passwörter stimmen nicht überein.
+91: Bitte bestätige unten: Passwort verloren = Backup verloren.
+96: Bitte mindestens einen Bereich auswählen.
+125: Backup gespeichert. Bewahre Datei und Passwort getrennt und 
+127: Backup wurde geteilt.
+129: Backup liegt im App-Ordner (Export abgebrochen).
+134: Backup fehlgeschlagen
+150: Sicherheits-Backup erstellen?
+156: Vor der Wiederherstellung kann der aktuelle Bestand 
+157: als eigenes Voll-Backup (Dateiname mit „sicherheit") 
+158: gesichert werden. So lässt sich der Restore rückgängig 
+166: Passwort für das Sicherheits-Backup
+179: Ohne fortfahren
+185: Sichern & fortfahren
+205: Sicherheits-Backup des aktuellen Bestands wurde im 
+206: App-Ordner erstellt.
+221: Bitte zuerst das Backup-Passwort eingeben.
+237: Passwort falsch oder Datei beschädigt — es wurde nichts verändert.
+243: Dieses Backup stammt aus einer neueren App-Version. Bitte 
+244: zuerst die App aktualisieren — es wurde nichts verändert.
+253: Teil-Backup wiederherstellen?
+254: Backup wiederherstellen?
+256: Erstellt am ${preview.createdAtIso}\n
+257: App-Version ${preview.appVersion}, Schema ${preview.schemaVersion}\n
+258: Umfang: ${preview.isPartial ? 
+259: Umzüge: ${preview.moveCount}, Dokumente: ${preview.documentCount}, 
+260: Mediendateien: ${preview.mediaFileCount}\n\n
+261: ${preview.isPartial ? 
+262: Vorher wird ein Sicherheits-Backup des aktuellen Bestands angeboten.
+271: Wiederherstellung abgebrochen — es wurde nichts verändert.
+278: Hinweis: Es wird ohne Sicherheitskopie fortgefahren.
+293: Teil-Wiederherstellung abgeschlossen
+295: Die Bereiche $areaNames wurden aus dem Backup übernommen. 
+296: Alle anderen Bereiche sind unverändert. Ein Neustart der 
+297: App ist nicht nötig.
+313: Wiederherstellung abgeschlossen
+315: Bitte die App jetzt vollständig beenden und neu starten, 
+316: damit die wiederhergestellte Datenbank geöffnet wird.
+330: ${operationFailedText(e, 
+331: Die bisherigen Daten wurden nicht ersetzt.
+339: $bytes B
+340: ${(bytes / 1024).toStringAsFixed(1)} KB
+341: ${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB
+358: Bestand wird gelesen …
+370: App-Version ${overview.appVersion} · 
+371: Datenbank-Schema ${overview.schemaVersion}
+373: Datenbank: ${_formatBytes(overview.databaseBytes)}
+377: ${area.area.label}: ${area.recordCount} Datensätze, 
+378: ${area.mediaFileCount} Mediendateien 
+383: Geschätzter Speicherbedarf für die Auswahl: 
+384: ${_formatBytes(estimate)} (Schätzung
+385: ${_isFullSelection ? 
+389: Hinweis zur Signatur: Ob diese Installation eine 
+390: Test-Version oder eine regulär signierte Version ist, 
+391: kann die App selbst nicht zuverlässig erkennen. Falls 
+392: diese Installation noch eine Test-Version ist, kann eine 
+393: später regulär signierte Version nicht einfach darüber 
+394: installiert werden — dann zuerst ein Backup erstellen, 
+395: die alte Version deinstallieren und das Backup in der 
+396: neuen Version wiederherstellen.
+400: Bitte vor dem Erstellen prüfen, dass am Zielort genügend 
+401: freier Speicher vorhanden ist — der freie Speicher lässt 
+402: sich aus der App heraus nicht zuverlässig abfragen.
+414: Backup & Wiederherstellung
+421: Kein Cloud-Backup
+423: UmzugTresor speichert nichts auf Servern. Das verschlüsselte 
+424: Backup ist die einzige Sicherung. Ohne Passwort kann das 
+425: Backup niemand öffnen — auch nicht der Support. 
+426: Passwort verloren = Backup verloren.
+430: Schritt 1: Übersicht
+432: Schritt 2: Bereiche wählen
+447: ${_overview!.areaOverview(area).recordCount} Datensätze
+452: Alle Bereiche gewählt: Es wird ein Voll-Backup erstellt.
+453: Teil-Backup: Nur die gewählten Bereiche kommen ins 
+454: Backup; beim Wiederherstellen bleiben alle anderen 
+455: Bereiche unverändert.
+457: Schritt 3: Passwort
+462: Backup-Passwort (mind. 10 Zeichen)
+470: Passwortstärke: $strength von 4
+476: Passwort wiederholen
+483: Ich weiß: Wenn ich das Passwort verliere, ist das Backup 
+484: endgültig verloren.
+487: Schritt 4: Erstellen & Export
+493: Verschlüsseltes Voll-Backup erstellen
+494: Verschlüsseltes Teil-Backup erstellen
+498: Backup wiederherstellen
+503: Passwort des Backups
+510: Backup-Datei wählen und Vorschau ansehen
+
+### lib/features/settings/presentation/health_audit_screen.dart (38)
+5:  und „Verwaiste Dateien löschen
+98: Erinnerungen wurden neu geplant. Hinweis: Fehler des 
+99: Benachrichtigungs-Plugins werden von der Erinnerungs-
+100: Synchronisation intern protokolliert und nicht als 
+101: Ausnahme weitergereicht — ein stiller Plugin-Fehler 
+111: Erinnerungen konnten nicht neu geplant werden. 
+112: Bitte versuche es erneut.
+125: Verwaiste Dateien löschen?
+127: ${orphans.length} Datei(en) ohne Datenbank-Eintrag 
+128: werden endgültig gelöscht:\n\n$listed
+129: ${orphans.length > AuditCheckResult.maxExamples ? 
+130: ${orphans.length - AuditCheckResult.maxExamples} weitere
+131: \n\nDas kann nicht rückgängig gemacht werden.
+132: Endgültig löschen
+145: ${result.deleted.length} verwaiste Datei(en) gelöscht.
+146: ${result.deleted.length} gelöscht, ${result.failed.length} 
+147: konnten nicht gelöscht werden.
+175: Gesundheits- & Schutz-Audit
+179: Audit erneut ausführen
+204: Der Audit konnte nicht ausgeführt werden.
+211: Erneut versuchen
+220: Kein Audit-Ergebnis verfügbar.
+230: Gesamtergebnis: ${_labelFor(report.overall)}
+232: ${report.countOf(AuditStatus.ok)} OK · 
+233: ${report.countOf(AuditStatus.warning)} Warnung(en) · 
+234: ${report.countOf(AuditStatus.error)} Fehler. 
+235: Der Audit ist rein lesend und verändert nichts.
+246: ${check.title} — ${_labelFor(check.status)}
+254: Nur auf deine ausdrückliche Aktion — der Audit 
+255: selbst repariert und löscht nichts.
+260: Erinnerungen neu planen
+263: Plant alle Erinnerungen aus dem aktuellen Datenbestand 
+264: neu (ReminderSync.rescheduleAll).
+274: Neu planen
+280: Verwaiste Dateien löschen (${report.orphanFiles.length})
+283: Listet die Dateien vorher auf und löscht erst nach 
+284: deiner ausdrücklichen Bestätigung im Dialog.
+294: Löschen …
+
+### lib/features/settings/presentation/legal_screen.dart (44)
+35: Rechtliches & Hinweise
+41: Übergabeprotokoll und Unterschriften
+43: Kurzform (auf jeder Protokoll-PDF): $legalDisclaimerHandover
+48: Jedes unterschriebene Protokoll enthält eine SHA-256-Hashkette. 
+49: Sie macht nachträgliche Änderungen an den erfassten Daten 
+50: erkennbar (Prüfung in der App möglich). Sie verhindert 
+51: Änderungen nicht und ersetzt keine notariellen oder 
+52: behördlichen Verfahren.
+56: Fristen in Checkliste, Dokumenten und Abos
+57: Alle Fristen (z. B. Ummeldung beim Bürgeramt, Kündigungsfristen, 
+58: Nachsendeauftrag) sind unverbindliche Orientierungswerte. 
+59: Gesetzliche Fristen können je nach Ort, Vertrag und 
+60: Einzelfall abweichen — örtlich und im Vertrag prüfen. 
+61: Die App bietet keine Rechtsberatung.
+65: Kaution und Miete
+66: Das Kautions- und Mietbuch ist eine rein private, lokale 
+67: Aufzeichnung. Es findet keine Zahlung über die App statt, 
+68: es wird keine IBAN benötigt und kein Zahlungsdienst 
+73: PDF-Schwärzung
+74: Die Schwärzung arbeitet auf Rasterbasis: Die Seite wird als 
+75: Bild gerendert, die gewählten Bereiche werden als Pixel 
+76: geschwärzt, und das Ergebnis ist ein neues PDF ohne 
+77: Textlayer. Der geschwärzte Inhalt ist im Ergebnis nicht 
+78: enthalten. Das Original bleibt unverändert auf dem Gerät — 
+79: prüfe vor dem Weitergeben immer das Ergebnis und gib nie 
+80: versehentlich das Original weiter.
+84: Versicherungsinventar und Schätzwerte
+85: Die im Inventar erfassten Werte sind Schätzwerte des Nutzers. 
+86: Sie sind keine Bewertung und keine Zusage einer 
+92: UmzugTresor erhebt keine Daten, betreibt keine Server, bindet 
+93: keine Drittanbieter-SDKs ein und hat keine Berechtigung für 
+94: Internet oder Netzwerkstatus. Alle Daten bleiben lokal auf 
+95: dem Gerät. Exporte erfolgen nur, wenn du sie aktiv über den 
+96: Systemdialog speicherst oder teilst. Die vollständige 
+97: Datenschutzerklärung liegt dem Projekt unter 
+102: Backup und Passwort
+103: Backups sind mit AES-256-GCM verschlüsselt; der Schlüssel wird 
+104: per PBKDF2 (210.000 Iterationen) aus deinem Passwort 
+105: abgeleitet. Es gibt keine Passwort-Wiederherstellung: 
+106: Passwort verloren = Backup verloren.
+111: Erinnerungen werden lokal mit ungenauen Alarmen geplant 
+112: (gegen 09:00 Uhr). Je nach Gerätehersteller und 
+113: Akku-Optimierung können sie verspätet eintreffen. Für 
+114: kritische Fristen zusätzlich einen eigenen Wecker stellen.
+
+### lib/features/settings/presentation/more_screen.dart (15)
+21: Vorlagen & Lebenslauf
+22: Lebenslauf, Kündigungen, Rechnung und 
+23: mehr — Design wählen, ausfüllen, als PDF speichern
+31: Alle Module durchsuchen (lokal, FTS5)
+39: Design, Erinnerungen, Foto-Import
+45: Backup & Wiederherstellung
+46: Verschlüsseltes .utvault-Backup erstellen 
+53: Speicher & Integrität
+55: Speicherverbrauch und Dateiprüfung ansehen
+61: Rechtliches & Hinweise
+62: Haftungshinweise, Fristen, Datenschutz
+69: UmzugTresor $appVersionName
+71: Offline-first · kein Konto · keine Werbung · kein Tracking. 
+72: Alle Daten bleiben auf diesem Gerät; Internet nutzt die 
+73: App nur für die Update-Prüfung.
+
+### lib/features/settings/presentation/onboarding_screen.dart (14)
+44: UmzugTresor braucht kein Konto und keine Cloud. Alle Funktionen 
+45: laufen auf diesem Gerät und alle Daten bleiben hier. Das 
+46: Internet nutzt die App nur für die Update-Prüfung — eine 
+47: kleine Versionsdatei, ohne dass Daten dein Gerät verlassen.
+51: Übergabe, Umzug, Tresor
+52: Übergabeprotokolle mit Hashkette und Unterschriften, Kartons mit 
+53: QR-Etiketten und Scanner, Checkliste mit Fristen — plus Tresor 
+54: für Dokumente, Abos und die Notfallkarte.
+58: Backup ist deine Aufgabe
+59: Weil nichts in einer Cloud liegt, sicherst du deine Daten selbst: 
+60: als verschlüsselte .utvault-Datei mit deinem Passwort. 
+61: Passwort verloren = Backup verloren. Erstelle regelmäßig ein 
+62: Backup unter „Mehr → Backup“.
+69: Überspringen
+
+### lib/features/settings/presentation/settings_screen.dart (45)
+51: Version ${info.version} ist verfügbar.
+53: Du bist auf dem neuesten Stand.
+56: Die Update-Prüfung ist durch den erzwungenen 
+57: Offline-Modus blockiert.
+60: Prüfung gerade nicht möglich (kein Netz oder Server 
+61: nicht erreichbar) — die App läuft offline normal weiter.
+137: Erinnerungs-Vorlauf (Tage, kommagetrennt)
+138: Z. B. „14,3“ = 14 und 3 Tage vor der Frist. 
+139: Es werden ungenaue Alarme verwendet (kein exakter 
+140: Wecker), Erinnerungen kommen gegen 09:00 Uhr.
+168: Bitte nur ganze Zahlen, kommagetrennt angeben — 
+176: Bitte mindestens einen gültigen Vorlauf angeben.
+183: Vorlauf gespeichert.
+190: Backup-Erinnerung auf dem Startbildschirm
+192: Hinweis, wenn noch nie oder seit über 30 Tagen kein 
+193: Backup erstellt wurde.
+202: EXIF-Daten beim Import entfernen (Standard)
+204: Entfernt u. a. GPS-Positionen aus importierten Fotos. 
+205: Pro Foto im Importdialog änderbar.
+214: Installierte Version
+215: $appVersionName (Build $appBuildNumber)
+220: Die App arbeitet vollständig offline. Nur die 
+221: Update-Prüfung nutzt das Internet: Sie lädt eine kleine 
+222: Versionsdatei und vergleicht die Version — es werden 
+223: keine Daten von deinem Gerät gesendet. Updates lädst 
+224: du selbst über die Release-Seite; die App installiert 
+230: Offline-Modus erzwingen
+232: Blockiert die Update-Prüfung vollständig: Es findet 
+233: keinerlei Internet-Zugriff statt — auch nicht bei 
+234: „Nach Updates suchen".
+244: Die Update-Prüfung ist durch den erzwungenen 
+245: Offline-Modus blockiert.
+264: Nach Updates suchen
+275: Diagnoseinfos kopieren
+277: Kopiert App-Version und Geräteinfos in die Zwischenablage. 
+278: Es wird nichts automatisch gesendet.
+280: UmzugTresor $appVersionName 
+281: (Build $appBuildNumber)\n
+282: Schema-Version: 
+284: Plattform: Android (offline)
+287: Diagnoseinfos kopiert.
+315: Version ${info.version} ist verfügbar
+336: Der Browser konnte nicht geöffnet werden — 
+337: bitte die Adresse oben manuell aufrufen.
+341: Release-Seite öffnen
+
+### lib/features/settings/presentation/storage_screen.dart (30)
+41: PRAGMA integrity_check
+95: $bytes Bytes
+96: ${(bytes / 1024).toStringAsFixed(1)} KB
+97: ${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB
+108: Speicher & Integrität
+111: Kein Bericht verfügbar.
+118: Gesundheits- & Schutz-Audit
+120: Erweiterte Prüfung: Datenbank, Suchindex, Dateien, 
+121: Hashketten, Berechtigungen, Update- und Offline-Stand. 
+122: Rein lesend; Reparaturen nur auf ausdrückliche Aktion.
+132: Gesamtgröße: ${_formatBytes(r.totalBytes)}
+133: ${r.mediaCount} Mediendateien
+144: Datenbank-Integrität: in Ordnung
+145: Datenbank-Integrität: FEHLER
+148: Geprüft mit PRAGMA integrity_check. 
+149: Bei Fehlern bitte ein Backup aus einer intakten Datei 
+153: Mediendateien ohne Referenz (Waisen)
+155: Keine Waisen gefunden.
+158: ${r.orphans.length} Datei(en) ohne Referenz
+160: Diese Dateien werden von keinem Eintrag mehr 
+161: verwendet. Löschen ist endgültig.
+171: Datei löschen
+175: Datei löschen?
+177: „$rel“ wird endgültig gelöscht. Das kann nicht 
+178: rückgängig gemacht werden.
+190: Keine Exportdateien vorhanden.
+203: Export löschen
+207: Export löschen?
+209: „${p.basename(file.path)}“ wird endgültig 
+210: gelöscht.
+
+### lib/features/dashboard/presentation/dashboard_screen.dart (22)
+54: Kündigen: ${doc.title}
+66: Kündigen: ${sub.title}
+106: Alles auf diesem Gerät — ohne Konto, ohne Netz.
+120: Noch kein Backup erstellt
+121: Letztes Backup ist über 30 Tage alt
+123: Ohne Backup sind deine Daten bei Geräteverlust weg. 
+124: Erstelle ein verschlüsseltes .utvault-Backup.
+130: Aktiver Umzug
+139: Kein aktiver Umzug
+140: Lege einen Umzug an, um Kartons und 
+141: die Checkliste zu nutzen.
+152: Nächste Fristen
+158: Keine Fristen vorhanden.
+175: ${formatDateLabel(d.date)} · ${deadlineLabel(now, d.date)}
+185: Letzte Übergabe
+191: Noch keine Übergabe
+202: } · ${h.propertyAddress}
+204: ${formatDateLabel(date)}${h.signedAt != null ? 
+216: Tresor & Fristen
+218: Dokumente, Abos mit Kosten-Hochrechnung und die Notfallkarte 
+219: findest du im Tresor-Tab.
+249: Checkliste: $done von ${items.length} erledigt
+
+### lib/features/templates/domain/cv_typography.dart (3)
+13: Noto Sans
+14: Serif (DejaVu)
+22: Dünn
+
+### lib/features/templates/domain/gallery_categories.dart (23)
+16: Beruf & Bewerbung
+17: Wohnen & Übergabe
+19: Kündigungen
+20: Recht & Vollmachten
+21: Geld & Geschäft
+22: Privat & Feiern
+23: Arbeit & Organisation
+37: , „Wohnen & Übergabe
+38: , „Umzug
+38: , „Briefe
+47: Bewerbung & Beruf
+48: Beruf & Bewerbung
+49: Wohnen & Übergabe
+50: Übergabe
+51: Wohnen & Übergabe
+54: Verträge & Kündigung
+60: Recht & Vollmachten
+62: Kündigungen
+63: Finanzen & Alltag
+66: Arbeit & Organisation
+67: Privat & Feiern
+68: Geld & Geschäft
+71: Kündigungen
+
+### lib/features/templates/domain/template_definitions.dart (272)
+107: Serifenlose Kopfzeile mit Linie, ruhige Typografie, Tiefblau.
+113: Farbiger Kopfbalken, große Titel, Petrol-Akzent.
+119: Enge Abstände, kleine Kopfzeile, Bernstein-Akzent.
+128: Einspaltig mit Trennlinien, zeitlos und übersichtlich.
+134: Farbige Sidebar mit Foto, Kontakt, Skills und Sprachen.
+140: Zweispaltig und dicht — viel Inhalt auf einer Seite.
+146: Großer Akzent-Kopfbereich mit Name und Beruf.
+151: Zweispaltig Dunkel
+153: Dunkles Kopfband mit rundem Foto und Titel, zwei Spalten mit 
+154: Trennlinie und Rauten, Kopfband auf jeder Seite.
+159: Sidebar Hell
+160: Helle Sidebar mit rundem Foto, Kontakt, Skills und Sprachen.
+165: Serif Klassisch
+166: Einspaltig in Serifenschrift, gesperrte Überschriften.
+172: Erfahrung und Ausbildung an einer Zeitlinie mit Rauten.
+178: Zentrierter Kopf mit rundem Foto und mittigen Überschriften.
+187: Tabellenlayout mit Linien und ruhiger Kopfzeile.
+193: Farbiger Kopfbalken und hervorgehobene Gesamtsumme.
+199: Dichtes Tabellenlayout für viele Positionen.
+208: Klassischer Quittungsblock mit Unterschriftszeile.
+214: Farbiger Kopfbereich, Betrag groß hervorgehoben.
+220: Kleines Format, alle Angaben auf einen Blick.
+229: Große Titel-Typografie mit Rahmen und Gold-Akzent.
+235: Farbblock oben, klare große Schrift, Petrol-Akzent.
+241: Viel Weißraum, schmale Linie, ruhige Typografie.
+251: Dein Name (Absender)
+252: Deine Adresse
+253: Empfänger (Name/Firma)
+254: Empfänger-Adresse
+255: Ort und Datum
+255: z. B. Berlin, 26.12.2026
+272: Beruf & Bewerbung
+273: Tabellarischer Lebenslauf mit 9 Designs, Foto optional.
+277: Vollständiger Name
+278: Beruf / Titel
+282: Geburtsdatum (optional)
+284: Foto (relativer Medienpfad, optional)
+292: Von (z. B. 01/2022)
+293: Bis (z. B. heute)
+299: Ausbildung & Studium
+310: Kenntnisse (eine pro Zeile, optional „: Stufe")
+312: z. B. Flutter: sehr gut
+316: Sprachen (eine pro Zeile, mit Stufe)
+318: z. B. Deutsch: B2
+322: Ort und Datum (Abschlusszeile, optional)
+323: z. B. Berlin, Dezember 2026
+331: Beruf & Bewerbung
+332: Anschreiben für eine konkrete Stelle.
+338: Firma (aus der Anzeige)
+339: Wo hast du die Stelle gefunden?
+340: Deine Stärken / Erfahrung
+341: Warum diese Firma?
+346: Kündigung Wohnung
+348: Kündigungen
+349: Mietvertrag schriftlich kündigen.
+355: Adresse der Wohnung
+356: Kündigung zum Datum
+357: Mietvertrags-/Kundennummer (optional)
+362: Kündigung Vertrag (allgemein)
+364: Kündigungen
+365: Für Strom, Internet, Versicherung und andere Verträge.
+371: Vertragsart (z. B. Stromvertrag)
+373: Kündigung zum Datum
+378: Kündigung Mitgliedschaft / Verein
+380: Kündigungen
+381: Fitnessstudio, Verein, Verband oder Club.
+387: Verein / Studio / Organisation
+389: Kündigung zum Datum
+394: Kündigung Arbeitsvertrag
+396: Kündigungen
+397: Eigenständig ergänzt: Arbeitsvertrag als Arbeitnehmer kündigen.
+403: Deine Position
+404: Kündigung zum Datum
+405: Resturlaub / Überstunden erwähnen?
+412: Recht & Vollmachten
+413: Eine Vertrauensperson für eine Angelegenheit bevollmächtigen.
+418: Vollmachtgeber (dein Name)
+419: Deine Adresse
+420: Bevollmächtigte Person
+421: Adresse der bevollmächtigten Person
+422: Angelegenheit / Umfang
+423: Gültig bis (optional)
+424: Ort und Datum
+431: Geld & Geschäft
+432: Rechnung mit Positionen, MwSt. oder Kleinunternehmer-Hinweis (§ 19 UStG). Keine Steuerberatung.
+436: Dein Name / Firma (Rechnungssteller)
+437: Deine Adresse
+438: Rechnungsempfänger
+439: Empfänger-Adresse
+443: Steuer-/USt-IdNr. (Pflichtangabe auf Rechnungen)
+446: Kleinunternehmer (§ 19 UStG, keine MwSt.)
+447: Zahlungsziel / Hinweise
+454: Geld & Geschäft
+455: Eigenständig ergänzt: Angebot mit Positionen und Summen — wird später oft zur Rechnung.
+459: Dein Name / Firma
+460: Deine Adresse
+461: Empfänger
+462: Empfänger-Adresse
+465: Gültig bis
+468: Kleinunternehmer (§ 19 UStG, keine MwSt.)
+469: Hinweise zum Angebot
+476: Geld & Geschäft
+477: Erhalt eines Betrags schriftlich bestätigen.
+481: Erhalten von
+482: Betrag in Euro (z. B. 250,00)
+483: Für / Zweck
+484: Darin enthaltene MwSt. (%)
+485: Ort und Datum
+486: Aussteller (Name, Unterschriftszeile)
+493: Privat & Feiern
+494: Einladung zu Feier, Treffen oder Veranstaltung.
+498: Anlass (großer Titel)
+499: Gastgeber / Einladende
+500: Datum und Uhrzeit
+501: Ort / Adresse
+503: Rückmeldung an (Kontakt)
+510: Arbeit & Organisation
+511: Sitzungsprotokoll mit Teilnehmenden, Beschlüssen und Aufgaben.
+515: Titel der Besprechung
+516: Datum und Uhrzeit
+518: Leitung / Protokollführung
+519: Teilnehmende (eine Person pro Zeile)
+520: Tagesordnung / Themen
+523: Beschlüsse und Aufgaben
+526: Beschluss / Aufgabe
+531: Nächster Termin
+538: Unbekannter Vorlagentyp: $id
+626:  oder nur „Name
+751: Eigener Satz
+836: Bewerbung als ${dataString(d, 
+837: Sehr geehrte Damen und Herren,\n\n
+838: mit großem Interesse habe ich Ihre Stellenanzeige
+839: ${dataString(d, 
+839: ).isEmpty ? 
+840: gelesen und bewerbe mich als ${dataString(d, 
+841: ${dataString(d, 
+842: ${dataString(d, 
+843: Über eine Einladung zu einem persönlichen Gespräch freue ich mich sehr.\n\n
+844: Mit freundlichen Grüßen\n${dataString(d, 
+847: Kündigung des Mietvertrags${dataString(d, 
+847: ).isEmpty ? 
+848: Sehr geehrte Damen und Herren,\n\n
+849: hiermit kündige ich den Mietvertrag für die Wohnung\n
+850: ${dataString(d, 
+851: fristgerecht zum ${germanDate(dataString(d, 
+852: Bitte bestätigen Sie mir den Erhalt dieser Kündigung und das 
+853: Vertragsende schriftlich. Für die Wohnungsübergabe schlage ich 
+854: einen Termin kurz vor dem Auszug vor.\n\n
+855: Mit freundlichen Grüßen\n${dataString(d, 
+858: Kündigung des Vertrags: ${dataString(d, 
+859: Vertrags-/Kundennummer: ${dataString(d, 
+860: Sehr geehrte Damen und Herren,\n\n
+861: hiermit kündige ich den oben genannten Vertrag 
+862: (${dataString(d, 
+862: )}, Vertrags-/Kundennummer 
+863: ${dataString(d, 
+864: ${germanDate(dataString(d, 
+865: nächstmöglichen Zeitpunkt.\n\n
+866: Bitte bestätigen Sie mir die Kündigung und das Vertragsende 
+867: schriftlich. Eine erteilte Einzugsermächtigung widerrufe ich zum 
+869: Mit freundlichen Grüßen\n${dataString(d, 
+872: Kündigung der Mitgliedschaft bei ${dataString(d, 
+873: ${dataString(d, 
+873: ).isEmpty ? 
+874: \n\nSehr geehrte Damen und Herren,\n\n
+875: hiermit kündige ich meine Mitgliedschaft bei 
+876: ${dataString(d, 
+877: ${germanDate(dataString(d, 
+878: nächstmöglichen Zeitpunkt.\n\n
+879: Bitte bestätigen Sie mir die Kündigung und das Ende der 
+880: Mitgliedschaft schriftlich.\n\n
+881: Mit freundlichen Grüßen\n${dataString(d, 
+884: Kündigung meines Arbeitsvertrags\n\n
+885: Sehr geehrte Damen und Herren,\n\n
+886: hiermit kündige ich meinen Arbeitsvertrag als 
+887: ${dataString(d, 
+888: ${germanDate(dataString(d, 
+889: ${dataString(d, 
+890: \n\nIch bedanke mich für die Zusammenarbeit und bitte um ein 
+891: qualifiziertes Arbeitszeugnis sowie eine schriftliche 
+892: Kündigungsbestätigung.\n\n
+893: Mit freundlichen Grüßen\n${dataString(d, 
+896: Ich, ${dataString(d, 
+897: ${dataString(d, 
+898: bevollmächtige hiermit\n\n
+899: ${dataString(d, 
+900: ${dataString(d, 
+900: ).isEmpty ? 
+901: ,\n\nmich in folgender Angelegenheit zu vertreten:\n\n
+902: ${dataString(d, 
+903: Diese Vollmacht ist bis zum Widerruf gültig
+904: ${dataString(d, 
+904: ).isEmpty ? 
+905: \n\n${dataString(d, 
+907: Unterschrift ${dataString(d, 
+909: ${dataString(d, 
+910: ${dataString(d, 
+911: Wann: ${dataString(d, 
+912: Wo: ${dataString(d, 
+913: Gastgeber: ${dataString(d, 
+914: ${dataString(d, 
+914: ).isEmpty ? 
+918: Protokoll: ${dataString(d, 
+919: Datum und Uhrzeit: ${dataString(d, 
+920: Ort: ${dataString(d, 
+921: Leitung / Protokoll: ${dataString(d, 
+926: Tagesordnung / Themen:
+929: Beschlüsse und Aufgaben:
+931: keine Einträge
+935: ).isEmpty ? 
+936: ).isEmpty ? 
+942: Nächster Termin: ${dataString(d, 
+948: Erhalten von: ${dataString(d, 
+949: Betrag: ${amount == null ? dataString(d, 
+949: ) : formatCentsDeWithCurrency(amount)}
+950: ${dataString(d, 
+950:  || dataString(d, 
+950: ).isEmpty ? 
+951: \nFür: ${dataString(d, 
+952: ${dataString(d, 
+953: _________________________\n${dataString(d, 
+959: Angebot ${dataString(d, 
+959: Rechnung ${dataString(d, 
+963: An: ${dataString(d, 
+966: Datum: ${germanDate(dataString(d, 
+969: ${item.description} — ${formatQuantity(item.quantity)} × 
+970: ${formatCentsDeWithCurrency(item.unitPriceCents)} = 
+975: Netto: ${formatCentsDeWithCurrency(totals.netCents)}
+977: Kein MwSt.-Ausweis (Kleinunternehmer, § 19 UStG).
+978: MwSt. ${formatVatRate(totals.vatRatePercent)} %: ${formatCentsDeWithCurrency(totals.vatCents)}
+979: Gesamt: ${formatCentsDeWithCurrency(totals.grossCents)}
+1000: Max Mustermann
+1001: Musterstraße 1\n10115 Berlin
+1002: Beispiel GmbH
+1003: Beispielweg 2\n10117 Berlin
+1004: Berlin, 26.12.2026
+1009: Max Mustermann
+1013: Musterstraße 1\n10115 Berlin
+1015: Entwickler mit Erfahrung in Flutter und Python.
+1017: Beispiel GmbH
+1020: TU Berlin
+1020: B.Sc. Informatik
+1022: Dart: sehr gut\nPython: gut
+1023: Deutsch: Muttersprache\nEnglisch: B2
+1026: Drei Jahre Flutter-Erfahrung.
+1026: Ihr Produkt überzeugt mich.
+1026: Ihre Website
+1026: Beispiel GmbH
+1028: Musterstraße 1\n10115 Berlin
+1032: FitStudio Berlin
+1037: Max Mustermann
+1038: Musterstraße 1\n10115 Berlin
+1039: Erika Mustermann
+1040: Musterstraße 2\n10115 Berlin
+1041: Abholung eines Pakets bei der Post
+1043: Berlin, 26.12.2026
+1052: St.-Nr. 123/456/78901
+1059: Zahlbar innerhalb von 14 Tagen.
+1064: Erika Mustermann
+1066: Kaution für die Garage
+1068: Berlin, 26.12.2026
+1069: Max Mustermann
+1074: Max Mustermann
+1075: Samstag, 10.01.2027, 18 Uhr
+1076: Musterstraße 1\n10115 Berlin
+1077: Ich lade dich herzlich zu meiner Feier ein.
+1083: 26.12.2026, 10 Uhr
+1084: Büro Berlin
+1085: Max Mustermann
+1086: Max Mustermann\nErika Mustermann
+1087: Status und nächste Schritte
+1089: Bericht fertigstellen
+
+### lib/features/templates/presentation/template_flow_screen.dart (56)
+48: Dokument nicht gefunden
+50: Dieses Dokument existiert nicht mehr.
+272: Lebenslauf $name
+284: Bitte mindestens eine Position ausfüllen.
+289: Bitte „${field.label}" ausfüllen.
+293: Pflichtfeld fehlt: ${field.label}
+407: Foto übernommen.
+432: PDF im Tresor gespeichert.
+468: PDF gespeichert.
+469: PDF wurde geteilt.
+470: Export abgebrochen.
+488: Schritt ${_step + 1} von ${steps.length}: ${steps[_step]}
+514: Wähle zuerst ein Design. Du kannst es später mit 
+515: denselben Daten wechseln.
+569: Weiter zum Formular
+598: Weiter zum Text
+599: PDF erstellen
+624: Eintrag ${i + 1}
+627: Eintrag entfernen
+650: ${field.label}: Eintrag hinzufügen
+667: Position ${i + 1}
+670: Position entfernen
+719: Position hinzufügen
+767: Eigener Satz (in Prozent)
+768: z. B. 8,5
+795: ${picked.year.toString().padLeft(4, 
+796: ${picked.month.toString().padLeft(2, 
+797: ${picked.day.toString().padLeft(2, 
+822: Foto auswählen
+842: Netto ${formatCentsDeWithCurrency(totals.netCents)} · 
+843: MwSt. ${formatCentsDeWithCurrency(totals.vatCents)}
+845: Kleinunternehmer (§ 19 UStG): keine MwSt.
+846: Gesamt: ${formatCentsDeWithCurrency(totals.grossCents)}
+870: Dokumenttext (frei editierbar)
+885: Es wird immer der vollständige Text in das PDF 
+886: übernommen.
+904: PDF erstellen
+920: Dieses PDF ist im Tresor gespeichert.
+954: Im Tresor speichern
+955: Erneut im Tresor speichern
+960: Design wechseln
+1087: Eigene Farbe (Hex, z. B. 37474F)
+1144: Design: ${widget.design.name} — Änderungen werden mit 
+1145: dem Entwurf gespeichert.
+1148: Schriftgröße gesamt
+1157: Überschriften
+1166: Fließtext
+1180: Gewicht Überschriften
+1198: Gewicht Text
+1260: Laufweite Überschriften
+1265: ${_value.headingLetterSpacing.toStringAsFixed(1)} pt
+1285: Hinweis: Die gewählte Größe ist sehr groß. Lange 
+1286: Abschnitte können dadurch auf weitere Seiten fließen 
+1287: oder in festen Layouts (Sidebar/Kopfband) überlaufen — 
+1288: die Vorschau zeigt das Ergebnis unverändert.
+1303: Zurücksetzen
+
+### lib/features/templates/presentation/templates_home_screen.dart (36)
+6:  (klassische Entwürfe) und „Meine HTML-Entwürfe
+65: , „Besprechungsprotokoll
+148: Vorlage „${package.title}" importiert und geprüft.
+152: Import abgelehnt
+167: ${def.description}\n${def.designs.length} Designs
+191: ${isImport ? 
+197: Importiertes Paket löschen
+201: Paket löschen?
+203: Gespeicherte Entwürfe bleiben bestehen, lassen 
+204: sich aber ohne das Paket nicht mehr öffnen.
+250: Erst ein Design wählen, dann das Formular ausfüllen — 
+251: der Text ist danach frei editierbar. Alles bleibt offline 
+252: auf diesem Gerät. Einträge mit HTML-Badge sind Vorlagen 
+253: der lokalen HTML-Engine (Formular, Direkt-Bearbeitung und 
+254: Schwarz-Weiß-Druckmodus).
+268: Vorlagen konnten nicht geladen werden: 
+310: Eigenes Vorlagen-Paket importieren (ZIP)
+317: Meine Dokumente
+331: Noch keine Dokumente. Wähle oben eine 
+332: Vorlage, um das erste zu erstellen.
+347: ${templateById(doc.templateId).title} · 
+348: Design: ${templateById(doc.templateId).designById(doc.designId).name}
+349: ${doc.vaultDocumentId != null ? 
+353: Dokument löschen
+357: Dokument löschen?
+358: „${doc.title}" wird gelöscht. Ein 
+359: bereits im Tresor gespeichertes PDF 
+367: Dokument gelöscht.
+383: Fehler beim Laden
+394: Meine HTML-Entwürfe
+408: ${doc.vaultDocumentId != null ? 
+412: Entwurf löschen
+416: Entwurf löschen?
+417: „${doc.title}" wird gelöscht. Ein bereits 
+418: im Tresor gespeichertes PDF bleibt dort erhalten.
+436: Vorlagen & Designs
+
+### lib/features/html_templates/application/application_portfolio.dart (6)
+87: Das Deckblatt-PDF konnte nicht gelesen werden.
+97: Das Anschreiben-PDF konnte nicht gelesen werden.
+105: Der Lebenslauf konnte nicht als PDF gelesen werden.
+115: Die PDF-Datei konnte nicht gelesen werden.
+126: Das Bild konnte nicht eingebettet werden.
+131: Die Mappe enthält keine Seiten.
+
+### lib/features/html_templates/application/draft_diff.dart (8)
+41: , „Neu
+52: $kind: ${before.isEmpty ? 
+52:  : before} → ${after.isEmpty ? 
+63: 1 Zeile
+63: ${value.length} Zeilen
+70: ausgewählt
+123: Geändert
+137: ${flat.substring(0, _maxTextLength - 1)}…
+
+### lib/features/html_templates/application/html_template_service.dart (10)
+292: Importierte Vorlage "$id" wurde abgelehnt: ${userErrorText(e)}
+310: Die ID "${package.id}" ist bereits eine gebündelte Vorlage und kann nicht überschrieben werden.
+350: Der Entwurf existiert nicht mehr.
+380: ${d.year.toString().padLeft(4, 
+381: ${d.month.toString().padLeft(2, 
+382: ${d.day.toString().padLeft(2, 
+386: In Ordnung
+388: Nicht geprüft
+413: ${d.title}${d.description.trim().isEmpty ? 
+432: ${k.keyType} — ${k.label}
+
+### lib/features/html_templates/presentation/html_template_editor_screen.dart (81)
+108: Dieser Entwurf wurde nicht gefunden.
+114: Die Vorlage "${draft.packageId}" ist nicht mehr verfügbar.
+119: Die Vorlage wurde nicht gefunden.
+207: Die Vorlage konnte nicht geladen werden.\n$_loadError
+224: Entwurf speichern
+231: PDF teilen
+233: PDF exportieren (SAF)
+235: PDF im Tresor speichern
+238: Bewerbungsmappe bauen
+248: Formulierungshilfe dieser App — keine Rechtsberatung. 
+249: Fristen und Formvorgaben ergeben sich aus Vertrag und Gesetz.
+257: Diese Vorlage wurde seit dem letzten Speichern dieses 
+258: Entwurfs geändert${_draft!.packageVersion != null ? 
+259: Dein Entwurf bleibt unverändert — neue oder geänderte 
+260: Felder der Vorlage sind hier möglicherweise nicht 
+261: sichtbar. Speichern setzt diesen Hinweis zurück.
+281: Design & S/W
+296: Hinweise zur Vorlage: ${package.warnings.join(
+340: • Textblock ${c.kind.toLowerCase()}: ${c.after.isEmpty ? c.before : c.after}
+345: Änderungen gegenüber der Vorlage
+348: Dieser Entwurf weicht von der leeren Vorlage ab:\n\n
+355: Zurück
+359: Trotzdem exportieren
+390: Titel des Dokuments
+451: Keine gespeicherte Signatur — es wird eine Linie gedruckt. Signaturen verwaltest du im Tresor.
+452: Gespeicherte Signatur wählen oder Linie drucken.
+456: Linie (ohne Signaturbild)
+487: Datum wählen
+639: Zeile löschen
+652: Noch keine Zeilen.
+687: Das Formular wurde geändert. Die Blöcke unten sind noch 
+688: der alte Stand.
+697: Neu erzeugen
+708: Tippe auf einen Block, um seinen Text zu ändern. 
+709: Überschriften lassen sich in Absätze umwandeln und 
+710: umgekehrt; Blöcke können verschoben, gelöscht und 
+711: neu eingefügt werden.
+719: Block einfügen
+732: Überschrift ${b.level}
+771: Nach oben
+778: Nach unten
+785: Block löschen
+816: Liste bearbeiten
+825: Ein Punkt pro Zeile
+839: Übernehmen
+854: Dieser Blocktyp wird im Formular gepflegt und kann hier nur verschoben oder gelöscht werden.
+870: Text bearbeiten
+882: Überschrift 1
+883: Überschrift 2
+884: Überschrift 3
+912: Übernehmen
+929: Tabelle bearbeiten
+939: Kopf: ${block.header.map((c) => c.plainText).join(
+960: Zeile hinzufügen
+968: Schließen
+984: Zeile ${rowIndex + 1} bearbeiten
+998: Spalte ${c + 1}
+1009: Zeile löschen
+1017: Übernehmen
+1041: Block einfügen
+1045: Überschrift
+1062: Neue Überschrift
+1066: Neuer Absatz
+1089: Schwarz-Weiß (Druck)
+1100: Striktes Schwarz-Weiß: Text reines Schwarz, Flächen 
+1101: weiß (Tabellenköpfe hellgrau), Linien schwarz — für 
+1102: sauberen Ausdruck und handschriftliches Ausfüllen.
+1103: Farbvorschau wie im Design der Vorlage. Für Ausdrucke 
+1104: auf S/W-Druckern lohnt der Schwarz-Weiß-Modus.
+1135: Entwurf gespeichert.
+1151: Bitte noch vervollständigen
+1202: vorlage-${_package!.id}-${_draft!.docId ?? 
+1249: PDF gespeichert.
+1250: PDF wurde geteilt.
+1251: Export abgebrochen.
+1283: Im Tresor gespeichert
+1285: Das PDF liegt jetzt im Tresor und kann dort mit den 
+1286: PDF-Werkzeugen weiterbearbeitet werden (zusammenführen, 
+1287: signieren, Seiten verwalten, schwärzen).
+1292: Hier bleiben
+1296: Im Tresor ansehen
+
+### lib/features/html_templates/presentation/portfolio_dialog.dart (21)
+131: Die Vorlage "${draft.packageId}" fehlt.
+198: Bewerbungsmappe — ${widget.cvDraft.title}
+210: Bewerbungsmappe erstellt
+213: Die Mappe liegt im Tresor (${result.totalPages} Seiten):\n\n
+215: ${result.skipped.isEmpty ? 
+221: Hier bleiben
+228: Im Tresor ansehen
+243: Bewerbungsmappe bauen
+251: Die Auswahl konnte nicht geladen werden.\n$_error
+258: Reihenfolge: Deckblatt, Anschreiben, dieser 
+259: Lebenslauf, dann die Zeugnisse. Zeugnisse 
+260: werden als PDF-Seiten (Text bleibt erhalten) 
+261: oder als Bildseiten übernommen — andere 
+262: Formate (z. B. DOCX) lassen sich nicht 
+263: einbetten und stehen nicht zur Auswahl.
+267: Deckblatt (Entwurf)
+273: Anschreiben (Entwurf)
+280: Zeugnisse aus dem Tresor
+284: Keine PDF- oder Bild-Dokumente im Tresor.
+314: Wird erstellt …
+314: Mappe erstellen

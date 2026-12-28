@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
@@ -53,7 +54,11 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
         _selectedFields.clear();
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Objekte konnten nicht gelesen werden'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfObjectsLoadFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -65,10 +70,9 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
   Future<void> _removeSelected() async {
     final ok = await showConfirmDialog(
       context,
-      title: 'Objekte entfernen?',
-      message: '$_selectedCount Objekt(e) werden aus einer neuen '
-          'Arbeitskopie entfernt. Das Original bleibt unverändert.',
-      confirmLabel: 'Entfernen',
+      title: context.l10n.pdfObjectsRemoveTitle,
+      message: context.l10n.pdfObjectsRemoveMessage(_selectedCount),
+      confirmLabel: context.l10n.pdfObjectsRemoveConfirm,
     );
     if (!ok) return;
     setState(() {
@@ -83,12 +87,15 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
           );
       setState(() {
         _workingPath = result.path;
-        _status = '$_selectedCount Objekt(e) entfernt (neue '
-            'Arbeitsdatei). Exportiere das Ergebnis, wenn alles passt.';
+        _status = context.l10n.pdfObjectsRemoved(_selectedCount);
       });
       await _load();
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Entfernen fehlgeschlagen'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfObjectsRemoveFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -104,9 +111,9 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
     if (!mounted) return;
     setState(() {
       _status = switch (outcome) {
-        ExportOutcome.saved => 'Neues PDF gespeichert.',
-        ExportOutcome.shared => 'Neues PDF wurde geteilt.',
-        ExportOutcome.cancelled => 'Export abgebrochen.',
+        ExportOutcome.saved => context.l10n.pdfExportNewPdfSaved,
+        ExportOutcome.shared => context.l10n.pdfExportNewPdfShared,
+        ExportOutcome.cancelled => context.l10n.pdfExportCancelled,
       };
     });
   }
@@ -115,38 +122,30 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
   Widget build(BuildContext context) {
     final objects = _objects;
     return Scaffold(
-      appBar: AppBar(title: const Text('Objekte entfernen')),
+      appBar: AppBar(title: Text(context.l10n.pdfObjectsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Annotationen und Formularfelder'),
-              subtitle: Text(
-                'Entfernte Objekte sind im Ergebnis wirklich weg '
-                '(kein Übermalen). Formularfelder erscheinen nicht '
-                'zusätzlich als Annotationen — ihre Widget-Annotation '
-                'wird mit dem Feld entfernt.',
-              ),
+              leading: const Icon(Icons.info_outline),
+              title: Text(context.l10n.pdfObjectsInfoTitle),
+              subtitle: Text(context.l10n.pdfObjectsInfoBody),
             ),
           ),
           const SizedBox(height: 12),
           if (objects != null && objects.isEmpty)
-            const Card(
+            Card(
               child: ListTile(
-                leading: Icon(Icons.check_circle_outline),
-                title: Text('Keine Objekte vorhanden'),
-                subtitle: Text(
-                  'Dieses PDF enthält keine Annotationen und keine '
-                  'Formularfelder.',
-                ),
+                leading: const Icon(Icons.check_circle_outline),
+                title: Text(context.l10n.pdfObjectsEmptyTitle),
+                subtitle: Text(context.l10n.pdfObjectsEmptyBody),
               ),
             ),
           if (objects != null && objects.annotations.isNotEmpty) ...[
-            const Text(
-              'Annotationen',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              context.l10n.pdfObjectsAnnotations,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             for (final annotation in objects.annotations)
               CheckboxListTile(
@@ -161,7 +160,10 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
                           }
                         }),
                 title: Text(
-                  '${annotation.typeName} · Seite ${annotation.pageNumber}',
+                  context.l10n.pdfObjectsAnnotationPage(
+                    annotation.pageNumber,
+                    annotation.typeName,
+                  ),
                 ),
                 subtitle: annotation.text.isEmpty
                     ? null
@@ -170,9 +172,9 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
           ],
           if (objects != null && objects.formFields.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const Text(
-              'Formularfelder',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              context.l10n.pdfObjectsFormFields,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             for (final field in objects.formFields)
               CheckboxListTile(
@@ -187,7 +189,9 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
                           }
                         }),
                 title: Text(
-                  field.name.isEmpty ? '(ohne Name)' : field.name,
+                  field.name.isEmpty
+                      ? context.l10n.pdfObjectsUnnamed
+                      : field.name,
                 ),
                 subtitle: Text(field.typeName),
               ),
@@ -196,13 +200,13 @@ class _PdfObjectsScreenState extends ConsumerState<PdfObjectsScreen> {
           FilledButton.icon(
             onPressed: _busy || _selectedCount == 0 ? null : _removeSelected,
             icon: const Icon(Icons.delete_outline),
-            label: Text('Auswahl entfernen ($_selectedCount)'),
+            label: Text(context.l10n.pdfObjectsRemoveSelection(_selectedCount)),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
             onPressed: _busy ? null : _export,
             icon: const Icon(Icons.save_alt),
-            label: const Text('Aktuellen Stand exportieren'),
+            label: Text(context.l10n.pdfExportCurrent),
           ),
           if (_busy) ...[
             const SizedBox(height: 16),

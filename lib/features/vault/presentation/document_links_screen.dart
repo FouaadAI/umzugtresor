@@ -10,11 +10,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/user_error.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../domain/document_links.dart';
+
+/// Lokalisierte Anzeige einer Verknüpfungs-Relation (Anzeige zu
+/// [documentLinkRelationLabel] aus der Domain-Schicht, §10.20).
+String documentLinkRelationLabelLocalized(
+    AppLocalizations l10n, String relation) {
+  switch (relation) {
+    case documentLinkRelationSupplement:
+      return l10n.docLinkRelationSupplement;
+    case documentLinkRelationCancellation:
+      return l10n.docLinkRelationCancellation;
+    case documentLinkRelationInvoice:
+      return l10n.docLinkRelationInvoice;
+    case documentLinkRelationRelated:
+      return l10n.docLinkRelationRelated;
+    default:
+      return relation;
+  }
+}
 
 class DocumentLinksScreen extends ConsumerStatefulWidget {
   const DocumentLinksScreen({super.key, required this.id});
@@ -52,8 +72,9 @@ class _DocumentLinksScreenState extends ConsumerState<DocumentLinksScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = errorWithDetail(e, 'Verknüpfungen konnten nicht '
-              'geladen werden');
+          _error = errorWithDetail(
+              e, context.l10n.docLinkLoadFailed,
+              l10n: context.l10n);
           _loading = false;
         });
       }
@@ -64,7 +85,7 @@ class _DocumentLinksScreenState extends ConsumerState<DocumentLinksScreen> {
     for (final doc in _allDocs) {
       if (doc.id == documentId) return doc.title;
     }
-    return 'Gelöschtes Dokument';
+    return context.l10n.docLinkDeletedDocument;
   }
 
   Future<void> _addLink() async {
@@ -73,11 +94,7 @@ class _DocumentLinksScreenState extends ConsumerState<DocumentLinksScreen> {
         if (doc.id != widget.id) doc,
     ];
     if (candidates.isEmpty) {
-      showMessage(
-        context,
-        'Es gibt noch kein zweites Dokument im Tresor, mit dem dieses '
-        'Dokument verknüpft werden könnte.',
-      );
+      showMessage(context, context.l10n.docLinkNoSecondDocument);
       return;
     }
     String targetId = candidates.first.id;
@@ -86,60 +103,65 @@ class _DocumentLinksScreenState extends ConsumerState<DocumentLinksScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Verknüpfung anlegen'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  initialValue: targetId,
-                  decoration: const InputDecoration(
-                    labelText: 'Verweist auf Dokument',
+        builder: (context, setDialogState) {
+          final l10n = context.l10n;
+          return AlertDialog(
+            title: Text(l10n.docLinkCreateTitle),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    initialValue: targetId,
+                    decoration: InputDecoration(
+                      labelText: l10n.docLinkTargetLabel,
+                    ),
+                    items: [
+                      for (final doc in candidates)
+                        DropdownMenuItem(
+                            value: doc.id, child: Text(doc.title)),
+                    ],
+                    onChanged: (v) =>
+                        setDialogState(() => targetId = v ?? targetId),
                   ),
-                  items: [
-                    for (final doc in candidates)
-                      DropdownMenuItem(value: doc.id, child: Text(doc.title)),
-                  ],
-                  onChanged: (v) =>
-                      setDialogState(() => targetId = v ?? targetId),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: relation,
-                  decoration: const InputDecoration(labelText: 'Art'),
-                  items: [
-                    for (final r in documentLinkRelations)
-                      DropdownMenuItem(
-                        value: r,
-                        child: Text(documentLinkRelationLabel(r)),
-                      ),
-                  ],
-                  onChanged: (v) =>
-                      setDialogState(() => relation = v ?? relation),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: labelController,
-                  decoration: const InputDecoration(
-                    labelText: 'Bezeichnung (optional)',
-                    hintText: 'z. B. Nachtrag Nr. 2',
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: relation,
+                    decoration: InputDecoration(labelText: l10n.docLinkKindLabel),
+                    items: [
+                      for (final r in documentLinkRelations)
+                        DropdownMenuItem(
+                          value: r,
+                          child: Text(
+                              documentLinkRelationLabelLocalized(l10n, r)),
+                        ),
+                    ],
+                    onChanged: (v) =>
+                        setDialogState(() => relation = v ?? relation),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: labelController,
+                    decoration: InputDecoration(
+                      labelText: l10n.docLinkLabelOptional,
+                      hintText: l10n.docLinkLabelHint,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Abbrechen'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Verknüpfen'),
-            ),
-          ],
-        ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.docLinkCreateAction),
+              ),
+            ],
+          );
+        },
       ),
     );
     final label = labelController.text.trim();
@@ -156,40 +178,48 @@ class _DocumentLinksScreenState extends ConsumerState<DocumentLinksScreen> {
       if (mounted) showMessage(context, '${e.message}');
     } catch (e) {
       if (mounted) {
-        showMessage(context, operationFailedText(e, 'Verknüpfen'));
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.docLinkCreateAction,
+              l10n: context.l10n),
+        );
       }
     }
   }
 
   Future<void> _deleteLink(DocumentLinkRow link) async {
+    final l10n = context.l10n;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Verknüpfung löschen?',
-      message: 'Die Verknüpfung wird entfernt. Die Dokumente selbst '
-          'bleiben im Tresor.',
+      title: l10n.docLinkDeleteTitle,
+      message: l10n.docLinkDeleteMessage,
     );
     if (!confirmed) return;
     try {
       await ref.read(vaultDaoProvider).deleteDocumentLink(link.id);
     } catch (e) {
       if (mounted) {
-        showMessage(context, operationFailedText(e, 'Löschen'));
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.delete, l10n: context.l10n),
+        );
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_error != null || _doc == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Vertrags-Stammbaum')),
+        appBar: AppBar(title: Text(l10n.docLinksTitle)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(_error ?? 'Dokument nicht gefunden.'),
+            child: Text(_error ?? l10n.docNotFound),
           ),
         ),
       );
@@ -197,17 +227,15 @@ class _DocumentLinksScreenState extends ConsumerState<DocumentLinksScreen> {
     final linksAsync =
         ref.watch(_linksProvider(widget.id));
     return Scaffold(
-      appBar: AppBar(title: const Text('Vertrags-Stammbaum')),
+      appBar: AppBar(title: Text(l10n.docLinksTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addLink,
         icon: const Icon(Icons.add_link),
-        label: const Text('Verknüpfung'),
+        label: Text(l10n.docLinkFab),
       ),
       body: AsyncValueView<List<DocumentLinkRow>>(
         value: linksAsync,
-        emptyText: 'Noch keine Verknüpfungen.\nVerknüpfe dieses Dokument '
-            'z. B. mit seinem Nachtrag, der zugehörigen Kündigung oder '
-            'einer Rechnung.',
+        emptyText: l10n.docLinksEmpty,
         data: (links) {
           final groups = groupDocumentLinks(
             widget.id,
@@ -230,16 +258,13 @@ class _DocumentLinksScreenState extends ConsumerState<DocumentLinksScreen> {
                 child: ListTile(
                   leading: const Icon(Icons.account_tree_outlined),
                   title: Text(_doc!.title),
-                  subtitle: const Text(
-                    'Der Stammbaum zeigt, welche Dokumente zusammenhängen '
-                    '— z. B. Vertrag, Nachtrag, Kündigung und Rechnung.',
-                  ),
+                  subtitle: Text(l10n.docLinksIntro),
                 ),
               ),
               if (groups.outgoing.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
-                  'Verweist auf',
+                  l10n.docLinksOutgoing,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 for (final edge in groups.outgoing)
@@ -253,7 +278,7 @@ class _DocumentLinksScreenState extends ConsumerState<DocumentLinksScreen> {
               if (groups.incoming.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(
-                  'Wird verwiesen von',
+                  l10n.docLinksIncoming,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 for (final edge in groups.incoming)
@@ -277,7 +302,9 @@ class _DocumentLinksScreenState extends ConsumerState<DocumentLinksScreen> {
     required String otherId,
     required IconData directionIcon,
   }) {
-    final relationText = documentLinkRelationLabel(link.relation);
+    final l10n = context.l10n;
+    final relationText =
+        documentLinkRelationLabelLocalized(l10n, link.relation);
     return Card(
       child: ListTile(
         leading: Icon(directionIcon),
@@ -287,7 +314,7 @@ class _DocumentLinksScreenState extends ConsumerState<DocumentLinksScreen> {
         ),
         trailing: IconButton(
           icon: const Icon(Icons.link_off_outlined),
-          tooltip: 'Verknüpfung löschen',
+          tooltip: l10n.docLinkDeleteTooltip,
           onPressed: () => _deleteLink(link),
         ),
         onTap: () => context.go('/vault/doc/$otherId/view'),

@@ -1,0 +1,30 @@
+{
+ "notifyDeadlineTitle": {
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "notifyGuaranteeTitle": {
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "notifyNoticeTitle": {
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "notifyWarrantyTitle": {
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ }
+}

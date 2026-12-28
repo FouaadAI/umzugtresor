@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Regjistrimi zyrtar i adresës së re në zyrën e qytetarëve — zakonisht brenda 14 ditëve pas hyrjes. Pastaj merr një vërtetim regjistrimi.",
+  "translation": "regjistrimi i adresës"
+ },
+ "betriebskosten": {
+  "context": "Kostot e vazhdueshme të ndërtesës që qiradhënësi mund t'ua ngarkojë qiramarrësve — p.sh. uji, mbledhja e mbeturinave, ashensori, mirëmbajtja e kopshtit.",
+  "translation": "shpenzime operative"
+ },
+ "bonitaetsauskunft": {
+  "context": "Një dëshmi që i paguan faturat me besueshmëri — p.sh. një raport SCHUFA. Qiradhënësit e kërkojnë shpesh para se të pranojnë një qiramarrës.",
+  "translation": "raport krediti"
+ },
+ "buergschaft": {
+  "context": "Një person (garantuesi) zotohet të përgjigjet për borxhet e një tjetri — p.sh. prindërit për qiranë e fëmijëve të tyre.",
+  "translation": "garanci / dorëzani"
+ },
+ "fristsetzung": {
+  "context": "T'i caktosh dikujt me shkrim një afat të qartë deri kur diçka duhet të kryhet — p.sh. qiradhënësit për një riparim.",
+  "translation": "caktimi i një afati"
+ },
+ "gehaltsnachweis": {
+  "context": "Dokumente që tregojnë të ardhurat e tua, zakonisht tri fletëpagesat e fundit. Qiradhënësit i përdorin për të kontrolluar nëse qiraja është e përballueshme për ty.",
+  "translation": "dëshmi e të ardhurave"
+ },
+ "halteverbot": {
+  "context": "Një ndalim i përkohshëm parkimi para ndërtesës, që furgoni i shpërnguljes të ketë vend. Ai duhet të kërkohet në kohë në zyrën e rendit publik dhe të shënohet me tabela.",
+  "translation": "zonë e përkohshme pa parkim"
+ },
+ "hausordnung": {
+  "context": "Rregullat për bashkëjetesën në ndërtesë: orët e qetësisë, shkallët, mbeturinat, hapësirat e përbashkëta.",
+  "translation": "rregullorja e ndërtesës"
+ },
+ "indexmiete": {
+  "context": "Një kontratë qiraje në të cilën qiraja ndjek indeksin zyrtar të çmimeve (inflacionin). Rritjet ndjekin zhvillimin e përgjithshëm të çmimeve.",
+  "translation": "qira e lidhur me indeksin"
+ },
+ "kaltmiete": {
+  "context": "Qiraja e pastër për banesën pa shpenzime shtesë dhe pa ngrohje. Ajo është, p.sh., baza për llogaritjen e depozitës.",
+  "translation": "qiraja bazë (pa shpenzime)"
+ },
+ "kaution": {
+  "context": "Para që qiramarrësi ia lë qiradhënësit si garanci — maksimumi tre qira mujore neto pa shpenzime shtesë. Pas daljes nga banesa bëhet faturimi dhe pjesa e mbetur duhet të kthehet.",
+  "translation": "depozitë"
+ },
+ "kautionskonto": {
+  "context": "Një llogari në të cilën qiradhënësi duhet ta mbajë depozitën të ndarë nga pasuria e tij.",
+  "translation": "llogari depozite"
+ },
+ "kuendigung": {
+  "context": "Deklarata formale që një kontratë duhet të përfundojë. Për banesat ajo duhet të bëhet me shkrim, e nënshkruar, dhe të mbërrijë brenda afatit të njoftimit.",
+  "translation": "ndërprerja e kontratës"
+ },
+ "kuendigungsfrist": {
+  "context": "Periudha midis mbërritjes së njoftimit për ndërprerje dhe fundit të kontratës. Për qiramarrësit, për banesat në Gjermani ajo është zakonisht tre muaj.",
+  "translation": "afati i njoftimit për ndërprerje"
+ },
+ "maengelanzeige": {
+  "context": "Raportimi i një defekti te qiradhënësi, më mirë me shkrim me datë dhe foto. Ai është i nevojshëm që defekti të riparohet.",
+  "translation": "njoftim defekti"
+ },
+ "mieterselbstauskunft": {
+  "context": "Një formular në të cilin aplikantët për qira japin të dhëna për veten (profesioni, të ardhurat, kafshët shtëpiake). Mund të bëhen vetëm pyetje të lejuara.",
+  "translation": "formular vetëdeklarimi i qiramarrësit"
+ },
+ "mietminderung": {
+  "context": "Nëse banesa ka një defekt të rëndë (p.sh. ngrohje e prishur), qiraja mund të ulet në kushte të caktuara — pasi defekti t'i jetë raportuar qiradhënësit.",
+  "translation": "ulje e qirasë"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Një konfirmim nga qiradhënësi yt i mëparshëm që nuk ke borxhe qiraje. Qiradhënësit e rinj e kërkojnë shpesh.",
+  "translation": "vërtetim pa borxhe qiraje"
+ },
+ "mietvertrag": {
+  "context": "Kontrata midis qiradhënësit dhe qiramarrësit për banesën: në të janë qiraja, kohëzgjatja, afatet e njoftimit për ndërprerje dhe rregullat.",
+  "translation": "kontratë qiraje"
+ },
+ "nachsendeauftrag": {
+  "context": "Një porosi te shërbimi postar për të përcjellë letrat nga adresa jote e vjetër në të renë — e dobishme gjatë kalimit pas shpërnguljes.",
+  "translation": "kërkesë për ridrejtimin e postës"
+ },
+ "nebenkosten": {
+  "context": "Të gjitha kostot që i shtohen qirasë bazë: ngrohja, uji, mbeturinat dhe shpenzime të tjera operative. Zakonisht paguhen çdo muaj si parapagim dhe faturohen një herë në vit.",
+  "translation": "shpenzime shtesë"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Faturimi vjetor i qiradhënësit për shpenzimet shtesë (p.sh. uji, mbeturinat, kujdestari i ndërtesës). Ai tregon nëse ka pagesë shtesë ose një kredi në favorin tënd.",
+  "translation": "faturimi i shpenzimeve shtesë"
+ },
+ "schluesseluebergabe": {
+  "context": "Dorëzimi i dokumentuar i të gjithë çelësave (numri dhe lloji) midis qiradhënësit dhe qiramarrësit — gjatë hyrjes dhe daljes.",
+  "translation": "dorëzimi i çelësave"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Lyerja dhe vendosja e letër-murit gjatë daljes nga banesa. Nëse qiramarrësi duhet ta bëjë këtë varet nga kontrata dhe nga gjendja në kohën e hyrjes — shumë klauzola janë të pavlefshme.",
+  "translation": "riparime kozmetike"
+ },
+ "sperrmuell": {
+  "context": "Sende të mëdha që nuk nxënë në kosh (mobilie, dyshekë). Mbledhja rezervohet te shërbimi komunal i mbeturinave.",
+  "translation": "mbeturina të mëdha"
+ },
+ "staffelmiete": {
+  "context": "Një kontratë qiraje në të cilën qiraja rritet në kohë të caktuara me shuma të caktuara. Rritjet janë të shkruara në kontratë që nga fillimi.",
+  "translation": "qira e shkallëzuar"
+ },
+ "uebergabeprotokoll": {
+  "context": "Një dokument që regjistron gjendjen e banesës gjatë hyrjes dhe daljes: dhomat, defektet, leximet e matësve, çelësat — më mirë me foto dhe nënshkrime.",
+  "translation": "procesverbal dorëzimi"
+ },
+ "ummeldung": {
+  "context": "Përditësimi i adresës së regjistruar në zyrën e qytetarëve kur shpërngulesh brenda Gjermanisë.",
+  "translation": "ndryshimi i regjistrimit të adresës"
+ },
+ "untermiete": {
+  "context": "Qiramarrësi ia jep me qira banesën (ose një dhomë) një personi tjetër. Për këtë zakonisht nevojitet leja e qiradhënësit.",
+  "translation": "nënqira"
+ },
+ "vollmacht": {
+  "context": "Një leje me shkrim që një person tjetër të veprojë në emrin tënd — p.sh. gjatë dorëzimit të çelësave ose nënshkrimit të një kontrate.",
+  "translation": "prokurë"
+ },
+ "warmmiete": {
+  "context": "Qiraja gjithsej duke përfshirë shpenzimet shtesë (dhe zakonisht ngrohjen). Kjo është shuma që paguhet vërtet çdo muaj.",
+  "translation": "qiraja gjithsej (me shpenzime)"
+ },
+ "widerruf": {
+  "context": "Për shumë kontrata të lidhura online ose te dera, mund të tërhiqesh brenda 14 ditëve pa dhënë arsye.",
+  "translation": "tërheqje / revokim"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Një formular me të cilin qiradhënësi konfirmon që je futur në banesë. Ai nevojitet për regjistrimin në zyrën e qytetarëve.",
+  "translation": "vërtetim banimi nga qiradhënësi"
+ },
+ "zaehlerstand": {
+  "context": "Vlera e treguar në matësin e energjisë elektrike, gazit ose ujit. Ajo shënohet gjatë hyrjes dhe daljes, që faturimi të jetë i saktë.",
+  "translation": "leximi i matësit"
+ }
+}

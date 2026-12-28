@@ -6,9 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'handover_detail_screen.dart';
 
 final roomsProvider =
@@ -16,14 +18,14 @@ final roomsProvider =
   return ref.watch(handoverDaoProvider).watchRooms(handoverId);
 });
 
-String roomConditionLabel(String condition) {
+String roomConditionLabel(AppLocalizations l10n, String condition) {
   switch (condition) {
     case 'ok':
-      return 'in Ordnung';
+      return l10n.roomsConditionOk;
     case 'defect':
-      return 'Mängel';
+      return l10n.roomsConditionDefect;
     default:
-      return 'nicht geprüft';
+      return l10n.roomsConditionUninspected;
   }
 }
 
@@ -45,21 +47,22 @@ class RoomsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final rooms = ref.watch(roomsProvider(handoverId));
     final handover = ref.watch(handoverDetailProvider(handoverId));
     final locked = handover.valueOrNull?.signedAt != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Räume & Mängel')),
+      appBar: AppBar(title: Text(l10n.roomsTitle)),
       floatingActionButton: locked
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _addRoom(context, ref),
               icon: const Icon(Icons.add),
-              label: const Text('Raum'),
+              label: Text(l10n.roomsAdd),
             ),
       body: AsyncValueView<List<HandoverRoomRow>>(
         value: rooms,
-        emptyText: 'Keine Räume vorhanden.',
+        emptyText: l10n.roomsEmpty,
         onRetry: () => ref.invalidate(roomsProvider(handoverId)),
         data: (items) => ListView.builder(
           itemCount: items.length,
@@ -70,7 +73,7 @@ class RoomsScreen extends ConsumerWidget {
                 leading: Icon(roomConditionIcon(room.condition)),
                 title: Text(room.name),
                 subtitle: Text(
-                  'Zustand: ${roomConditionLabel(room.condition)}'
+                  '${l10n.roomsConditionLine(roomConditionLabel(l10n, room.condition))}'
                   '${room.notes.isNotEmpty ? '\n${room.notes}' : ''}',
                 ),
                 isThreeLine: room.notes.isNotEmpty,
@@ -93,21 +96,21 @@ class RoomsScreen extends ConsumerWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Raum hinzufügen'),
+        title: Text(context.l10n.roomsAddTitle),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Raumname'),
+          decoration: InputDecoration(labelText: context.l10n.roomsNameLabel),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () =>
                 Navigator.of(context).pop(controller.text.trim()),
-            child: const Text('Hinzufügen'),
+            child: Text(context.l10n.add),
           ),
         ],
       ),

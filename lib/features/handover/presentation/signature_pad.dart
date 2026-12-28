@@ -9,6 +9,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../core/utils/signature_svg.dart';
 
 /// Zustand eines Signaturfelds.
@@ -133,12 +134,12 @@ class SignaturePadState extends State<SignaturePad> {
             ),
             IconButton(
               icon: const Icon(Icons.undo),
-              tooltip: 'Letzten Strich zurücknehmen',
+              tooltip: context.l10n.signUndoStroke,
               onPressed: widget.enabled ? widget.controller.undo : null,
             ),
             IconButton(
               icon: const Icon(Icons.clear),
-              tooltip: 'Signatur löschen',
+              tooltip: context.l10n.signClearSignature,
               onPressed: widget.enabled ? widget.controller.clear : null,
             ),
           ],

@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/money.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 final moveCasesProvider = StreamProvider.family<List<MoveCaseRow>, String>((
   ref,
@@ -19,19 +21,19 @@ final moveCasesProvider = StreamProvider.family<List<MoveCaseRow>, String>((
   return ref.watch(moveDaoProvider).watchCases(moveId);
 });
 
-String moveCaseTypeLabel(String type) =>
-    type == 'damage' ? 'Schaden' : 'Retoure';
+String moveCaseTypeLabel(AppLocalizations l10n, String type) =>
+    type == 'damage' ? l10n.moveCaseTypeDamage : l10n.moveCaseTypeReturn;
 
-String moveCaseStatusLabel(String status) {
+String moveCaseStatusLabel(AppLocalizations l10n, String status) {
   switch (status) {
     case 'in_progress':
-      return 'in Bearbeitung';
+      return l10n.moveCaseStatusInProgress;
     case 'resolved':
-      return 'erledigt';
+      return l10n.moveCaseStatusResolved;
     case 'closed':
-      return 'abgeschlossen';
+      return l10n.moveCaseStatusClosed;
     default:
-      return 'offen';
+      return l10n.moveCaseStatusOpen;
   }
 }
 
@@ -44,19 +46,18 @@ class MoveCasesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final cases = ref.watch(moveCasesProvider(moveId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Retouren & Schäden')),
+      appBar: AppBar(title: Text(l10n.moveCasesTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _createCase(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('Vorgang'),
+        label: Text(l10n.moveCasesAddLabel),
       ),
       body: AsyncValueView<List<MoveCaseRow>>(
         value: cases,
-        emptyText:
-            'Noch keine Vorgänge. Retouren und Schäden hier '
-            'festhalten — mit Fotos und Kaufbeleg aus dem Tresor.',
+        emptyText: l10n.moveCasesEmpty,
         onRetry: () => ref.invalidate(moveCasesProvider(moveId)),
         data: (items) => ListView.builder(
           itemCount: items.length,
@@ -71,9 +72,9 @@ class MoveCasesScreen extends ConsumerWidget {
                 ),
                 title: Text(c.title),
                 subtitle: Text(
-                  '${moveCaseTypeLabel(c.type)} · '
-                  '${moveCaseStatusLabel(c.status)}'
-                  '${c.amountCents != null ? ' · ${formatCentsDeWithCurrency(c.amountCents!)}' : ''}',
+                  '${moveCaseTypeLabel(l10n, c.type)} · '
+                  '${moveCaseStatusLabel(l10n, c.status)}'
+                  '${c.amountCents != null ? ' · ${formatMoneyCents(c.amountCents!, l10n.localeName)}' : ''}',
                 ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/move/$moveId/cases/${c.id}'),
@@ -86,6 +87,7 @@ class MoveCasesScreen extends ConsumerWidget {
   }
 
   Future<void> _createCase(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final titleController = TextEditingController();
     final descriptionController = TextEditingController();
     final amountController = TextEditingController();
@@ -94,15 +96,21 @@ class MoveCasesScreen extends ConsumerWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Vorgang anlegen'),
+          title: Text(l10n.moveCasesCreateTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'return', label: Text('Retoure')),
-                    ButtonSegment(value: 'damage', label: Text('Schaden')),
+                  segments: [
+                    ButtonSegment(
+                      value: 'return',
+                      label: Text(l10n.moveCaseTypeReturn),
+                    ),
+                    ButtonSegment(
+                      value: 'damage',
+                      label: Text(l10n.moveCaseTypeDamage),
+                    ),
                   ],
                   selected: {type},
                   onSelectionChanged: (s) => setState(() => type = s.first),
@@ -111,13 +119,17 @@ class MoveCasesScreen extends ConsumerWidget {
                 TextField(
                   controller: titleController,
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Titel *'),
+                  decoration: InputDecoration(
+                    labelText: l10n.moveCasesFieldTitle,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: descriptionController,
                   maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Beschreibung'),
+                  decoration: InputDecoration(
+                    labelText: l10n.moveCasesFieldDescription,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -125,8 +137,8 @@ class MoveCasesScreen extends ConsumerWidget {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Betrag (optional)',
+                  decoration: InputDecoration(
+                    labelText: l10n.moveCasesFieldAmount,
                     suffixText: '€',
                   ),
                 ),
@@ -136,11 +148,11 @@ class MoveCasesScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Anlegen'),
+              child: Text(l10n.moveCasesCreate),
             ),
           ],
         ),

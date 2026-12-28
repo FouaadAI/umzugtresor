@@ -7,11 +7,13 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/validation.dart';
-import '../application/handover_service.dart' show meterTypeLabel;
 import '../domain/meter_course.dart';
+import 'meters_screen.dart' show meterTypeLabelLocalized;
 
 final meterCoursesProvider =
     FutureProvider.family<List<MeterCourse>, String>((ref, handoverId) async {
@@ -43,12 +45,13 @@ class MeterCourseScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final courses = ref.watch(meterCoursesProvider(handoverId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Zähler-Verlauf')),
+      appBar: AppBar(title: Text(l10n.metersCourseTitle)),
       body: AsyncValueView<List<MeterCourse>>(
         value: courses,
-        emptyText: 'Noch keine Zählerstände in den Übergaben dieser Wohnung.',
+        emptyText: l10n.metersCourseEmpty,
         onRetry: () => ref.invalidate(meterCoursesProvider(handoverId)),
         data: (items) => ListView(
           children: [
@@ -61,8 +64,8 @@ class MeterCourseScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${meterTypeLabel(course.type)}'
-                        '${course.meterNumber.isNotEmpty ? ' · Nr. ${course.meterNumber}' : ''}',
+                        '${meterTypeLabelLocalized(l10n, course.type)}'
+                        '${course.meterNumber.isNotEmpty ? ' · ${l10n.metersNumberSuffix(course.meterNumber)}' : ''}',
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),
@@ -83,9 +86,8 @@ class MeterCourseScreen extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        'Min ${canonicalNumber(course.minValue)} · '
-                        'Max ${canonicalNumber(course.maxValue)} ${course.unit}'
-                        '${course.totalDelta != null ? ' · Gesamt ${course.totalDelta! >= 0 ? '+' : ''}${canonicalNumber(course.totalDelta!)} ${course.unit}' : ''}',
+                        '${l10n.metersCourseMinMax(canonicalNumber(course.maxValue), canonicalNumber(course.minValue), course.unit)}'
+                        '${course.totalDelta != null ? ' · ${l10n.metersCourseTotal('${course.totalDelta! >= 0 ? '+' : ''}${canonicalNumber(course.totalDelta!)}', course.unit)}' : ''}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const Divider(),
@@ -98,11 +100,11 @@ class MeterCourseScreen extends ConsumerWidget {
                             '${canonicalNumber(point.value)} ${course.unit}',
                           ),
                           subtitle: Text(
-                            formatDateLabel(DateTime.fromMillisecondsSinceEpoch(
-                                point.dateMillis)),
+                            formatDate(DateTime.fromMillisecondsSinceEpoch(
+                                point.dateMillis), l10n.localeName),
                           ),
                           trailing: point.deltaFromPrevious == null
-                              ? const Text('Startwert')
+                              ? Text(l10n.metersCourseStartValue)
                               : Text(
                                   '${point.deltaFromPrevious! >= 0 ? '+' : ''}'
                                   '${canonicalNumber(point.deltaFromPrevious!)} ${course.unit}',

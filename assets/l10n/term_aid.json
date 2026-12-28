@@ -1,0 +1,3405 @@
+{
+ "version": 1,
+ "terms": [
+  {
+   "id": "kaution",
+   "category": "geld",
+   "term": "Kaution",
+   "germanExplanation": "Geld, das die Mietpartei dem Vermieter als Sicherheit überlässt — höchstens drei Nettokaltmieten. Nach dem Auszug wird abgerechnet; der Rest ist zurückzuzahlen.",
+   "translations": {
+    "en": {
+     "translation": "security deposit",
+     "context": "Money the tenant leaves with the landlord as security — at most three months' net cold rent. It is settled after you move out and the remainder must be repaid."
+    },
+    "ar": {
+     "translation": "مبلغ التأمين (الوديعة)",
+     "context": "مبلغ يتركه المستأجر لدى المؤجّر كضمان — بحد أقصى ثلاثة أضعاف الإيجار الأساسي الصافي. تتم تسويته بعد مغادرة السكن ويجب رد الباقي."
+    },
+    "bg": {
+     "translation": "депозит",
+     "context": "Пари, които наемателят оставя на наемодателя като гаранция — най-много три месечни основни наема без допълнителни разходи. След напускане се прави равносметка и остатъкът трябва да бъде върнат."
+    },
+    "el": {
+     "translation": "εγγύηση (ενοικίου)",
+     "context": "Χρήματα που ο μισθωτής αφήνει στον εκμισθωτή ως ασφάλεια — το πολύ τρία καθαρά ενοίκια χωρίς λειτουργικά έξοδα. Μετά την έξοδο γίνεται εκκαθάριση και το υπόλοιπο πρέπει να επιστραφεί."
+    },
+    "es": {
+     "translation": "fianza",
+     "context": "Dinero que el inquilino entrega al arrendador como garantía: como máximo tres mensualidades de alquiler neto sin gastos. Tras la salida se liquida y el resto debe devolverse."
+    },
+    "fa": {
+     "translation": "ودیعه",
+     "context": "پولی که مستأجر به‌عنوان تضمین به موجر می‌سپارد — حداکثر سه برابر اجاره خالص (بدون هزینه‌های جانبی). پس از خروج تسویه می‌شود و باقی‌مانده باید بازپرداخت شود."
+    },
+    "fr": {
+     "translation": "dépôt de garantie",
+     "context": "Argent que le locataire confie au bailleur à titre de garantie — au maximum trois mois de loyer net hors charges. Il est décompté après le départ et le solde doit être remboursé."
+    },
+    "hr": {
+     "translation": "jamčevina (polog)",
+     "context": "Novac koji najmoprimac ostavlja najmodavcu kao osiguranje — najviše tri neto hladne najamnine. Nakon iseljenja se obračunava, a ostatak se mora vratiti."
+    },
+    "it": {
+     "translation": "cauzione",
+     "context": "Denaro che l'inquilino lascia al locatore come garanzia — al massimo tre mensilità di affitto netto (senza spese). Dopo l'uscita viene fatto il conteggio e il resto deve essere restituito."
+    },
+    "ka": {
+     "translation": "დეპოზიტი",
+     "context": "ფული, რომელსაც მოიჯარე გამქირავებელს გარანტიის სახით უტოვებს — მაქსიმუმ სამი თვის წმინდა ცივი ქირა. გასახლების შემდეგ ხდება ანგარიშსწორება და ნაშთი უნდა დაბრუნდეს."
+    },
+    "ku": {
+     "translation": "depozîto",
+     "context": "Pereyê ku kirêdar wekî ewlehî dide xwediyê xanî — herî zêde sê kirêyên sar ên net. Piştî derketinê hesab tê kirin û ya mayî divê were vegerandin."
+    },
+    "nl": {
+     "translation": "borg",
+     "context": "Geld dat de huurder als zekerheid aan de verhuurder overlaat — maximaal drie maanden netto kale huur. Na het vertrek wordt er afgerekend; het restant moet worden terugbetaald."
+    },
+    "pl": {
+     "translation": "kaucja",
+     "context": "Pieniądze, które najemca przekazuje wynajmującemu jako zabezpieczenie — maksymalnie trzy miesięczne czynsze netto (bez kosztów dodatkowych). Po wyprowadzeniu się następuje rozliczenie, a reszta podlega zwrotowi."
+    },
+    "pt": {
+     "translation": "caução",
+     "context": "Dinheiro que o inquilino entrega ao senhorio como garantia — no máximo três rendas líquidas (sem encargos). Após a saída é feito o acerto e o restante tem de ser devolvido."
+    },
+    "ro": {
+     "translation": "garanție",
+     "context": "Banii pe care chiriașul îi lasă proprietarului ca garanție — cel mult trei chirii nete fără costuri suplimentare. După părăsirea locuinței se face decontul, iar restul trebuie returnat."
+    },
+    "ru": {
+     "translation": "залог",
+     "context": "Деньги, которые арендатор передаёт арендодателю в качестве обеспечения, — не более трёх месячных сумм чистой («холодной») аренды. После выезда производится расчёт, а остаток должен быть возвращён."
+    },
+    "sr_Latn": {
+     "translation": "kaucija (depozit)",
+     "context": "Novac koji stanar ostavlja stanodavcu kao obezbeđenje — najviše tri neto hladne zakupnine. Nakon iseljenja se vrši obračun, a ostatak mora da se vrati."
+    },
+    "sq": {
+     "translation": "depozitë",
+     "context": "Para që qiramarrësi ia lë qiradhënësit si garanci — maksimumi tre qira mujore neto pa shpenzime shtesë. Pas daljes nga banesa bëhet faturimi dhe pjesa e mbetur duhet të kthehet."
+    },
+    "cs": {
+     "translation": "kauce",
+     "context": "Peníze, které nájemce svěřuje pronajímateli jako jistotu — nejvýše tři čisté nájmy bez vedlejších nákladů. Po vystěhování se vyúčtuje a zbytek musí být vrácen."
+    },
+    "tr": {
+     "translation": "depozito",
+     "context": "Kiracının ev sahibine güvence olarak bıraktığı paradır — en fazla üç aylık net soğuk kira tutarındadır. Taşındıktan sonra hesaplaşılır ve kalan tutar iade edilmelidir."
+    },
+    "uk": {
+     "translation": "застава (депозит)",
+     "context": "Гроші, які орендар залишає орендодавцю як забезпечення — щонайбільше три місячні чисті базові орендні плати. Після виселення проводиться розрахунок, а решту мають повернути."
+    },
+    "hu": {
+     "translation": "kaució",
+     "context": "Pénz, amelyet a bérlő biztosítékként a bérbeadónál hagy — legfeljebb három havi nettó hideg bérleti díj. Kiköltözés után elszámolásra kerül, a maradékot vissza kell fizetni."
+    },
+    "vi": {
+     "translation": "tiền đặt cọc",
+     "context": "Số tiền người thuê nhà giao cho chủ nhà làm bảo đảm — tối đa bằng ba tháng tiền thuê nhà cơ bản (chưa gồm chi phí phụ). Sau khi chuyển đi sẽ được quyết toán và phần còn lại phải được hoàn trả."
+    }
+   }
+  },
+  {
+   "id": "kautionskonto",
+   "category": "geld",
+   "term": "Kautionskonto",
+   "germanExplanation": "Ein Konto, auf dem der Vermieter die Kaution getrennt von seinem eigenen Vermögen aufbewahren muss.",
+   "translations": {
+    "en": {
+     "translation": "deposit account",
+     "context": "An account where the landlord must keep your deposit separate from their own money."
+    },
+    "ar": {
+     "translation": "حساب مبلغ التأمين",
+     "context": "حساب يجب على المؤجّر أن يحتفظ فيه بمبلغ التأمين منفصلًا عن أمواله الخاصة."
+    },
+    "bg": {
+     "translation": "депозитна сметка",
+     "context": "Сметка, по която наемодателят трябва да съхранява депозита отделно от собствените си средства."
+    },
+    "el": {
+     "translation": "λογαριασμός εγγύησης",
+     "context": "Λογαριασμός στον οποίο ο εκμισθωτής πρέπει να φυλάσσει την εγγύηση χωριστά από τη δική του περιουσία."
+    },
+    "es": {
+     "translation": "cuenta de la fianza",
+     "context": "Una cuenta en la que el arrendador debe guardar la fianza separada de su propio patrimonio."
+    },
+    "fa": {
+     "translation": "حساب ودیعه",
+     "context": "حسابی که موجر باید ودیعه را در آن جدا از دارایی خودش نگه دارد."
+    },
+    "fr": {
+     "translation": "compte de dépôt de garantie",
+     "context": "Un compte sur lequel le bailleur doit conserver le dépôt de garantie séparément de son propre patrimoine."
+    },
+    "hr": {
+     "translation": "račun jamčevine",
+     "context": "Račun na kojem najmodavac jamčevinu mora držati odvojeno od vlastite imovine."
+    },
+    "it": {
+     "translation": "conto cauzionale",
+     "context": "Un conto su cui il locatore deve conservare la cauzione separatamente dal proprio patrimonio."
+    },
+    "ka": {
+     "translation": "დეპოზიტის ანგარიში",
+     "context": "ანგარიში, რომელზეც გამქირავებელი დეპოზიტს საკუთარი ფულისგან განცალკევებით უნდა ინახავდეს."
+    },
+    "ku": {
+     "translation": "hesabê depozîtoyê",
+     "context": "Hesabek e ku xwediyê xanî divê depozîtoyê tê de ji pereyê xwe cuda bihêle."
+    },
+    "nl": {
+     "translation": "borgrekening",
+     "context": "Een rekening waarop de verhuurder de borg gescheiden van zijn eigen vermogen moet bewaren."
+    },
+    "pl": {
+     "translation": "konto kaucji",
+     "context": "Konto, na którym wynajmujący musi przechowywać kaucję oddzielnie od własnego majątku."
+    },
+    "pt": {
+     "translation": "conta da caução",
+     "context": "Conta onde o senhorio tem de guardar a caução separada do seu próprio património."
+    },
+    "ro": {
+     "translation": "cont de garanție",
+     "context": "Un cont în care proprietarul trebuie să păstreze garanția separat de propriul patrimoniu."
+    },
+    "ru": {
+     "translation": "залоговый счёт",
+     "context": "Счёт, на котором арендодатель обязан хранить залог отдельно от собственных средств."
+    },
+    "sr_Latn": {
+     "translation": "račun za kauciju",
+     "context": "Račun na kom stanodavac mora da drži kauciju odvojeno od svoje sopstvene imovine."
+    },
+    "sq": {
+     "translation": "llogari depozite",
+     "context": "Një llogari në të cilën qiradhënësi duhet ta mbajë depozitën të ndarë nga pasuria e tij."
+    },
+    "cs": {
+     "translation": "kauční účet",
+     "context": "Účet, na kterém musí pronajímatel uchovávat kauci odděleně od svého vlastního majetku."
+    },
+    "tr": {
+     "translation": "depozito hesabı",
+     "context": "Ev sahibinin depozitoyu kendi parasından ayrı olarak saklamak zorunda olduğu bir hesaptır."
+    },
+    "uk": {
+     "translation": "рахунок застави",
+     "context": "Рахунок, на якому орендодавець має зберігати заставу окремо від власних коштів."
+    },
+    "hu": {
+     "translation": "kauciós számla",
+     "context": "Olyan számla, amelyen a bérbeadónak a kauciót a saját vagyonától elkülönítve kell tartania."
+    },
+    "vi": {
+     "translation": "tài khoản tiền đặt cọc",
+     "context": "Tài khoản mà chủ nhà phải giữ tiền đặt cọc tách biệt với tài sản của chính mình."
+    }
+   }
+  },
+  {
+   "id": "buergschaft",
+   "category": "geld",
+   "term": "Bürgschaft",
+   "germanExplanation": "Eine Person (Bürge) verpflichtet sich, für die Schulden eines anderen einzustehen — z. B. Eltern für die Miete ihrer Kinder.",
+   "translations": {
+    "en": {
+     "translation": "guarantee / surety",
+     "context": "A person (the guarantor) promises to cover someone else's debts — for example parents guaranteeing their child's rent."
+    },
+    "ar": {
+     "translation": "الكفالة",
+     "context": "يتعهد شخص (الكفيل) بتحمل ديون شخص آخر — مثال: الوالدان يضمنان إيجار أبنائهما."
+    },
+    "bg": {
+     "translation": "поръчителство",
+     "context": "Лице (поръчител) се задължава да отговаря за дълговете на друго лице — например родители, които гарантират за наема на детето си."
+    },
+    "el": {
+     "translation": "εγγύηση τρίτου / εγγυοδοσία",
+     "context": "Ένα άτομο (ο εγγυητής) δεσμεύεται να καλύψει τα χρέη κάποιου άλλου — π.χ. γονείς για το ενοίκιο των παιδιών τους."
+    },
+    "es": {
+     "translation": "aval / fianza personal",
+     "context": "Una persona (el avalista) se compromete a responder de las deudas de otra: p. ej., los padres avalan el alquiler de sus hijos."
+    },
+    "fa": {
+     "translation": "ضمانت",
+     "context": "شخصی (ضامن) متعهد می‌شود بدهی شخص دیگری را بپردازد — مثلاً والدین برای اجاره فرزندانشان."
+    },
+    "fr": {
+     "translation": "cautionnement / garantie",
+     "context": "Une personne (le garant) s'engage à répondre des dettes d'une autre — p. ex. les parents pour le loyer de leurs enfants."
+    },
+    "hr": {
+     "translation": "jamstvo",
+     "context": "Osoba (jamac) se obvezuje odgovarati za dugove drugoga — na primjer roditelji za najamninu svoje djece."
+    },
+    "it": {
+     "translation": "fideiussione / garanzia",
+     "context": "Una persona (il garante) si impegna a rispondere dei debiti di un'altra — ad es. i genitori per l'affitto dei figli."
+    },
+    "ka": {
+     "translation": "თავდებობა",
+     "context": "პირი (თავდები) ვალდებულებას იღებს, სხვისი ვალებისთვის პასუხი აგოს — მაგ. მშობლები შვილების ქირისთვის."
+    },
+    "ku": {
+     "translation": "kefalet",
+     "context": "Kesek (kefîl) soz dide ku dê deynên kesekî din bide — wek mînak dêûbav ji bo kirêya zarokên xwe kefîl dibin."
+    },
+    "nl": {
+     "translation": "borgstelling",
+     "context": "Een persoon (de borg) verplicht zich om voor de schulden van een ander in te staan — bijv. ouders voor de huur van hun kinderen."
+    },
+    "pl": {
+     "translation": "poręczenie",
+     "context": "Osoba (poręczyciel) zobowiązuje się odpowiadać za długi innej osoby — np. rodzice za czynsz swoich dzieci."
+    },
+    "pt": {
+     "translation": "fiança / garantia",
+     "context": "Uma pessoa (o fiador) compromete-se a responder pelas dívidas de outra — por exemplo, os pais pela renda dos filhos."
+    },
+    "ro": {
+     "translation": "garanție personală (fideiusiune)",
+     "context": "O persoană (garantul) se obligă să răspundă pentru datoriile altcuiva — de ex. părinții pentru chiria copiilor lor."
+    },
+    "ru": {
+     "translation": "поручительство",
+     "context": "Лицо (поручитель) обязуется отвечать по долгам другого — например, родители поручаются за аренду своих детей."
+    },
+    "sr_Latn": {
+     "translation": "jemstvo",
+     "context": "Osoba (jemac) se obavezuje da će odgovarati za dugove drugog — npr. roditelji za zakupninu svoje dece."
+    },
+    "sq": {
+     "translation": "garanci / dorëzani",
+     "context": "Një person (garantuesi) zotohet të përgjigjet për borxhet e një tjetri — p.sh. prindërit për qiranë e fëmijëve të tyre."
+    },
+    "cs": {
+     "translation": "ručení",
+     "context": "Osoba (ručitel) se zavazuje ručit za dluhy jiného — např. rodiče za nájem svých dětí."
+    },
+    "tr": {
+     "translation": "kefalet",
+     "context": "Bir kişi (kefil), başka birinin borçlarını üstlenmeyi taahhüt eder — örneğin ebeveynlerin çocuklarının kirası için kefil olması."
+    },
+    "uk": {
+     "translation": "порука",
+     "context": "Особа (поручитель) зобов’язується відповідати за борги іншої особи — наприклад, батьки за орендну плату своїх дітей."
+    },
+    "hu": {
+     "translation": "kezesség",
+     "context": "Egy személy (a kezes) vállalja, hogy helytáll más tartozásaiért — például a szülők a gyermekük bérleti díjáért."
+    },
+    "vi": {
+     "translation": "bảo lãnh",
+     "context": "Một người (người bảo lãnh) cam kết đứng ra chịu trách nhiệm cho các khoản nợ của người khác — ví dụ cha mẹ bảo lãnh tiền thuê nhà cho con."
+    }
+   }
+  },
+  {
+   "id": "nebenkostenabrechnung",
+   "category": "geld",
+   "term": "Nebenkostenabrechnung",
+   "germanExplanation": "Die jährliche Abrechnung des Vermieters über die Nebenkosten (z. B. Wasser, Müll, Hausmeister). Sie zeigt, ob es eine Nachzahlung oder ein Guthaben gibt.",
+   "translations": {
+    "en": {
+     "translation": "service charge statement",
+     "context": "The landlord's yearly statement of service charges (water, waste, caretaker, etc.). It shows whether you owe more or get money back."
+    },
+    "ar": {
+     "translation": "كشف التكاليف الإضافية",
+     "context": "الكشف السنوي من المؤجّر عن التكاليف الإضافية (مثال: الماء والقمامة وحارس المبنى). ويُظهر ما إذا كان هناك مبلغ إضافي مستحق أو رصيد دائن."
+    },
+    "bg": {
+     "translation": "годишна равносметка за допълнителните разходи",
+     "context": "Годишната равносметка на наемодателя за допълнителните разходи (например вода, смет, домакин). Тя показва дали има доплащане или сума за връщане."
+    },
+    "el": {
+     "translation": "λογαριασμός κοινόχρηστων δαπανών",
+     "context": "Ο ετήσιος λογαριασμός του εκμισθωτή για τις κοινόχρηστες δαπάνες (π.χ. νερό, απορρίμματα, θυρωρός). Δείχνει αν υπάρχει επιπλέον πληρωμή ή πιστωτικό υπόλοιπο."
+    },
+    "es": {
+     "translation": "liquidación de gastos adicionales",
+     "context": "La liquidación anual del arrendador de los gastos adicionales (p. ej., agua, basuras, conserje). Muestra si hay un pago adicional o un saldo a favor."
+    },
+    "fa": {
+     "translation": "صورت‌حساب هزینه‌های جانبی",
+     "context": "صورت‌حساب سالانه موجر برای هزینه‌های جانبی (مثلاً آب، زباله، سرایدار). نشان می‌دهد که مبلغی باید پرداخت شود یا بستانکاری وجود دارد."
+    },
+    "fr": {
+     "translation": "décompte des charges",
+     "context": "Le décompte annuel du bailleur sur les charges locatives (p. ex. eau, ordures, gardien). Il montre s'il y a un complément à payer ou un avoir."
+    },
+    "hr": {
+     "translation": "obračun dodatnih troškova",
+     "context": "Godišnji obračun najmodavca za dodatne troškove (npr. voda, odvoz otpada, domar). Pokazuje postoji li doplata ili preplata."
+    },
+    "it": {
+     "translation": "conteggio delle spese accessorie",
+     "context": "Il conteggio annuale del locatore sulle spese accessorie (ad es. acqua, rifiuti, custode). Mostra se risulta un importo da pagare o un credito."
+    },
+    "ka": {
+     "translation": "დამატებითი ხარჯების ანგარიშსწორება",
+     "context": "გამქირავებლის წლიური ანგარიშსწორება დამატებითი ხარჯების შესახებ (მაგ. წყალი, ნაგავი, მეეზოვე). ის აჩვენებს, დამატებითი გადახდაა საჭირო თუ თანხა გიბრუნდებათ."
+    },
+    "ku": {
+     "translation": "hesabkirina mesrefên zêde",
+     "context": "Hesabkirina salane ya xwediyê xanî ya mesrefên zêde ye (wek mînak av, çop, berpirsê avahiyê). Ew nîşan dide ka divê tu pereyekî zêde bidî an pere ji te re vedigere."
+    },
+    "nl": {
+     "translation": "servicekostenafrekening",
+     "context": "De jaarlijkse afrekening van de verhuurder over de servicekosten (bijv. water, afval, huismeester). Ze laat zien of er een bijbetaling of een tegoed is."
+    },
+    "pl": {
+     "translation": "rozliczenie kosztów dodatkowych",
+     "context": "Roczne rozliczenie wynajmującego dotyczące kosztów dodatkowych (np. woda, śmieci, dozorca). Pokazuje, czy występuje dopłata, czy nadpłata."
+    },
+    "pt": {
+     "translation": "acerto das despesas adicionais",
+     "context": "O acerto anual do senhorio das despesas adicionais (água, lixo, porteiro, etc.). Mostra se há um pagamento adicional a fazer ou dinheiro a receber de volta."
+    },
+    "ro": {
+     "translation": "decontul costurilor suplimentare",
+     "context": "Decontul anual al proprietarului pentru costurile suplimentare (de ex. apă, gunoi, administrator). Acesta arată dacă există o plată suplimentară sau un credit."
+    },
+    "ru": {
+     "translation": "расчёт дополнительных расходов",
+     "context": "Годовой расчёт арендодателя по дополнительным расходам (например, вода, вывоз мусора, услуги дворника). Он показывает, есть ли доплата или переплата в пользу арендатора."
+    },
+    "sr_Latn": {
+     "translation": "obračun dodatnih troškova",
+     "context": "Godišnji obračun stanodavca o dodatnim troškovima (npr. voda, odvoz smeća, domar). Pokazuje da li postoji doplata ili potraživanje."
+    },
+    "sq": {
+     "translation": "faturimi i shpenzimeve shtesë",
+     "context": "Faturimi vjetor i qiradhënësit për shpenzimet shtesë (p.sh. uji, mbeturinat, kujdestari i ndërtesës). Ai tregon nëse ka pagesë shtesë ose një kredi në favorin tënd."
+    },
+    "cs": {
+     "translation": "vyúčtování vedlejších nákladů",
+     "context": "Roční vyúčtování pronajímatele za vedlejší náklady (např. voda, odpad, správce domu). Ukazuje, zda vznikne nedoplatek, nebo přeplatek."
+    },
+    "tr": {
+     "translation": "yan giderler hesaplaşması",
+     "context": "Ev sahibinin yan giderlere (örn. su, çöp, kapıcı) ilişkin yıllık hesaplaşmasıdır. Ek ödeme mi çıkacağını yoksa iade mi olacağını gösterir."
+    },
+    "uk": {
+     "translation": "перерахунок додаткових витрат",
+     "context": "Річний розрахунок орендодавця щодо додаткових витрат (наприклад, вода, сміття, доглядач будинку). Він показує, чи є доплата або переплата."
+    },
+    "hu": {
+     "translation": "mellékköltség-elszámolás",
+     "context": "A bérbeadó éves elszámolása a mellékköltségekről (pl. víz, szemét, gondnok). Megmutatja, hogy ráfizetés jár-e, vagy túlfizetésed van."
+    },
+    "vi": {
+     "translation": "bản quyết toán chi phí bổ sung",
+     "context": "Bản quyết toán hằng năm của chủ nhà về các chi phí bổ sung (ví dụ nước, rác, người trông nhà). Bản này cho biết bạn phải trả thêm hay được hoàn lại tiền."
+    }
+   }
+  },
+  {
+   "id": "betriebskosten",
+   "category": "geld",
+   "term": "Betriebskosten",
+   "germanExplanation": "Die laufenden Kosten des Gebäudes, die der Vermieter auf die Mieter umlegen darf — z. B. Wasser, Müllabfuhr, Aufzug, Gartenpflege.",
+   "translations": {
+    "en": {
+     "translation": "operating costs",
+     "context": "The running costs of the building that the landlord may pass on to tenants — e.g. water, waste collection, lift, gardening."
+    },
+    "ar": {
+     "translation": "تكاليف التشغيل",
+     "context": "التكاليف الجارية للمبنى التي يجوز للمؤجّر توزيعها على المستأجرين — مثال: الماء وجمع القمامة والمصعد والعناية بالحديقة."
+    },
+    "bg": {
+     "translation": "експлоатационни разходи",
+     "context": "Текущите разходи за сградата, които наемодателят може да прехвърли на наемателите — например вода, сметоизвозване, асансьор, поддръжка на градината."
+    },
+    "el": {
+     "translation": "λειτουργικά έξοδα",
+     "context": "Τα τρέχοντα έξοδα του κτιρίου που ο εκμισθωτής μπορεί να μετακυλίσει στους μισθωτές — π.χ. νερό, αποκομιδή απορριμμάτων, ανελκυστήρας, φροντίδα κήπου."
+    },
+    "es": {
+     "translation": "costes operativos",
+     "context": "Los costes corrientes del edificio que el arrendador puede repercutir en los inquilinos: p. ej., agua, recogida de basuras, ascensor, jardinería."
+    },
+    "fa": {
+     "translation": "هزینه‌های عملیاتی",
+     "context": "هزینه‌های جاری ساختمان که موجر می‌تواند بر مستأجران سرشکن کند — مثلاً آب، جمع‌آوری زباله، آسانسور، نگهداری باغ."
+    },
+    "fr": {
+     "translation": "frais de fonctionnement",
+     "context": "Les coûts courants de l'immeuble que le bailleur peut répercuter sur les locataires — p. ex. eau, enlèvement des ordures, ascenseur, entretien du jardin."
+    },
+    "hr": {
+     "translation": "operativni troškovi",
+     "context": "Tekući troškovi zgrade koje najmodavac smije prenijeti na najmoprimce — npr. voda, odvoz otpada, dizalo, održavanje vrta."
+    },
+    "it": {
+     "translation": "costi di gestione",
+     "context": "I costi correnti dell'edificio che il locatore può ripartire tra gli inquilini — ad es. acqua, raccolta dei rifiuti, ascensore, manutenzione del giardino."
+    },
+    "ka": {
+     "translation": "საოპერაციო ხარჯები",
+     "context": "შენობის მიმდინარე ხარჯები, რომელთა გადატანაც გამქირავებელს მოიჯარეებზე შეუძლია — მაგ. წყალი, ნაგვის გატანა, ლიფტი, ბაღის მოვლა."
+    },
+    "ku": {
+     "translation": "mesrefên xebitandinê",
+     "context": "Mesrefên berdewam ên avahiyê ne ku xwediyê xanî dikare li ser kirêdaran parve bike — wek mînak av, berhevkirina çopê, asansor, lênêrîna baxçeyê."
+    },
+    "nl": {
+     "translation": "bedrijfskosten",
+     "context": "De lopende kosten van het gebouw die de verhuurder aan de huurders mag doorberekenen — bijv. water, afvalinzameling, lift, tuinonderhoud."
+    },
+    "pl": {
+     "translation": "koszty eksploatacyjne",
+     "context": "Bieżące koszty budynku, które wynajmujący może przerzucić na najemców — np. woda, wywóz śmieci, winda, pielęgnacja ogrodu."
+    },
+    "pt": {
+     "translation": "custos operacionais",
+     "context": "Os custos correntes do edifício que o senhorio pode repercutir nos inquilinos — p. ex., água, recolha de lixo, elevador, jardinagem."
+    },
+    "ro": {
+     "translation": "costuri de funcționare",
+     "context": "Costurile curente ale clădirii pe care proprietarul le poate repartiza chiriașilor — de ex. apă, colectarea gunoiului, lift, întreținerea grădinii."
+    },
+    "ru": {
+     "translation": "эксплуатационные расходы",
+     "context": "Текущие расходы на здание, которые арендодатель вправе переложить на арендаторов, — например, вода, вывоз мусора, лифт, уход за садом."
+    },
+    "sr_Latn": {
+     "translation": "operativni troškovi",
+     "context": "Tekući troškovi zgrade koje stanodavac sme da rasporedi na stanare — npr. voda, odvoz smeća, lift, održavanje vrta."
+    },
+    "sq": {
+     "translation": "shpenzime operative",
+     "context": "Kostot e vazhdueshme të ndërtesës që qiradhënësi mund t'ua ngarkojë qiramarrësve — p.sh. uji, mbledhja e mbeturinave, ashensori, mirëmbajtja e kopshtit."
+    },
+    "cs": {
+     "translation": "provozní náklady",
+     "context": "Běžné náklady na budovu, které smí pronajímatel rozúčtovat nájemcům — např. voda, odvoz odpadu, výtah, údržba zahrady."
+    },
+    "tr": {
+     "translation": "işletme giderleri",
+     "context": "Ev sahibinin kiracılara yansıtabileceği, binanın devam eden giderleridir — örn. su, çöp toplama, asansör, bahçe bakımı."
+    },
+    "uk": {
+     "translation": "експлуатаційні витрати",
+     "context": "Поточні витрати будівлі, які орендодавець може перекласти на орендарів — наприклад, вода, вивезення сміття, ліфт, догляд за садом."
+    },
+    "hu": {
+     "translation": "üzemeltetési költségek",
+     "context": "Az épület folyamatos költségei, amelyeket a bérbeadó átháríthat a bérlőkre — pl. víz, szemétszállítás, lift, kertgondozás."
+    },
+    "vi": {
+     "translation": "chi phí vận hành",
+     "context": "Các chi phí thường xuyên của tòa nhà mà chủ nhà được phép phân bổ cho người thuê — ví dụ nước, thu gom rác, thang máy, chăm sóc vườn."
+    }
+   }
+  },
+  {
+   "id": "nebenkosten",
+   "category": "geld",
+   "term": "Nebenkosten",
+   "germanExplanation": "Alle Kosten, die zur Kaltmiete dazukommen: Heizung, Wasser, Müll und weitere Betriebskosten. Sie werden meist monatlich als Vorauszahlung gezahlt und jährlich abgerechnet.",
+   "translations": {
+    "en": {
+     "translation": "service charges / additional costs",
+     "context": "All costs on top of the cold rent: heating, water, waste and other operating costs. Usually paid monthly in advance and settled once a year."
+    },
+    "ar": {
+     "translation": "التكاليف الإضافية",
+     "context": "جميع التكاليف التي تضاف إلى الإيجار الأساسي: التدفئة والماء والقمامة وتكاليف تشغيل أخرى. تُدفع عادة شهريًا كدفعة مقدمة وتتم تسويتها سنويًا."
+    },
+    "bg": {
+     "translation": "допълнителни разходи",
+     "context": "Всички разходи в допълнение към основния наем: отопление, вода, смет и други експлоатационни разходи. Обикновено се плащат месечно авансово и се изравняват веднъж годишно."
+    },
+    "el": {
+     "translation": "κοινόχρηστες δαπάνες",
+     "context": "Όλα τα έξοδα που προστίθενται στο καθαρό ενοίκιο: θέρμανση, νερό, απορρίμματα και άλλα λειτουργικά έξοδα. Πληρώνονται συνήθως μηνιαία ως προκαταβολή και εκκαθαρίζονται ετησίως."
+    },
+    "es": {
+     "translation": "gastos adicionales",
+     "context": "Todos los costes que se suman al alquiler neto: calefacción, agua, basuras y otros costes operativos. Suelen pagarse mensualmente por adelantado y liquidarse una vez al año."
+    },
+    "fa": {
+     "translation": "هزینه‌های جانبی",
+     "context": "همه هزینه‌هایی که به اجاره خالص اضافه می‌شوند: گرمایش، آب، زباله و دیگر هزینه‌های عملیاتی. معمولاً ماهانه به‌صورت پیش‌پرداخت پرداخت و سالانه تسویه می‌شوند."
+    },
+    "fr": {
+     "translation": "charges (locatives)",
+     "context": "Tous les coûts qui s'ajoutent au loyer hors charges : chauffage, eau, ordures et autres frais de fonctionnement. Ils sont généralement payés mensuellement à titre d'avance et décomptés une fois par an."
+    },
+    "hr": {
+     "translation": "dodatni troškovi",
+     "context": "Svi troškovi koji dolaze povrh hladne najamnine: grijanje, voda, otpad i drugi operativni troškovi. Obično se plaćaju mjesečno unaprijed i obračunavaju jednom godišnje."
+    },
+    "it": {
+     "translation": "spese accessorie",
+     "context": "Tutti i costi che si aggiungono all'affitto netto: riscaldamento, acqua, rifiuti e altri costi di gestione. Di solito si pagano mensilmente come acconto e si conteggiano una volta all'anno."
+    },
+    "ka": {
+     "translation": "დამატებითი ხარჯები",
+     "context": "ყველა ხარჯი, რომელიც ცივ ქირას ემატება: გათბობა, წყალი, ნაგავი და სხვა საოპერაციო ხარჯები. ისინი ჩვეულებრივ ყოველთვიურად წინასწარ იხდება და წლიურად ანგარიშსწორდება."
+    },
+    "ku": {
+     "translation": "mesrefên zêde",
+     "context": "Hemû mesrefên ku li ser kirêya sar tên: germkirin, av, çop û mesrefên xebitandinê yên din. Bi gelemperî her meh pêşwext tên dayîn û salê carekê tên hesabkirin."
+    },
+    "nl": {
+     "translation": "servicekosten",
+     "context": "Alle kosten die bovenop de kale huur komen: verwarming, water, afval en verdere bedrijfskosten. Ze worden meestal maandelijks als voorschot betaald en jaarlijks afgerekend."
+    },
+    "pl": {
+     "translation": "koszty dodatkowe",
+     "context": "Wszystkie koszty doliczane do czynszu netto: ogrzewanie, woda, śmieci i inne koszty eksploatacyjne. Zwykle płacone miesięcznie jako zaliczka i rozliczane raz w roku."
+    },
+    "pt": {
+     "translation": "despesas adicionais",
+     "context": "Todos os custos além da renda líquida: aquecimento, água, lixo e outros custos operacionais. Normalmente pagos mensalmente por antecipação e acertados uma vez por ano."
+    },
+    "ro": {
+     "translation": "costuri suplimentare",
+     "context": "Toate costurile care se adaugă la chiria de bază: încălzire, apă, gunoi și alte costuri de funcționare. De obicei se plătesc lunar ca avans și se decontează anual."
+    },
+    "ru": {
+     "translation": "дополнительные расходы",
+     "context": "Все расходы сверх «холодной» аренды: отопление, вода, мусор и другие эксплуатационные расходы. Обычно они платятся ежемесячно авансом и пересчитываются раз в год."
+    },
+    "sr_Latn": {
+     "translation": "dodatni troškovi",
+     "context": "Svi troškovi koji se dodaju na hladnu zakupninu: grejanje, voda, smeće i drugi operativni troškovi. Obično se plaćaju mesečno unapred i obračunavaju godišnje."
+    },
+    "sq": {
+     "translation": "shpenzime shtesë",
+     "context": "Të gjitha kostot që i shtohen qirasë bazë: ngrohja, uji, mbeturinat dhe shpenzime të tjera operative. Zakonisht paguhen çdo muaj si parapagim dhe faturohen një herë në vit."
+    },
+    "cs": {
+     "translation": "vedlejší náklady",
+     "context": "Všechny náklady, které se připočítávají k čistému nájmu: topení, voda, odpad a další provozní náklady. Obvykle se platí měsíčně jako záloha a vyúčtují se jednou ročně."
+    },
+    "tr": {
+     "translation": "yan giderler",
+     "context": "Soğuk kiraya eklenen tüm giderler: ısıtma, su, çöp ve diğer işletme giderleri. Genelde aylık avans olarak ödenir ve yılda bir hesaplaşılır."
+    },
+    "uk": {
+     "translation": "додаткові витрати",
+     "context": "Усі витрати, що додаються до базової орендної плати: опалення, вода, сміття та інші експлуатаційні витрати. Їх зазвичай сплачують щомісяця авансом і перераховують раз на рік."
+    },
+    "hu": {
+     "translation": "mellékköltségek",
+     "context": "Minden költség, amely a hideg bérleti díjhoz hozzáadódik: fűtés, víz, szemét és további üzemeltetési költségek. Általában havonta, előlegként fizetik, és évente számolják el."
+    },
+    "vi": {
+     "translation": "chi phí bổ sung",
+     "context": "Tất cả các chi phí cộng thêm vào tiền thuê nhà cơ bản: sưởi, nước, rác và các chi phí vận hành khác. Thường được trả trước hằng tháng và quyết toán mỗi năm một lần."
+    }
+   }
+  },
+  {
+   "id": "warmmiete",
+   "category": "geld",
+   "term": "Warmmiete",
+   "germanExplanation": "Die Gesamtmiete inklusive Nebenkosten (und meist Heizung). Das ist der Betrag, der monatlich tatsächlich zu zahlen ist.",
+   "translations": {
+    "en": {
+     "translation": "warm rent (rent incl. charges)",
+     "context": "The total rent including service charges (and usually heating). This is the amount actually paid each month."
+    },
+    "ar": {
+     "translation": "الإيجار الشامل",
+     "context": "الإيجار الإجمالي شاملًا التكاليف الإضافية (وعادة التدفئة). وهو المبلغ الذي يُدفع فعليًا كل شهر."
+    },
+    "bg": {
+     "translation": "общ наем (с допълнителните разходи)",
+     "context": "Общият наем включително допълнителните разходи (и обикновено отоплението). Това е сумата, която действително се плаща всеки месец."
+    },
+    "el": {
+     "translation": "συνολικό ενοίκιο (με δαπάνες)",
+     "context": "Το συνολικό ενοίκιο συμπεριλαμβανομένων των κοινόχρηστων δαπανών (και συνήθως της θέρμανσης). Αυτό είναι το ποσό που πληρώνεται πραγματικά κάθε μήνα."
+    },
+    "es": {
+     "translation": "alquiler con gastos incluidos",
+     "context": "El alquiler total incluidos los gastos adicionales (y normalmente la calefacción). Es el importe que se paga realmente cada mes."
+    },
+    "fa": {
+     "translation": "اجاره با هزینه‌ها",
+     "context": "اجاره کل شامل هزینه‌های جانبی (و معمولاً گرمایش). این مبلغی است که واقعاً ماهانه پرداخت می‌شود."
+    },
+    "fr": {
+     "translation": "loyer charges comprises",
+     "context": "Le loyer total incluant les charges (et généralement le chauffage). C'est le montant effectivement payé chaque mois."
+    },
+    "hr": {
+     "translation": "topla najamnina (najamnina s troškovima)",
+     "context": "Ukupna najamnina uključujući dodatne troškove (i obično grijanje). To je iznos koji se stvarno plaća svaki mjesec."
+    },
+    "it": {
+     "translation": "affitto lordo (incl. spese)",
+     "context": "L'affitto complessivo comprensivo di spese accessorie (e di solito riscaldamento). È l'importo effettivamente da pagare ogni mese."
+    },
+    "ka": {
+     "translation": "თბილი ქირა (ქირა ხარჯებით)",
+     "context": "საერთო ქირა დამატებითი ხარჯების ჩათვლით (და ჩვეულებრივ გათბობით). ეს არის თანხა, რომელიც ყოველთვიურად რეალურად იხდება."
+    },
+    "ku": {
+     "translation": "kirêya germ",
+     "context": "Kirêya giştî tevî mesrefên zêde (û bi gelemperî germkirinê). Ev ew mîqdar e ku bi rastî her meh tê dayîn."
+    },
+    "nl": {
+     "translation": "warmhuur (huur incl. kosten)",
+     "context": "De totale huur inclusief servicekosten (en meestal verwarming). Dit is het bedrag dat maandelijks daadwerkelijk betaald moet worden."
+    },
+    "pl": {
+     "translation": "czynsz brutto (z kosztami dodatkowymi)",
+     "context": "Całkowity czynsz wraz z kosztami dodatkowymi (i zwykle ogrzewaniem). To kwota faktycznie płacona co miesiąc."
+    },
+    "pt": {
+     "translation": "renda com encargos (renda «quente»)",
+     "context": "A renda total incluindo as despesas adicionais (e, geralmente, o aquecimento). É o montante efetivamente pago todos os meses."
+    },
+    "ro": {
+     "translation": "chirie totală (cu costuri suplimentare)",
+     "context": "Chiria totală, inclusiv costurile suplimentare (și, de obicei, încălzirea). Acesta este suma care trebuie plătită efectiv lunar."
+    },
+    "ru": {
+     "translation": "«тёплая» аренда (аренда с дополнительными расходами)",
+     "context": "Общая арендная плата, включая дополнительные расходы (и обычно отопление). Это сумма, которая фактически платится каждый месяц."
+    },
+    "sr_Latn": {
+     "translation": "topla zakupnina (zakupnina sa troškovima)",
+     "context": "Ukupna zakupnina uključujući dodatne troškove (i uglavnom grejanje). To je iznos koji se mesečno stvarno plaća."
+    },
+    "sq": {
+     "translation": "qiraja gjithsej (me shpenzime)",
+     "context": "Qiraja gjithsej duke përfshirë shpenzimet shtesë (dhe zakonisht ngrohjen). Kjo është shuma që paguhet vërtet çdo muaj."
+    },
+    "cs": {
+     "translation": "nájem včetně nákladů (teplý nájem)",
+     "context": "Celkový nájem včetně vedlejších nákladů (a většinou topení). Je to částka, která se měsíčně skutečně platí."
+    },
+    "tr": {
+     "translation": "sıcak kira (giderler dahil kira)",
+     "context": "Yan giderler (ve genelde ısıtma) dahil toplam kiradır. Her ay fiilen ödenecek tutar budur."
+    },
+    "uk": {
+     "translation": "орендна плата з додатковими витратами",
+     "context": "Загальна орендна плата включно з додатковими витратами (і зазвичай опаленням). Це сума, яку фактично сплачують щомісяця."
+    },
+    "hu": {
+     "translation": "meleg bérleti díj (rezsivel együtt)",
+     "context": "A teljes bérleti díj a mellékköltségekkel (és általában a fűtéssel) együtt. Ez az az összeg, amelyet havonta ténylegesen fizetni kell."
+    },
+    "vi": {
+     "translation": "tiền thuê trọn gói (đã gồm chi phí phụ)",
+     "context": "Tổng tiền thuê đã bao gồm chi phí bổ sung (và thường cả tiền sưởi). Đây là số tiền thực tế phải trả mỗi tháng."
+    }
+   }
+  },
+  {
+   "id": "kaltmiete",
+   "category": "geld",
+   "term": "Kaltmiete",
+   "germanExplanation": "Die reine Miete für die Wohnung ohne Nebenkosten und Heizung. Grundlage z. B. für die Berechnung der Kaution.",
+   "translations": {
+    "en": {
+     "translation": "cold rent (base rent)",
+     "context": "The rent for the flat alone, without service charges and heating. It is the basis e.g. for calculating the deposit."
+    },
+    "ar": {
+     "translation": "الإيجار الأساسي",
+     "context": "الإيجار الخالص للسكن بدون التكاليف الإضافية والتدفئة. وهو أساس حساب مبلغ التأمين مثالًا."
+    },
+    "bg": {
+     "translation": "основен наем (без допълнителни разходи)",
+     "context": "Чистият наем за жилището, без допълнителни разходи и отопление. Той е основа например за изчисляване на депозита."
+    },
+    "el": {
+     "translation": "καθαρό ενοίκιο (χωρίς δαπάνες)",
+     "context": "Το καθαρό ενοίκιο μόνο για την κατοικία, χωρίς κοινόχρηστες δαπάνες και θέρμανση. Βάση π.χ. για τον υπολογισμό της εγγύησης."
+    },
+    "es": {
+     "translation": "alquiler neto (sin gastos)",
+     "context": "El alquiler puro de la vivienda, sin gastos adicionales ni calefacción. Sirve de base, p. ej., para calcular la fianza."
+    },
+    "fa": {
+     "translation": "اجاره خالص",
+     "context": "اجاره صرف آپارتمان بدون هزینه‌های جانبی و گرمایش. مبنای مثلاً محاسبه ودیعه است."
+    },
+    "fr": {
+     "translation": "loyer hors charges",
+     "context": "Le loyer pur pour le logement, sans charges ni chauffage. Il sert de base, p. ex. pour le calcul du dépôt de garantie."
+    },
+    "hr": {
+     "translation": "hladna najamnina (osnovna najamnina)",
+     "context": "Čista najamnina za stan bez dodatnih troškova i grijanja. Osnova je, na primjer, za izračun jamčevine."
+    },
+    "it": {
+     "translation": "affitto netto (canone base)",
+     "context": "Il puro affitto dell'appartamento senza spese accessorie e riscaldamento. Serve ad es. come base per il calcolo della cauzione."
+    },
+    "ka": {
+     "translation": "ცივი ქირა (საბაზო ქირა)",
+     "context": "წმინდა ქირა ბინისთვის დამატებითი ხარჯებისა და გათბობის გარეშე. ის, მაგალითად, დეპოზიტის გამოთვლის საფუძველია."
+    },
+    "ku": {
+     "translation": "kirêya sar",
+     "context": "Kirêya xwerû ya xanî bêyî mesrefên zêde û germkirinê. Wek mînak ji bo hesabkirina depozîtoyê bingeh e."
+    },
+    "nl": {
+     "translation": "kale huur (basishuur)",
+     "context": "De pure huur voor de woning zonder servicekosten en verwarming. Basis bijv. voor de berekening van de borg."
+    },
+    "pl": {
+     "translation": "czynsz netto (podstawowy)",
+     "context": "Sam czynsz za mieszkanie bez kosztów dodatkowych i ogrzewania. Podstawa np. do obliczenia kaucji."
+    },
+    "pt": {
+     "translation": "renda líquida (renda «fria»)",
+     "context": "A renda apenas pelo imóvel, sem despesas adicionais nem aquecimento. É a base, p. ex., para o cálculo da caução."
+    },
+    "ro": {
+     "translation": "chirie de bază (fără costuri suplimentare)",
+     "context": "Chiria pură pentru locuință, fără costuri suplimentare și încălzire. Servește, de ex., ca bază pentru calculul garanției."
+    },
+    "ru": {
+     "translation": "«холодная» аренда (базовая арендная плата)",
+     "context": "Чистая плата за квартиру без дополнительных расходов и отопления. Она служит основой, например, для расчёта залога."
+    },
+    "sr_Latn": {
+     "translation": "hladna zakupnina (osnovna zakupnina)",
+     "context": "Čista zakupnina za stan bez dodatnih troškova i grejanja. Osnova npr. za izračunavanje kaucije."
+    },
+    "sq": {
+     "translation": "qiraja bazë (pa shpenzime)",
+     "context": "Qiraja e pastër për banesën pa shpenzime shtesë dhe pa ngrohje. Ajo është, p.sh., baza për llogaritjen e depozitës."
+    },
+    "cs": {
+     "translation": "čistý nájem (studený nájem)",
+     "context": "Samotný nájem za byt bez vedlejších nákladů a topení. Základ například pro výpočet kauce."
+    },
+    "tr": {
+     "translation": "soğuk kira (net kira)",
+     "context": "Yan giderler ve ısıtma olmadan, yalnızca daire için ödenen kiradır. Örneğin depozitonun hesaplanmasında esas alınır."
+    },
+    "uk": {
+     "translation": "базова орендна плата (без додаткових витрат)",
+     "context": "Чиста орендна плата за житло без додаткових витрат і опалення. Вона є основою, наприклад, для розрахунку застави."
+    },
+    "hu": {
+     "translation": "hideg bérleti díj (alapbér)",
+     "context": "A lakás tiszta bérleti díja mellékköltségek és fűtés nélkül. Ez például a kaució kiszámításának alapja."
+    },
+    "vi": {
+     "translation": "tiền thuê cơ bản (chưa gồm chi phí phụ)",
+     "context": "Tiền thuê thuần cho căn hộ, chưa gồm chi phí bổ sung và tiền sưởi. Đây là cơ sở để tính tiền đặt cọc, chẳng hạn."
+    }
+   }
+  },
+  {
+   "id": "staffelmiete",
+   "category": "geld",
+   "term": "Staffelmiete",
+   "germanExplanation": "Ein Mietvertrag, bei dem die Miete zu festen Zeitpunkten um feste Beträge steigt. Die Erhöhungen stehen von Anfang an im Vertrag.",
+   "translations": {
+    "en": {
+     "translation": "graduated rent",
+     "context": "A tenancy where the rent rises by fixed amounts at fixed dates. The increases are written into the contract from the start."
+    },
+    "ar": {
+     "translation": "الإيجار المتدرج",
+     "context": "عقد إيجار يرتفع فيه الإيجار في مواعيد ثابتة بمبالغ ثابتة. وتكون الزيادات مكتوبة في العقد منذ البداية."
+    },
+    "bg": {
+     "translation": "стъпаловиден наем",
+     "context": "Договор за наем, при който наемът се увеличава с фиксирани суми на фиксирани дати. Увеличенията са записани в договора от самото начало."
+    },
+    "el": {
+     "translation": "κλιμακωτό ενοίκιο",
+     "context": "Μισθωτήριο στο οποίο το ενοίκιο αυξάνεται σε καθορισμένες ημερομηνίες κατά καθορισμένα ποσά. Οι αυξήσεις αναγράφονται στη σύμβαση από την αρχή."
+    },
+    "es": {
+     "translation": "alquiler escalonado",
+     "context": "Un contrato de alquiler en el que el alquiler sube en fechas fijas por importes fijos. Las subidas están en el contrato desde el principio."
+    },
+    "fa": {
+     "translation": "اجاره پلکانی",
+     "context": "قرارداد اجاره‌ای که در آن اجاره در زمان‌های ثابت به مبالغ ثابت افزایش می‌یابد. افزایش‌ها از ابتدا در قرارداد نوشته شده‌اند."
+    },
+    "fr": {
+     "translation": "loyer échelonné",
+     "context": "Un contrat de location où le loyer augmente de montants fixes à des dates fixes. Les augmentations figurent dans le contrat dès le départ."
+    },
+    "hr": {
+     "translation": "stupnjevana najamnina",
+     "context": "Ugovor o najmu pri kojem najamnina raste za fiksne iznose u fiksnim terminima. Povećanja su od početka navedena u ugovoru."
+    },
+    "it": {
+     "translation": "affitto a scaglioni",
+     "context": "Un contratto di affitto in cui il canone aumenta a date fisse di importi fissi. Gli aumenti sono indicati nel contratto fin dall'inizio."
+    },
+    "ka": {
+     "translation": "საფეხურებრივი ქირა",
+     "context": "იჯარის ხელშეკრულება, რომლის დროსაც ქირა ფიქსირებულ დროს ფიქსირებული თანხებით იზრდება. ზრდები თავიდანვე ხელშეკრულებაშია ჩაწერილი."
+    },
+    "ku": {
+     "translation": "kirêya pilebilind",
+     "context": "Peymaneke kirê ye ku tê de kirê di demên diyarkirî de bi mîqdarên diyarkirî bilind dibe. Bilindbûn ji destpêkê ve di peymanê de nivîsandî ne."
+    },
+    "nl": {
+     "translation": "getrapte huur",
+     "context": "Een huurovereenkomst waarbij de huur op vaste tijdstippen met vaste bedragen stijgt. De verhogingen staan vanaf het begin in het contract."
+    },
+    "pl": {
+     "translation": "czynsz stopniowany",
+     "context": "Umowa najmu, w której czynsz rośnie o stałe kwoty w stałych terminach. Podwyżki są zapisane w umowie od samego początku."
+    },
+    "pt": {
+     "translation": "renda escalonada",
+     "context": "Um arrendamento em que a renda sobe em montantes fixos em datas fixas. Os aumentos estão escritos no contrato desde o início."
+    },
+    "ro": {
+     "translation": "chirie eșalonată",
+     "context": "Un contract de închiriere în care chiria crește la date fixe cu sume fixe. Majorările sunt stabilite în contract de la început."
+    },
+    "ru": {
+     "translation": "ступенчатая аренда",
+     "context": "Договор аренды, при котором плата повышается на фиксированные суммы в фиксированные даты. Повышения прописаны в договоре с самого начала."
+    },
+    "sr_Latn": {
+     "translation": "stepenovana zakupnina",
+     "context": "Ugovor o zakupu kod kog zakupnina u fiksnim terminima raste za fiksne iznose. Povećanja su od početka navedena u ugovoru."
+    },
+    "sq": {
+     "translation": "qira e shkallëzuar",
+     "context": "Një kontratë qiraje në të cilën qiraja rritet në kohë të caktuara me shuma të caktuara. Rritjet janë të shkruara në kontratë që nga fillimi."
+    },
+    "cs": {
+     "translation": "stupňovitý nájem",
+     "context": "Nájemní smlouva, při které nájem v pevných termínech roste o pevné částky. Zvýšení jsou ve smlouvě uvedena od samého začátku."
+    },
+    "tr": {
+     "translation": "kademeli kira",
+     "context": "Kiranın belirli tarihlerde sabit tutarlarla arttığı bir kira sözleşmesidir. Artışlar baştan sözleşmede yazılıdır."
+    },
+    "uk": {
+     "translation": "ступінчаста орендна плата",
+     "context": "Договір оренди, за яким орендна плата зростає на фіксовані суми у фіксовані дати. Підвищення записано в договорі від самого початку."
+    },
+    "hu": {
+     "translation": "lépcsős bérleti díj",
+     "context": "Olyan bérleti szerződés, amelynél a bérleti díj rögzített időpontokban rögzített összegekkel emelkedik. Az emelések kezdettől a szerződésben szerepelnek."
+    },
+    "vi": {
+     "translation": "tiền thuê tăng theo bậc",
+     "context": "Hợp đồng thuê trong đó tiền thuê tăng theo các mức cố định vào các thời điểm cố định. Các mức tăng đã được ghi trong hợp đồng ngay từ đầu."
+    }
+   }
+  },
+  {
+   "id": "indexmiete",
+   "category": "geld",
+   "term": "Indexmiete",
+   "germanExplanation": "Ein Mietvertrag, bei dem sich die Miete nach dem offiziellen Preisindex (Inflation) richtet. Erhöhungen folgen der allgemeinen Preisentwicklung.",
+   "translations": {
+    "en": {
+     "translation": "index-linked rent",
+     "context": "A tenancy where the rent follows the official consumer price index (inflation). Increases track general price development."
+    },
+    "ar": {
+     "translation": "الإيجار المرتبط بالمؤشر",
+     "context": "عقد إيجار يتبع فيه الإيجار مؤشر الأسعار الرسمي (التضخم). وتتبع الزيادات التطور العام للأسعار."
+    },
+    "bg": {
+     "translation": "индексиран наем",
+     "context": "Договор за наем, при който наемът следва официалния индекс на потребителските цени (инфлацията). Увеличенията следват общото развитие на цените."
+    },
+    "el": {
+     "translation": "ενοίκιο συνδεδεμένο με δείκτη τιμών",
+     "context": "Μισθωτήριο στο οποίο το ενοίκιο ακολουθεί τον επίσημο δείκτη τιμών (πληθωρισμό). Οι αυξήσεις ακολουθούν τη γενική εξέλιξη των τιμών."
+    },
+    "es": {
+     "translation": "alquiler indexado",
+     "context": "Un contrato de alquiler en el que el alquiler se rige por el índice oficial de precios (inflación). Las subidas siguen la evolución general de los precios."
+    },
+    "fa": {
+     "translation": "اجاره شاخصی",
+     "context": "قرارداد اجاره‌ای که در آن اجاره بر اساس شاخص رسمی قیمت‌ها (تورم) تعیین می‌شود. افزایش‌ها از روند کلی قیمت‌ها پیروی می‌کنند."
+    },
+    "fr": {
+     "translation": "loyer indexé",
+     "context": "Un contrat de location où le loyer suit l'indice officiel des prix à la consommation (inflation). Les augmentations suivent l'évolution générale des prix."
+    },
+    "hr": {
+     "translation": "indeksna najamnina",
+     "context": "Ugovor o najmu pri kojem se najamnina ravna prema službenom indeksu cijena (inflaciji). Povećanja prate opći razvoj cijena."
+    },
+    "it": {
+     "translation": "affitto indicizzato",
+     "context": "Un contratto di affitto in cui il canone si basa sull'indice ufficiale dei prezzi (inflazione). Gli aumenti seguono l'andamento generale dei prezzi."
+    },
+    "ka": {
+     "translation": "ინდექსთან მიბმული ქირა",
+     "context": "იჯარის ხელშეკრულება, რომლის დროსაც ქირა ოფიციალურ ფასების ინდექსს (ინფლაციას) მიჰყვება. ზრდები ფასების ზოგად განვითარებას მიჰყვება."
+    },
+    "ku": {
+     "translation": "kirêya li gorî endeksê",
+     "context": "Peymaneke kirê ye ku tê de kirê li gorî endeksa fermî ya bihayan (enflasyonê) diguhere. Bilindbûn li gorî pêşveçûna giştî ya bihayan diçin."
+    },
+    "nl": {
+     "translation": "indexhuur",
+     "context": "Een huurovereenkomst waarbij de huur zich richt naar de officiële prijsindex (inflatie). Verhogingen volgen de algemene prijsontwikkeling."
+    },
+    "pl": {
+     "translation": "czynsz indeksowany",
+     "context": "Umowa najmu, w której czynsz zależy od oficjalnego wskaźnika cen (inflacji). Podwyżki podążają za ogólnym rozwojem cen."
+    },
+    "pt": {
+     "translation": "renda indexada",
+     "context": "Um arrendamento em que a renda acompanha o índice oficial de preços no consumidor (inflação). Os aumentos seguem a evolução geral dos preços."
+    },
+    "ro": {
+     "translation": "chirie indexată",
+     "context": "Un contract de închiriere în care chiria se orientează după indicele oficial al prețurilor (inflație). Majorările urmează evoluția generală a prețurilor."
+    },
+    "ru": {
+     "translation": "индексируемая аренда",
+     "context": "Договор аренды, при котором плата зависит от официального индекса цен (инфляции). Повышения следуют за общим ростом цен."
+    },
+    "sr_Latn": {
+     "translation": "indeksna zakupnina",
+     "context": "Ugovor o zakupu kod kog se zakupnina ravna prema zvaničnom indeksu cena (inflacija). Povećanja prate opšti razvoj cena."
+    },
+    "sq": {
+     "translation": "qira e lidhur me indeksin",
+     "context": "Një kontratë qiraje në të cilën qiraja ndjek indeksin zyrtar të çmimeve (inflacionin). Rritjet ndjekin zhvillimin e përgjithshëm të çmimeve."
+    },
+    "cs": {
+     "translation": "indexovaný nájem",
+     "context": "Nájemní smlouva, při které se nájem řídí oficiálním cenovým indexem (inflací). Zvýšení sledují obecný vývoj cen."
+    },
+    "tr": {
+     "translation": "endekse bağlı kira",
+     "context": "Kiranın resmi fiyat endeksine (enflasyona) göre belirlendiği bir kira sözleşmesidir. Artışlar genel fiyat gelişimini izler."
+    },
+    "uk": {
+     "translation": "індексована орендна плата",
+     "context": "Договір оренди, за яким орендна плата залежить від офіційного індексу цін (інфляції). Підвищення відповідає загальному розвитку цін."
+    },
+    "hu": {
+     "translation": "indexált bérleti díj",
+     "context": "Olyan bérleti szerződés, amelynél a bérleti díj a hivatalos árindexet (inflációt) követi. Az emelések az általános áralakulást követik."
+    },
+    "vi": {
+     "translation": "tiền thuê theo chỉ số giá",
+     "context": "Hợp đồng thuê trong đó tiền thuê điều chỉnh theo chỉ số giá chính thức (lạm phát). Các đợt tăng đi theo diễn biến giá chung."
+    }
+   }
+  },
+  {
+   "id": "mietvertrag",
+   "category": "vertrag",
+   "term": "Mietvertrag",
+   "germanExplanation": "Der Vertrag zwischen Vermieter und Mieter über die Wohnung: Miete, Laufzeit, Kündigungsfristen und Regeln stehen darin.",
+   "translations": {
+    "en": {
+     "translation": "tenancy agreement / lease",
+     "context": "The contract between landlord and tenant covering the flat: rent, duration, notice periods and rules."
+    },
+    "ar": {
+     "translation": "عقد الإيجار",
+     "context": "العقد بين المؤجّر والمستأجر بشأن السكن: يتضمن الإيجار والمدة ومهل إنهاء العقد والقواعد."
+    },
+    "bg": {
+     "translation": "договор за наем",
+     "context": "Договорът между наемодателя и наемателя за жилището: в него са посочени наемът, срокът, сроковете на предизвестие и правилата."
+    },
+    "el": {
+     "translation": "μισθωτήριο / σύμβαση μίσθωσης",
+     "context": "Η σύμβαση μεταξύ εκμισθωτή και μισθωτή για την κατοικία: σε αυτήν αναγράφονται ενοίκιο, διάρκεια, προθεσμίες καταγγελίας και κανόνες."
+    },
+    "es": {
+     "translation": "contrato de alquiler",
+     "context": "El contrato entre el arrendador y el inquilino sobre la vivienda: en él constan el alquiler, la duración, los plazos de preaviso y las normas."
+    },
+    "fa": {
+     "translation": "قرارداد اجاره",
+     "context": "قرارداد میان موجر و مستأجر درباره آپارتمان: اجاره، مدت، مهلت‌های فسخ و قوانین در آن آمده است."
+    },
+    "fr": {
+     "translation": "contrat de location / bail",
+     "context": "Le contrat entre le bailleur et le locataire concernant le logement : loyer, durée, délais de préavis et règles y figurent."
+    },
+    "hr": {
+     "translation": "ugovor o najmu",
+     "context": "Ugovor između najmodavca i najmoprimca o stanu: u njemu su navedeni najamnina, trajanje, otkazni rokovi i pravila."
+    },
+    "it": {
+     "translation": "contratto di affitto",
+     "context": "Il contratto tra locatore e inquilino sull'appartamento: vi sono indicati canone, durata, termini di preavviso e regole."
+    },
+    "ka": {
+     "translation": "იჯარის ხელშეკრულება",
+     "context": "ხელშეკრულება გამქირავებელსა და მოიჯარეს შორის ბინის შესახებ: მასში წერია ქირა, ვადა, შეწყვეტის ვადები და წესები."
+    },
+    "ku": {
+     "translation": "peymana kirê",
+     "context": "Peymana di navbera xwediyê xanî û kirêdar de ya derbarê xanî: kirê, dem, maweyên betalkirinê û qaîde tê de ne."
+    },
+    "nl": {
+     "translation": "huurovereenkomst",
+     "context": "Het contract tussen verhuurder en huurder over de woning: huur, looptijd, opzegtermijnen en regels staan erin."
+    },
+    "pl": {
+     "translation": "umowa najmu",
+     "context": "Umowa między wynajmującym a najemcą dotycząca mieszkania: zapisane są w niej czynsz, czas trwania, okresy wypowiedzenia i zasady."
+    },
+    "pt": {
+     "translation": "contrato de arrendamento",
+     "context": "O contrato entre senhorio e inquilino relativo ao imóvel: renda, duração, prazos de pré-aviso e regras."
+    },
+    "ro": {
+     "translation": "contract de închiriere",
+     "context": "Contractul dintre proprietar și chiriaș pentru locuință: în el sunt stabilite chiria, durata, termenele de preaviz și regulile."
+    },
+    "ru": {
+     "translation": "договор аренды",
+     "context": "Договор между арендодателем и арендатором о квартире: в нём указаны арендная плата, срок, сроки уведомления о расторжении и правила."
+    },
+    "sr_Latn": {
+     "translation": "ugovor o zakupu",
+     "context": "Ugovor između stanodavca i stanara o stanu: u njemu su zakupnina, trajanje, otkazni rokovi i pravila."
+    },
+    "sq": {
+     "translation": "kontratë qiraje",
+     "context": "Kontrata midis qiradhënësit dhe qiramarrësit për banesën: në të janë qiraja, kohëzgjatja, afatet e njoftimit për ndërprerje dhe rregullat."
+    },
+    "cs": {
+     "translation": "nájemní smlouva",
+     "context": "Smlouva mezi pronajímatelem a nájemcem o bytě: jsou v ní nájem, doba trvání, výpovědní lhůty a pravidla."
+    },
+    "tr": {
+     "translation": "kira sözleşmesi",
+     "context": "Ev sahibi ile kiracı arasında daireye ilişkin sözleşmedir: kira, süre, fesih süreleri ve kurallar içinde yer alır."
+    },
+    "uk": {
+     "translation": "договір оренди",
+     "context": "Договір між орендодавцем та орендарем щодо житла: у ньому зазначено орендну плату, строк, строки попередження про розірвання та правила."
+    },
+    "hu": {
+     "translation": "bérleti szerződés",
+     "context": "A bérbeadó és a bérlő közötti szerződés a lakásról: bérleti díj, időtartam, felmondási idők és szabályok szerepelnek benne."
+    },
+    "vi": {
+     "translation": "hợp đồng thuê nhà",
+     "context": "Hợp đồng giữa bên cho thuê và người thuê nhà về căn hộ: tiền thuê, thời hạn, thời hạn báo trước chấm dứt và các quy định đều nằm trong đó."
+    }
+   }
+  },
+  {
+   "id": "kuendigung",
+   "category": "vertrag",
+   "term": "Kündigung",
+   "germanExplanation": "Die formelle Erklärung, dass ein Vertrag enden soll. Bei Wohnungen muss sie schriftlich und unterschrieben erfolgen und fristgerecht ankommen.",
+   "translations": {
+    "en": {
+     "translation": "notice of termination",
+     "context": "The formal declaration that a contract should end. For flats it must be in writing, signed, and arrive within the notice period."
+    },
+    "ar": {
+     "translation": "إنهاء العقد",
+     "context": "الإعلان الرسمي بأن العقد يجب أن ينتهي. بالنسبة للمساكن يجب أن يكون كتابيًا وموقّعًا وأن يصل ضمن مهلة الإنهاء."
+    },
+    "bg": {
+     "translation": "прекратяване (на договора)",
+     "context": "Официалното изявление, че един договор трябва да приключи. За жилища то трябва да е в писмена форма, подписано и да пристигне в рамките на срока на предизвестие."
+    },
+    "el": {
+     "translation": "καταγγελία (της σύμβασης)",
+     "context": "Η επίσημη δήλωση ότι μια σύμβαση πρέπει να λήξει. Για κατοικίες πρέπει να γίνει γραπτώς και υπογεγραμμένη και να φτάσει εντός της προθεσμίας."
+    },
+    "es": {
+     "translation": "rescisión",
+     "context": "La declaración formal de que un contrato debe terminar. En las viviendas debe hacerse por escrito y firmada, y llegar dentro del plazo."
+    },
+    "fa": {
+     "translation": "فسخ",
+     "context": "اعلام رسمی اینکه قراردادی باید پایان یابد. برای آپارتمان‌ها باید کتبی و امضاشده باشد و در مهلت مقرر برسد."
+    },
+    "fr": {
+     "translation": "résiliation (du contrat)",
+     "context": "La déclaration formelle qu'un contrat doit prendre fin. Pour les logements, elle doit être écrite, signée et parvenir dans le délai de préavis."
+    },
+    "hr": {
+     "translation": "otkaz (ugovora)",
+     "context": "Službena izjava da ugovor treba završiti. Za stanove mora biti u pisanom obliku, potpisana i mora stići unutar otkaznog roka."
+    },
+    "it": {
+     "translation": "disdetta",
+     "context": "La dichiarazione formale che un contratto deve terminare. Per gli appartamenti deve avvenire per iscritto, con firma, e arrivare entro il termine di preavviso."
+    },
+    "ka": {
+     "translation": "ხელშეკრულების შეწყვეტა",
+     "context": "ფორმალური განცხადება, რომ ხელშეკრულება უნდა დასრულდეს. ბინების შემთხვევაში ის წერილობით და ხელმოწერილი უნდა იყოს და ვადაში უნდა მივიდეს."
+    },
+    "ku": {
+     "translation": "betalkirina peymanê",
+     "context": "Daxuyaniya fermî ye ku peymanek bi dawî bibe. Ji bo xaniyan divê bi nivîskî û îmzekirî be û di wextê xwe de bigihîje."
+    },
+    "nl": {
+     "translation": "opzegging",
+     "context": "De formele verklaring dat een contract moet eindigen. Bij woningen moet deze schriftelijk en ondertekend gebeuren en tijdig aankomen."
+    },
+    "pl": {
+     "translation": "wypowiedzenie (umowy)",
+     "context": "Formalne oświadczenie, że umowa ma się zakończyć. W przypadku mieszkań musi mieć formę pisemną z podpisem i dotrzeć w terminie."
+    },
+    "pt": {
+     "translation": "rescisão (do contrato)",
+     "context": "A declaração formal de que um contrato deve terminar. Para imóveis, tem de ser feita por escrito, assinada e chegar dentro do prazo de pré-aviso."
+    },
+    "ro": {
+     "translation": "reziliere",
+     "context": "Declarația formală că un contract trebuie să se încheie. Pentru locuințe, aceasta trebuie făcută în scris și semnată și trebuie să ajungă la timp."
+    },
+    "ru": {
+     "translation": "расторжение (договора)",
+     "context": "Формальное заявление о том, что договор должен закончиться. Для квартир оно должно быть письменным, подписанным и поступить в пределах срока уведомления о расторжении."
+    },
+    "sr_Latn": {
+     "translation": "otkaz (ugovora)",
+     "context": "Formalna izjava da ugovor treba da se završi. Za stanove mora biti u pisanoj formi, potpisana i mora stići u roku."
+    },
+    "sq": {
+     "translation": "ndërprerja e kontratës",
+     "context": "Deklarata formale që një kontratë duhet të përfundojë. Për banesat ajo duhet të bëhet me shkrim, e nënshkruar, dhe të mbërrijë brenda afatit të njoftimit."
+    },
+    "cs": {
+     "translation": "výpověď",
+     "context": "Formální prohlášení, že má smlouva skončit. U bytů musí být písemná a podepsaná a musí dorazit v řádné lhůtě."
+    },
+    "tr": {
+     "translation": "fesih",
+     "context": "Bir sözleşmenin sona ermesi gerektiğine dair resmi bildirimdir. Daireler için yazılı ve imzalı olmalı ve süresinde ulaşmalıdır."
+    },
+    "uk": {
+     "translation": "розірвання (договору)",
+     "context": "Формальна заява про те, що договір має закінчитися. Для житла вона має бути письмовою, підписаною та надійти в межах строку попередження про розірвання."
+    },
+    "hu": {
+     "translation": "felmondás",
+     "context": "A hivatalos nyilatkozat arról, hogy egy szerződésnek véget kell érnie. Lakásoknál írásban és aláírva kell történnie, és határidőben kell megérkeznie."
+    },
+    "vi": {
+     "translation": "chấm dứt hợp đồng",
+     "context": "Tuyên bố chính thức rằng một hợp đồng sẽ kết thúc. Đối với nhà ở, việc chấm dứt phải bằng văn bản, có chữ ký và đến nơi trong thời hạn quy định."
+    }
+   }
+  },
+  {
+   "id": "kuendigungsfrist",
+   "category": "vertrag",
+   "term": "Kündigungsfrist",
+   "germanExplanation": "Die Zeitspanne zwischen dem Zugang der Kündigung und dem Vertragsende. Für Mieter beträgt sie bei Wohnungen in der Regel drei Monate.",
+   "translations": {
+    "en": {
+     "translation": "notice period",
+     "context": "The time between the notice arriving and the contract ending. For tenants in Germany it is usually three months for flats."
+    },
+    "ar": {
+     "translation": "مهلة الإنهاء",
+     "context": "الفترة بين وصول إنهاء العقد ونهاية العقد. بالنسبة للمستأجرين تكون عادة ثلاثة أشهر للمساكن في ألمانيا."
+    },
+    "bg": {
+     "translation": "срок на предизвестие",
+     "context": "Периодът между получаването на предизвестието и края на договора. За наематели на жилища в Германия той обикновено е три месеца."
+    },
+    "el": {
+     "translation": "προθεσμία καταγγελίας",
+     "context": "Το χρονικό διάστημα μεταξύ της παραλαβής της καταγγελίας και της λήξης της σύμβασης. Για μισθωτές στη Γερμανία είναι συνήθως τρεις μήνες για κατοικίες."
+    },
+    "es": {
+     "translation": "plazo de preaviso",
+     "context": "El periodo entre la llegada de la rescisión y el fin del contrato. Para los inquilinos de viviendas en Alemania suele ser de tres meses."
+    },
+    "fa": {
+     "translation": "مهلت فسخ",
+     "context": "بازه زمانی میان رسیدن فسخ و پایان قرارداد. برای مستأجران آپارتمان در آلمان معمولاً سه ماه است."
+    },
+    "fr": {
+     "translation": "délai de préavis",
+     "context": "La période entre la réception de la résiliation et la fin du contrat. Pour les locataires en Allemagne, elle est généralement de trois mois pour les logements."
+    },
+    "hr": {
+     "translation": "otkazni rok",
+     "context": "Razdoblje između primitka otkaza i kraja ugovora. Za najmoprimce u Njemačkoj za stanove obično iznosi tri mjeseca."
+    },
+    "it": {
+     "translation": "termine di preavviso",
+     "context": "L'intervallo di tempo tra l'arrivo della disdetta e la fine del contratto. Per gli inquilini in Germania è di regola di tre mesi per gli appartamenti."
+    },
+    "ka": {
+     "translation": "შეწყვეტის ვადა",
+     "context": "დროის მონაკვეთი შეწყვეტის მიღებასა და ხელშეკრულების დასრულებას შორის. ბინებისთვის მოიჯარეებისთვის ის ჩვეულებრივ სამი თვეა."
+    },
+    "ku": {
+     "translation": "maweya betalkirinê",
+     "context": "Dema di navbera gihiştina betalkirinê û dawiya peymanê de ye. Ji bo kirêdaran li Almanyayê ji bo xaniyan bi gelemperî sê meh e."
+    },
+    "nl": {
+     "translation": "opzegtermijn",
+     "context": "De periode tussen de ontvangst van de opzegging en het einde van het contract. Voor huurders bedraagt deze bij woningen in de regel drie maanden."
+    },
+    "pl": {
+     "translation": "okres wypowiedzenia",
+     "context": "Okres między doręczeniem wypowiedzenia a końcem umowy. Dla najemców mieszkań wynosi w Niemczech z reguły trzy miesiące."
+    },
+    "pt": {
+     "translation": "prazo de pré-aviso",
+     "context": "O tempo entre a chegada da rescisão e o fim do contrato. Para inquilinos na Alemanha, é geralmente de três meses para imóveis."
+    },
+    "ro": {
+     "translation": "termen de preaviz",
+     "context": "Perioada dintre primirea rezilierii și sfârșitul contractului. Pentru chiriași, în cazul locuințelor este, de regulă, de trei luni."
+    },
+    "ru": {
+     "translation": "срок уведомления о расторжении",
+     "context": "Период между поступлением заявления о расторжении и окончанием договора. Для арендаторов квартир в Германии он обычно составляет три месяца."
+    },
+    "sr_Latn": {
+     "translation": "otkazni rok",
+     "context": "Vremenski period između prijema otkaza i kraja ugovora. Za stanare u Nemačkoj za stanove obično iznosi tri meseca."
+    },
+    "sq": {
+     "translation": "afati i njoftimit për ndërprerje",
+     "context": "Periudha midis mbërritjes së njoftimit për ndërprerje dhe fundit të kontratës. Për qiramarrësit, për banesat në Gjermani ajo është zakonisht tre muaj."
+    },
+    "cs": {
+     "translation": "výpovědní lhůta",
+     "context": "Doba mezi doručením výpovědi a koncem smlouvy. Pro nájemce u bytů činí zpravidla tři měsíce."
+    },
+    "tr": {
+     "translation": "fesih süresi",
+     "context": "Feshin ulaşması ile sözleşmenin sona ermesi arasındaki süredir. Dairelerde kiracılar için genelde üç aydır."
+    },
+    "uk": {
+     "translation": "строк попередження про розірвання",
+     "context": "Період між надходженням заяви про розірвання та закінченням договору. Для орендарів житла в Німеччині він зазвичай становить три місяці."
+    },
+    "hu": {
+     "translation": "felmondási idő",
+     "context": "A felmondás megérkezése és a szerződés vége közötti időszak. Lakásoknál a bérlők számára általában három hónap."
+    },
+    "vi": {
+     "translation": "thời hạn báo trước chấm dứt",
+     "context": "Khoảng thời gian từ khi thông báo chấm dứt đến tay bên kia cho đến khi hợp đồng kết thúc. Đối với người thuê nhà ở tại Đức, thời hạn này thường là ba tháng."
+    }
+   }
+  },
+  {
+   "id": "mietminderung",
+   "category": "vertrag",
+   "term": "Mietminderung",
+   "germanExplanation": "Wenn die Wohnung einen erheblichen Mangel hat (z. B. Heizung defekt), darf die Miete unter Umständen gekürzt werden — nach Meldung des Mangels an den Vermieter.",
+   "translations": {
+    "en": {
+     "translation": "rent reduction",
+     "context": "If the flat has a serious defect (e.g. broken heating), the rent may be reduced under certain conditions — after reporting the defect to the landlord."
+    },
+    "ar": {
+     "translation": "تخفيض الإيجار",
+     "context": "إذا كان في السكن عيب جسيم (مثال: تدفئة معطلة)، فيجوز في ظروف معينة تخفيض الإيجار — بعد إبلاغ المؤجّر بالعيب."
+    },
+    "bg": {
+     "translation": "намаляване на наема",
+     "context": "Ако жилището има сериозен дефект (например повредено отопление), наемът може да бъде намален при определени условия — след като дефектът бъде съобщен на наемодателя."
+    },
+    "el": {
+     "translation": "μείωση ενοικίου",
+     "context": "Αν η κατοικία έχει σοβαρό ελάττωμα (π.χ. χαλασμένη θέρμανση), το ενοίκιο μπορεί υπό προϋποθέσεις να μειωθεί — αφού το ελάττωμα δηλωθεί στον εκμισθωτή."
+    },
+    "es": {
+     "translation": "reducción del alquiler",
+     "context": "Si la vivienda tiene un desperfecto considerable (p. ej., calefacción averiada), el alquiler puede reducirse en determinadas circunstancias, tras comunicar el desperfecto al arrendador."
+    },
+    "fa": {
+     "translation": "کاهش اجاره",
+     "context": "اگر آپارتمان عیب قابل‌توجهی داشته باشد (مثلاً گرمایش خراب)، ممکن است اجاره تحت شرایطی کاهش یابد — پس از اطلاع عیب به موجر."
+    },
+    "fr": {
+     "translation": "réduction de loyer",
+     "context": "Si le logement présente un défaut important (p. ex. chauffage défectueux), le loyer peut, dans certaines conditions, être réduit — après signalement du défaut au bailleur."
+    },
+    "hr": {
+     "translation": "smanjenje najamnine",
+     "context": "Ako stan ima znatan nedostatak (npr. pokvareno grijanje), najamnina se pod određenim uvjetima smije smanjiti — nakon prijave nedostatka najmodavcu."
+    },
+    "it": {
+     "translation": "riduzione dell'affitto",
+     "context": "Se l'appartamento presenta un difetto rilevante (ad es. riscaldamento guasto), l'affitto può in determinate circostanze essere ridotto — dopo aver segnalato il difetto al locatore."
+    },
+    "ka": {
+     "translation": "ქირის შემცირება",
+     "context": "თუ ბინას მნიშვნელოვანი დეფექტი აქვს (მაგ. გათბობა გაფუჭებულია), ქირა შესაძლოა შემცირდეს — დეფექტის გამქირავებლისთვის შეტყობინების შემდეგ."
+    },
+    "ku": {
+     "translation": "kêmkirina kirê",
+     "context": "Eger xanî kêmasiyeke mezin hebe (wek mînak germkirin xerabûyî be), di hin şertan de kirê dikare were kêmkirin — piştî ku kêmasî ji xwediyê xanî re were ragihandin."
+    },
+    "nl": {
+     "translation": "huurverlaging",
+     "context": "Als de woning een aanzienlijk gebrek heeft (bijv. verwarming defect), mag de huur onder omstandigheden worden verlaagd — na melding van het gebrek aan de verhuurder."
+    },
+    "pl": {
+     "translation": "obniżka czynszu",
+     "context": "Gdy mieszkanie ma istotną wadę (np. zepsute ogrzewanie), czynsz można w określonych warunkach obniżyć — po zgłoszeniu wady wynajmującemu."
+    },
+    "pt": {
+     "translation": "redução da renda",
+     "context": "Se o imóvel tiver um defeito grave (p. ex., aquecimento avariado), a renda pode ser reduzida em certas condições — após comunicar o defeito ao senhorio."
+    },
+    "ro": {
+     "translation": "reducerea chiriei",
+     "context": "Dacă locuința are un defect considerabil (de ex. încălzire defectă), chiria poate fi redusă în anumite condiții — după anunțarea defectului către proprietar."
+    },
+    "ru": {
+     "translation": "снижение арендной платы",
+     "context": "Если в квартире есть существенный недостаток (например, не работает отопление), арендная плата при определённых условиях может быть снижена — после сообщения о недостатке арендодателю."
+    },
+    "sr_Latn": {
+     "translation": "smanjenje zakupnine",
+     "context": "Ako stan ima značajan nedostatak (npr. pokvareno grejanje), zakupnina se pod određenim okolnostima sme smanjiti — nakon prijave nedostatka stanodavcu."
+    },
+    "sq": {
+     "translation": "ulje e qirasë",
+     "context": "Nëse banesa ka një defekt të rëndë (p.sh. ngrohje e prishur), qiraja mund të ulet në kushte të caktuara — pasi defekti t'i jetë raportuar qiradhënësit."
+    },
+    "cs": {
+     "translation": "snížení nájmu",
+     "context": "Pokud má byt závažnou vadu (např. nefunkční topení), smí být nájem za určitých okolností snížen — po nahlášení vady pronajímateli."
+    },
+    "tr": {
+     "translation": "kira indirimi",
+     "context": "Dairede ciddi bir kusur varsa (örn. bozuk ısıtma), kusur ev sahibine bildirildikten sonra kira belirli koşullarda indirilebilir."
+    },
+    "uk": {
+     "translation": "зменшення орендної плати",
+     "context": "Якщо житло має суттєвий недолік (наприклад, несправне опалення), орендну плату за певних умов можна зменшити — після повідомлення орендодавця про недолік."
+    },
+    "hu": {
+     "translation": "bérletidíj-csökkentés",
+     "context": "Ha a lakásnak jelentős hibája van (pl. hibás fűtés), a bérleti díj bizonyos körülmények között csökkenthető — miután a hibát bejelentették a bérbeadónak."
+    },
+    "vi": {
+     "translation": "giảm tiền thuê nhà",
+     "context": "Nếu căn hộ có khiếm khuyết nghiêm trọng (ví dụ hỏng hệ thống sưởi), tiền thuê có thể được giảm trong một số điều kiện — sau khi đã báo khiếm khuyết cho chủ nhà."
+    }
+   }
+  },
+  {
+   "id": "maengelanzeige",
+   "category": "vertrag",
+   "term": "Mängelanzeige",
+   "germanExplanation": "Die Meldung eines Mangels an den Vermieter, am besten schriftlich mit Datum und Fotos. Sie ist Voraussetzung, damit der Mangel behoben wird.",
+   "translations": {
+    "en": {
+     "translation": "defect notice",
+     "context": "Reporting a defect to the landlord, best in writing with date and photos. It is required so the defect gets fixed."
+    },
+    "ar": {
+     "translation": "الإبلاغ عن عيب",
+     "context": "إبلاغ المؤجّر بعيب، ويُفضّل كتابيًا مع التاريخ والصور. وهو شرط لكي يتم إصلاح العيب."
+    },
+    "bg": {
+     "translation": "уведомление за дефект",
+     "context": "Съобщаване на дефект на наемодателя, най-добре в писмена форма с дата и снимки. То е необходимо, за да бъде дефектът отстранен."
+    },
+    "el": {
+     "translation": "δήλωση ελαττώματος",
+     "context": "Η δήλωση ενός ελαττώματος στον εκμισθωτή, καλύτερα γραπτώς με ημερομηνία και φωτογραφίες. Είναι προϋπόθεση για να αποκατασταθεί το ελάττωμα."
+    },
+    "es": {
+     "translation": "notificación de desperfectos",
+     "context": "La comunicación de un desperfecto al arrendador, preferiblemente por escrito con fecha y fotos. Es requisito para que el desperfecto se repare."
+    },
+    "fa": {
+     "translation": "اعلام عیب",
+     "context": "اطلاع یک عیب به موجر، ترجیحاً کتبی با تاریخ و عکس. پیش‌شرط رفع عیب است."
+    },
+    "fr": {
+     "translation": "signalement de défaut",
+     "context": "Le signalement d'un défaut au bailleur, de préférence par écrit avec date et photos. Il est nécessaire pour que le défaut soit réparé."
+    },
+    "hr": {
+     "translation": "prijava nedostatka",
+     "context": "Prijava nedostatka najmodavcu, najbolje u pisanom obliku s datumom i fotografijama. Ona je preduvjet da se nedostatak otkloni."
+    },
+    "it": {
+     "translation": "segnalazione di difetto",
+     "context": "La segnalazione di un difetto al locatore, preferibilmente per iscritto con data e foto. È il presupposto affinché il difetto venga eliminato."
+    },
+    "ka": {
+     "translation": "დეფექტის შეტყობინება",
+     "context": "დეფექტის შესახებ გამქირავებლისთვის შეტყობინება, საუკეთესოდ წერილობით თარიღითა და ფოტოებით. ის იმის წინაპირობაა, რომ დეფექტი გამოსწორდეს."
+    },
+    "ku": {
+     "translation": "ragihandina kêmasî",
+     "context": "Ragihandina kêmasîyekê ji xwediyê xanî re ye, çêtirîn bi nivîskî bi dîrok û wêneyan. Ji bo ku kêmasî were çareserkirin pêwîst e."
+    },
+    "nl": {
+     "translation": "gebrekenmelding",
+     "context": "De melding van een gebrek aan de verhuurder, het liefst schriftelijk met datum en foto's. Ze is een voorwaarde om het gebrek te laten verhelpen."
+    },
+    "pl": {
+     "translation": "zgłoszenie usterki",
+     "context": "Zgłoszenie usterki wynajmującemu, najlepiej pisemnie z datą i zdjęciami. Jest warunkiem usunięcia usterki."
+    },
+    "pt": {
+     "translation": "comunicação de defeito",
+     "context": "Comunicar um defeito ao senhorio, de preferência por escrito, com data e fotografias. É necessária para que o defeito seja reparado."
+    },
+    "ro": {
+     "translation": "notificare a defectelor",
+     "context": "Anunțarea unui defect către proprietar, cel mai bine în scris, cu dată și fotografii. Este condiția pentru ca defectul să fie remediat."
+    },
+    "ru": {
+     "translation": "уведомление о недостатке",
+     "context": "Сообщение арендодателю о недостатке, лучше письменно, с датой и фотографиями. Оно необходимо, чтобы недостаток был устранён."
+    },
+    "sr_Latn": {
+     "translation": "prijava nedostatka",
+     "context": "Prijava nedostatka stanodavcu, najbolje u pisanoj formi sa datumom i fotografijama. Ona je preduslov da se nedostatak otkloni."
+    },
+    "sq": {
+     "translation": "njoftim defekti",
+     "context": "Raportimi i një defekti te qiradhënësi, më mirë me shkrim me datë dhe foto. Ai është i nevojshëm që defekti të riparohet."
+    },
+    "cs": {
+     "translation": "oznámení vad",
+     "context": "Nahlášení vady pronajímateli, nejlépe písemně s datem a fotografiemi. Je předpokladem k tomu, aby byla vada odstraněna."
+    },
+    "tr": {
+     "translation": "kusur bildirimi",
+     "context": "Bir kusurun ev sahibine bildirilmesidir; en iyisi tarih ve fotoğraflarla yazılı olarak yapılır. Kusurun giderilmesi için ön koşuldur."
+    },
+    "uk": {
+     "translation": "повідомлення про недоліки",
+     "context": "Повідомлення орендодавця про недолік, найкраще письмово з датою та фото. Воно є передумовою для усунення недоліку."
+    },
+    "hu": {
+     "translation": "hibabejelentés",
+     "context": "Egy hiba bejelentése a bérbeadónak, lehetőleg írásban, dátummal és fotókkal. Ez a feltétele annak, hogy a hibát kijavítsák."
+    },
+    "vi": {
+     "translation": "thông báo khiếm khuyết",
+     "context": "Việc báo một khiếm khuyết cho chủ nhà, tốt nhất bằng văn bản kèm ngày tháng và hình ảnh. Đây là điều kiện cần để khiếm khuyết được khắc phục."
+    }
+   }
+  },
+  {
+   "id": "schoenheitsreparaturen",
+   "category": "vertrag",
+   "term": "Schönheitsreparaturen",
+   "germanExplanation": "Streichen und Tapezieren beim Auszug. Ob der Mieter das muss, hängt vom Vertrag und vom Zustand bei Einzug ab — viele Klauseln sind unwirksam.",
+   "translations": {
+    "en": {
+     "translation": "cosmetic repairs",
+     "context": "Painting and wallpapering when moving out. Whether the tenant must do this depends on the contract and the condition at move-in — many clauses are invalid."
+    },
+    "ar": {
+     "translation": "إصلاحات التجميل",
+     "context": "الدهان وورق الجدران عند مغادرة السكن. ما إذا كان على المستأجر القيام بذلك يعتمد على العقد وعلى الحالة عند الانتقال إلى السكن — كثير من البنود غير صالحة."
+    },
+    "bg": {
+     "translation": "козметични ремонти",
+     "context": "Боядисване и тапетиране при напускане. Дали наемателят трябва да ги извърши, зависи от договора и състоянието при нанасяне — много клаузи са недействителни."
+    },
+    "el": {
+     "translation": "εργασίες αισθητικής αποκατάστασης",
+     "context": "Βάψιμο και ταπετσαρία κατά την έξοδο. Αν ο μισθωτής οφείλει να τα κάνει εξαρτάται από τη σύμβαση και την κατάσταση κατά την είσοδο — πολλές ρήτρες είναι άκυρες."
+    },
+    "es": {
+     "translation": "reparaciones estéticas",
+     "context": "Pintar y empapelar al salir. Si el inquilino debe hacerlo depende del contrato y del estado en la entrada: muchas cláusulas son inválidas."
+    },
+    "fa": {
+     "translation": "تعمیرات زیبایی",
+     "context": "رنگ‌کردن و کاغذدیواری هنگام خروج. اینکه مستأجر باید این کار را بکند به قرارداد و وضعیت هنگام ورود بستگی دارد — بسیاری از بندها نامعتبرند."
+    },
+    "fr": {
+     "translation": "réparations cosmétiques",
+     "context": "Peinture et pose de papier peint lors du départ. Le fait que le locataire doive les effectuer dépend du contrat et de l'état à l'emménagement — de nombreuses clauses sont invalides."
+    },
+    "hr": {
+     "translation": "kozmetički popravci",
+     "context": "Bojanje i tapetiranje pri iseljenju. Mora li to najmoprimac učiniti, ovisi o ugovoru i o stanju pri useljenju — mnoge su klauzule nevažeće."
+    },
+    "it": {
+     "translation": "riparazioni estetiche",
+     "context": "Tinteggiatura e tappezzeria al momento dell'uscita. Se l'inquilino debba farle dipende dal contratto e dallo stato al momento dell'ingresso — molte clausole sono inefficaci."
+    },
+    "ka": {
+     "translation": "კოსმეტიკური რემონტი",
+     "context": "გასახლებისას შეღებვა და შპალერის გაკვრა. მოიჯარეს ეს ევალება თუ არა, ხელშეკრულებაზე და შესახლების მდგომარეობაზეა დამოკიდებული — ბევრი პუნქტი ძალადაკარგულია."
+    },
+    "ku": {
+     "translation": "tamîrên bedewkirinê",
+     "context": "Boyaxkirin û dîwarkaxezkirin di dema derketinê de. Ka kirêdar divê vê bike, girêdayî peymanê û rewşa di dema çûyîna hundir de ye — gelek xalên peymanê ne derbasdar in."
+    },
+    "nl": {
+     "translation": "cosmetische reparaties",
+     "context": "Schilderen en behangen bij vertrek. Of de huurder dit moet doen, hangt af van het contract en de staat bij intrek — veel clausules zijn ongeldig."
+    },
+    "pl": {
+     "translation": "naprawy kosmetyczne (odświeżenie mieszkania)",
+     "context": "Malowanie i tapetowanie przy wyprowadzce. Czy najemca musi to wykonać, zależy od umowy i stanu przy wprowadzeniu — wiele klauzul jest nieskutecznych."
+    },
+    "pt": {
+     "translation": "reparações estéticas",
+     "context": "Pintura e colocação de papel de parede ao sair. Se o inquilino tem de as fazer depende do contrato e do estado na entrada — muitas cláusulas são inválidas."
+    },
+    "ro": {
+     "translation": "reparații cosmetice",
+     "context": "Vopsitul și tapetatul la părăsirea locuinței. Dacă chiriașul trebuie să le facă depinde de contract și de starea de la mutare — multe clauze sunt ineficiente."
+    },
+    "ru": {
+     "translation": "косметический ремонт",
+     "context": "Покраска и оклейка обоями при выезде. Обязан ли это делать арендатор, зависит от договора и состояния при въезде — многие такие пункты недействительны."
+    },
+    "sr_Latn": {
+     "translation": "kozmetičke popravke",
+     "context": "Krečenje i lepljenje tapeta pri iseljenju. Da li stanar to mora da uradi zavisi od ugovora i stanja pri useljenju — mnoge klauzule su nevažeće."
+    },
+    "sq": {
+     "translation": "riparime kozmetike",
+     "context": "Lyerja dhe vendosja e letër-murit gjatë daljes nga banesa. Nëse qiramarrësi duhet ta bëjë këtë varet nga kontrata dhe nga gjendja në kohën e hyrjes — shumë klauzola janë të pavlefshme."
+    },
+    "cs": {
+     "translation": "kosmetické opravy",
+     "context": "Malování a tapetování při vystěhování. Zda to musí dělat nájemce, závisí na smlouvě a na stavu při nastěhování — mnoho ustanovení je neúčinných."
+    },
+    "tr": {
+     "translation": "kozmetik onarımlar",
+     "context": "Taşınırken boyama ve duvar kağıdı yapma işleridir. Kiracının bunu yapmak zorunda olup olmadığı sözleşmeye ve taşınma anındaki duruma bağlıdır — birçok madde geçersizdir."
+    },
+    "uk": {
+     "translation": "косметичний ремонт",
+     "context": "Фарбування та поклейка шпалер під час виселення. Чи має це робити орендар, залежить від договору та стану під час заселення — багато таких положень є недійсними."
+    },
+    "hu": {
+     "translation": "kozmetikai javítások",
+     "context": "Festés és tapétázás kiköltözéskor. Hogy a bérlőnek kell-e ezt elvégeznie, a szerződéstől és a beköltözéskori állapottól függ — sok kikötés érvénytelen."
+    },
+    "vi": {
+     "translation": "sửa chữa thẩm mỹ",
+     "context": "Sơn và dán giấy dán tường khi chuyển đi. Người thuê có phải làm hay không tùy thuộc vào hợp đồng và tình trạng lúc nhận nhà — nhiều điều khoản về việc này không có hiệu lực."
+    }
+   }
+  },
+  {
+   "id": "hausordnung",
+   "category": "vertrag",
+   "term": "Hausordnung",
+   "germanExplanation": "Die Regeln für das Zusammenleben im Haus: Ruhezeiten, Treppenhaus, Müll, Gemeinschaftsräume.",
+   "translations": {
+    "en": {
+     "translation": "house rules",
+     "context": "The rules for living together in the building: quiet hours, stairwell, waste, shared rooms."
+    },
+    "ar": {
+     "translation": "نظام المنزل",
+     "context": "قواعد العيش المشترك في المبنى: أوقات الهدوء والسلّم والقمامة والغرف المشتركة."
+    },
+    "bg": {
+     "translation": "правилник за вътрешния ред",
+     "context": "Правилата за съвместно живеене в сградата: тихи часове, стълбище, смет, общи помещения."
+    },
+    "el": {
+     "translation": "κανονισμός πολυκατοικίας",
+     "context": "Οι κανόνες για τη συμβίωση στο κτίριο: ώρες ησυχίας, κλιμακοστάσιο, απορρίμματα, κοινόχρηστοι χώροι."
+    },
+    "es": {
+     "translation": "normas de la casa",
+     "context": "Las normas de convivencia en el edificio: horarios de silencio, escalera, basuras, espacios comunes."
+    },
+    "fa": {
+     "translation": "آیین‌نامه ساختمان",
+     "context": "قوانین زندگی مشترک در ساختمان: ساعات سکوت، راه‌پله، زباله، فضاهای مشترک."
+    },
+    "fr": {
+     "translation": "règlement intérieur de l'immeuble",
+     "context": "Les règles de vie commune dans l'immeuble : heures de tranquillité, cage d'escalier, ordures, locaux communs."
+    },
+    "hr": {
+     "translation": "kućni red",
+     "context": "Pravila suživota u zgradi: vrijeme tišine, stubište, otpad, zajedničke prostorije."
+    },
+    "it": {
+     "translation": "regolamento condominiale",
+     "context": "Le regole per la convivenza nell'edificio: orari di silenzio, vano scale, rifiuti, locali comuni."
+    },
+    "ka": {
+     "translation": "სახლის წესები",
+     "context": "წესები სახლში თანაცხოვრებისთვის: დასვენების საათები, კიბის უჯრედი, ნაგავი, საერთო ოთახები."
+    },
+    "ku": {
+     "translation": "qaîdeyên malê",
+     "context": "Qaîdeyên ji bo jiyana hevbeş a li avahiyê ne: demên bêdengiyê, derence, çop, odeyên hevbeş."
+    },
+    "nl": {
+     "translation": "huisregels",
+     "context": "De regels voor het samenleven in het huis: rusttijden, trappenhuis, afval, gemeenschappelijke ruimtes."
+    },
+    "pl": {
+     "translation": "regulamin domu",
+     "context": "Zasady współżycia w budynku: cisza nocna, klatka schodowa, śmieci, pomieszczenia wspólne."
+    },
+    "pt": {
+     "translation": "regulamento interno do prédio",
+     "context": "As regras de convivência no edifício: horas de silêncio, escadas, lixo, espaços comuns."
+    },
+    "ro": {
+     "translation": "regulamentul casei",
+     "context": "Regulile pentru conviețuirea în casă: ore de liniște, casa scării, gunoi, spații comune."
+    },
+    "ru": {
+     "translation": "правила дома",
+     "context": "Правила совместного проживания в доме: часы тишины, лестничная клетка, мусор, общие помещения."
+    },
+    "sr_Latn": {
+     "translation": "kućni red",
+     "context": "Pravila za zajednički život u zgradi: vreme odmora, stepenište, smeće, zajedničke prostorije."
+    },
+    "sq": {
+     "translation": "rregullorja e ndërtesës",
+     "context": "Rregullat për bashkëjetesën në ndërtesë: orët e qetësisë, shkallët, mbeturinat, hapësirat e përbashkëta."
+    },
+    "cs": {
+     "translation": "domovní řád",
+     "context": "Pravidla soužití v domě: doby klidu, schodiště, odpad, společné prostory."
+    },
+    "tr": {
+     "translation": "bina kuralları",
+     "context": "Binada birlikte yaşamaya dair kurallar: sessizlik saatleri, merdiven boşluğu, çöp, ortak alanlar."
+    },
+    "uk": {
+     "translation": "правила будинку",
+     "context": "Правила спільного проживання в будинку: години тиші, сходи, сміття, спільні приміщення."
+    },
+    "hu": {
+     "translation": "házirend",
+     "context": "A házban való együttélés szabályai: csendidőszakok, lépcsőház, szemét, közös helyiségek."
+    },
+    "vi": {
+     "translation": "nội quy tòa nhà",
+     "context": "Các quy định về sinh hoạt chung trong tòa nhà: giờ yên tĩnh, cầu thang, rác thải, phòng dùng chung."
+    }
+   }
+  },
+  {
+   "id": "untermiete",
+   "category": "vertrag",
+   "term": "Untermiete",
+   "germanExplanation": "Der Mieter vermietet die Wohnung (oder ein Zimmer) an eine weitere Person weiter. Dafür ist in der Regel die Erlaubnis des Vermieters nötig.",
+   "translations": {
+    "en": {
+     "translation": "subletting",
+     "context": "The tenant rents the flat (or a room) on to another person. The landlord's permission is usually required."
+    },
+    "ar": {
+     "translation": "الإيجار من الباطن",
+     "context": "يؤجر المستأجر السكن (أو غرفة) لشخص آخر. ويلزم لذلك عادة إذن المؤجّر."
+    },
+    "bg": {
+     "translation": "пренаемане",
+     "context": "Наемателят отдава жилището (или стая) под наем на друго лице. Обикновено е необходимо разрешението на наемодателя."
+    },
+    "el": {
+     "translation": "υπεκμίσθωση",
+     "context": "Ο μισθωτής εκμισθώνει την κατοικία (ή ένα δωμάτιο) σε άλλο άτομο. Γι' αυτό συνήθως απαιτείται η άδεια του εκμισθωτή."
+    },
+    "es": {
+     "translation": "subarriendo",
+     "context": "El inquilino alquila la vivienda (o una habitación) a otra persona. Para ello suele necesitarse el permiso del arrendador."
+    },
+    "fa": {
+     "translation": "اجاره فرعی",
+     "context": "مستأجر آپارتمان (یا یک اتاق) را به شخص دیگری اجاره می‌دهد. برای آن معمولاً اجازه موجر لازم است."
+    },
+    "fr": {
+     "translation": "sous-location",
+     "context": "Le locataire loue le logement (ou une pièce) à une autre personne. L'autorisation du bailleur est en règle générale nécessaire."
+    },
+    "hr": {
+     "translation": "podnajam",
+     "context": "Najmoprimac stan (ili sobu) iznajmljuje dalje drugoj osobi. Za to je obično potrebna dozvola najmodavca."
+    },
+    "it": {
+     "translation": "subaffitto",
+     "context": "L'inquilino affitta a sua volta l'appartamento (o una stanza) a un'altra persona. Di regola è necessaria l'autorizzazione del locatore."
+    },
+    "ka": {
+     "translation": "ქვექირა",
+     "context": "მოიჯარე ბინას (ან ოთახს) სხვა პირს აქირავებს. ამისთვის ჩვეულებრივ გამქირავებლის ნებართვაა საჭირო."
+    },
+    "ku": {
+     "translation": "binkirê",
+     "context": "Kirêdar xanî (an odeyekê) dide kesekî din. Ji bo vê bi gelemperî destûra xwediyê xanî pêwîst e."
+    },
+    "nl": {
+     "translation": "onderhuur",
+     "context": "De huurder verhuurt de woning (of een kamer) door aan een andere persoon. Daarvoor is in de regel toestemming van de verhuurder nodig."
+    },
+    "pl": {
+     "translation": "podnajem",
+     "context": "Najemca wynajmuje mieszkanie (lub pokój) dalej innej osobie. Z reguły wymaga to zgody wynajmującego."
+    },
+    "pt": {
+     "translation": "subarrendamento",
+     "context": "O inquilino arrenda o imóvel (ou um quarto) a outra pessoa. Geralmente é necessária a autorização do senhorio."
+    },
+    "ro": {
+     "translation": "subînchiriere",
+     "context": "Chiriașul închiriază mai departe locuința (sau o cameră) unei alte persoane. Pentru aceasta este, de regulă, necesară permisiunea proprietarului."
+    },
+    "ru": {
+     "translation": "субаренда",
+     "context": "Арендатор сдаёт квартиру (или комнату) дальше другому лицу. Для этого обычно требуется разрешение арендодателя."
+    },
+    "sr_Latn": {
+     "translation": "podzakup",
+     "context": "Stanar izdaje stan (ili sobu) drugoj osobi. Za to je obično potrebna dozvola stanodavca."
+    },
+    "sq": {
+     "translation": "nënqira",
+     "context": "Qiramarrësi ia jep me qira banesën (ose një dhomë) një personi tjetër. Për këtë zakonisht nevojitet leja e qiradhënësit."
+    },
+    "cs": {
+     "translation": "podnájem",
+     "context": "Nájemce pronajímá byt (nebo pokoj) dále další osobě. K tomu je zpravidla potřeba souhlas pronajímatele."
+    },
+    "tr": {
+     "translation": "alt kira",
+     "context": "Kiracının daireyi (veya bir odayı) başka bir kişiye kiralamasıdır. Bunun için genelde ev sahibinin izni gerekir."
+    },
+    "uk": {
+     "translation": "суборенда",
+     "context": "Орендар передає житло (або кімнату) в оренду іншій особі. Для цього зазвичай потрібен дозвіл орендодавця."
+    },
+    "hu": {
+     "translation": "albérlet",
+     "context": "A bérlő a lakást (vagy egy szobát) továbbadja egy másik személynek. Ehhez általában a bérbeadó engedélye szükséges."
+    },
+    "vi": {
+     "translation": "cho thuê lại",
+     "context": "Người thuê nhà cho một người khác thuê lại căn hộ (hoặc một phòng). Việc này thường cần sự cho phép của chủ nhà."
+    }
+   }
+  },
+  {
+   "id": "vollmacht",
+   "category": "vertrag",
+   "term": "Vollmacht",
+   "germanExplanation": "Eine schriftliche Erlaubnis, dass eine andere Person für einen handeln darf — z. B. bei der Schlüsselübergabe oder einer Vertragsunterzeichnung.",
+   "translations": {
+    "en": {
+     "translation": "power of attorney",
+     "context": "Written permission for another person to act on your behalf — e.g. at the key handover or when signing a contract."
+    },
+    "ar": {
+     "translation": "التوكيل",
+     "context": "إذن كتابي بأن يتصرف شخص آخر نيابة عنك — مثال: عند تسليم المفاتيح أو توقيع عقد."
+    },
+    "bg": {
+     "translation": "пълномощно",
+     "context": "Писмено разрешение друго лице да действа от ваше име — например при предаване на ключовете или при подписване на договор."
+    },
+    "el": {
+     "translation": "πληρεξούσιο",
+     "context": "Γραπτή άδεια να ενεργεί ένα άλλο άτομο για λογαριασμό σας — π.χ. στην παράδοση κλειδιών ή στην υπογραφή σύμβασης."
+    },
+    "es": {
+     "translation": "poder / autorización",
+     "context": "Un permiso escrito para que otra persona pueda actuar en nombre de uno: p. ej., en la entrega de llaves o en la firma de un contrato."
+    },
+    "fa": {
+     "translation": "وکالت‌نامه",
+     "context": "اجازه کتبی اینکه شخص دیگری بتواند از طرف شما اقدام کند — مثلاً هنگام تحویل کلید یا امضای قرارداد."
+    },
+    "fr": {
+     "translation": "procuration",
+     "context": "Une autorisation écrite permettant à une autre personne d'agir en votre nom — p. ex. lors de la remise des clés ou de la signature d'un contrat."
+    },
+    "hr": {
+     "translation": "punomoć",
+     "context": "Pisana dozvola da druga osoba smije djelovati u tvoje ime — na primjer pri primopredaji ključeva ili potpisivanju ugovora."
+    },
+    "it": {
+     "translation": "procura",
+     "context": "Un'autorizzazione scritta affinché un'altra persona possa agire per proprio conto — ad es. alla consegna delle chiavi o alla firma di un contratto."
+    },
+    "ka": {
+     "translation": "მინდობილობა",
+     "context": "წერილობითი ნებართვა, რომ სხვა პირმა თქვენი სახელით იმოქმედოს — მაგ. გასაღების გადაცემისას ან ხელშეკრულებაზე ხელმოწერისას."
+    },
+    "ku": {
+     "translation": "wekaletname",
+     "context": "Destûra nivîskî ye ku kesekî din dikare li şûna te tevbigere — wek mînak di radestkirina mifteyan de an di îmzekirina peymanekê de."
+    },
+    "nl": {
+     "translation": "volmacht",
+     "context": "Een schriftelijke toestemming dat een andere persoon namens iemand mag handelen — bijv. bij de sleuteloverdracht of een contractondertekening."
+    },
+    "pl": {
+     "translation": "pełnomocnictwo",
+     "context": "Pisemne upoważnienie, że inna osoba może działać w Twoim imieniu — np. przy przekazaniu kluczy lub podpisywaniu umowy."
+    },
+    "pt": {
+     "translation": "procuração",
+     "context": "Autorização escrita para outra pessoa agir em seu nome — p. ex., na entrega das chaves ou na assinatura de um contrato."
+    },
+    "ro": {
+     "translation": "împuternicire",
+     "context": "O permisiune scrisă ca o altă persoană să poată acționa în numele cuiva — de ex. la predarea cheilor sau la semnarea unui contract."
+    },
+    "ru": {
+     "translation": "доверенность",
+     "context": "Письменное разрешение на то, что другое лицо может действовать от твоего имени, — например, при передаче ключей или подписании договора."
+    },
+    "sr_Latn": {
+     "translation": "punomoćje",
+     "context": "Pisana dozvola da druga osoba sme da postupa u tuđe ime — npr. pri primopredaji ključeva ili potpisivanju ugovora."
+    },
+    "sq": {
+     "translation": "prokurë",
+     "context": "Një leje me shkrim që një person tjetër të veprojë në emrin tënd — p.sh. gjatë dorëzimit të çelësave ose nënshkrimit të një kontrate."
+    },
+    "cs": {
+     "translation": "plná moc",
+     "context": "Písemné oprávnění, že smí jiná osoba jednat za vás — např. při předání klíčů nebo podpisu smlouvy."
+    },
+    "tr": {
+     "translation": "vekaletname",
+     "context": "Başka bir kişinin senin adına işlem yapmasına izin veren yazılı yetkidir — örn. anahtar tesliminde veya sözleşme imzasında."
+    },
+    "uk": {
+     "translation": "довіреність",
+     "context": "Письмовий дозвіл на те, що інша особа може діяти від вашого імені — наприклад, під час передачі ключів або підписання договору."
+    },
+    "hu": {
+     "translation": "meghatalmazás",
+     "context": "Írásos engedély arra, hogy egy másik személy eljárhasson az ember nevében — például a kulcsátadásnál vagy egy szerződés aláírásánál."
+    },
+    "vi": {
+     "translation": "giấy ủy quyền",
+     "context": "Văn bản cho phép một người khác hành động thay mặt bạn — ví dụ khi bàn giao chìa khóa hoặc ký hợp đồng."
+    }
+   }
+  },
+  {
+   "id": "widerruf",
+   "category": "vertrag",
+   "term": "Widerruf",
+   "germanExplanation": "Bei vielen Verträgen, die online oder an der Tür abgeschlossen wurden, kann man innerhalb von 14 Tagen ohne Grund zurücktreten.",
+   "translations": {
+    "en": {
+     "translation": "withdrawal / revocation",
+     "context": "For many contracts signed online or at the door, you can withdraw within 14 days without giving a reason."
+    },
+    "ar": {
+     "translation": "العدول / الإلغاء",
+     "context": "في كثير من العقود المبرمة عبر الإنترنت أو على الباب، يمكنك العدول خلال 14 يومًا دون إبداء سبب."
+    },
+    "bg": {
+     "translation": "оттегляне / отказ от договор",
+     "context": "При много договори, сключени онлайн или на вратата, можете да се оттеглите в рамките на 14 дни, без да посочвате причина."
+    },
+    "el": {
+     "translation": "υπαναχώρηση / ανάκληση",
+     "context": "Σε πολλές συμβάσεις που κλείστηκαν διαδικτυακά ή στην πόρτα, μπορείτε να υπαναχωρήσετε εντός 14 ημερών χωρίς αιτιολογία."
+    },
+    "es": {
+     "translation": "desistimiento",
+     "context": "En muchos contratos celebrados en línea o a domicilio se puede desistir en un plazo de 14 días sin dar motivos."
+    },
+    "fa": {
+     "translation": "انصراف",
+     "context": "برای بسیاری از قراردادهایی که آنلاین یا پشت در بسته شده‌اند، می‌توان ظرف ۱۴ روز بدون دلیل انصراف داد."
+    },
+    "fr": {
+     "translation": "rétractation / révocation",
+     "context": "Pour de nombreux contrats conclus en ligne ou à domicile, vous pouvez vous rétracter dans les 14 jours sans donner de raison."
+    },
+    "hr": {
+     "translation": "opoziv / odustanak",
+     "context": "Kod mnogih ugovora sklopljenih putem interneta ili na vratima može se odustati unutar 14 dana bez navođenja razloga."
+    },
+    "it": {
+     "translation": "recesso / revoca",
+     "context": "Per molti contratti conclusi online o a domicilio è possibile recedere entro 14 giorni senza indicare un motivo."
+    },
+    "ka": {
+     "translation": "გაუქმება (ხელშეკრულებაზე უარის თქმა)",
+     "context": "ბევრი ხელშეკრულების შემთხვევაში, რომელიც ონლაინ ან კართან დაიდო, 14 დღის განმავლობაში მიზეზის გარეშე შეგიძლიათ უარი თქვათ."
+    },
+    "ku": {
+     "translation": "paşvekişîn",
+     "context": "Ji bo gelek peymanên ku serhêl an li ber derî hatine girêdan, tu dikarî di nava 14 rojan de bêyî sedem paşve bikşî."
+    },
+    "nl": {
+     "translation": "herroeping",
+     "context": "Bij veel contracten die online of aan de deur zijn afgesloten, kun je binnen 14 dagen zonder reden terugtreden."
+    },
+    "pl": {
+     "translation": "odstąpienie od umowy",
+     "context": "W przypadku wielu umów zawartych online lub poza lokalem przedsiębiorstwa można w ciągu 14 dni odstąpić od umowy bez podania przyczyny."
+    },
+    "pt": {
+     "translation": "desistência / revogação",
+     "context": "Em muitos contratos celebrados online ou à porta de casa, pode desistir no prazo de 14 dias sem indicar motivo."
+    },
+    "ro": {
+     "translation": "retragere (revocare)",
+     "context": "La multe contracte încheiate online sau la ușă, vă puteți retrage în termen de 14 zile, fără motiv."
+    },
+    "ru": {
+     "translation": "отзыв / отказ от договора",
+     "context": "По многим договорам, заключённым онлайн или на дому, можно отказаться в течение 14 дней без указания причины."
+    },
+    "sr_Latn": {
+     "translation": "opoziv / odustanak",
+     "context": "Kod mnogih ugovora sklopljenih onlajn ili na vratima može se u roku od 14 dana odustati bez navođenja razloga."
+    },
+    "sq": {
+     "translation": "tërheqje / revokim",
+     "context": "Për shumë kontrata të lidhura online ose te dera, mund të tërhiqesh brenda 14 ditëve pa dhënë arsye."
+    },
+    "cs": {
+     "translation": "odstoupení od smlouvy",
+     "context": "U mnoha smluv uzavřených online nebo u dveří lze do 14 dnů odstoupit bez udání důvodu."
+    },
+    "tr": {
+     "translation": "cayma",
+     "context": "İnternetten veya kapıda imzalanan birçok sözleşmede, 14 gün içinde gerekçe göstermeden cayılabilir."
+    },
+    "uk": {
+     "translation": "відкликання / відмова від договору",
+     "context": "Для багатьох договорів, укладених онлайн або біля дверей, можна відмовитися протягом 14 днів без пояснення причин."
+    },
+    "hu": {
+     "translation": "elállás / visszavonás",
+     "context": "Sok, online vagy az ajtóban kötött szerződés esetén 14 napon belül indoklás nélkül el lehet állni."
+    },
+    "vi": {
+     "translation": "hủy bỏ / rút lại",
+     "context": "Đối với nhiều hợp đồng ký trực tuyến hoặc tại cửa nhà, bạn có thể rút lại trong vòng 14 ngày mà không cần nêu lý do."
+    }
+   }
+  },
+  {
+   "id": "fristsetzung",
+   "category": "vertrag",
+   "term": "Fristsetzung",
+   "germanExplanation": "Jemandem schriftlich eine klare Deadline setzen, bis zu der etwas erledigt sein muss — z. B. der Vermieter für eine Reparatur.",
+   "translations": {
+    "en": {
+     "translation": "setting a deadline",
+     "context": "Giving someone a clear written deadline by which something must be done — e.g. the landlord for a repair."
+    },
+    "ar": {
+     "translation": "تحديد موعد نهائي",
+     "context": "منح شخص ما موعدًا نهائيًا كتابيًا واضحًا يجب إنجاز شيء ما بحلوله — مثال: المؤجّر لإجراء إصلاح."
+    },
+    "bg": {
+     "translation": "определяне на краен срок",
+     "context": "Поставяне на ясен писмен краен срок, до който нещо трябва да бъде направено — например на наемодателя за ремонт."
+    },
+    "el": {
+     "translation": "ορισμός προθεσμίας",
+     "context": "Να δώσετε σε κάποιον γραπτώς μια σαφή προθεσμία έως την οποία πρέπει να γίνει κάτι — π.χ. στον εκμισθωτή για μια επισκευή."
+    },
+    "es": {
+     "translation": "fijación de un plazo",
+     "context": "Poner a alguien por escrito una fecha límite clara hasta la cual algo debe estar hecho: p. ej., al arrendador para una reparación."
+    },
+    "fa": {
+     "translation": "تعیین مهلت",
+     "context": "به‌صورت کتبی مهلت روشنی به کسی دادن که تا آن زمان کاری باید انجام شود — مثلاً به موجر برای یک تعمیر."
+    },
+    "fr": {
+     "translation": "fixation d'une échéance",
+     "context": "Fixer par écrit à quelqu'un une échéance claire d'ici laquelle quelque chose doit être fait — p. ex. au bailleur pour une réparation."
+    },
+    "hr": {
+     "translation": "određivanje roka",
+     "context": "Nekome u pisanom obliku postaviti jasan rok do kojeg nešto mora biti učinjeno — na primjer najmodavcu za popravak."
+    },
+    "it": {
+     "translation": "fissazione di un termine",
+     "context": "Assegnare a qualcuno per iscritto una scadenza chiara entro cui qualcosa deve essere fatto — ad es. al locatore per una riparazione."
+    },
+    "ka": {
+     "translation": "ვადის დაწესება",
+     "context": "ვინმესთვის წერილობით მკაფიო ბოლო ვადის დაწესება, რომლამდეც რამე უნდა შესრულდეს — მაგ. გამქირავებლისთვის შეკეთებისთვის."
+    },
+    "ku": {
+     "translation": "diyarkirina maweya dawî",
+     "context": "Dayîna maweyeke dawî ya zelal a nivîskî ji kesekî re ku tiştek heta wê demê were kirin — wek mînak ji xwediyê xanî re ji bo tamîrekê."
+    },
+    "nl": {
+     "translation": "termijnstelling",
+     "context": "Iemand schriftelijk een duidelijke deadline stellen waarvoor iets gedaan moet zijn — bijv. de verhuurder voor een reparatie."
+    },
+    "pl": {
+     "translation": "wyznaczenie terminu",
+     "context": "Wyznaczenie komuś na piśmie jasnego terminu, do którego coś musi zostać wykonane — np. wynajmującemu na naprawę."
+    },
+    "pt": {
+     "translation": "fixação de um prazo",
+     "context": "Dar a alguém um prazo claro, por escrito, até ao qual algo tem de ser feito — p. ex., ao senhorio para uma reparação."
+    },
+    "ro": {
+     "translation": "stabilirea unui termen limită",
+     "context": "A stabili cuiva, în scris, un termen clar până la care ceva trebuie realizat — de ex. proprietarului pentru o reparație."
+    },
+    "ru": {
+     "translation": "установление срока",
+     "context": "Письменно установить кому-либо чёткий крайний срок, к которому что-либо должно быть сделано, — например, арендодателю для ремонта."
+    },
+    "sr_Latn": {
+     "translation": "određivanje roka",
+     "context": "Nekome u pisanoj formi postaviti jasan rok do kog nešto mora biti urađeno — npr. stanodavcu za popravku."
+    },
+    "sq": {
+     "translation": "caktimi i një afati",
+     "context": "T'i caktosh dikujt me shkrim një afat të qartë deri kur diçka duhet të kryhet — p.sh. qiradhënësit për një riparim."
+    },
+    "cs": {
+     "translation": "stanovení lhůty",
+     "context": "Písemně někomu stanovit jasný termín, do kterého musí být něco hotovo — např. pronajímateli pro opravu."
+    },
+    "tr": {
+     "translation": "süre belirleme",
+     "context": "Birine, bir işin yapılması gereken açık bir son tarihi yazılı olarak bildirmektir — örn. bir onarım için ev sahibine."
+    },
+    "uk": {
+     "translation": "встановлення строку",
+     "context": "Встановити комусь письмово чіткий кінцевий термін, до якого щось має бути зроблено — наприклад, орендодавцю для ремонту."
+    },
+    "hu": {
+     "translation": "határidő kitűzése",
+     "context": "Írásban egyértelmű határidőt szabni valakinek, ameddig valamit el kell végeznie — például a bérbeadónak egy javítást."
+    },
+    "vi": {
+     "translation": "ấn định thời hạn",
+     "context": "Đặt ra bằng văn bản một hạn chót rõ ràng cho ai đó để hoàn thành một việc — ví dụ yêu cầu chủ nhà sửa chữa."
+    }
+   }
+  },
+  {
+   "id": "wohnungsgeberbestaetigung",
+   "category": "behoerde",
+   "term": "Wohnungsgeberbestätigung",
+   "germanExplanation": "Ein Formular, mit dem der Vermieter (Wohnungsgeber) bestätigt, dass man eingezogen ist. Es wird für die Anmeldung beim Bürgeramt gebraucht.",
+   "translations": {
+    "en": {
+     "translation": "landlord's confirmation of residence",
+     "context": "A form where the landlord confirms that you have moved in. You need it to register at the citizens' office (Bürgeramt)."
+    },
+    "ar": {
+     "translation": "تأكيد السكن من المؤجّر",
+     "context": "نموذج يؤكد فيه المؤجّر (مقدم السكن) أنك انتقلت إلى السكن. تحتاجه لتسجيل العنوان لدى مكتب المواطنين."
+    },
+    "bg": {
+     "translation": "потвърждение за адрес от наемодателя",
+     "context": "Формуляр, с който наемодателят потвърждава, че сте се нанесли. Необходим ви е за адресна регистрация в службата за граждани (Bürgeramt)."
+    },
+    "el": {
+     "translation": "βεβαίωση κατοικίας από τον εκμισθωτή",
+     "context": "Έντυπο με το οποίο ο εκμισθωτής (παρέχων κατοικία) βεβαιώνει ότι μετακομίσατε. Χρειάζεται για τη δήλωση διεύθυνσης στο γραφείο πολιτών."
+    },
+    "es": {
+     "translation": "confirmación de residencia del arrendador",
+     "context": "Un formulario con el que el arrendador confirma que te has mudado a la vivienda. Se necesita para empadronarse en el ayuntamiento (Bürgeramt)."
+    },
+    "fa": {
+     "translation": "تأییدیه سکونت از سوی موجر",
+     "context": "فرمی که با آن موجر (صاحب‌خانه) تأیید می‌کند که شما وارد شده‌اید. برای ثبت نشانی در اداره امور شهروندان لازم است."
+    },
+    "fr": {
+     "translation": "attestation de logement du bailleur",
+     "context": "Un formulaire par lequel le bailleur (fournisseur du logement) confirme que vous avez emménagé. Il est nécessaire pour la déclaration au bureau des citoyens (Bürgeramt)."
+    },
+    "hr": {
+     "translation": "potvrda najmodavca o prebivalištu",
+     "context": "Obrazac kojim najmodavac (davatelj stana) potvrđuje da si se uselio. Potrebna je za prijavu prebivališta u upravnom tijelu za građane (Bürgeramt)."
+    },
+    "it": {
+     "translation": "conferma di residenza del locatore",
+     "context": "Un modulo con cui il locatore (fornitore dell'alloggio) conferma che ci si è trasferiti. Serve per la registrazione all'ufficio anagrafe (Bürgeramt)."
+    },
+    "ka": {
+     "translation": "საცხოვრებლის დადასტურება გამქირავებლისგან",
+     "context": "ფორმა, რომლითაც გამქირავებელი (საცხოვრებლის გამცემი) ადასტურებს, რომ შესახლდით. ის მოქალაქეთა ოფისში რეგისტრაციისთვის არის საჭირო."
+    },
+    "ku": {
+     "translation": "piştrastkirina rûniştinê ji xwediyê xanî",
+     "context": "Formek e ku xwediyê xanî pê piştrast dike ku tu çûyî wî xanî. Ji bo qeydkirina li daîreya welatiyan (Bürgeramt) pêwîst e."
+    },
+    "nl": {
+     "translation": "woonverklaring van de verhuurder",
+     "context": "Een formulier waarmee de verhuurder (woonverstrekker) bevestigt dat iemand is ingetrokken. Het is nodig voor de inschrijving bij de gemeente."
+    },
+    "pl": {
+     "translation": "potwierdzenie zamieszkania od wynajmującego",
+     "context": "Formularz, którym wynajmujący (osoba użyczająca mieszkanie) potwierdza, że się wprowadziłeś. Jest potrzebny do zameldowania w urzędzie meldunkowym (Bürgeramt)."
+    },
+    "pt": {
+     "translation": "confirmação de residência do senhorio",
+     "context": "Um formulário em que o senhorio confirma que se mudou para o imóvel. É necessário para o registo no serviço de atendimento ao cidadão (Bürgeramt)."
+    },
+    "ro": {
+     "translation": "confirmare de domiciliu de la proprietar",
+     "context": "Un formular prin care proprietarul (cel care oferă locuința) confirmă că v-ați mutat. Este necesar pentru înregistrarea domiciliului la biroul de evidență a populației."
+    },
+    "ru": {
+     "translation": "подтверждение арендодателя о проживании",
+     "context": "Форма, которой арендодатель (лицо, предоставляющее жильё) подтверждает, что ты въехал. Она нужна для регистрации в Bürgeramt."
+    },
+    "sr_Latn": {
+     "translation": "potvrda stanodavca o prebivalištu",
+     "context": "Formular kojim stanodavac (davalac stana) potvrđuje da se neko uselio. Potrebna je za prijavu adrese kod matične službe."
+    },
+    "sq": {
+     "translation": "vërtetim banimi nga qiradhënësi",
+     "context": "Një formular me të cilin qiradhënësi konfirmon që je futur në banesë. Ai nevojitet për regjistrimin në zyrën e qytetarëve."
+    },
+    "cs": {
+     "translation": "potvrzení pronajímatele o bydlení",
+     "context": "Formulář, kterým pronajímatel (poskytovatel bydlení) potvrzuje, že jste se nastěhovali. Je potřeba pro přihlášení adresy na občanském úřadě."
+    },
+    "tr": {
+     "translation": "ev sahibinin ikamet onayı",
+     "context": "Ev sahibinin (kiraya verenin) taşındığını onayladığı bir formdur. Bürgeramt'ta adres kaydı için gereklidir."
+    },
+    "uk": {
+     "translation": "підтвердження орендодавця про проживання",
+     "context": "Форма, якою орендодавець (надавач житла) підтверджує, що ви заселилися. Вона потрібна для реєстрації в Bürgeramt."
+    },
+    "hu": {
+     "translation": "bérbeadói lakcímigazolás",
+     "context": "Egy nyomtatvány, amellyel a bérbeadó (lakást biztosító) igazolja, hogy beköltöztél. A kormányablaknál történő bejelentkezéshez szükséges."
+    },
+    "vi": {
+     "translation": "giấy xác nhận cư trú của chủ nhà",
+     "context": "Mẫu giấy mà chủ nhà (bên cung cấp nhà ở) xác nhận rằng bạn đã chuyển vào ở. Giấy này cần thiết để đăng ký cư trú tại văn phòng công dân (Bürgeramt)."
+    }
+   }
+  },
+  {
+   "id": "anmeldung",
+   "category": "behoerde",
+   "term": "Anmeldung",
+   "germanExplanation": "Die offizielle Registrierung der neuen Adresse beim Bürgeramt — in der Regel innerhalb von 14 Tagen nach Einzug. Danach erhält man die Meldebescheinigung.",
+   "translations": {
+    "en": {
+     "translation": "registration (of address)",
+     "context": "Officially registering your new address at the citizens' office — usually within 14 days of moving in. You then receive a registration certificate."
+    },
+    "ar": {
+     "translation": "تسجيل العنوان",
+     "context": "التسجيل الرسمي للعنوان الجديد لدى مكتب المواطنين — عادة خلال 14 يومًا من الانتقال إلى السكن. تحصل بعدها على شهادة التسجيل."
+    },
+    "bg": {
+     "translation": "адресна регистрация",
+     "context": "Официално регистриране на новия ви адрес в службата за граждани — обикновено в рамките на 14 дни след нанасянето. След това получавате удостоверение за регистрация."
+    },
+    "el": {
+     "translation": "δήλωση διεύθυνσης",
+     "context": "Η επίσημη καταχώριση της νέας διεύθυνσης στο γραφείο πολιτών — συνήθως εντός 14 ημερών από τη μετακόμιση. Μετά λαμβάνετε το πιστοποιητικό δήλωσης."
+    },
+    "es": {
+     "translation": "empadronamiento",
+     "context": "El registro oficial de la nueva dirección en el ayuntamiento (Bürgeramt), normalmente en los 14 días siguientes a la entrada. Después se recibe el certificado de empadronamiento."
+    },
+    "fa": {
+     "translation": "ثبت نشانی",
+     "context": "ثبت رسمی نشانی جدید در اداره امور شهروندان — معمولاً ظرف ۱۴ روز پس از ورود. پس از آن گواهی ثبت دریافت می‌کنید."
+    },
+    "fr": {
+     "translation": "déclaration d'adresse",
+     "context": "L'enregistrement officiel de la nouvelle adresse au bureau des citoyens — en règle générale dans les 14 jours suivant l'emménagement. Vous recevez ensuite le certificat de déclaration."
+    },
+    "hr": {
+     "translation": "prijava prebivališta",
+     "context": "Službena prijava nove adrese u upravnom tijelu za građane — obično unutar 14 dana nakon useljenja. Nakon toga dobivaš potvrdu o prijavi prebivališta."
+    },
+    "it": {
+     "translation": "registrazione della residenza",
+     "context": "La registrazione ufficiale del nuovo indirizzo all'ufficio anagrafe — di regola entro 14 giorni dall'ingresso. Successivamente si riceve il certificato di residenza."
+    },
+    "ka": {
+     "translation": "მისამართის რეგისტრაცია",
+     "context": "ახალი მისამართის ოფიციალური რეგისტრაცია მოქალაქეთა ოფისში — ჩვეულებრივ შესახლებიდან 14 დღის განმავლობაში. შემდეგ იღებთ რეგისტრაციის დამადასტურებელ ცნობას."
+    },
+    "ku": {
+     "translation": "qeydkirina navnîşanê",
+     "context": "Qeydkirina fermî ya navnîşana nû li daîreya welatiyan — bi gelemperî di nava 14 rojan de piştî çûyîna hundir. Piştî wê belgeya qeydkirinê distînî."
+    },
+    "nl": {
+     "translation": "inschrijving (van adres)",
+     "context": "De officiële registratie van het nieuwe adres bij de gemeente — in de regel binnen 14 dagen na intrek. Daarna ontvang je het inschrijvingsbewijs."
+    },
+    "pl": {
+     "translation": "zameldowanie",
+     "context": "Oficjalna rejestracja nowego adresu w urzędzie meldunkowym — z reguły w ciągu 14 dni po wprowadzeniu się. Potem otrzymuje się zaświadczenie o zameldowaniu."
+    },
+    "pt": {
+     "translation": "registo (de morada)",
+     "context": "Registar oficialmente a nova morada no serviço de atendimento ao cidadão — geralmente no prazo de 14 dias após a entrada. Recebe depois um certificado de registo."
+    },
+    "ro": {
+     "translation": "înregistrarea domiciliului",
+     "context": "Înregistrarea oficială a noii adrese la biroul de evidență a populației — de regulă în termen de 14 zile după mutare. După aceea primiți certificatul de domiciliu."
+    },
+    "ru": {
+     "translation": "регистрация (по месту жительства)",
+     "context": "Официальная регистрация нового адреса в Bürgeramt — обычно в течение 14 дней после въезда. После этого выдаётся свидетельство о регистрации."
+    },
+    "sr_Latn": {
+     "translation": "prijava adrese",
+     "context": "Zvanična registracija nove adrese kod matične službe — obično u roku od 14 dana nakon useljenja. Nakon toga se dobija potvrda o prijavi."
+    },
+    "sq": {
+     "translation": "regjistrimi i adresës",
+     "context": "Regjistrimi zyrtar i adresës së re në zyrën e qytetarëve — zakonisht brenda 14 ditëve pas hyrjes. Pastaj merr një vërtetim regjistrimi."
+    },
+    "cs": {
+     "translation": "přihlášení adresy",
+     "context": "Oficiální registrace nové adresy na občanském úřadě — zpravidla do 14 dnů po nastěhování. Poté obdržíte potvrzení o přihlášení."
+    },
+    "tr": {
+     "translation": "adres kaydı",
+     "context": "Yeni adresin Bürgeramt'ta resmi kaydıdır — genelde taşındıktan sonra 14 gün içinde yapılır. Ardından kayıt belgesi alınır."
+    },
+    "uk": {
+     "translation": "реєстрація (адреси)",
+     "context": "Офіційна реєстрація нової адреси в Bürgeramt — зазвичай протягом 14 днів після заселення. Після цього ви отримуєте довідку про реєстрацію."
+    },
+    "hu": {
+     "translation": "lakcímbejelentés",
+     "context": "Az új cím hivatalos bejelentése a kormányablaknál — általában a beköltözés után 14 napon belül. Utána bejelentkezési igazolást kapsz."
+    },
+    "vi": {
+     "translation": "đăng ký cư trú",
+     "context": "Việc đăng ký chính thức địa chỉ mới tại văn phòng công dân — thường trong vòng 14 ngày sau khi chuyển vào. Sau đó bạn sẽ nhận được giấy chứng nhận đăng ký cư trú."
+    }
+   }
+  },
+  {
+   "id": "ummeldung",
+   "category": "behoerde",
+   "term": "Ummeldung",
+   "germanExplanation": "Die Änderung der gemeldeten Adresse beim Bürgeramt, wenn man innerhalb Deutschlands umzieht.",
+   "translations": {
+    "en": {
+     "translation": "change of address registration",
+     "context": "Updating your registered address at the citizens' office when you move within Germany."
+    },
+    "ar": {
+     "translation": "تغيير العنوان المسجل",
+     "context": "تحديث العنوان المسجل لدى مكتب المواطنين عند الانتقال داخل ألمانيا."
+    },
+    "bg": {
+     "translation": "пререгистрация на адрес",
+     "context": "Актуализиране на регистрирания ви адрес в службата за граждани, когато се местите в рамките на Германия."
+    },
+    "el": {
+     "translation": "αλλαγή διεύθυνσης",
+     "context": "Η αλλαγή της δηλωμένης διεύθυνσης στο γραφείο πολιτών όταν μετακομίζετε εντός Γερμανίας."
+    },
+    "es": {
+     "translation": "cambio de domicilio (empadronamiento)",
+     "context": "La modificación de la dirección registrada en el ayuntamiento (Bürgeramt) cuando te mudas dentro de Alemania."
+    },
+    "fa": {
+     "translation": "تغییر نشانی ثبت‌شده",
+     "context": "تغییر نشانی ثبت‌شده در اداره امور شهروندان هنگام جابه‌جایی در داخل آلمان."
+    },
+    "fr": {
+     "translation": "changement d'adresse déclaré",
+     "context": "La modification de l'adresse déclarée au bureau des citoyens lorsque vous déménagez en Allemagne."
+    },
+    "hr": {
+     "translation": "promjena prijave prebivališta",
+     "context": "Izmjena prijavljene adrese u upravnom tijelu za građane kada se seliš unutar Njemačke."
+    },
+    "it": {
+     "translation": "cambio di residenza",
+     "context": "L'aggiornamento dell'indirizzo registrato all'ufficio anagrafe quando ci si trasferisce all'interno della Germania."
+    },
+    "ka": {
+     "translation": "მისამართის ხელახალი რეგისტრაცია",
+     "context": "რეგისტრირებული მისამართის შეცვლა მოქალაქეთა ოფისში, როცა გერმანიის შიგნით გადადიხართ."
+    },
+    "ku": {
+     "translation": "guhertina navnîşanê",
+     "context": "Nûkirina navnîşana qeydkirî li daîreya welatiyan dema ku tu di nava Almanyayê de bar dikî."
+    },
+    "nl": {
+     "translation": "adreswijziging",
+     "context": "De wijziging van het geregistreerde adres bij de gemeente, wanneer je binnen Duitsland verhuist."
+    },
+    "pl": {
+     "translation": "przemeldowanie",
+     "context": "Zmiana zameldowanego adresu w urzędzie meldunkowym przy przeprowadzce w obrębie Niemiec."
+    },
+    "pt": {
+     "translation": "alteração do registo de morada",
+     "context": "Atualizar a morada registada no serviço de atendimento ao cidadão quando se muda dentro da Alemanha."
+    },
+    "ro": {
+     "translation": "schimbarea domiciliului înregistrat",
+     "context": "Modificarea adresei înregistrate la biroul de evidență a populației, atunci când vă mutați în interiorul Germaniei."
+    },
+    "ru": {
+     "translation": "перерегистрация адреса",
+     "context": "Изменение зарегистрированного адреса в Bürgeramt при переезде внутри Германии."
+    },
+    "sr_Latn": {
+     "translation": "promena prijave adrese",
+     "context": "Promena prijavljene adrese kod matične službe kada se neko seli unutar Nemačke."
+    },
+    "sq": {
+     "translation": "ndryshimi i regjistrimit të adresës",
+     "context": "Përditësimi i adresës së regjistruar në zyrën e qytetarëve kur shpërngulesh brenda Gjermanisë."
+    },
+    "cs": {
+     "translation": "přehlášení adresy",
+     "context": "Změna přihlášené adresy na občanském úřadě, když se stěhujete v rámci Německa."
+    },
+    "tr": {
+     "translation": "adres değişikliği kaydı",
+     "context": "Almanya içinde taşınıldığında kayıtlı adresin Bürgeramt'ta güncellenmesidir."
+    },
+    "uk": {
+     "translation": "перереєстрація адреси",
+     "context": "Зміна зареєстрованої адреси в Bürgeramt, коли ви переїжджаєте в межах Німеччини."
+    },
+    "hu": {
+     "translation": "lakcím-módosítás bejelentése",
+     "context": "A bejelentett cím módosítása a kormányablaknál, ha Németországon belül költözöl."
+    },
+    "vi": {
+     "translation": "đăng ký thay đổi địa chỉ",
+     "context": "Việc cập nhật địa chỉ đã đăng ký tại văn phòng công dân khi bạn chuyển nhà trong nước Đức."
+    }
+   }
+  },
+  {
+   "id": "mieterselbstauskunft",
+   "category": "behoerde",
+   "term": "Mieterselbstauskunft",
+   "germanExplanation": "Ein Formular, in dem Mietinteressenten Angaben zu sich machen (Beruf, Einkommen, Haustiere). Es darf nur Zulässiges gefragt werden.",
+   "translations": {
+    "en": {
+     "translation": "tenant self-disclosure form",
+     "context": "A form where applicants provide information about themselves (job, income, pets). Only permissible questions may be asked."
+    },
+    "ar": {
+     "translation": "إقرار المستأجر الذاتي",
+     "context": "نموذج يقدم فيه المتقدمون للإيجار معلومات عن أنفسهم (المهنة والدخل والحيوانات الأليفة). لا يجوز طرح إلا الأسئلة المسموح بها."
+    },
+    "bg": {
+     "translation": "декларация от кандидата за наемател",
+     "context": "Формуляр, в който кандидатите предоставят информация за себе си (работа, доход, домашни любимци). Могат да се задават само допустими въпроси."
+    },
+    "el": {
+     "translation": "έντυπο αυτοδήλωσης μισθωτή",
+     "context": "Έντυπο στο οποίο οι ενδιαφερόμενοι μισθωτές δίνουν στοιχεία για τους εαυτούς τους (επάγγελμα, εισόδημα, κατοικίδια). Επιτρέπεται να ζητούνται μόνο επιτρεπτά στοιχεία."
+    },
+    "es": {
+     "translation": "formulario de autoinformación del inquilino",
+     "context": "Un formulario en el que los aspirantes a inquilinos dan datos sobre sí mismos (profesión, ingresos, mascotas). Solo pueden hacerse preguntas permitidas."
+    },
+    "fa": {
+     "translation": "فرم خوداظهاری مستأجر",
+     "context": "فرمی که در آن متقاضیان اجاره اطلاعاتی درباره خود می‌دهند (شغل، درآمد، حیوان خانگی). فقط پرسش‌های مجاز را می‌توان پرسید."
+    },
+    "fr": {
+     "translation": "formulaire de renseignements du locataire",
+     "context": "Un formulaire dans lequel les candidats locataires fournissent des informations sur eux-mêmes (profession, revenus, animaux). Seules les questions admissibles peuvent être posées."
+    },
+    "hr": {
+     "translation": "obrazac s podacima o najmoprimcu",
+     "context": "Obrazac u kojem zainteresirani za najam daju podatke o sebi (zanimanje, prihod, kućni ljubimci). Smiju se postavljati samo dopuštena pitanja."
+    },
+    "it": {
+     "translation": "modulo di autocertificazione dell'inquilino",
+     "context": "Un modulo in cui gli aspiranti inquilini forniscono informazioni su di sé (professione, reddito, animali domestici). Possono essere poste solo domande ammissibili."
+    },
+    "ka": {
+     "translation": "მოიჯარის თვითშეფასების ფორმა",
+     "context": "ფორმა, რომელშიც მოიჯარედ მსურველები საკუთარ თავზე ინფორმაციას იძლევიან (პროფესია, შემოსავალი, შინაური ცხოველები). მხოლოდ დასაშვები კითხვების დასმა შეიძლება."
+    },
+    "ku": {
+     "translation": "forma agahiyên kirêdar",
+     "context": "Formek e ku kesên ku dixwazin xanî kirê bikin, agahiyan derbarê xwe didin (kar, dahat, heywanên malê). Tenê pirsên destûrdar dikarin werin pirsîn."
+    },
+    "nl": {
+     "translation": "zelfverklaring van de huurder",
+     "context": "Een formulier waarin huurinteressenten gegevens over zichzelf verstrekken (beroep, inkomen, huisdieren). Er mag alleen naar toegestane zaken worden gevraagd."
+    },
+    "pl": {
+     "translation": "oświadczenie własne najemcy",
+     "context": "Formularz, w którym osoby zainteresowane najmem podają informacje o sobie (zawód, dochód, zwierzęta). Można pytać tylko o kwestie dopuszczalne."
+    },
+    "pt": {
+     "translation": "formulário de autodeclaração do inquilino",
+     "context": "Um formulário em que os candidatos fornecem informações sobre si próprios (profissão, rendimento, animais de estimação). Só podem ser feitas perguntas admissíveis."
+    },
+    "ro": {
+     "translation": "declarație pe propria răspundere a chiriașului",
+     "context": "Un formular în care persoanele interesate de închiriere fac declarații despre ele (profesie, venit, animale de companie). Pot fi întrebate doar lucruri permise."
+    },
+    "ru": {
+     "translation": "анкета арендатора о себе",
+     "context": "Форма, в которой кандидаты на аренду указывают сведения о себе (профессия, доход, домашние животные). Задавать можно только допустимые вопросы."
+    },
+    "sr_Latn": {
+     "translation": "obrazac ličnih podataka stanara",
+     "context": "Formular u kom zainteresovani stanari daju podatke o sebi (zanimanje, prihod, kućni ljubimci). Smeju se postaviti samo dozvoljena pitanja."
+    },
+    "sq": {
+     "translation": "formular vetëdeklarimi i qiramarrësit",
+     "context": "Një formular në të cilin aplikantët për qira japin të dhëna për veten (profesioni, të ardhurat, kafshët shtëpiake). Mund të bëhen vetëm pyetje të lejuara."
+    },
+    "cs": {
+     "translation": "vlastní prohlášení nájemce",
+     "context": "Formulář, ve kterém zájemci o nájem uvádějí údaje o sobě (povolání, příjem, domácí zvířata). Smí se ptát pouze na přípustné věci."
+    },
+    "tr": {
+     "translation": "kiracı öz beyan formu",
+     "context": "Kiracı adaylarının kendileri hakkında bilgi verdiği bir formdur (meslek, gelir, evcil hayvan). Yalnızca izin verilen sorular sorulabilir."
+    },
+    "uk": {
+     "translation": "анкета самоінформування орендаря",
+     "context": "Форма, у якій претенденти на житло надають відомості про себе (професія, дохід, домашні тварини). Запитувати можна лише допустимі відомості."
+    },
+    "hu": {
+     "translation": "bérlői önnyilatkozat",
+     "context": "Egy nyomtatvány, amelyen a lakáskeresők adatokat adnak meg magukról (foglalkozás, jövedelem, háziállatok). Csak megengedett kérdéseket szabad feltenni."
+    },
+    "vi": {
+     "translation": "bản tự khai của người thuê nhà",
+     "context": "Mẫu giấy trong đó người muốn thuê nhà cung cấp thông tin về bản thân (nghề nghiệp, thu nhập, thú cưng). Chỉ được phép hỏi những điều hợp lệ."
+    }
+   }
+  },
+  {
+   "id": "bonitaetsauskunft",
+   "category": "behoerde",
+   "term": "Bonitätsauskunft",
+   "germanExplanation": "Ein Nachweis, dass man Rechnungen zuverlässig zahlt — z. B. eine SCHUFA-Auskunft. Vermieter verlangen sie oft vor der Zusage.",
+   "translations": {
+    "en": {
+     "translation": "credit report",
+     "context": "Proof that you pay bills reliably — e.g. a SCHUFA report. Landlords often ask for it before accepting a tenant."
+    },
+    "ar": {
+     "translation": "تقرير الجدارة الائتمانية",
+     "context": "إثبات أنك تدفع فواتيرك بانتظام — مثال: تقرير SCHUFA. غالبًا ما يطلبه المؤجّرون قبل الموافقة."
+    },
+    "bg": {
+     "translation": "справка за кредитоспособност",
+     "context": "Доказателство, че плащате сметките си надеждно — например справка от SCHUFA. Наемодателите често я изискват, преди да приемат наемател."
+    },
+    "el": {
+     "translation": "βεβαίωση πιστοληπτικής ικανότητας",
+     "context": "Απόδειξη ότι πληρώνετε τους λογαριασμούς σας αξιόπιστα — π.χ. μια βεβαίωση SCHUFA. Οι εκμισθωτές τη ζητούν συχνά πριν από την αποδοχή."
+    },
+    "es": {
+     "translation": "informe de solvencia",
+     "context": "Una prueba de que pagas las facturas con fiabilidad: p. ej., un informe de SCHUFA. Los arrendadores suelen pedirlo antes de aceptar a un inquilino."
+    },
+    "fa": {
+     "translation": "گزارش اعتبارسنجی",
+     "context": "مدرکی که نشان می‌دهد صورت‌حساب‌ها را با اطمینان پرداخت می‌کنید — مثلاً گزارش SCHUFA. موجران اغلب پیش از موافقت آن را می‌خواهند."
+    },
+    "fr": {
+     "translation": "attestation de solvabilité",
+     "context": "Une preuve que vous payez vos factures de manière fiable — p. ex. un relevé SCHUFA. Les bailleurs la demandent souvent avant de donner leur accord."
+    },
+    "hr": {
+     "translation": "izvješće o kreditnoj sposobnosti",
+     "context": "Dokaz da račune pouzdano plaćaš — na primjer SCHUFA izvješće. Najmodavci ga često traže prije nego što prihvate najmoprimca."
+    },
+    "it": {
+     "translation": "informazioni sulla solvibilità",
+     "context": "Una prova che si pagano le fatture in modo affidabile — ad es. un'informativa SCHUFA. I locatori la richiedono spesso prima di accettare un inquilino."
+    },
+    "ka": {
+     "translation": "კრედიტუნარიანობის ცნობა",
+     "context": "მტკიცებულება, რომ გადასახადებს საიმედოდ იხდით — მაგ. SCHUFA-ს ცნობა. გამქირავებლები მას დადასტურებამდე ხშირად ითხოვენ."
+    },
+    "ku": {
+     "translation": "rapora şiyana dayînê",
+     "context": "Belgeyek e ku nîşan dide tu fatûreyên xwe bi pêbawerî didî — wek mînak rapora SCHUFA. Xwediyên xanî berî pejirandinê gelek caran wê dixwazin."
+    },
+    "nl": {
+     "translation": "kredietwaardigheidsrapport",
+     "context": "Een bewijs dat je rekeningen betrouwbaar betaalt — bijv. een SCHUFA-rapport. Verhuurders vragen er vaak om vóór de toezegging."
+    },
+    "pl": {
+     "translation": "informacja o zdolności kredytowej",
+     "context": "Dowód, że rzetelnie płacisz rachunki — np. zaświadczenie SCHUFA. Wynajmujący często o nie proszą przed wyrażeniem zgody."
+    },
+    "pt": {
+     "translation": "relatório de solvabilidade",
+     "context": "Comprovativo de que paga as contas de forma fiável — p. ex., um relatório SCHUFA. Os senhorios pedem-no frequentemente antes de aceitar um inquilino."
+    },
+    "ro": {
+     "translation": "certificat de bonitate",
+     "context": "O dovadă că vă plătiți facturile în mod fiabil — de ex. un extras SCHUFA. Proprietarii îl cer adesea înainte de acceptare."
+    },
+    "ru": {
+     "translation": "справка о платёжеспособности",
+     "context": "Подтверждение того, что ты надёжно оплачиваешь счета, — например, выписка SCHUFA. Арендодатели часто запрашивают её перед согласием."
+    },
+    "sr_Latn": {
+     "translation": "izveštaj o kreditnoj sposobnosti",
+     "context": "Dokaz da neko pouzdano plaća račune — npr. SCHUFA izveštaj. Stanodavci ga često traže pre davanja pristanka."
+    },
+    "sq": {
+     "translation": "raport krediti",
+     "context": "Një dëshmi që i paguan faturat me besueshmëri — p.sh. një raport SCHUFA. Qiradhënësit e kërkojnë shpesh para se të pranojnë një qiramarrës."
+    },
+    "cs": {
+     "translation": "potvrzení o bonitě",
+     "context": "Doklad, že spolehlivě platíte účty — např. výpis SCHUFA. Pronajímatelé jej často požadují před příslibem."
+    },
+    "tr": {
+     "translation": "kredi güvenilirliği belgesi",
+     "context": "Faturaların güvenilir şekilde ödendiğinin kanıtıdır — örn. bir SCHUFA belgesi. Ev sahipleri onaydan önce sıkça ister."
+    },
+    "uk": {
+     "translation": "довідка про кредитоспроможність",
+     "context": "Підтвердження того, що ви надійно сплачуєте рахунки — наприклад, довідка SCHUFA. Орендодавці часто вимагають її перед згодою."
+    },
+    "hu": {
+     "translation": "hitelképességi igazolás",
+     "context": "Igazolás arról, hogy a számlákat megbízhatóan fizeted — például SCHUFA-igazolás. A bérbeadók gyakran kérik a jóváhagyás előtt."
+    },
+    "vi": {
+     "translation": "báo cáo tín nhiệm",
+     "context": "Bằng chứng cho thấy bạn thanh toán hóa đơn đáng tin cậy — ví dụ báo cáo SCHUFA. Chủ nhà thường yêu cầu giấy này trước khi đồng ý cho thuê."
+    }
+   }
+  },
+  {
+   "id": "gehaltsnachweis",
+   "category": "behoerde",
+   "term": "Gehaltsnachweis",
+   "germanExplanation": "Belege über das Einkommen, meist die letzten drei Gehaltsabrechnungen. Vermieter prüfen damit, ob die Miete tragbar ist.",
+   "translations": {
+    "en": {
+     "translation": "proof of income",
+     "context": "Documents showing your income, usually the last three payslips. Landlords use them to check the rent is affordable for you."
+    },
+    "ar": {
+     "translation": "إثبات الدخل",
+     "context": "مستندات تُظهر دخلك، عادة كشوف الرواتب الثلاثة الأخيرة. يستخدمها المؤجّرون للتحقق من قدرتك على تحمل الإيجار."
+    },
+    "bg": {
+     "translation": "доказателство за доход",
+     "context": "Документи, показващи дохода ви, обикновено последните три фиша за заплата. Наемодателите ги използват, за да проверят дали наемът е по силите ви."
+    },
+    "el": {
+     "translation": "απόδειξη εισοδήματος",
+     "context": "Έγγραφα για το εισόδημά σας, συνήθως οι τελευταίες τρεις αποδείξεις μισθοδοσίας. Οι εκμισθωτές ελέγχουν με αυτά αν το ενοίκιο είναι ανεκτό για εσάς."
+    },
+    "es": {
+     "translation": "justificante de ingresos",
+     "context": "Documentos sobre los ingresos, normalmente las tres últimas nóminas. Los arrendadores comprueban así si el alquiler es asumible."
+    },
+    "fa": {
+     "translation": "مدرک درآمد",
+     "context": "مدارک درآمد، معمولاً سه فیش حقوقی اخیر. موجران با آن بررسی می‌کنند که اجاره برای شما قابل تحمل است."
+    },
+    "fr": {
+     "translation": "justificatif de revenus",
+     "context": "Des documents attestant vos revenus, généralement les trois derniers bulletins de salaire. Les bailleurs vérifient ainsi si le loyer est supportable pour vous."
+    },
+    "hr": {
+     "translation": "dokaz o prihodu",
+     "context": "Dokumenti o prihodu, obično posljednje tri platne liste. Najmodavci njima provjeravaju je li najamnina podnošljiva."
+    },
+    "it": {
+     "translation": "prova del reddito",
+     "context": "Documenti sul reddito, di solito le ultime tre buste paga. I locatori verificano così se l'affitto è sostenibile."
+    },
+    "ka": {
+     "translation": "ხელფასის ცნობა",
+     "context": "შემოსავლის დამადასტურებელი საბუთები, ჩვეულებრივ ბოლო სამი ხელფასის ამონაწერი. გამქირავებლები ამით ამოწმებენ, ქირა ხელმისაწვდომია თუ არა."
+    },
+    "ku": {
+     "translation": "belgeya dahatê",
+     "context": "Belgeyên ku dahata te nîşan didin, bi gelemperî sê pelên meaşê yên dawî. Xwediyên xanî pê kontrol dikin ka kirê ji bo te guncaw e."
+    },
+    "nl": {
+     "translation": "inkomensbewijs",
+     "context": "Bewijsstukken over het inkomen, meestal de laatste drie loonstrookjes. Verhuurders controleren daarmee of de huur betaalbaar is."
+    },
+    "pl": {
+     "translation": "zaświadczenie o dochodach",
+     "context": "Dokumenty potwierdzające dochód, zwykle trzy ostatnie odcinki wypłaty. Wynajmujący sprawdzają nimi, czy czynsz jest dla Ciebie osiągalny."
+    },
+    "pt": {
+     "translation": "comprovativo de rendimentos",
+     "context": "Documentos que mostram o seu rendimento, geralmente os últimos três recibos de vencimento. Os senhorios usam-nos para verificar se a renda é comportável para si."
+    },
+    "ro": {
+     "translation": "dovada veniturilor salariale",
+     "context": "Documente privind venitul, de obicei ultimele trei fluturași de salariu. Proprietarii verifică astfel dacă chiria este suportabilă."
+    },
+    "ru": {
+     "translation": "подтверждение дохода",
+     "context": "Документы о доходе, обычно последние три расчётных листка по зарплате. По ним арендодатели проверяют, по силам ли тебе арендная плата."
+    },
+    "sr_Latn": {
+     "translation": "dokaz o prihodima",
+     "context": "Dokumenti o prihodima, obično poslednje tri platne liste. Stanodavci njima proveravaju da li je zakupnina podnošljiva."
+    },
+    "sq": {
+     "translation": "dëshmi e të ardhurave",
+     "context": "Dokumente që tregojnë të ardhurat e tua, zakonisht tri fletëpagesat e fundit. Qiradhënësit i përdorin për të kontrolluar nëse qiraja është e përballueshme për ty."
+    },
+    "cs": {
+     "translation": "doklad o příjmu",
+     "context": "Doklady o příjmu, většinou poslední tři výplatní pásky. Pronajímatelé jimi ověřují, zda je nájem únosný."
+    },
+    "tr": {
+     "translation": "gelir belgesi",
+     "context": "Geliri gösteren belgelerdir, genelde son üç maaş bordrosu. Ev sahipleri bunlarla kiranın karşılanabilir olup olmadığını kontrol eder."
+    },
+    "uk": {
+     "translation": "підтвердження доходу",
+     "context": "Документи про дохід, зазвичай останні три розрахункові листки зарплати. Орендодавці перевіряють за ними, чи є орендна плата посильною."
+    },
+    "hu": {
+     "translation": "jövedelemigazolás",
+     "context": "A jövedelmet igazoló dokumentumok, általában az utolsó három fizetési kimutatás. A bérbeadók ezzel ellenőrzik, hogy a bérleti díj vállalható-e."
+    },
+    "vi": {
+     "translation": "giấy tờ chứng minh thu nhập",
+     "context": "Giấy tờ chứng minh thu nhập của bạn, thường là ba phiếu lương gần nhất. Chủ nhà dùng chúng để kiểm tra xem tiền thuê có phù hợp với khả năng của bạn không."
+    }
+   }
+  },
+  {
+   "id": "mietschuldenfreiheitsbescheinigung",
+   "category": "behoerde",
+   "term": "Mietschuldenfreiheitsbescheinigung",
+   "germanExplanation": "Eine Bestätigung des bisherigen Vermieters, dass keine Mietschulden bestehen. Neue Vermieter fragen oft danach.",
+   "translations": {
+    "en": {
+     "translation": "certificate of no rent arrears",
+     "context": "Confirmation from your previous landlord that you owe no rent. New landlords often ask for it."
+    },
+    "ar": {
+     "translation": "شهادة خلو من ديون الإيجار",
+     "context": "تأكيد من المؤجّر السابق بعدم وجود ديون إيجار. غالبًا ما يطلبها المؤجّرون الجدد."
+    },
+    "bg": {
+     "translation": "удостоверение за липса на задължения за наем",
+     "context": "Потвърждение от предишния ви наемодател, че не дължите наем. Новите наемодатели често го изискват."
+    },
+    "el": {
+     "translation": "βεβαίωση μη οφειλής ενοικίων",
+     "context": "Βεβαίωση του προηγούμενου εκμισθωτή ότι δεν υπάρχουν οφειλές ενοικίου. Οι νέοι εκμισθωτές τη ζητούν συχνά."
+    },
+    "es": {
+     "translation": "certificado de estar libre de deudas de alquiler",
+     "context": "Una confirmación del arrendador anterior de que no existen deudas de alquiler. Los nuevos arrendadores suelen pedirla."
+    },
+    "fa": {
+     "translation": "گواهی نبود بدهی اجاره",
+     "context": "تأییدیه موجر قبلی مبنی بر اینکه بدهی اجاره‌ای وجود ندارد. موجران جدید اغلب آن را می‌خواهند."
+    },
+    "fr": {
+     "translation": "attestation d'absence de dettes de loyer",
+     "context": "Une attestation de votre précédent bailleur confirmant que vous n'avez aucune dette de loyer. Les nouveaux bailleurs la demandent souvent."
+    },
+    "hr": {
+     "translation": "potvrda o nepostojanju dugova za najamninu",
+     "context": "Potvrda dosadašnjeg najmodavca da ne postoje dugovi za najamninu. Novi je najmodavci često traže."
+    },
+    "it": {
+     "translation": "certificato di assenza di debiti d'affitto",
+     "context": "Una conferma del precedente locatore che non esistono debiti d'affitto. I nuovi locatori la chiedono spesso."
+    },
+    "ka": {
+     "translation": "ქირის დავალიანების არქონის ცნობა",
+     "context": "წინა გამქირავებლის დადასტურება, რომ ქირის დავალიანება არ არსებობს. ახალი გამქირავებლები მას ხშირად ითხოვენ."
+    },
+    "ku": {
+     "translation": "belgeya bêdeyniya kirê",
+     "context": "Piştrastkirina xwediyê xaniyê berê ye ku tu deyndarê kirê nînî. Xwediyên xanî yên nû gelek caran wê dipirsin."
+    },
+    "nl": {
+     "translation": "verklaring van geen huurschulden",
+     "context": "Een bevestiging van de vorige verhuurder dat er geen huurschulden bestaan. Nieuwe verhuurders vragen er vaak naar."
+    },
+    "pl": {
+     "translation": "zaświadczenie o braku zaległości czynszowych",
+     "context": "Potwierdzenie dotychczasowego wynajmującego, że nie istnieją zaległości czynszowe. Nowi wynajmujący często o nie pytają."
+    },
+    "pt": {
+     "translation": "certificado de inexistência de dívidas de renda",
+     "context": "Confirmação do senhorio anterior de que não deve rendas. Os novos senhorios pedem-no frequentemente."
+    },
+    "ro": {
+     "translation": "certificat de lipsă a datoriilor la chirie",
+     "context": "O confirmare din partea proprietarului anterior că nu există datorii la chirie. Proprietarii noi întreabă adesea despre aceasta."
+    },
+    "ru": {
+     "translation": "справка об отсутствии долгов по аренде",
+     "context": "Подтверждение прежнего арендодателя, что долгов по аренде нет. Новые арендодатели часто о ней спрашивают."
+    },
+    "sr_Latn": {
+     "translation": "potvrda o nepostojanju dugova za zakupninu",
+     "context": "Potvrda dosadašnjeg stanodavca da ne postoje dugovi za zakupninu. Novi stanodavci je često traže."
+    },
+    "sq": {
+     "translation": "vërtetim pa borxhe qiraje",
+     "context": "Një konfirmim nga qiradhënësi yt i mëparshëm që nuk ke borxhe qiraje. Qiradhënësit e rinj e kërkojnë shpesh."
+    },
+    "cs": {
+     "translation": "potvrzení o bezdlužnosti na nájmu",
+     "context": "Potvrzení dosavadního pronajímatele, že neexistují žádné dluhy na nájmu. Noví pronajímatelé se na něj často ptají."
+    },
+    "tr": {
+     "translation": "kira borcu yoktur belgesi",
+     "context": "Önceki ev sahibinin, kira borcu olmadığını onayladığı belgedir. Yeni ev sahipleri sıkça ister."
+    },
+    "uk": {
+     "translation": "довідка про відсутність заборгованості з оренди",
+     "context": "Підтвердження попереднього орендодавця, що заборгованості з оренди немає. Нові орендодавці часто запитують її."
+    },
+    "hu": {
+     "translation": "bérletidíj-tartozásmentességi igazolás",
+     "context": "A korábbi bérbeadó igazolása arról, hogy nem áll fenn bérletidíj-tartozás. Az új bérbeadók gyakran kérik."
+    },
+    "vi": {
+     "translation": "giấy xác nhận không nợ tiền thuê nhà",
+     "context": "Xác nhận của chủ nhà trước rằng bạn không còn nợ tiền thuê nhà nào. Chủ nhà mới thường hỏi giấy này."
+    }
+   }
+  },
+  {
+   "id": "nachsendeauftrag",
+   "category": "behoerde",
+   "term": "Nachsendeauftrag",
+   "germanExplanation": "Ein Auftrag bei der Post, Briefe von der alten an die neue Adresse weiterzuleiten — sinnvoll für die Übergangszeit nach dem Umzug.",
+   "translations": {
+    "en": {
+     "translation": "mail forwarding order",
+     "context": "An order with the postal service to forward letters from your old to your new address — useful during the transition after moving."
+    },
+    "ar": {
+     "translation": "طلب إعادة توجيه البريد",
+     "context": "طلب لدى البريد لإعادة توجيه الرسائل من عنوانك القديم إلى الجديد — مفيد خلال الفترة الانتقالية بعد الانتقال."
+    },
+    "bg": {
+     "translation": "заявка за пренасочване на поща",
+     "context": "Заявка до пощенската служба да пренасочва писмата от стария към новия ви адрес — полезно в преходния период след преместването."
+    },
+    "el": {
+     "translation": "αίτηση προώθησης αλληλογραφίας",
+     "context": "Εντολή στα ταχυδρομεία να προωθούν επιστολές από την παλιά στη νέα διεύθυνση — χρήσιμη για τη μεταβατική περίοδο μετά τη μετακόμιση."
+    },
+    "es": {
+     "translation": "solicitud de reenvío de correo",
+     "context": "Un encargo a Correos para reenviar las cartas de la dirección antigua a la nueva: útil para el periodo de transición tras la mudanza."
+    },
+    "fa": {
+     "translation": "درخواست هدایت مرسولات پستی",
+     "context": "درخواستی نزد اداره پست برای هدایت نامه‌ها از نشانی قدیمی به نشانی جدید — برای دوره گذار پس از اسباب‌کشی مفید است."
+    },
+    "fr": {
+     "translation": "demande de réexpédition du courrier",
+     "context": "Une demande auprès de la poste pour faire suivre les lettres de l'ancienne à la nouvelle adresse — utile pendant la période de transition après le déménagement."
+    },
+    "hr": {
+     "translation": "zahtjev za prosljeđivanje pošte",
+     "context": "Nalog kod pošte da pisma prosljeđuje sa stare na novu adresu — korisno za prijelazno razdoblje nakon selidbe."
+    },
+    "it": {
+     "translation": "richiesta di inoltro della posta",
+     "context": "Un incarico alle poste per inoltrare le lettere dal vecchio al nuovo indirizzo — utile per il periodo di transizione dopo il trasloco."
+    },
+    "ka": {
+     "translation": "ფოსტის გადამისამართების განაცხადი",
+     "context": "ფოსტაში დავალება, წერილები ძველი მისამართიდან ახალზე გადაამისამართოს — გადასვლის შემდეგ გარდამავალი პერიოდისთვის სასარგებლოა."
+    },
+    "ku": {
+     "translation": "daxwaza şandina nameyan a navnîşana nû",
+     "context": "Daxwazek e li postexaneyê ku name ji navnîşana kevin bişîne navnîşana nû — ji bo dema veguhêzê ya piştî barkirinê kêrhatî ye."
+    },
+    "nl": {
+     "translation": "aanvraag voor het doorsturen van post",
+     "context": "Een opdracht bij de post om brieven van het oude naar het nieuwe adres door te sturen — zinvol voor de overgangsperiode na de verhuizing."
+    },
+    "pl": {
+     "translation": "wniosek o przekierowanie poczty",
+     "context": "Zlecenie na poczcie, aby przekierowywała listy ze starego adresu na nowy — przydatne w okresie przejściowym po przeprowadzce."
+    },
+    "pt": {
+     "translation": "pedido de reexpedição de correio",
+     "context": "Um pedido aos correios para reexpedir cartas da morada antiga para a nova — útil durante a transição após a mudança."
+    },
+    "ro": {
+     "translation": "cerere de redirecționare a corespondenței",
+     "context": "O cerere la poștă pentru a redirecționa scrisorile de la adresa veche la cea nouă — utilă pentru perioada de tranziție după mutare."
+    },
+    "ru": {
+     "translation": "пересылка почты (заявление о переадресации почты)",
+     "context": "Заказ на почте о пересылке писем со старого адреса на новый — полезно на переходный период после переезда."
+    },
+    "sr_Latn": {
+     "translation": "zahtev za prosleđivanje pošte",
+     "context": "Nalog kod pošte da pisma prosleđuje sa stare na novu adresu — korisno za prelazni period nakon selidbe."
+    },
+    "sq": {
+     "translation": "kërkesë për ridrejtimin e postës",
+     "context": "Një porosi te shërbimi postar për të përcjellë letrat nga adresa jote e vjetër në të renë — e dobishme gjatë kalimit pas shpërnguljes."
+    },
+    "cs": {
+     "translation": "žádost o přeposílání pošty",
+     "context": "Příkaz u pošty, aby přeposílala dopisy ze staré adresy na novou — vhodné pro přechodné období po stěhování."
+    },
+    "tr": {
+     "translation": "posta yönlendirme talebi",
+     "context": "Postaneye, mektupları eski adresten yeni adrese yönlendirme talimatıdır — taşındıktan sonraki geçiş dönemi için yararlıdır."
+    },
+    "uk": {
+     "translation": "переадресація пошти",
+     "context": "Замовлення на пошті пересилати листи зі старої адреси на нову — корисно на перехідний період після переїзду."
+    },
+    "hu": {
+     "translation": "postai utánküldési kérelem",
+     "context": "Megbízás a postánál, hogy a leveleket a régi címről az újra továbbítsák — hasznos a költözés utáni átmeneti időszakban."
+    },
+    "vi": {
+     "translation": "yêu cầu chuyển tiếp thư",
+     "context": "Yêu cầu với bưu điện để chuyển tiếp thư từ địa chỉ cũ sang địa chỉ mới — hữu ích trong giai đoạn chuyển tiếp sau khi chuyển nhà."
+    }
+   }
+  },
+  {
+   "id": "uebergabeprotokoll",
+   "category": "uebergabe",
+   "term": "Übergabeprotokoll",
+   "germanExplanation": "Ein Dokument, das bei Ein- und Auszug den Zustand der Wohnung festhält: Räume, Mängel, Zählerstände, Schlüssel — am besten mit Fotos und Unterschriften.",
+   "translations": {
+    "en": {
+     "translation": "handover report",
+     "context": "A document recording the flat's condition at move-in and move-out: rooms, defects, meter readings, keys — best with photos and signatures."
+    },
+    "ar": {
+     "translation": "محضر التسليم",
+     "context": "مستند يوثق حالة السكن عند الانتقال إليه ومغادرته: الغرف والعيوب وقراءات العدادات والمفاتيح — ويُفضّل مع الصور والتوقيعات."
+    },
+    "bg": {
+     "translation": "приемо-предавателен протокол",
+     "context": "Документ, който записва състоянието на жилището при нанасяне и напускане: стаи, дефекти, показания на измервателните уреди, ключове — най-добре със снимки и подписи."
+    },
+    "el": {
+     "translation": "πρωτόκολλο παράδοσης-παραλαβής",
+     "context": "Έγγραφο που καταγράφει κατά την είσοδο και την έξοδο την κατάσταση της κατοικίας: δωμάτια, ελαττώματα, ενδείξεις μετρητών, κλειδιά — καλύτερα με φωτογραφίες και υπογραφές."
+    },
+    "es": {
+     "translation": "acta de entrega",
+     "context": "Un documento que registra el estado de la vivienda en la entrada y la salida: habitaciones, desperfectos, lecturas de contadores, llaves, preferiblemente con fotos y firmas."
+    },
+    "fa": {
+     "translation": "صورت‌جلسه تحویل",
+     "context": "سندی که هنگام ورود و خروج وضعیت آپارتمان را ثبت می‌کند: اتاق‌ها، عیب‌ها، قرائت کنتورها، کلیدها — ترجیحاً با عکس و امضا."
+    },
+    "fr": {
+     "translation": "procès-verbal de remise (état des lieux)",
+     "context": "Un document qui consigne l'état du logement à l'emménagement et au départ : pièces, défauts, relevés de compteur, clés — de préférence avec photos et signatures."
+    },
+    "hr": {
+     "translation": "zapisnik o primopredaji",
+     "context": "Dokument koji pri useljenju i iseljenju bilježi stanje stana: prostorije, nedostaci, stanja brojila i ključevi — najbolje s fotografijama i potpisima."
+    },
+    "it": {
+     "translation": "verbale di consegna",
+     "context": "Un documento che all'ingresso e all'uscita registra lo stato dell'appartamento: stanze, difetti, letture dei contatori, chiavi — preferibilmente con foto e firme."
+    },
+    "ka": {
+     "translation": "მიღება-ჩაბარების ოქმი",
+     "context": "დოკუმენტი, რომელიც შესახლებისა და გასახლებისას ბინის მდგომარეობას აფიქსირებს: ოთახები, დეფექტები, მრიცხველების ჩვენებები, გასაღებები — საუკეთესოდ ფოტოებითა და ხელმოწერებით."
+    },
+    "ku": {
+     "translation": "protokola radestkirinê",
+     "context": "Belgeyek e ku di çûyîn û derketinê de rewşa xanî tomar dike: ode, kêmasî, nirxên jimêran, mifte — çêtirîn bi wêne û îmzeyan."
+    },
+    "nl": {
+     "translation": "overdrachtsprotocol",
+     "context": "Een document dat bij intrek en vertrek de staat van de woning vastlegt: kamers, gebreken, meterstanden, sleutels — het liefst met foto's en handtekeningen."
+    },
+    "pl": {
+     "translation": "protokół zdawczo-odbiorczy",
+     "context": "Dokument, który przy wprowadzeniu i wyprowadzeniu utrwala stan mieszkania: pomieszczenia, usterki, stany liczników, klucze — najlepiej ze zdjęciami i podpisami."
+    },
+    "pt": {
+     "translation": "auto de entrega",
+     "context": "Um documento que regista o estado do imóvel na entrada e na saída: divisões, defeitos, leituras dos contadores, chaves — de preferência com fotografias e assinaturas."
+    },
+    "ro": {
+     "translation": "proces-verbal de predare-primire",
+     "context": "Un document care consemnează starea locuinței la mutarea în și din locuință: camere, defecte, indici ai contoarelor, chei — cel mai bine cu fotografii și semnături."
+    },
+    "ru": {
+     "translation": "акт приёма-передачи",
+     "context": "Документ, фиксирующий состояние квартиры при въезде и выезде: комнаты, недостатки, показания счётчиков, ключи — лучше всего с фотографиями и подписями."
+    },
+    "sr_Latn": {
+     "translation": "zapisnik o primopredaji",
+     "context": "Dokument koji pri useljenju i iseljenju beleži stanje stana: prostorije, nedostaci, stanja brojila, ključevi — najbolje sa fotografijama i potpisima."
+    },
+    "sq": {
+     "translation": "procesverbal dorëzimi",
+     "context": "Një dokument që regjistron gjendjen e banesës gjatë hyrjes dhe daljes: dhomat, defektet, leximet e matësve, çelësat — më mirë me foto dhe nënshkrime."
+    },
+    "cs": {
+     "translation": "předávací protokol",
+     "context": "Dokument, který při nastěhování a vystěhování zaznamenává stav bytu: místnosti, vady, stavy měřičů, klíče — nejlépe s fotografiemi a podpisy."
+    },
+    "tr": {
+     "translation": "teslim tutanağı",
+     "context": "Giriş ve çıkışta dairenin durumunu kaydeden bir belgedir: odalar, kusurlar, sayaç okuma değerleri, anahtarlar — en iyisi fotoğraflar ve imzalarla."
+    },
+    "uk": {
+     "translation": "акт приймання-передачі",
+     "context": "Документ, який під час заселення та виселення фіксує стан житла: кімнати, недоліки, показники лічильників, ключі — найкраще з фото та підписами."
+    },
+    "hu": {
+     "translation": "átadás-átvételi jegyzőkönyv",
+     "context": "Olyan dokumentum, amely be- és kiköltözéskor rögzíti a lakás állapotát: helyiségek, hibák, mérőóra-állások, kulcsok — lehetőleg fotókkal és aláírásokkal."
+    },
+    "vi": {
+     "translation": "biên bản bàn giao",
+     "context": "Tài liệu ghi lại tình trạng căn hộ khi nhận nhà và khi trả nhà: các phòng, khiếm khuyết, chỉ số công tơ, chìa khóa — tốt nhất kèm hình ảnh và chữ ký."
+    }
+   }
+  },
+  {
+   "id": "zaehlerstand",
+   "category": "uebergabe",
+   "term": "Zählerstand",
+   "germanExplanation": "Der abgelesene Wert am Strom-, Gas- oder Wasserzähler. Er wird bei Ein- und Auszug notiert, damit korrekt abgerechnet wird.",
+   "translations": {
+    "en": {
+     "translation": "meter reading",
+     "context": "The value shown on the electricity, gas or water meter. It is noted at move-in and move-out so billing is correct."
+    },
+    "ar": {
+     "translation": "قراءة العداد",
+     "context": "القيمة المقروءة على عداد الكهرباء أو الغاز أو الماء. تُدوّن عند الانتقال إلى السكن ومغادرته لكي تكون الفوترة صحيحة."
+    },
+    "bg": {
+     "translation": "показание на измервателния уред",
+     "context": "Стойността, показана на електромера, газомера или водомера. Тя се записва при нанасяне и напускане, за да е сметката точна."
+    },
+    "el": {
+     "translation": "ένδειξη μετρητή",
+     "context": "Η τιμή που αναγράφεται στον μετρητή ρεύματος, αερίου ή νερού. Σημειώνεται κατά την είσοδο και την έξοδο, ώστε η χρέωση να είναι σωστή."
+    },
+    "es": {
+     "translation": "lectura del contador",
+     "context": "El valor leído en el contador de electricidad, gas o agua. Se anota en la entrada y la salida para que la facturación sea correcta."
+    },
+    "fa": {
+     "translation": "قرائت کنتور",
+     "context": "مقدار خوانده‌شده روی کنتور برق، گاز یا آب. هنگام ورود و خروج یادداشت می‌شود تا صورت‌حساب درست باشد."
+    },
+    "fr": {
+     "translation": "relevé de compteur",
+     "context": "La valeur lue sur le compteur d'électricité, de gaz ou d'eau. Elle est notée à l'emménagement et au départ afin que la facturation soit correcte."
+    },
+    "hr": {
+     "translation": "stanje brojila",
+     "context": "Očitana vrijednost na brojilu struje, plina ili vode. Bilježi se pri useljenju i iseljenju kako bi obračun bio točan."
+    },
+    "it": {
+     "translation": "lettura del contatore",
+     "context": "Il valore letto sul contatore di elettricità, gas o acqua. Viene annotato all'ingresso e all'uscita, in modo che il conteggio sia corretto."
+    },
+    "ka": {
+     "translation": "მრიცხველის ჩვენება",
+     "context": "ელექტროენერგიის, გაზის ან წყლის მრიცხველზე წაკითხული მნიშვნელობა. ის შესახლებისა და გასახლებისას ინიშნება, რომ სწორად მოხდეს ანგარიშსწორება."
+    },
+    "ku": {
+     "translation": "nirxa jimêrê",
+     "context": "Nirxa ku li jimêra elektrîk, gaz an avê tê xwendin e. Di çûyîn û derketinê de tê nivîsandin da ku hesab rast were kirin."
+    },
+    "nl": {
+     "translation": "meterstand",
+     "context": "De afgelezen waarde op de elektriciteits-, gas- of watermeter. Deze wordt bij intrek en vertrek genoteerd, zodat er correct wordt afgerekend."
+    },
+    "pl": {
+     "translation": "stan licznika",
+     "context": "Wartość odczytana z licznika prądu, gazu lub wody. Jest zapisywana przy wprowadzeniu i wyprowadzeniu, aby rozliczenie było prawidłowe."
+    },
+    "pt": {
+     "translation": "leitura do contador",
+     "context": "O valor mostrado no contador de eletricidade, gás ou água. É anotado na entrada e na saída para que a faturação esteja correta."
+    },
+    "ro": {
+     "translation": "index contor",
+     "context": "Valoarea citită la contorul de electricitate, gaz sau apă. Se notează la mutarea în și din locuință, pentru o facturare corectă."
+    },
+    "ru": {
+     "translation": "показания счётчика",
+     "context": "Считанное значение на счётчике электричества, газа или воды. Оно записывается при въезде и выезде, чтобы расчёт был правильным."
+    },
+    "sr_Latn": {
+     "translation": "stanje brojila",
+     "context": "Očitana vrednost na brojilu struje, gasa ili vode. Beleži se pri useljenju i iseljenju da bi obračun bio ispravan."
+    },
+    "sq": {
+     "translation": "leximi i matësit",
+     "context": "Vlera e treguar në matësin e energjisë elektrike, gazit ose ujit. Ajo shënohet gjatë hyrjes dhe daljes, që faturimi të jetë i saktë."
+    },
+    "cs": {
+     "translation": "stav měřiče",
+     "context": "Odečtená hodnota na měřiči elektřiny, plynu nebo vody. Zapisuje se při nastěhování a vystěhování, aby bylo možné správně vyúčtovat."
+    },
+    "tr": {
+     "translation": "sayaç okuma değeri",
+     "context": "Elektrik, gaz veya su sayacında okunan değerdir. Doğru hesaplaşma için giriş ve çıkışta not edilir."
+    },
+    "uk": {
+     "translation": "показник лічильника",
+     "context": "Зчитане значення на лічильнику електроенергії, газу або води. Його записують під час заселення та виселення, щоб розрахунок був правильним."
+    },
+    "hu": {
+     "translation": "mérőóra-állás",
+     "context": "Az áram-, gáz- vagy vízmérőn leolvasott érték. Be- és kiköltözéskor feljegyzik, hogy az elszámolás helyes legyen."
+    },
+    "vi": {
+     "translation": "chỉ số công tơ",
+     "context": "Giá trị đọc được trên công tơ điện, gas hoặc nước. Chỉ số này được ghi lại khi nhận nhà và trả nhà để việc thanh toán được chính xác."
+    }
+   }
+  },
+  {
+   "id": "schluesseluebergabe",
+   "category": "uebergabe",
+   "term": "Schlüsselübergabe",
+   "germanExplanation": "Die dokumentierte Übergabe aller Schlüssel (Anzahl und Art) zwischen Vermieter und Mieter — bei Einzug und Auszug.",
+   "translations": {
+    "en": {
+     "translation": "key handover",
+     "context": "The documented handover of all keys (number and type) between landlord and tenant — at move-in and move-out."
+    },
+    "ar": {
+     "translation": "تسليم المفاتيح",
+     "context": "التسليم الموثق لجميع المفاتيح (العدد والنوع) بين المؤجّر والمستأجر — عند الانتقال إلى السكن ومغادرته."
+    },
+    "bg": {
+     "translation": "предаване на ключовете",
+     "context": "Документираното предаване на всички ключове (брой и вид) между наемодателя и наемателя — при нанасяне и при напускане."
+    },
+    "el": {
+     "translation": "παράδοση κλειδιών",
+     "context": "Η τεκμηριωμένη παράδοση όλων των κλειδιών (αριθμός και τύπος) μεταξύ εκμισθωτή και μισθωτή — κατά την είσοδο και την έξοδο."
+    },
+    "es": {
+     "translation": "entrega de llaves",
+     "context": "La entrega documentada de todas las llaves (cantidad y tipo) entre el arrendador y el inquilino, en la entrada y la salida."
+    },
+    "fa": {
+     "translation": "تحویل کلید",
+     "context": "تحویل ثبت‌شده همه کلیدها (تعداد و نوع) میان موجر و مستأجر — هنگام ورود و خروج."
+    },
+    "fr": {
+     "translation": "remise des clés",
+     "context": "La remise documentée de toutes les clés (nombre et type) entre le bailleur et le locataire — à l'emménagement et au départ."
+    },
+    "hr": {
+     "translation": "primopredaja ključeva",
+     "context": "Dokumentirana primopredaja svih ključeva (broj i vrsta) između najmodavca i najmoprimca — pri useljenju i iseljenju."
+    },
+    "it": {
+     "translation": "consegna delle chiavi",
+     "context": "La consegna documentata di tutte le chiavi (quantità e tipo) tra locatore e inquilino — all'ingresso e all'uscita."
+    },
+    "ka": {
+     "translation": "გასაღების გადაცემა",
+     "context": "ყველა გასაღების (რაოდენობა და სახეობა) დაფიქსირებული გადაცემა გამქირავებელსა და მოიჯარეს შორის — შესახლებისა და გასახლებისას."
+    },
+    "ku": {
+     "translation": "radestkirina mifteyan",
+     "context": "Radestkirina belgekirî ya hemû mifteyan (hejmar û cûre) di navbera xwediyê xanî û kirêdar de ye — di çûyîn û derketinê de."
+    },
+    "nl": {
+     "translation": "sleuteloverdracht",
+     "context": "De gedocumenteerde overdracht van alle sleutels (aantal en soort) tussen verhuurder en huurder — bij intrek en vertrek."
+    },
+    "pl": {
+     "translation": "przekazanie kluczy",
+     "context": "Udokumentowane przekazanie wszystkich kluczy (liczba i rodzaj) między wynajmującym a najemcą — przy wprowadzeniu i wyprowadzeniu."
+    },
+    "pt": {
+     "translation": "entrega das chaves",
+     "context": "A entrega documentada de todas as chaves (número e tipo) entre senhorio e inquilino — na entrada e na saída."
+    },
+    "ro": {
+     "translation": "predarea cheilor",
+     "context": "Predarea documentată a tuturor cheilor (număr și tip) între proprietar și chiriaș — la mutarea în și din locuință."
+    },
+    "ru": {
+     "translation": "передача ключей",
+     "context": "Задокументированная передача всех ключей (количество и тип) между арендодателем и арендатором — при въезде и выезде."
+    },
+    "sr_Latn": {
+     "translation": "primopredaja ključeva",
+     "context": "Dokumentovana predaja svih ključeva (broj i vrsta) između stanodavca i stanara — pri useljenju i iseljenju."
+    },
+    "sq": {
+     "translation": "dorëzimi i çelësave",
+     "context": "Dorëzimi i dokumentuar i të gjithë çelësave (numri dhe lloji) midis qiradhënësit dhe qiramarrësit — gjatë hyrjes dhe daljes."
+    },
+    "cs": {
+     "translation": "předání klíčů",
+     "context": "Zdokumentované předání všech klíčů (počet a druh) mezi pronajímatelem a nájemcem — při nastěhování a vystěhování."
+    },
+    "tr": {
+     "translation": "anahtar teslimi",
+     "context": "Tüm anahtarların (sayı ve tür) ev sahibi ile kiracı arasında belgelenmiş teslimidir — giriş ve çıkışta."
+    },
+    "uk": {
+     "translation": "передача ключів",
+     "context": "Задокументована передача всіх ключів (кількість і тип) між орендодавцем та орендарем — під час заселення та виселення."
+    },
+    "hu": {
+     "translation": "kulcsátadás",
+     "context": "Az összes kulcs dokumentált átadása (darabszám és típus) a bérbeadó és a bérlő között — be- és kiköltözéskor."
+    },
+    "vi": {
+     "translation": "bàn giao chìa khóa",
+     "context": "Việc bàn giao có ghi chép tất cả chìa khóa (số lượng và loại) giữa chủ nhà và người thuê nhà — khi nhận nhà và khi trả nhà."
+    }
+   }
+  },
+  {
+   "id": "halteverbot",
+   "category": "umzug",
+   "term": "Halteverbot",
+   "germanExplanation": "Ein vorübergehendes Parkverbot vor dem Haus, damit der Umzugswagen Platz hat. Es muss rechtzeitig beim Ordnungsamt beantragt und mit Schildern eingerichtet werden.",
+   "translations": {
+    "en": {
+     "translation": "temporary no-parking zone",
+     "context": "A temporary parking ban in front of the building so the moving van has space. It must be applied for in good time at the public order office and marked with signs."
+    },
+    "ar": {
+     "translation": "منطقة منع الوقوف المؤقت",
+     "context": "منع وقوف مؤقت أمام المبنى لكي يكون لشاحنة الانتقال مكان. يجب طلبه في الوقت المناسب لدى مكتب النظام العام وإعداده بلافتات."
+    },
+    "bg": {
+     "translation": "временна забрана за паркиране",
+     "context": "Временна забрана за паркиране пред сградата, за да има място камионът за преместване. Трябва да се заяви своевременно в службата за обществен ред и да се обозначи със знаци."
+    },
+    "el": {
+     "translation": "προσωρινή ζώνη απαγόρευσης στάθμευσης",
+     "context": "Προσωρινή απαγόρευση στάθμευσης μπροστά στο κτίριο, ώστε να έχει χώρο το φορτηγό μετακόμισης. Πρέπει να ζητηθεί εγκαίρως από το γραφείο τάξης και να σημανθεί με πινακίδες."
+    },
+    "es": {
+     "translation": "prohibición temporal de aparcamiento",
+     "context": "Una prohibición temporal de aparcar delante del edificio para que el camión de mudanzas tenga sitio. Debe solicitarse con tiempo en la oficina de orden público y señalizarse."
+    },
+    "fa": {
+     "translation": "منطقه ممنوعیت توقف موقت",
+     "context": "ممنوعیت موقت پارک جلوی ساختمان تا کامیون اسباب‌کشی جا داشته باشد. باید به‌موقع از اداره نظم درخواست و با تابلو مشخص شود."
+    },
+    "fr": {
+     "translation": "zone d'interdiction temporaire de stationnement",
+     "context": "Une interdiction temporaire de stationner devant l'immeuble afin que le camion de déménagement ait de la place. Elle doit être demandée à temps au service de l'ordre public et signalée par des panneaux."
+    },
+    "hr": {
+     "translation": "privremena zabrana parkiranja",
+     "context": "Privremena zabrana parkiranja ispred zgrade kako bi kombi za selidbe imao mjesta. Mora se pravodobno zatražiti kod ureda za javni red i označiti znakovima."
+    },
+    "it": {
+     "translation": "divieto di sosta temporaneo",
+     "context": "Un divieto di parcheggio temporaneo davanti all'edificio, affinché il furgone del trasloco abbia spazio. Deve essere richiesto per tempo all'ufficio d'ordine pubblico e segnalato con cartelli."
+    },
+    "ka": {
+     "translation": "გაჩერების აკრძალვა",
+     "context": "დროებითი პარკირების აკრძალვა სახლის წინ, რომ გადასვლის სატვირთო მანქანას ადგილი ჰქონდეს. ის დროულად უნდა მოითხოვოს წესრიგის უწყებაში და ნიშნებით მოეწყოს."
+    },
+    "ku": {
+     "translation": "qedexeya parkkirinê ya demkî",
+     "context": "Qedexeyeke parkkirinê ya demkî ye li ber avahiyê da ku cih ji bo erebeya barkirinê hebe. Divê di wextê xwe de li daîreya nîzamê (Ordnungsamt) were xwestin û bi tabelayan were nîşankirin."
+    },
+    "nl": {
+     "translation": "tijdelijk parkeerverbod",
+     "context": "Een tijdelijk parkeerverbod voor het huis, zodat de verhuiswagen ruimte heeft. Het moet tijdig bij de gemeente worden aangevraagd en met borden worden ingericht."
+    },
+    "pl": {
+     "translation": "czasowy zakaz zatrzymywania się",
+     "context": "Czasowy zakaz parkowania przed domem, aby samochód przeprowadzkowy miał miejsce. Trzeba go zawczasu wnioskować w urzędzie porządku publicznego i oznaczyć znakami."
+    },
+    "pt": {
+     "translation": "zona temporária de estacionamento proibido",
+     "context": "Uma proibição temporária de estacionar em frente ao edifício para que a carrinha de mudanças tenha espaço. Tem de ser pedida atempadamente ao serviço de ordem pública e sinalizada com placas."
+    },
+    "ro": {
+     "translation": "interdicție temporară de staționare",
+     "context": "O interdicție temporară de parcare în fața casei, pentru ca vehiculul de mutare să aibă loc. Trebuie solicitată din timp la biroul de ordine publică și amenajată cu indicatoare."
+    },
+    "ru": {
+     "translation": "временная зона запрета стоянки",
+     "context": "Временный запрет парковки перед домом, чтобы у машины для переезда было место. Его нужно своевременно запросить в ведомстве порядка и обозначить знаками."
+    },
+    "sr_Latn": {
+     "translation": "privremena zabrana parkiranja",
+     "context": "Privremena zabrana parkiranja ispred zgrade da bi kamion za selidbu imao mesta. Mora se blagovremeno zatražiti kod službe za red i postaviti znacima."
+    },
+    "sq": {
+     "translation": "zonë e përkohshme pa parkim",
+     "context": "Një ndalim i përkohshëm parkimi para ndërtesës, që furgoni i shpërnguljes të ketë vend. Ai duhet të kërkohet në kohë në zyrën e rendit publik dhe të shënohet me tabela."
+    },
+    "cs": {
+     "translation": "zákaz zastavení",
+     "context": "Dočasný zákaz parkování před domem, aby měl stěhovací vůz místo. Musí se včas vyžádat na úřadě pro veřejný pořádek a zřídit značkami."
+    },
+    "tr": {
+     "translation": "geçici park yasağı",
+     "context": "Taşıma aracına yer açmak için bina önünde geçici bir park yasağıdır. Zamanında Ordnungsamt'a başvurulmalı ve tabelalarla işaretlenmelidir."
+    },
+    "uk": {
+     "translation": "тимчасова заборона зупинки",
+     "context": "Тимчасова заборона паркування перед будинком, щоб вантажівка для переїзду мала місце. Її потрібно вчасно замовити в Ordnungsamt і позначити знаками."
+    },
+    "hu": {
+     "translation": "ideiglenes megállási tilalom",
+     "context": "Ideiglenes parkolási tilalom a ház előtt, hogy a költöztető autónak legyen helye. Időben kell kérelmezni a rendészeti hivatalnál, és táblákkal kell kijelölni."
+    },
+    "vi": {
+     "translation": "khu vực cấm đỗ tạm thời",
+     "context": "Lệnh cấm đỗ xe tạm thời trước tòa nhà để xe chuyển nhà có chỗ đỗ. Phải xin phép kịp thời tại văn phòng trật tự công cộng và đặt biển báo."
+    }
+   }
+  },
+  {
+   "id": "sperrmuell",
+   "category": "umzug",
+   "term": "Sperrmüll",
+   "germanExplanation": "Große Gegenstände, die nicht in die Mülltonne passen (Möbel, Matratzen). Die Abholung meldet man bei der Stadtreinigung an.",
+   "translations": {
+    "en": {
+     "translation": "bulky waste",
+     "context": "Large items that do not fit in the bin (furniture, mattresses). Collection is booked with the municipal waste service."
+    },
+    "ar": {
+     "translation": "النفايات كبيرة الحجم",
+     "context": "أغراض كبيرة لا تتسع لها حاوية القمامة (الأثاث والمراتب). تُطلب خدمة الجمع لدى خدمة نظافة المدينة."
+    },
+    "bg": {
+     "translation": "едрогабаритни отпадъци",
+     "context": "Големи предмети, които не се побират в контейнера (мебели, матраци). Извозването се заявява в общинската служба за сметосъбиране."
+    },
+    "el": {
+     "translation": "ογκώδη απορρίμματα",
+     "context": "Μεγάλα αντικείμενα που δεν χωρούν στον κάδο (έπιπλα, στρώματα). Η αποκομιδή δηλώνεται στην υπηρεσία καθαριότητας του δήμου."
+    },
+    "es": {
+     "translation": "residuos voluminosos",
+     "context": "Objetos grandes que no caben en el contenedor (muebles, colchones). La recogida se solicita al servicio municipal de limpieza."
+    },
+    "fa": {
+     "translation": "زباله حجیم",
+     "context": "اقلام بزرگی که در سطل زباله جا نمی‌شوند (مبلمان، تشک). جمع‌آوری را نزد خدمات نظافت شهری ثبت می‌کنند."
+    },
+    "fr": {
+     "translation": "encombrants",
+     "context": "De grands objets qui ne tiennent pas dans la poubelle (meubles, matelas). L'enlèvement se déclare auprès du service municipal de propreté."
+    },
+    "hr": {
+     "translation": "glomazni otpad",
+     "context": "Veliki predmeti koji ne stanu u kantu za otpad (namještaj, madraci). Odvoz se prijavljuje kod gradske čistoće."
+    },
+    "it": {
+     "translation": "rifiuti ingombranti",
+     "context": "Oggetti grandi che non entrano nel bidone (mobili, materassi). Il ritiro si prenota presso il servizio comunale di nettezza urbana."
+    },
+    "ka": {
+     "translation": "მოცულობითი ნარჩენები",
+     "context": "დიდი ნივთები, რომლებიც ნაგვის ურნაში არ ეტევა (ავეჯი, ლეიბები). გატანას ქალაქის დასუფთავების სამსახურში არეგისტრირებთ."
+    },
+    "ku": {
+     "translation": "çopa mezin",
+     "context": "Tiştên mezin in ku nakevin qutiya çopê (mobîlya, doşek). Berhevkirina wan li xizmeta paqijiya bajêr tê qeydkirin."
+    },
+    "nl": {
+     "translation": "grofvuil",
+     "context": "Grote voorwerpen die niet in de afvalbak passen (meubels, matrassen). De ophaling meld je aan bij de gemeentelijke reinigingsdienst."
+    },
+    "pl": {
+     "translation": "odpady wielkogabarytowe",
+     "context": "Duże przedmioty, które nie mieszczą się w pojemniku na śmieci (meble, materace). Odbiór zgłasza się w miejskich zakładach oczyszczania."
+    },
+    "pt": {
+     "translation": "resíduos volumosos",
+     "context": "Objetos grandes que não cabem no contentor (mobiliário, colchões). A recolha é marcada junto do serviço municipal de resíduos."
+    },
+    "ro": {
+     "translation": "deșeuri voluminoase",
+     "context": "Obiecte mari care nu încap în pubelă (mobilă, saltele). Colectarea se programează la serviciul de salubritate al orașului."
+    },
+    "ru": {
+     "translation": "крупногабаритный мусор",
+     "context": "Крупные предметы, не помещающиеся в мусорный бак (мебель, матрасы). Вывоз заказывается в муниципальной службе уборки."
+    },
+    "sr_Latn": {
+     "translation": "krupni otpad",
+     "context": "Veliki predmeti koji ne staju u kantu za smeće (nameštaj, dušeci). Odvoz se prijavljuje kod gradske čistoće."
+    },
+    "sq": {
+     "translation": "mbeturina të mëdha",
+     "context": "Sende të mëdha që nuk nxënë në kosh (mobilie, dyshekë). Mbledhja rezervohet te shërbimi komunal i mbeturinave."
+    },
+    "cs": {
+     "translation": "velkoobjemový odpad",
+     "context": "Velké předměty, které se nevejdou do popelnice (nábytek, matrace). Jejich odvoz se hlásí u městských technických služeb."
+    },
+    "tr": {
+     "translation": "hacimli atık",
+     "context": "Çöp kutusuna sığmayan büyük eşyalardır (mobilya, yataklar). Toplatma, belediyenin temizlik hizmetine bildirilir."
+    },
+    "uk": {
+     "translation": "великогабаритні відходи",
+     "context": "Великі предмети, які не вміщуються у сміттєвий бак (меблі, матраци). Їхнє вивезення замовляють у міській службі прибирання."
+    },
+    "hu": {
+     "translation": "lomtalanítás / nagyméretű hulladék",
+     "context": "Nagy tárgyak, amelyek nem férnek a szemetesbe (bútorok, matracok). Az elszállítást a települési hulladékszolgáltatónál kell bejelenteni."
+    },
+    "vi": {
+     "translation": "rác cồng kềnh",
+     "context": "Các vật lớn không vừa thùng rác (đồ nội thất, nệm). Việc thu gom được đăng ký với dịch vụ vệ sinh đô thị."
+    }
+   }
+  }
+ ]
+}

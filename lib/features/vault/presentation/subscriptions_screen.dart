@@ -6,35 +6,55 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../domain/subscription_projection.dart';
 
 final subscriptionsProvider = StreamProvider<List<SubscriptionRow>>((ref) {
   return ref.watch(vaultDaoProvider).watchSubscriptions();
 });
 
+/// Lokalisierte Bezeichnung des Abrechnungszyklus (Anzeige zu
+/// [billingCycleLabel] aus der Domain-Schicht, §10.20).
+String billingCycleLabelLocalized(AppLocalizations l10n, String billingCycle) {
+  switch (billingCycle) {
+    case 'weekly':
+      return l10n.subCycleWeekly;
+    case 'monthly':
+      return l10n.subCycleMonthly;
+    case 'quarterly':
+      return l10n.subCycleQuarterly;
+    case 'halfyearly':
+      return l10n.subCycleHalfyearly;
+    case 'yearly':
+      return l10n.subCycleYearly;
+    default:
+      return billingCycle;
+  }
+}
+
 class SubscriptionsScreen extends ConsumerWidget {
   const SubscriptionsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final subs = ref.watch(subscriptionsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Abos & Verträge')),
+      appBar: AppBar(title: Text(l10n.subTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.go('/vault/subs/new'),
         icon: const Icon(Icons.add),
-        label: const Text('Abo'),
+        label: Text(l10n.subFab),
       ),
       body: AsyncValueView<List<SubscriptionRow>>(
         value: subs,
-        emptyText: 'Keine Abos oder Verträge erfasst.\nTrage deine '
-            'laufenden Verträge ein, um Monats- und Jahreskosten sowie '
-            'Kündigungsfristen im Blick zu behalten.',
+        emptyText: l10n.subEmpty,
         onRetry: () => ref.invalidate(subscriptionsProvider),
         data: (items) {
           final monthlyTotal = items.fold<int>(
@@ -50,12 +70,13 @@ class SubscriptionsScreen extends ConsumerWidget {
                 margin: const EdgeInsets.all(16),
                 child: ListTile(
                   leading: const Icon(Icons.calculate_outlined),
-                  title: const Text('Monatsbelastung aller Abos'),
+                  title: Text(l10n.subMonthlyTotalTitle),
                   subtitle: Text(
-                    'pro Jahr: ${formatCentsDeWithCurrency(monthlyTotal * 12)}',
+                    l10n.subPerYear(
+                        formatMoneyCents(monthlyTotal * 12, l10n.localeName)),
                   ),
                   trailing: Text(
-                    formatCentsDeWithCurrency(monthlyTotal),
+                    formatMoneyCents(monthlyTotal, l10n.localeName),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
@@ -86,11 +107,11 @@ class SubscriptionsScreen extends ConsumerWidget {
                         title: Text(s.title),
                         subtitle: Text(
                           '${s.provider.isNotEmpty ? '${s.provider} · ' : ''}'
-                          '${formatCentsDeWithCurrency(s.amountCents)} '
-                          '${billingCycleLabel(s.billingCycle)} '
-                          '(≈ ${formatCentsDeWithCurrency(monthly)}/Monat)'
-                          '${s.nextRenewalDate != null ? '\nVerlängerung: ${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(s.nextRenewalDate!))}' : ''}'
-                          '${deadline != null ? '\nKündigen bis: ${formatDateLabel(deadline)}${overdueDeadline ? ' — Frist verstrichen!' : ''}' : ''}',
+                          '${formatMoneyCents(s.amountCents, l10n.localeName)} '
+                          '${billingCycleLabelLocalized(l10n, s.billingCycle)} '
+                          '${l10n.subApproxPerMonth(formatMoneyCents(monthly, l10n.localeName))}'
+                          '${s.nextRenewalDate != null ? l10n.subRenewalSuffix(formatDate(DateTime.fromMillisecondsSinceEpoch(s.nextRenewalDate!), l10n.localeName)) : ''}'
+                          '${deadline != null ? '${l10n.subCancelBySuffix(formatDate(deadline, l10n.localeName))}${overdueDeadline ? l10n.subDeadlinePassedSuffix : ''}' : ''}',
                         ),
                         isThreeLine: s.nextRenewalDate != null,
                         trailing: const Icon(Icons.chevron_right),

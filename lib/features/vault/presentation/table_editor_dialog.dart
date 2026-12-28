@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter/material.dart' hide TableCell;
 
+import '../../../app/l10n_ext.dart';
 import '../../../core/contracts/editor/rich_document.dart';
 
 /// Zeigt den Tabellen-Editor und gibt die bearbeitete Tabelle oder
@@ -128,8 +129,9 @@ class _TableEditorDialogState extends State<TableEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Tabelle bearbeiten'),
+      title: Text(l10n.docTableEditTitle),
       content: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(
@@ -139,7 +141,7 @@ class _TableEditorDialogState extends State<TableEditorDialog> {
             children: [
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Erste Zeile ist Kopfzeile'),
+                title: Text(l10n.docTableFirstRowHeader),
                 value: _firstRowIsHeader,
                 onChanged: _setFirstRowHeader,
               ),
@@ -162,7 +164,7 @@ class _TableEditorDialogState extends State<TableEditorDialog> {
                                   Icons.remove_circle_outline,
                                   size: 18,
                                 ),
-                                tooltip: 'Spalte ${c + 1} entfernen',
+                                tooltip: l10n.docTableRemoveColumn(c + 1),
                                 onPressed: _columns <= 1
                                     ? null
                                     : () => _removeColumn(c),
@@ -184,7 +186,7 @@ class _TableEditorDialogState extends State<TableEditorDialog> {
                                   Icons.remove_circle_outline,
                                   size: 18,
                                 ),
-                                tooltip: 'Zeile ${r + 1} entfernen',
+                                tooltip: l10n.docTableRemoveRow(r + 1),
                                 onPressed: _cells.length <= 1
                                     ? null
                                     : () => _removeRow(r),
@@ -200,7 +202,9 @@ class _TableEditorDialogState extends State<TableEditorDialog> {
                                     decoration: InputDecoration(
                                       border: const OutlineInputBorder(),
                                       isDense: true,
-                                      hintText: r == 0 ? 'Kopf' : 'Zelle',
+                                      hintText: r == 0
+                                          ? l10n.docTableHeaderHint
+                                          : l10n.docTableCellHint,
                                     ),
                                   ),
                                 ),
@@ -217,12 +221,12 @@ class _TableEditorDialogState extends State<TableEditorDialog> {
                   OutlinedButton.icon(
                     onPressed: _addRow,
                     icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Zeile'),
+                    label: Text(l10n.docTableAddRow),
                   ),
                   OutlinedButton.icon(
                     onPressed: _addColumn,
                     icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Spalte'),
+                    label: Text(l10n.docTableAddColumn),
                   ),
                 ],
               ),
@@ -233,11 +237,11 @@ class _TableEditorDialogState extends State<TableEditorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Abbrechen'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: _apply,
-          child: const Text('Übernehmen'),
+          child: Text(l10n.docTableApply),
         ),
       ],
     );

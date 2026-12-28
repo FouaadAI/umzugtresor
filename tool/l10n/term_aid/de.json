@@ -1,0 +1,172 @@
+{
+ "kaution": {
+  "category": "geld",
+  "term": "Kaution",
+  "explanation": "Geld, das die Mietpartei dem Vermieter als Sicherheit überlässt — höchstens drei Nettokaltmieten. Nach dem Auszug wird abgerechnet; der Rest ist zurückzuzahlen."
+ },
+ "kautionskonto": {
+  "category": "geld",
+  "term": "Kautionskonto",
+  "explanation": "Ein Konto, auf dem der Vermieter die Kaution getrennt von seinem eigenen Vermögen aufbewahren muss."
+ },
+ "buergschaft": {
+  "category": "geld",
+  "term": "Bürgschaft",
+  "explanation": "Eine Person (Bürge) verpflichtet sich, für die Schulden eines anderen einzustehen — z. B. Eltern für die Miete ihrer Kinder."
+ },
+ "nebenkostenabrechnung": {
+  "category": "geld",
+  "term": "Nebenkostenabrechnung",
+  "explanation": "Die jährliche Abrechnung des Vermieters über die Nebenkosten (z. B. Wasser, Müll, Hausmeister). Sie zeigt, ob es eine Nachzahlung oder ein Guthaben gibt."
+ },
+ "betriebskosten": {
+  "category": "geld",
+  "term": "Betriebskosten",
+  "explanation": "Die laufenden Kosten des Gebäudes, die der Vermieter auf die Mieter umlegen darf — z. B. Wasser, Müllabfuhr, Aufzug, Gartenpflege."
+ },
+ "nebenkosten": {
+  "category": "geld",
+  "term": "Nebenkosten",
+  "explanation": "Alle Kosten, die zur Kaltmiete dazukommen: Heizung, Wasser, Müll und weitere Betriebskosten. Sie werden meist monatlich als Vorauszahlung gezahlt und jährlich abgerechnet."
+ },
+ "warmmiete": {
+  "category": "geld",
+  "term": "Warmmiete",
+  "explanation": "Die Gesamtmiete inklusive Nebenkosten (und meist Heizung). Das ist der Betrag, der monatlich tatsächlich zu zahlen ist."
+ },
+ "kaltmiete": {
+  "category": "geld",
+  "term": "Kaltmiete",
+  "explanation": "Die reine Miete für die Wohnung ohne Nebenkosten und Heizung. Grundlage z. B. für die Berechnung der Kaution."
+ },
+ "staffelmiete": {
+  "category": "geld",
+  "term": "Staffelmiete",
+  "explanation": "Ein Mietvertrag, bei dem die Miete zu festen Zeitpunkten um feste Beträge steigt. Die Erhöhungen stehen von Anfang an im Vertrag."
+ },
+ "indexmiete": {
+  "category": "geld",
+  "term": "Indexmiete",
+  "explanation": "Ein Mietvertrag, bei dem sich die Miete nach dem offiziellen Preisindex (Inflation) richtet. Erhöhungen folgen der allgemeinen Preisentwicklung."
+ },
+ "mietvertrag": {
+  "category": "vertrag",
+  "term": "Mietvertrag",
+  "explanation": "Der Vertrag zwischen Vermieter und Mieter über die Wohnung: Miete, Laufzeit, Kündigungsfristen und Regeln stehen darin."
+ },
+ "kuendigung": {
+  "category": "vertrag",
+  "term": "Kündigung",
+  "explanation": "Die formelle Erklärung, dass ein Vertrag enden soll. Bei Wohnungen muss sie schriftlich und unterschrieben erfolgen und fristgerecht ankommen."
+ },
+ "kuendigungsfrist": {
+  "category": "vertrag",
+  "term": "Kündigungsfrist",
+  "explanation": "Die Zeitspanne zwischen dem Zugang der Kündigung und dem Vertragsende. Für Mieter beträgt sie bei Wohnungen in der Regel drei Monate."
+ },
+ "mietminderung": {
+  "category": "vertrag",
+  "term": "Mietminderung",
+  "explanation": "Wenn die Wohnung einen erheblichen Mangel hat (z. B. Heizung defekt), darf die Miete unter Umständen gekürzt werden — nach Meldung des Mangels an den Vermieter."
+ },
+ "maengelanzeige": {
+  "category": "vertrag",
+  "term": "Mängelanzeige",
+  "explanation": "Die Meldung eines Mangels an den Vermieter, am besten schriftlich mit Datum und Fotos. Sie ist Voraussetzung, damit der Mangel behoben wird."
+ },
+ "schoenheitsreparaturen": {
+  "category": "vertrag",
+  "term": "Schönheitsreparaturen",
+  "explanation": "Streichen und Tapezieren beim Auszug. Ob der Mieter das muss, hängt vom Vertrag und vom Zustand bei Einzug ab — viele Klauseln sind unwirksam."
+ },
+ "hausordnung": {
+  "category": "vertrag",
+  "term": "Hausordnung",
+  "explanation": "Die Regeln für das Zusammenleben im Haus: Ruhezeiten, Treppenhaus, Müll, Gemeinschaftsräume."
+ },
+ "untermiete": {
+  "category": "vertrag",
+  "term": "Untermiete",
+  "explanation": "Der Mieter vermietet die Wohnung (oder ein Zimmer) an eine weitere Person weiter. Dafür ist in der Regel die Erlaubnis des Vermieters nötig."
+ },
+ "vollmacht": {
+  "category": "vertrag",
+  "term": "Vollmacht",
+  "explanation": "Eine schriftliche Erlaubnis, dass eine andere Person für einen handeln darf — z. B. bei der Schlüsselübergabe oder einer Vertragsunterzeichnung."
+ },
+ "widerruf": {
+  "category": "vertrag",
+  "term": "Widerruf",
+  "explanation": "Bei vielen Verträgen, die online oder an der Tür abgeschlossen wurden, kann man innerhalb von 14 Tagen ohne Grund zurücktreten."
+ },
+ "fristsetzung": {
+  "category": "vertrag",
+  "term": "Fristsetzung",
+  "explanation": "Jemandem schriftlich eine klare Deadline setzen, bis zu der etwas erledigt sein muss — z. B. der Vermieter für eine Reparatur."
+ },
+ "wohnungsgeberbestaetigung": {
+  "category": "behoerde",
+  "term": "Wohnungsgeberbestätigung",
+  "explanation": "Ein Formular, mit dem der Vermieter (Wohnungsgeber) bestätigt, dass man eingezogen ist. Es wird für die Anmeldung beim Bürgeramt gebraucht."
+ },
+ "anmeldung": {
+  "category": "behoerde",
+  "term": "Anmeldung",
+  "explanation": "Die offizielle Registrierung der neuen Adresse beim Bürgeramt — in der Regel innerhalb von 14 Tagen nach Einzug. Danach erhält man die Meldebescheinigung."
+ },
+ "ummeldung": {
+  "category": "behoerde",
+  "term": "Ummeldung",
+  "explanation": "Die Änderung der gemeldeten Adresse beim Bürgeramt, wenn man innerhalb Deutschlands umzieht."
+ },
+ "mieterselbstauskunft": {
+  "category": "behoerde",
+  "term": "Mieterselbstauskunft",
+  "explanation": "Ein Formular, in dem Mietinteressenten Angaben zu sich machen (Beruf, Einkommen, Haustiere). Es darf nur Zulässiges gefragt werden."
+ },
+ "bonitaetsauskunft": {
+  "category": "behoerde",
+  "term": "Bonitätsauskunft",
+  "explanation": "Ein Nachweis, dass man Rechnungen zuverlässig zahlt — z. B. eine SCHUFA-Auskunft. Vermieter verlangen sie oft vor der Zusage."
+ },
+ "gehaltsnachweis": {
+  "category": "behoerde",
+  "term": "Gehaltsnachweis",
+  "explanation": "Belege über das Einkommen, meist die letzten drei Gehaltsabrechnungen. Vermieter prüfen damit, ob die Miete tragbar ist."
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "category": "behoerde",
+  "term": "Mietschuldenfreiheitsbescheinigung",
+  "explanation": "Eine Bestätigung des bisherigen Vermieters, dass keine Mietschulden bestehen. Neue Vermieter fragen oft danach."
+ },
+ "nachsendeauftrag": {
+  "category": "behoerde",
+  "term": "Nachsendeauftrag",
+  "explanation": "Ein Auftrag bei der Post, Briefe von der alten an die neue Adresse weiterzuleiten — sinnvoll für die Übergangszeit nach dem Umzug."
+ },
+ "uebergabeprotokoll": {
+  "category": "uebergabe",
+  "term": "Übergabeprotokoll",
+  "explanation": "Ein Dokument, das bei Ein- und Auszug den Zustand der Wohnung festhält: Räume, Mängel, Zählerstände, Schlüssel — am besten mit Fotos und Unterschriften."
+ },
+ "zaehlerstand": {
+  "category": "uebergabe",
+  "term": "Zählerstand",
+  "explanation": "Der abgelesene Wert am Strom-, Gas- oder Wasserzähler. Er wird bei Ein- und Auszug notiert, damit korrekt abgerechnet wird."
+ },
+ "schluesseluebergabe": {
+  "category": "uebergabe",
+  "term": "Schlüsselübergabe",
+  "explanation": "Die dokumentierte Übergabe aller Schlüssel (Anzahl und Art) zwischen Vermieter und Mieter — bei Einzug und Auszug."
+ },
+ "halteverbot": {
+  "category": "umzug",
+  "term": "Halteverbot",
+  "explanation": "Ein vorübergehendes Parkverbot vor dem Haus, damit der Umzugswagen Platz hat. Es muss rechtzeitig beim Ordnungsamt beantragt und mit Schildern eingerichtet werden."
+ },
+ "sperrmuell": {
+  "category": "umzug",
+  "term": "Sperrmüll",
+  "explanation": "Große Gegenstände, die nicht in die Mülltonne passen (Möbel, Matratzen). Die Abholung meldet man bei der Stadtreinigung an."
+ }
+}

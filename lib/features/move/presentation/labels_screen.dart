@@ -9,12 +9,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/qr_sheet_pdf.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'boxes_screen.dart';
+
+/// Anzeige-Label eines Etiketten-Layouts (die gespeicherte Enum bleibt).
+String _qrSheetLayoutLabel(AppLocalizations l10n, QrSheetLayout layout) {
+  switch (layout) {
+    case QrSheetLayout.compact:
+      return l10n.labelsLayoutCompact;
+    case QrSheetLayout.large:
+      return l10n.labelsLayoutLarge;
+    case QrSheetLayout.list:
+      return l10n.labelsLayoutList;
+  }
+}
 
 class LabelsScreen extends ConsumerStatefulWidget {
   const LabelsScreen({super.key, required this.moveId});
@@ -81,12 +95,13 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final boxes = ref.watch(boxesProvider(widget.moveId));
     return Scaffold(
-      appBar: AppBar(title: const Text('QR-Etikettenbogen')),
+      appBar: AppBar(title: Text(l10n.labelsTitle)),
       body: AsyncValueView(
         value: boxes,
-        emptyText: 'Keine Kartons vorhanden.',
+        emptyText: l10n.inventoryNoBoxes,
         data: (items) {
           final included = _onlyUnprinted
               ? items.where((b) => b.labelPrintedAt == null).toList()
@@ -99,16 +114,16 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                   _onlyUnprinted = v;
                   _pdfFuture = null;
                 }),
-                title: const Text('Nur noch nicht gedruckte Etiketten'),
+                title: Text(l10n.labelsOnlyUnprinted),
                 subtitle: Text(
-                  '${included.length} von ${items.length} Kartons auf dem Bogen',
+                  l10n.labelsOnSheet(included.length, items.length),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   children: [
-                    const Text('Layout:'),
+                    Text(l10n.labelsLayoutLabel),
                     const SizedBox(width: 12),
                     Expanded(
                       child: SegmentedButton<QrSheetLayout>(
@@ -116,7 +131,7 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                           for (final layout in QrSheetLayout.values)
                             ButtonSegment(
                               value: layout,
-                              label: Text(qrSheetLayoutLabel(layout)),
+                              label: Text(_qrSheetLayoutLabel(l10n, layout)),
                             ),
                         ],
                         selected: {_layout},
@@ -134,12 +149,10 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Row(
                   children: [
-                    const Expanded(
-                      child: Text('Restbogen: Druck beginnt ab Etikett'),
-                    ),
+                    Expanded(child: Text(l10n.labelsLeftoverSheet)),
                     IconButton(
                       icon: const Icon(Icons.remove_circle_outline),
-                      tooltip: 'Startposition verringern',
+                      tooltip: l10n.labelsDecreaseStartTooltip,
                       onPressed: _startPosition <= 0
                           ? null
                           : () => setState(() {
@@ -153,7 +166,7 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.add_circle_outline),
-                      tooltip: 'Startposition erhöhen',
+                      tooltip: l10n.labelsIncreaseStartTooltip,
                       onPressed: () => setState(() {
                         _startPosition++;
                         _pdfFuture = null;
@@ -168,13 +181,10 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     _layout == QrSheetLayout.list
-                        ? 'Im Listen-Layout gibt es keine festen '
-                              'Etikettenplätze — die Startposition wird '
-                              'dort nicht angewendet.'
+                        ? l10n.labelsListLayoutNote
                         : _startPosition == 0
-                        ? 'Neuer Bogen: Druck beginnt beim ersten Etikett.'
-                        : '$_startPosition Etikett(en) am Anfang des '
-                              'ersten Bogens bleiben frei.',
+                        ? l10n.labelsNewSheetNote
+                        : l10n.labelsLeftoverNote(_startPosition),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -182,10 +192,9 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
               const SizedBox(height: 8),
               Expanded(
                 child: included.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Text(
-                          'Keine ungedruckten Etiketten. Schalter aus, um '
-                          'alle Etiketten erneut zu drucken.',
+                          l10n.labelsNoneUnprinted,
                           textAlign: TextAlign.center,
                         ),
                       )
@@ -222,12 +231,12 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                                   );
                                   await shareFile(
                                     file.path,
-                                    subject: 'QR-Etiketten',
+                                    subject: l10n.labelsShareSubject,
                                   );
                                   await _markPrinted();
                                 },
                           icon: const Icon(Icons.share_outlined),
-                          label: const Text('Teilen'),
+                          label: Text(l10n.labelsShareButton),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -254,16 +263,16 @@ class _LabelsScreenState extends ConsumerState<LabelsScreen> {
                                   if (context.mounted) {
                                     showMessage(context, switch (outcome) {
                                       ExportOutcome.saved =>
-                                        'Etikettenbogen gespeichert.',
+                                        l10n.labelsSheetSaved,
                                       ExportOutcome.shared =>
-                                        'Etikettenbogen wurde geteilt.',
+                                        l10n.labelsSheetShared,
                                       ExportOutcome.cancelled =>
-                                        'Export abgebrochen.',
+                                        l10n.inventoryExportCancelled,
                                     });
                                   }
                                 },
                           icon: const Icon(Icons.save_alt_outlined),
-                          label: const Text('Speichern'),
+                          label: Text(l10n.save),
                         ),
                       ),
                     ],

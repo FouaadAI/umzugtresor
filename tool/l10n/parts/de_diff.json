@@ -1,0 +1,6 @@
+{
+ "diffValueNo": "Nein",
+ "diffValueRows": "{count, plural, =1{1 Zeile} other{{count} Zeilen}}",
+ "diffValueSelected": "ausgewählt",
+ "diffValueYes": "Ja"
+}

@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "De officiële registratie van het nieuwe adres bij de gemeente — in de regel binnen 14 dagen na intrek. Daarna ontvang je het inschrijvingsbewijs.",
+  "translation": "inschrijving (van adres)"
+ },
+ "betriebskosten": {
+  "context": "De lopende kosten van het gebouw die de verhuurder aan de huurders mag doorberekenen — bijv. water, afvalinzameling, lift, tuinonderhoud.",
+  "translation": "bedrijfskosten"
+ },
+ "bonitaetsauskunft": {
+  "context": "Een bewijs dat je rekeningen betrouwbaar betaalt — bijv. een SCHUFA-rapport. Verhuurders vragen er vaak om vóór de toezegging.",
+  "translation": "kredietwaardigheidsrapport"
+ },
+ "buergschaft": {
+  "context": "Een persoon (de borg) verplicht zich om voor de schulden van een ander in te staan — bijv. ouders voor de huur van hun kinderen.",
+  "translation": "borgstelling"
+ },
+ "fristsetzung": {
+  "context": "Iemand schriftelijk een duidelijke deadline stellen waarvoor iets gedaan moet zijn — bijv. de verhuurder voor een reparatie.",
+  "translation": "termijnstelling"
+ },
+ "gehaltsnachweis": {
+  "context": "Bewijsstukken over het inkomen, meestal de laatste drie loonstrookjes. Verhuurders controleren daarmee of de huur betaalbaar is.",
+  "translation": "inkomensbewijs"
+ },
+ "halteverbot": {
+  "context": "Een tijdelijk parkeerverbod voor het huis, zodat de verhuiswagen ruimte heeft. Het moet tijdig bij de gemeente worden aangevraagd en met borden worden ingericht.",
+  "translation": "tijdelijk parkeerverbod"
+ },
+ "hausordnung": {
+  "context": "De regels voor het samenleven in het huis: rusttijden, trappenhuis, afval, gemeenschappelijke ruimtes.",
+  "translation": "huisregels"
+ },
+ "indexmiete": {
+  "context": "Een huurovereenkomst waarbij de huur zich richt naar de officiële prijsindex (inflatie). Verhogingen volgen de algemene prijsontwikkeling.",
+  "translation": "indexhuur"
+ },
+ "kaltmiete": {
+  "context": "De pure huur voor de woning zonder servicekosten en verwarming. Basis bijv. voor de berekening van de borg.",
+  "translation": "kale huur (basishuur)"
+ },
+ "kaution": {
+  "context": "Geld dat de huurder als zekerheid aan de verhuurder overlaat — maximaal drie maanden netto kale huur. Na het vertrek wordt er afgerekend; het restant moet worden terugbetaald.",
+  "translation": "borg"
+ },
+ "kautionskonto": {
+  "context": "Een rekening waarop de verhuurder de borg gescheiden van zijn eigen vermogen moet bewaren.",
+  "translation": "borgrekening"
+ },
+ "kuendigung": {
+  "context": "De formele verklaring dat een contract moet eindigen. Bij woningen moet deze schriftelijk en ondertekend gebeuren en tijdig aankomen.",
+  "translation": "opzegging"
+ },
+ "kuendigungsfrist": {
+  "context": "De periode tussen de ontvangst van de opzegging en het einde van het contract. Voor huurders bedraagt deze bij woningen in de regel drie maanden.",
+  "translation": "opzegtermijn"
+ },
+ "maengelanzeige": {
+  "context": "De melding van een gebrek aan de verhuurder, het liefst schriftelijk met datum en foto's. Ze is een voorwaarde om het gebrek te laten verhelpen.",
+  "translation": "gebrekenmelding"
+ },
+ "mieterselbstauskunft": {
+  "context": "Een formulier waarin huurinteressenten gegevens over zichzelf verstrekken (beroep, inkomen, huisdieren). Er mag alleen naar toegestane zaken worden gevraagd.",
+  "translation": "zelfverklaring van de huurder"
+ },
+ "mietminderung": {
+  "context": "Als de woning een aanzienlijk gebrek heeft (bijv. verwarming defect), mag de huur onder omstandigheden worden verlaagd — na melding van het gebrek aan de verhuurder.",
+  "translation": "huurverlaging"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Een bevestiging van de vorige verhuurder dat er geen huurschulden bestaan. Nieuwe verhuurders vragen er vaak naar.",
+  "translation": "verklaring van geen huurschulden"
+ },
+ "mietvertrag": {
+  "context": "Het contract tussen verhuurder en huurder over de woning: huur, looptijd, opzegtermijnen en regels staan erin.",
+  "translation": "huurovereenkomst"
+ },
+ "nachsendeauftrag": {
+  "context": "Een opdracht bij de post om brieven van het oude naar het nieuwe adres door te sturen — zinvol voor de overgangsperiode na de verhuizing.",
+  "translation": "aanvraag voor het doorsturen van post"
+ },
+ "nebenkosten": {
+  "context": "Alle kosten die bovenop de kale huur komen: verwarming, water, afval en verdere bedrijfskosten. Ze worden meestal maandelijks als voorschot betaald en jaarlijks afgerekend.",
+  "translation": "servicekosten"
+ },
+ "nebenkostenabrechnung": {
+  "context": "De jaarlijkse afrekening van de verhuurder over de servicekosten (bijv. water, afval, huismeester). Ze laat zien of er een bijbetaling of een tegoed is.",
+  "translation": "servicekostenafrekening"
+ },
+ "schluesseluebergabe": {
+  "context": "De gedocumenteerde overdracht van alle sleutels (aantal en soort) tussen verhuurder en huurder — bij intrek en vertrek.",
+  "translation": "sleuteloverdracht"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Schilderen en behangen bij vertrek. Of de huurder dit moet doen, hangt af van het contract en de staat bij intrek — veel clausules zijn ongeldig.",
+  "translation": "cosmetische reparaties"
+ },
+ "sperrmuell": {
+  "context": "Grote voorwerpen die niet in de afvalbak passen (meubels, matrassen). De ophaling meld je aan bij de gemeentelijke reinigingsdienst.",
+  "translation": "grofvuil"
+ },
+ "staffelmiete": {
+  "context": "Een huurovereenkomst waarbij de huur op vaste tijdstippen met vaste bedragen stijgt. De verhogingen staan vanaf het begin in het contract.",
+  "translation": "getrapte huur"
+ },
+ "uebergabeprotokoll": {
+  "context": "Een document dat bij intrek en vertrek de staat van de woning vastlegt: kamers, gebreken, meterstanden, sleutels — het liefst met foto's en handtekeningen.",
+  "translation": "overdrachtsprotocol"
+ },
+ "ummeldung": {
+  "context": "De wijziging van het geregistreerde adres bij de gemeente, wanneer je binnen Duitsland verhuist.",
+  "translation": "adreswijziging"
+ },
+ "untermiete": {
+  "context": "De huurder verhuurt de woning (of een kamer) door aan een andere persoon. Daarvoor is in de regel toestemming van de verhuurder nodig.",
+  "translation": "onderhuur"
+ },
+ "vollmacht": {
+  "context": "Een schriftelijke toestemming dat een andere persoon namens iemand mag handelen — bijv. bij de sleuteloverdracht of een contractondertekening.",
+  "translation": "volmacht"
+ },
+ "warmmiete": {
+  "context": "De totale huur inclusief servicekosten (en meestal verwarming). Dit is het bedrag dat maandelijks daadwerkelijk betaald moet worden.",
+  "translation": "warmhuur (huur incl. kosten)"
+ },
+ "widerruf": {
+  "context": "Bij veel contracten die online of aan de deur zijn afgesloten, kun je binnen 14 dagen zonder reden terugtreden.",
+  "translation": "herroeping"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Een formulier waarmee de verhuurder (woonverstrekker) bevestigt dat iemand is ingetrokken. Het is nodig voor de inschrijving bij de gemeente.",
+  "translation": "woonverklaring van de verhuurder"
+ },
+ "zaehlerstand": {
+  "context": "De afgelezen waarde op de elektriciteits-, gas- of watermeter. Deze wordt bij intrek en vertrek genoteerd, zodat er correct wordt afgerekend.",
+  "translation": "meterstand"
+ }
+}

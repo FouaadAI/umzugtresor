@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../core/pdf/pdf_common.dart';
 
 class LegalScreen extends StatelessWidget {
@@ -31,87 +32,59 @@ class LegalScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Rechtliches & Hinweise')),
+      appBar: AppBar(title: Text(l10n.legalTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           _section(
             context,
-            'Übergabeprotokoll und Unterschriften',
-            '$legalDisclaimerLong\n\n'
-                'Kurzform (auf jeder Protokoll-PDF): $legalDisclaimerHandover',
+            l10n.legalHandoverTitle,
+            // Die Disclaimer-Konstanten aus pdf_common.dart sind der
+            // verbindliche PDF-Wortlaut (Dokumentinhalt) und werden
+            // hier nur eingebettet.
+            l10n.legalHandoverText(legalDisclaimerLong, legalDisclaimerHandover),
           ),
           _section(
             context,
-            'Hashkette',
-            'Jedes unterschriebene Protokoll enthält eine SHA-256-Hashkette. '
-                'Sie macht nachträgliche Änderungen an den erfassten Daten '
-                'erkennbar (Prüfung in der App möglich). Sie verhindert '
-                'Änderungen nicht und ersetzt keine notariellen oder '
-                'behördlichen Verfahren.',
+            l10n.legalHashChainTitle,
+            l10n.legalHashChainText,
           ),
           _section(
             context,
-            'Fristen in Checkliste, Dokumenten und Abos',
-            'Alle Fristen (z. B. Ummeldung beim Bürgeramt, Kündigungsfristen, '
-                'Nachsendeauftrag) sind unverbindliche Orientierungswerte. '
-                'Gesetzliche Fristen können je nach Ort, Vertrag und '
-                'Einzelfall abweichen — örtlich und im Vertrag prüfen. '
-                'Die App bietet keine Rechtsberatung.',
+            l10n.legalDeadlinesTitle,
+            l10n.legalDeadlinesText,
           ),
           _section(
             context,
-            'Kaution und Miete',
-            'Das Kautions- und Mietbuch ist eine rein private, lokale '
-                'Aufzeichnung. Es findet keine Zahlung über die App statt, '
-                'es wird keine IBAN benötigt und kein Zahlungsdienst '
-                'eingebunden.',
+            l10n.legalDepositRentTitle,
+            l10n.legalDepositRentText,
           ),
           _section(
             context,
-            'PDF-Schwärzung',
-            'Die Schwärzung arbeitet auf Rasterbasis: Die Seite wird als '
-                'Bild gerendert, die gewählten Bereiche werden als Pixel '
-                'geschwärzt, und das Ergebnis ist ein neues PDF ohne '
-                'Textlayer. Der geschwärzte Inhalt ist im Ergebnis nicht '
-                'enthalten. Das Original bleibt unverändert auf dem Gerät — '
-                'prüfe vor dem Weitergeben immer das Ergebnis und gib nie '
-                'versehentlich das Original weiter.',
+            l10n.legalRedactionTitle,
+            l10n.legalRedactionText,
           ),
           _section(
             context,
-            'Versicherungsinventar und Schätzwerte',
-            'Die im Inventar erfassten Werte sind Schätzwerte des Nutzers. '
-                'Sie sind keine Bewertung und keine Zusage einer '
-                'Versicherung.',
+            l10n.legalInventoryTitle,
+            l10n.legalInventoryText,
           ),
           _section(
             context,
-            'Datenschutz',
-            'UmzugTresor erhebt keine Daten, betreibt keine Server, bindet '
-                'keine Drittanbieter-SDKs ein und hat keine Berechtigung für '
-                'Internet oder Netzwerkstatus. Alle Daten bleiben lokal auf '
-                'dem Gerät. Exporte erfolgen nur, wenn du sie aktiv über den '
-                'Systemdialog speicherst oder teilst. Die vollständige '
-                'Datenschutzerklärung liegt dem Projekt unter '
-                'docs/privacy-policy.html bei.',
+            l10n.legalPrivacyTitle,
+            l10n.legalPrivacyText,
           ),
           _section(
             context,
-            'Backup und Passwort',
-            'Backups sind mit AES-256-GCM verschlüsselt; der Schlüssel wird '
-                'per PBKDF2 (210.000 Iterationen) aus deinem Passwort '
-                'abgeleitet. Es gibt keine Passwort-Wiederherstellung: '
-                'Passwort verloren = Backup verloren.',
+            l10n.legalBackupTitle,
+            l10n.legalBackupText,
           ),
           _section(
             context,
-            'Erinnerungen',
-            'Erinnerungen werden lokal mit ungenauen Alarmen geplant '
-                '(gegen 09:00 Uhr). Je nach Gerätehersteller und '
-                'Akku-Optimierung können sie verspätet eintreffen. Für '
-                'kritische Fristen zusätzlich einen eigenen Wecker stellen.',
+            l10n.legalRemindersTitle,
+            l10n.legalRemindersText,
           ),
         ],
       ),

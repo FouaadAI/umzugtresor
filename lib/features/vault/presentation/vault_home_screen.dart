@@ -6,29 +6,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/dates.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
 final documentsProvider = StreamProvider<List<VaultDocumentRow>>((ref) {
   return ref.watch(vaultDaoProvider).watchDocuments();
 });
 
-String documentCategoryLabel(String category) {
+String documentCategoryLabel(AppLocalizations l10n, String category) {
   switch (category) {
     case 'contract':
-      return 'Vertrag';
+      return l10n.vaultCategoryContract;
     case 'insurance':
-      return 'Versicherung';
+      return l10n.vaultCategoryInsurance;
     case 'id_copy':
-      return 'Ausweis/Kopie';
+      return l10n.vaultCategoryIdCopy;
     case 'invoice':
-      return 'Rechnung';
+      return l10n.vaultCategoryInvoice;
     case 'warranty':
-      return 'Garantie';
+      return l10n.vaultCategoryWarranty;
     default:
-      return 'Sonstiges';
+      return l10n.vaultCategoryOther;
   }
 }
 
@@ -54,6 +56,7 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
   /// Anlage-Auswahl: Datei importieren (Bestand) oder ein neues
   /// Rich-Text-Dokument im Editor schreiben (Paket F).
   void _showCreateSheet() {
+    final l10n = context.l10n;
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
@@ -62,10 +65,8 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
           children: [
             ListTile(
               leading: const Icon(Icons.upload_file_outlined),
-              title: const Text('Datei importieren'),
-              subtitle: const Text(
-                'Bestehende Datei (PDF, Bild, Text …) in den Tresor legen',
-              ),
+              title: Text(l10n.vaultCreateImportFile),
+              subtitle: Text(l10n.vaultCreateImportFileSubtitle),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 context.go('/vault/doc/new');
@@ -73,11 +74,8 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.edit_note_outlined),
-              title: const Text('Neues Textdokument'),
-              subtitle: const Text(
-                'Im Editor schreiben — mit Formatierung, Tabellen und '
-                'Bildern, jederzeit wieder bearbeitbar',
-              ),
+              title: Text(l10n.vaultCreateNewTextDoc),
+              subtitle: Text(l10n.vaultCreateNewTextDocSubtitle),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 context.go('/vault/doc/rich/new');
@@ -91,14 +89,15 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final documents = ref.watch(documentsProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tresor & Fristen'),
+        title: Text(l10n.vaultTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
-            tooltip: 'Suche',
+            tooltip: l10n.search,
             onPressed: () => context.go('/search'),
           ),
         ],
@@ -106,7 +105,7 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showCreateSheet,
         icon: const Icon(Icons.add),
-        label: const Text('Dokument'),
+        label: Text(l10n.vaultDocumentFab),
       ),
       body: Column(
         children: [
@@ -119,7 +118,7 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: ChoiceChip(
-                    label: const Text('Alle'),
+                    label: Text(l10n.vaultFilterAll),
                     selected: _categoryFilter == null,
                     onSelected: (_) => setState(() => _categoryFilter = null),
                   ),
@@ -128,7 +127,7 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: ChoiceChip(
-                      label: Text(documentCategoryLabel(c)),
+                      label: Text(documentCategoryLabel(l10n, c)),
                       selected: _categoryFilter == c,
                       onSelected: (_) => setState(() => _categoryFilter = c),
                     ),
@@ -139,16 +138,15 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
           Expanded(
             child: AsyncValueView<List<VaultDocumentRow>>(
               value: documents,
-              emptyText: 'Noch keine Dokumente im Tresor.\nDokumente werden '
-                  'per Dateiauswahl importiert und bleiben auf dem Gerät.',
+              emptyText: l10n.vaultEmptyDocuments,
               onRetry: () => ref.invalidate(documentsProvider),
               data: (items) {
                 final filtered = _categoryFilter == null
                     ? items
                     : items.where((d) => d.category == _categoryFilter).toList();
                 if (filtered.isEmpty) {
-                  return const Center(
-                    child: Text('Keine Dokumente in dieser Kategorie.'),
+                  return Center(
+                    child: Text(l10n.vaultEmptyCategory),
                   );
                 }
                 return ListView.builder(
@@ -169,10 +167,10 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
                         leading: const Icon(Icons.description_outlined),
                         title: Text(doc.title),
                         subtitle: Text(
-                          '${documentCategoryLabel(doc.category)}'
-                          '${doc.contractEndDate != null ? ' · endet ${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(doc.contractEndDate!))}' : ''}'
-                          '${deadline != null ? ' · kündigen bis ${formatDateLabel(deadline)}' : ''}'
-                          '${doc.reminderEnabled ? ' · Erinnerung an' : ''}',
+                          '${documentCategoryLabel(l10n, doc.category)}'
+                          '${doc.contractEndDate != null ? l10n.vaultDocEndsSuffix(formatDate(DateTime.fromMillisecondsSinceEpoch(doc.contractEndDate!), l10n.localeName)) : ''}'
+                          '${deadline != null ? l10n.vaultDocCancelBySuffix(formatDate(deadline, l10n.localeName)) : ''}'
+                          '${doc.reminderEnabled ? l10n.vaultDocReminderOnSuffix : ''}',
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () =>
@@ -187,24 +185,22 @@ class _VaultHomeScreenState extends ConsumerState<VaultHomeScreen> {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.subscriptions_outlined),
-            title: const Text('Abos & Verträge'),
-            subtitle: const Text('Monats-/Jahreskosten und Kündigungsfristen'),
+            title: Text(l10n.subTitle),
+            subtitle: Text(l10n.vaultSubsTileSubtitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/vault/subs'),
           ),
           ListTile(
             leading: const Icon(Icons.emergency_outlined),
-            title: const Text('Notfallkarte'),
-            subtitle: const Text('Notfalldaten als druckbares PDF'),
+            title: Text(l10n.emergencyTitle),
+            subtitle: Text(l10n.vaultEmergencyTileSubtitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/vault/emergency'),
           ),
           ListTile(
             leading: const Icon(Icons.picture_as_pdf_outlined),
-            title: const Text('PDF-Werkzeuge'),
-            subtitle: const Text(
-              'Zusammenführen, komprimieren, Signatur einbetten, echt schwärzen',
-            ),
+            title: Text(l10n.vaultPdfToolsTile),
+            subtitle: Text(l10n.vaultPdfToolsTileSubtitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/vault/tools'),
           ),

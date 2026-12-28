@@ -57,6 +57,8 @@ class DocumentLinkEdge {
 /// - exakte Dublette (gleiche Richtung + Relation),
 /// - Zyklus: existiert bereits ein Pfad von [toDocumentId] zurück nach
 ///   [fromDocumentId], würde die neue Kante einen Kreis schließen.
+/// Liefert bei Ablehnung den l10n-Meldungsschlüssel (§10.20,
+/// Präfix `errLink`), sonst null.
 String? documentLinkRejection({
   required String fromDocumentId,
   required String toDocumentId,
@@ -64,22 +66,21 @@ String? documentLinkRejection({
   required List<DocumentLinkEdge> existing,
 }) {
   if (fromDocumentId == toDocumentId) {
-    return 'Ein Dokument kann nicht auf sich selbst verweisen.';
+    return 'errLinkSelfReference';
   }
   if (!documentLinkRelations.contains(relation)) {
-    return 'Unbekannte Verknüpfungs-Art.';
+    return 'errLinkUnknownRelation';
   }
   for (final edge in existing) {
     if (edge.fromDocumentId == fromDocumentId &&
         edge.toDocumentId == toDocumentId &&
         edge.relation == relation) {
-      return 'Diese Verknüpfung gibt es bereits.';
+      return 'errLinkDuplicate';
     }
   }
   if (reachableDocumentIds(toDocumentId, existing)
       .contains(fromDocumentId)) {
-    return 'Diese Verknüpfung würde einen Kreis im Vertrags-Stammbaum '
-        'erzeugen und wird deshalb abgelehnt.';
+    return 'errLinkCycle';
   }
   return null;
 }

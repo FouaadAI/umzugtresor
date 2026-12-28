@@ -15,6 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../app/l10n_ext.dart';
+import '../../../app/labels.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -75,7 +77,7 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
     final existing = await dao.getDocument(widget.id!);
     if (!mounted) return;
     if (existing == null) {
-      showMessage(context, 'Dokument nicht gefunden.');
+      showMessage(context, context.l10n.docNotFound);
       context.go('/vault');
       return;
     }
@@ -242,15 +244,16 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
       final granted =
           await ref.read(reminderSyncProvider).syncDocument(saved);
       if (!granted && mounted) {
-        showMessage(
-          context,
-          'Benachrichtigungen sind nicht erlaubt — die Frist bleibt in '
-          'der App sichtbar, es kommt aber keine Erinnerung.',
-        );
+        showMessage(context, context.l10n.vaultNotificationsNotAllowed);
       }
       if (mounted) context.go('/vault');
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -258,24 +261,23 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (!_loaded) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return Scaffold(
       appBar: AppBar(
-        title: Text(_existing == null ? 'Dokument hinzufügen' : 'Dokument'),
+        title: Text(_existing == null ? l10n.docAddTitle : l10n.docFallbackTitle),
         actions: [
           if (_existing != null)
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Löschen',
+              tooltip: l10n.delete,
               onPressed: () async {
                 final confirmed = await showConfirmDialog(
                   context,
-                  title: 'Dokument löschen?',
-                  message:
-                      'Das Dokument „${_existing!.title}“ und seine Datei '
-                      'werden aus dem Tresor gelöscht.',
+                  title: l10n.docDeleteTitle,
+                  message: l10n.docDeleteMessage(_existing!.title),
                 );
                 if (!confirmed) return;
                 final path = _existing!.filePath;
@@ -308,15 +310,16 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
               onPressed: () => _importFile(),
               icon: const Icon(Icons.upload_file_outlined),
               label: Text(_filePath == null
-                  ? 'Datei importieren (PDF/Bild/Text/DOCX)'
-                  : 'Datei ersetzt: ${_fileSize > 0 ? '${(_fileSize / 1024).toStringAsFixed(0)} KB' : ''}'),
+                  ? l10n.docImportFileLabel
+                  : (_fileSize > 0
+                      ? l10n.docFileReplacedWithSize(
+                          '${(_fileSize / 1024).toStringAsFixed(0)} KB')
+                      : l10n.docFileReplaced)),
             ),
             TextButton.icon(
               onPressed: () => _importFile(anyFile: true),
               icon: const Icon(Icons.folder_open_outlined),
-              label: const Text(
-                'Beliebige Datei importieren (nur speichern/teilen)',
-              ),
+              label: Text(l10n.docImportAnyFile),
             ),
             if (_existing != null && _filePath != null) ...[
               const SizedBox(height: 8),
@@ -327,28 +330,28 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                     onPressed: () =>
                         context.go('/vault/doc/${_existing!.id}/view'),
                     icon: const Icon(Icons.visibility_outlined),
-                    label: const Text('Anzeigen'),
+                    label: Text(l10n.docShow),
                   ),
                   if (isEditableText(_existing!))
                     OutlinedButton.icon(
                       onPressed: () =>
                           context.go('/vault/doc/${_existing!.id}/edit'),
                       icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Text bearbeiten'),
+                      label: Text(l10n.docEditText),
                     ),
                   if (documentKindOf(_existing!) == DocumentKind.docx)
                     OutlinedButton.icon(
                       onPressed: () => context
                           .go('/vault/doc/${_existing!.id}/docx-edit'),
                       icon: const Icon(Icons.edit_outlined),
-                      label: const Text('Word-Text bearbeiten'),
+                      label: Text(l10n.docEditWordText),
                     ),
                   if (isEditableImage(_existing!))
                     OutlinedButton.icon(
                       onPressed: () => context
                           .go('/vault/doc/${_existing!.id}/image-edit'),
                       icon: const Icon(Icons.image_outlined),
-                      label: const Text('Bild bearbeiten'),
+                      label: Text(l10n.docEditImage),
                     ),
                 ],
               ),
@@ -356,19 +359,19 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _title,
-              decoration: const InputDecoration(labelText: 'Titel *'),
+              decoration: InputDecoration(labelText: l10n.docTitleLabel),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Bitte Titel eingeben' : null,
+                  (v == null || v.trim().isEmpty) ? l10n.vaultTitleRequired : null,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _category,
-              decoration: const InputDecoration(labelText: 'Kategorie'),
+              decoration: InputDecoration(labelText: l10n.docCategory),
               items: [
                 for (final c in documentCategories)
                   DropdownMenuItem(
                     value: c,
-                    child: Text(documentCategoryLabel(c)),
+                    child: Text(documentCategoryLabel(l10n, c)),
                   ),
               ],
               onChanged: (v) => setState(() => _category = v ?? _category),
@@ -377,18 +380,19 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _status,
-                decoration: const InputDecoration(
-                  labelText: 'Status',
-                  helperText:
-                      'Gekündigte und archivierte Dokumente lösen keine '
-                      'Erinnerungen mehr aus.',
+                decoration: InputDecoration(
+                  labelText: l10n.vaultStatus,
+                  helperText: l10n.docStatusHelper,
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'active', child: Text('Aktiv')),
+                items: [
                   DropdownMenuItem(
-                      value: 'cancelled', child: Text('Gekündigt')),
+                      value: 'active', child: Text(l10n.docStatusActive)),
                   DropdownMenuItem(
-                      value: 'archived', child: Text('Archiviert')),
+                      value: 'cancelled',
+                      child: Text(l10n.docStatusCancelled)),
+                  DropdownMenuItem(
+                      value: 'archived',
+                      child: Text(l10n.docStatusArchived)),
                 ],
                 onChanged: (v) => setState(() => _status = v ?? _status),
               ),
@@ -396,8 +400,8 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Vertragsende / Ablaufdatum'),
-              subtitle: Text(formatDateLabel(_contractEnd)),
+              title: Text(l10n.docContractEndLabel),
+              subtitle: Text(formatDate(_contractEnd, l10n.localeName)),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -421,8 +425,8 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Garantie endet am'),
-              subtitle: Text(formatDateLabel(_warrantyUntil)),
+              title: Text(l10n.docWarrantyUntilLabel),
+              subtitle: Text(formatDate(_warrantyUntil, l10n.localeName)),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -446,8 +450,8 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Gewährleistung endet am (eigene Angabe)'),
-              subtitle: Text(formatDateLabel(_guaranteeUntil)),
+              title: Text(l10n.docGuaranteeUntilLabel),
+              subtitle: Text(formatDate(_guaranteeUntil, l10n.localeName)),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -471,14 +475,9 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                 }
               },
             ),
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Text(
-                'Hinweis: Das Gewährleistungsdatum ist deine eigene '
-                'Angabe/Schätzung. Die App kennt die rechtliche Lage '
-                'deines Einzelfalls nicht — das ist keine '
-                'Rechtsberatung und keine geprüfte Frist.',
-              ),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(l10n.docGuaranteeHint),
             ),
             const SizedBox(height: 12),
             Row(
@@ -488,10 +487,9 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                   child: TextFormField(
                     controller: _noticeDays,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Kündigungsfrist',
-                      helperText:
-                          'Vor dem Vertragsende, in der gewählten Einheit.',
+                    decoration: InputDecoration(
+                      labelText: l10n.docNoticePeriodLabel,
+                      helperText: l10n.docNoticePeriodHelper,
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -501,13 +499,17 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
                   width: 130,
                   child: DropdownButtonFormField<String>(
                     initialValue: _noticeUnit,
-                    decoration: const InputDecoration(labelText: 'Einheit'),
-                    items: const [
-                      DropdownMenuItem(value: 'days', child: Text('Tage')),
+                    decoration: InputDecoration(labelText: l10n.vaultUnitLabel),
+                    items: [
                       DropdownMenuItem(
-                          value: 'weeks', child: Text('Wochen')),
+                          value: 'days',
+                          child: Text(noticePeriodUnitLabel(l10n, 'days'))),
                       DropdownMenuItem(
-                          value: 'months', child: Text('Monate')),
+                          value: 'weeks',
+                          child: Text(noticePeriodUnitLabel(l10n, 'weeks'))),
+                      DropdownMenuItem(
+                          value: 'months',
+                          child: Text(noticePeriodUnitLabel(l10n, 'months'))),
                     ],
                     onChanged: (v) =>
                         setState(() => _noticeUnit = v ?? _noticeUnit),
@@ -520,21 +522,24 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Kündigung spätestens am: '
-                  '${formatDateLabel(noticeDeadline(contractEnd: _contractEnd!, noticePeriodDays: int.parse(_noticeDays.text.trim()), noticePeriodUnit: _noticeUnit))} '
-                  '(Vertragsende: ${formatDateLabel(_contractEnd)})',
+                  l10n.docNoticeDeadlineLine(
+                    formatDate(_contractEnd, l10n.localeName),
+                    formatDate(
+                      noticeDeadline(
+                          contractEnd: _contractEnd!,
+                          noticePeriodDays:
+                              int.parse(_noticeDays.text.trim()),
+                          noticePeriodUnit: _noticeUnit),
+                      l10n.localeName,
+                    ),
+                  ),
                 ),
               ),
             SwitchListTile(
               value: _reminder,
               onChanged: (v) => setState(() => _reminder = v),
-              title: const Text('Erinnerung aktivieren'),
-              subtitle: const Text(
-                'Lokale Benachrichtigung vor der Frist (Standard 14 und 3 '
-                'Tage vorher, in den Einstellungen änderbar). Gilt mit '
-                'denselben Vorläufen auch für das Garantie- und das '
-                'Gewährleistungsdatum.',
-              ),
+              title: Text(l10n.docReminderActivate),
+              subtitle: Text(l10n.docReminderSubtitle),
               contentPadding: EdgeInsets.zero,
             ),
             const SizedBox(height: 12),
@@ -555,26 +560,21 @@ class _DocumentFormScreenState extends ConsumerState<DocumentFormScreen> {
             TextFormField(
               controller: _notes,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Notizen'),
+              decoration: InputDecoration(labelText: l10n.vaultNotes),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _ocrText,
               maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: 'Erkannter Text (optional)',
-                helperText:
-                    'Text aus dem Dokument hier einfügen, damit die '
-                    'Volltextsuche ihn findet. Automatische Texterkennung '
-                    '(OCR) folgt in einer späteren Version — sie braucht '
-                    'ein mitgeliefertes Modell, weil die App für solche '
-                    'Funktionen kein Internet nutzt.',
+              decoration: InputDecoration(
+                labelText: l10n.docOcrLabel,
+                helperText: l10n.docOcrHelper,
               ),
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Speichern …' : 'Speichern'),
+              child: Text(_saving ? l10n.vaultSaving : l10n.save),
             ),
           ],
         ),

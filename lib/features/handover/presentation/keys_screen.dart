@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/database/seed.dart';
+import '../../../core/database/seed_text.dart';
 import '../../html_templates/presentation/html_template_editor_screen.dart';
 import 'handover_detail_screen.dart';
 
@@ -26,21 +28,22 @@ class KeysScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final keys = ref.watch(keysProvider(handoverId));
     final handover = ref.watch(handoverDetailProvider(handoverId));
     final locked = handover.valueOrNull?.signedAt != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Schlüsselverzeichnis')),
+      appBar: AppBar(title: Text(l10n.keysTitle)),
       floatingActionButton: locked
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _showKeyDialog(context, ref),
               icon: const Icon(Icons.add),
-              label: const Text('Schlüssel'),
+              label: Text(l10n.keysAdd),
             ),
       body: AsyncValueView<List<KeyInventoryRow>>(
         value: keys,
-        emptyText: 'Noch keine Schlüssel erfasst.',
+        emptyText: l10n.keysEmpty,
         onRetry: () => ref.invalidate(keysProvider(handoverId)),
         data: (items) => ListView.builder(
           itemCount: items.length + 1,
@@ -53,21 +56,15 @@ class KeysScreen extends ConsumerWidget {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.receipt_long_outlined),
-                    title: const Text('Schlüsselquittung erstellen'),
-                    subtitle: const Text(
-                      'Vorbefüllte Quittung über die übergebenen '
-                      'Schlüssel (HTML-Vorlage, PDF)',
-                    ),
+                    title: Text(context.l10n.keysReceiptTitle),
+                    subtitle: Text(context.l10n.keysReceiptSubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _openKeyTemplate(context, ref, delivery: false),
                   ),
                   ListTile(
                     leading: const Icon(Icons.key_outlined),
-                    title: const Text('Nachlieferung dokumentieren'),
-                    subtitle: const Text(
-                      'Fehlende (nicht übergebene) Schlüssel als '
-                      'Nachlieferung dokumentieren (HTML-Vorlage, PDF)',
-                    ),
+                    title: Text(context.l10n.keysDeliveryTitle),
+                    subtitle: Text(context.l10n.keysDeliverySubtitle),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => _openKeyTemplate(context, ref, delivery: true),
                   ),
@@ -81,8 +78,8 @@ class KeysScreen extends ConsumerWidget {
                 leading: const Icon(Icons.key_outlined),
                 title: Text('${k.keyType} × ${k.quantity}'),
                 subtitle: Text(
-                  '${k.label.isNotEmpty ? k.label : 'ohne Beschriftung'} · '
-                  '${k.handedOver ? 'übergeben' : 'nicht übergeben'}',
+                  '${k.label.isNotEmpty ? k.label : context.l10n.keysNoLabel} · '
+                  '${k.handedOver ? context.l10n.keysHandedOver : context.l10n.keysNotHandedOver}',
                 ),
                 trailing: locked
                     ? Icon(k.handedOver
@@ -101,9 +98,8 @@ class KeysScreen extends ConsumerWidget {
                     : () async {
                         final confirmed = await showConfirmDialog(
                           context,
-                          title: 'Schlüsseleintrag löschen?',
-                          message:
-                              'Der Eintrag „${k.keyType}“ wird gelöscht.',
+                          title: context.l10n.keysDeleteTitle,
+                          message: context.l10n.keysDeleteMessage(k.keyType),
                         );
                         if (confirmed) {
                           await ref.read(handoverDaoProvider).deleteKey(k.id);
@@ -140,9 +136,8 @@ class KeysScreen extends ConsumerWidget {
       showMessage(
         context,
         delivery
-            ? 'Alle Schlüssel sind als übergeben markiert — es fehlt '
-                'keiner zur Nachlieferung.'
-            : 'Noch keine Schlüssel erfasst.',
+            ? context.l10n.keysAllHandedOver
+            : context.l10n.keysEmpty,
       );
       return;
     }
@@ -176,7 +171,7 @@ class KeysScreen extends ConsumerWidget {
             'ort': '',
             'datum': today,
           },
-          title: 'Schlüssel-Nachlieferung – ${handover.propertyAddress}',
+          title: context.l10n.keysDeliveryDocTitle(handover.propertyAddress),
         ),
       ));
     } else {
@@ -191,14 +186,15 @@ class KeysScreen extends ConsumerWidget {
             'ort': '',
             'datum': today,
           },
-          title: 'Schlüsselquittung – ${handover.propertyAddress}',
+          title: context.l10n.keysReceiptDocTitle(handover.propertyAddress),
         ),
       ));
     }
   }
 
   Future<void> _showKeyDialog(BuildContext context, WidgetRef ref) async {
-    var keyType = keyTypeSuggestions.first;
+    final l10n = context.l10n;
+    var keyType = keyTypeSuggestionKeys.first;
     final quantityController = TextEditingController(text: '1');
     final labelController = TextEditingController();
     var handedOver = true;
@@ -206,17 +202,19 @@ class KeysScreen extends ConsumerWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Schlüssel hinzufügen'),
+          title: Text(context.l10n.keysAddTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: keyType,
-                  decoration: const InputDecoration(labelText: 'Schlüsseltyp'),
+                  decoration:
+                      InputDecoration(labelText: context.l10n.keysTypeLabel),
                   items: [
-                    for (final t in keyTypeSuggestions)
-                      DropdownMenuItem(value: t, child: Text(t)),
+                    for (final t in keyTypeSuggestionKeys)
+                      DropdownMenuItem(
+                          value: t, child: Text(seedText(context.l10n, t))),
                   ],
                   onChanged: (v) => setState(() => keyType = v ?? keyType),
                 ),
@@ -224,18 +222,19 @@ class KeysScreen extends ConsumerWidget {
                 TextField(
                   controller: quantityController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Anzahl'),
+                  decoration:
+                      InputDecoration(labelText: context.l10n.keysQuantityLabel),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: labelController,
                   decoration:
-                      const InputDecoration(labelText: 'Beschriftung'),
+                      InputDecoration(labelText: context.l10n.keysLabelLabel),
                 ),
                 SwitchListTile(
                   value: handedOver,
                   onChanged: (v) => setState(() => handedOver = v),
-                  title: const Text('Übergeben'),
+                  title: Text(context.l10n.keysHandedOverLabel),
                   contentPadding: EdgeInsets.zero,
                 ),
               ],
@@ -244,11 +243,11 @@ class KeysScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Hinzufügen'),
+              child: Text(context.l10n.add),
             ),
           ],
         ),
@@ -258,7 +257,9 @@ class KeysScreen extends ConsumerWidget {
     final quantity = int.tryParse(quantityController.text.trim()) ?? 1;
     await ref.read(handoverDaoProvider).addKey(
           handoverId: handoverId,
-          keyType: keyType,
+          // Gespeichert wird der in der aktiven Sprache aufgelöste Text
+          // (Seed-Schlüssel nur als Auswahl-Vorschlag, §10.20).
+          keyType: seedText(l10n, keyType),
           quantity: quantity < 1 ? 1 : quantity,
           label: labelController.text.trim(),
           handedOver: handedOver,

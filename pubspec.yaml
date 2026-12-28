@@ -1,7 +1,7 @@
 name: umzugtresor
 description: "UmzugTresor – Übergabe, Umzug und Fristen. Offline-first, ohne Konto, ohne Werbung, ohne Tracking. Internet nur für die Update-Prüfung."
 publish_to: "none"
-version: 1.9.0+12
+version: 2.0.0+13
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -86,6 +86,7 @@ flutter:
     # Eingebettete PDF-Schriften (§10.13): Noto Sans (OFL) + DejaVu
     # (DejaVu-Lizenz), Lizenzen liegen im Verzeichnis.
     - assets/fonts/
+    - assets/l10n/
     - assets/templates/uebergabe_protokoll/
     - assets/templates/umzug_inventar_checkliste/
     - assets/templates/lebenslauf_cv/

@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -68,7 +69,9 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
     } on DocxTextException catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
-      setState(() => _error = errorWithDetail(e, 'Dokument konnte nicht geladen werden'));
+      setState(() => _error = errorWithDetail(
+          e, context.l10n.docLoadFailed,
+          l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -85,7 +88,7 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
       }
     }
     if (replacements.isEmpty) {
-      showMessage(context, 'Keine Änderungen.');
+      showMessage(context, context.l10n.docNoChanges);
       return;
     }
     setState(() => _saving = true);
@@ -93,15 +96,23 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
       final newBytes = replaceDocxParagraphs(originalBytes, replacements);
       await ref.read(documentFileServiceProvider).replaceBytes(doc, newBytes);
       if (mounted) {
-        showMessage(context, 'Dokument gespeichert.');
+        showMessage(context, context.l10n.docDocxSaved);
         context.go('/vault/doc/${doc.id}/view');
       }
     } on DocxTextException catch (e) {
       if (mounted) {
-        showMessage(context, 'Speichern fehlgeschlagen: ${e.message}');
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n),
+        );
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -109,13 +120,14 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_doc?.title ?? 'Word-Text bearbeiten'),
+        title: Text(_doc?.title ?? l10n.docEditWordText),
         actions: [
           IconButton(
             icon: const Icon(Icons.save_outlined),
-            tooltip: 'Speichern',
+            tooltip: l10n.save,
             onPressed: _saving || _doc == null ? null : _save,
           ),
         ],
@@ -125,6 +137,7 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
   }
 
   Widget _buildBody() {
+    final l10n = context.l10n;
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -139,16 +152,11 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Card(
+        Card(
           child: ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Textebene des Word-Dokuments'),
-            subtitle: Text(
-              'Geänderter Text übernimmt die Formatierung des ersten '
-              'Absatz-Abschnitts (Run). Tabellen und Bilder bleiben '
-              'unverändert erhalten, sind aber nicht editierbar. Vor dem '
-              'Speichern prüft die App das Ergebnis durch erneutes Lesen.',
-            ),
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.docDocxTextLevelTitle),
+            subtitle: Text(l10n.docDocxTextLevelText),
           ),
         ),
         const SizedBox(height: 12),
@@ -157,10 +165,10 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
             controller: _controllers[i],
             maxLines: null,
             decoration: InputDecoration(
-              labelText: 'Absatz ${i + 1}',
+              labelText: l10n.docParagraphLabel(i + 1),
               border: const OutlineInputBorder(),
               hintText: _original[i].isEmpty
-                  ? 'Leerer Absatz — hier Text einfügen möglich'
+                  ? l10n.docEmptyParagraphHint
                   : null,
             ),
           ),
@@ -172,7 +180,7 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
         FilledButton.icon(
           onPressed: _saving ? null : _save,
           icon: const Icon(Icons.save_outlined),
-          label: Text(_saving ? 'Speichern …' : 'Speichern'),
+          label: Text(_saving ? l10n.vaultSaving : l10n.save),
         ),
       ],
     );

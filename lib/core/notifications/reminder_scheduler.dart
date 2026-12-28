@@ -57,9 +57,20 @@ class ReminderScheduler {
       '${value}_$unit';
 
   static const _channelId = 'fristen_erinnerungen';
-  static const _channelName = 'Fristen-Erinnerungen';
-  static const _channelDescription =
+
+  /// Kanalname/-beschreibung in der aktuellen UI-Sprache (§10.20);
+  /// Standard ist die Quellsprache Deutsch. Android übernimmt geänderte
+  /// Kanaltexte nur, solange der Kanal noch nicht existiert — danach
+  /// gelten die ursprünglich angelegten Texte weiter (Systemvorgabe).
+  String _channelName = 'Fristen-Erinnerungen';
+  String _channelDescription =
       'Erinnerungen an Kündigungs- und Ablauffristen (lokal, ohne Server).';
+
+  /// Setzt die lokalisierten Kanaltexte (vor dem Planen aufrufen).
+  void setChannelTexts({required String name, required String description}) {
+    _channelName = name;
+    _channelDescription = description;
+  }
 
   /// Initialisiert Zeitzonen und das Plugin. Idempotent.
   Future<void> initialize() async {
@@ -130,7 +141,7 @@ class ReminderScheduler {
       request.title,
       request.body,
       tzDate,
-      const NotificationDetails(
+      NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
           _channelName,

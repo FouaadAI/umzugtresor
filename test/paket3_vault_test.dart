@@ -11,6 +11,7 @@ import 'package:umzugtresor/core/notifications/reminder_scheduler.dart';
 import 'package:umzugtresor/core/pdf/emergency_pdf.dart';
 import 'package:umzugtresor/features/vault/application/reminder_sync.dart';
 import 'package:umzugtresor/features/vault/domain/document_links.dart';
+import 'package:umzugtresor/core/utils/user_message.dart';
 
 /// Scheduler-Doppel wie in reminders_test.dart / paket3_foundation_test.dart:
 /// hält die geplanten Benachrichtigungen als `entityType|entityId|key`
@@ -129,7 +130,8 @@ void main() {
       final a = await dao.addDocument(title: 'Vertrag');
       await expectLater(
         dao.addDocumentLink(fromDocumentId: a.id, toDocumentId: a.id),
-        throwsArgumentError,
+        throwsA(isA<UserMessageException>()
+            .having((e) => e.key, 'key', 'errLinkSelfReference')),
       );
       expect(await dao.allDocumentLinks(), isEmpty);
     });
@@ -142,12 +144,14 @@ void main() {
       await dao.addDocumentLink(fromDocumentId: b.id, toDocumentId: c.id);
       await expectLater(
         dao.addDocumentLink(fromDocumentId: c.id, toDocumentId: a.id),
-        throwsArgumentError,
+        throwsA(isA<UserMessageException>()
+            .having((e) => e.key, 'key', 'errLinkCycle')),
       );
       // Auch C→B wäre ein Kreis (B→C→B) und wird abgelehnt.
       await expectLater(
         dao.addDocumentLink(fromDocumentId: c.id, toDocumentId: b.id),
-        throwsArgumentError,
+        throwsA(isA<UserMessageException>()
+            .having((e) => e.key, 'key', 'errLinkCycle')),
       );
       expect(await dao.allDocumentLinks(), hasLength(2));
     });
@@ -166,7 +170,8 @@ void main() {
           toDocumentId: b.id,
           relation: documentLinkRelationInvoice,
         ),
-        throwsArgumentError,
+        throwsA(isA<UserMessageException>()
+            .having((e) => e.key, 'key', 'errLinkDuplicate')),
       );
       // Andere Relation auf dasselbe Ziel ist dagegen zulässig.
       await dao.addDocumentLink(

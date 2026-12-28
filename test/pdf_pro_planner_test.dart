@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:umzugtresor/core/pdf/pdf_pro_planner.dart';
+import 'package:umzugtresor/core/utils/user_message.dart';
 
 void main() {
   group('relativeRectToPoints', () {
@@ -206,6 +207,8 @@ void main() {
     });
 
     test('Ungültige Rotation und Seitengröße werfen', () {
+      // Rotation: interne Invariante des geteilten Helpers
+      // (normalizeRotation, ArgumentError wie bisher).
       expect(
         () => storedRectToDisplayRect(
           storedRect: stored,
@@ -215,13 +218,15 @@ void main() {
         ),
         throwsArgumentError,
       );
+      // Seitengröße: nutzernahe Validierung mit Nachrichten-Schlüssel (§10.20).
       expect(
         () => storedRectToDisplayRect(
           storedRect: stored,
           pageWidthPt: 0,
           pageHeightPt: 300,
         ),
-        throwsArgumentError,
+        throwsA(isA<UserMessageException>()
+            .having((e) => e.key, 'key', 'errPageSizeInvalid')),
       );
     });
   });

@@ -11,6 +11,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'test_wrap.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:umzugtresor/features/vault/presentation/pdf_compose_screen.dart';
 
@@ -22,7 +23,14 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: PdfComposeScreen())),
+      const ProviderScope(
+        child: MaterialApp(
+          locale: Locale('de'),
+          supportedLocales: kTestSupportedLocales,
+          localizationsDelegates: kTestLocalizationDelegates,
+          home: PdfComposeScreen(),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
 

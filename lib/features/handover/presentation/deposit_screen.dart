@@ -10,11 +10,14 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import '../../../core/utils/user_error.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../domain/deposit_deadline.dart';
 import 'handover_detail_screen.dart';
 
@@ -33,18 +36,67 @@ final vaultDocumentsForDepositProvider =
   return ref.watch(vaultDaoProvider).watchDocuments();
 });
 
-const depositPaymentStatuses = {
-  'open': 'offen',
-  'partial': 'teilweise gezahlt',
-  'paid': 'vollständig gezahlt',
-};
+const depositPaymentStatusKeys = ['open', 'partial', 'paid'];
 
-const depositReturnStatuses = {
-  'open': 'offen',
-  'partial': 'teilweise zurückgezahlt',
-  'returned': 'vollständig zurückgezahlt',
-  'withheld': 'einbehalten',
-};
+const depositReturnStatusKeys = ['open', 'partial', 'returned', 'withheld'];
+
+/// Lokalisierte Anzeige eines Kautions-Zahlungsstatus (gespeichert
+/// bleiben die Schlüssel `open`/`partial`/`paid`).
+String depositPaymentStatusLabel(AppLocalizations l10n, String status) {
+  switch (status) {
+    case 'partial':
+      return l10n.depositPaymentPartial;
+    case 'paid':
+      return l10n.depositPaymentPaid;
+    case 'open':
+      return l10n.depositPaymentOpen;
+    default:
+      return status;
+  }
+}
+
+/// Lokalisierte Anzeige eines Kautions-Rückzahlungsstatus
+/// (gespeichert bleiben die Schlüssel `open`/`partial`/`returned`/
+/// `withheld`).
+String depositReturnStatusLabel(AppLocalizations l10n, String status) {
+  switch (status) {
+    case 'partial':
+      return l10n.depositReturnPartial;
+    case 'returned':
+      return l10n.depositReturnReturned;
+    case 'withheld':
+      return l10n.depositReturnWithheld;
+    case 'open':
+      return l10n.depositReturnOpen;
+    default:
+      return status;
+  }
+}
+
+/// Lokalisierte Anzeigezeile zum Kautions-Merkposten (ersetzt in der UI
+/// das deutsche `depositDeadlineLabel` der Domain-Schicht, das für
+/// Tests/Dokumente unverändert bleibt).
+String depositDeadlineLabelLocalized(
+  AppLocalizations l10n,
+  DepositDeadlineInfo info,
+) {
+  final date = DateTime.fromMillisecondsSinceEpoch(info.dateMillis);
+  final when = info.daysFromNow == 0
+      ? l10n.deadlineToday
+      : info.daysFromNow == 1
+          ? l10n.deadlineTomorrow
+          : info.daysFromNow > 1
+              ? l10n.deadlineInDays(info.daysFromNow)
+              : l10n.depositOverdueDays(-info.daysFromNow);
+  final kind = info.kind == 'return'
+      ? l10n.depositDeadlineKindReturn
+      : l10n.depositDeadlineKindUtilities;
+  return l10n.depositDeadlineLine(
+    formatDate(date, l10n.localeName),
+    kind,
+    when,
+  );
+}
 
 class DepositScreen extends ConsumerWidget {
   const DepositScreen({super.key, required this.handoverId});
@@ -53,35 +105,30 @@ class DepositScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final deposits = ref.watch(depositsProvider(handoverId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Kautions-Safe')),
+      appBar: AppBar(title: Text(l10n.depositTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('Kaution'),
+        label: Text(l10n.depositAdd),
       ),
       body: Column(
         children: [
-          const Card(
-            margin: EdgeInsets.all(12),
+          Card(
+            margin: const EdgeInsets.all(12),
             child: ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Fristen sind eigene Angaben'),
-              subtitle: Text(
-                'Die hier eingetragenen Fristen stammen von dir. Die App '
-                'erinnert nur daran — sie prüft keine Rechtslage und gibt '
-                'keine Rechtsberatung.',
-              ),
+              leading: const Icon(Icons.info_outline),
+              title: Text(l10n.depositDeadlinesOwnTitle),
+              subtitle: Text(l10n.depositDeadlinesOwnText),
               isThreeLine: true,
             ),
           ),
           Expanded(
             child: AsyncValueView<List<DepositRow>>(
               value: deposits,
-              emptyText: 'Noch keine Kaution erfasst.\n'
-                  'Lege Betrag, Zahlungsstand und deine Fristen an — '
-                  'die App erinnert dich daran.',
+              emptyText: l10n.depositEmpty,
               onRetry: () => ref.invalidate(depositsProvider(handoverId)),
               data: (items) {
                 final deadline = nextDepositDeadline(items);
@@ -97,8 +144,9 @@ class DepositScreen extends ConsumerWidget {
                               ? Theme.of(context).colorScheme.error
                               : null,
                         ),
-                        title: const Text('Nächste Frist'),
-                        subtitle: Text(depositDeadlineLabel(deadline)),
+                        title: Text(l10n.depositNextDeadline),
+                        subtitle:
+                            Text(depositDeadlineLabelLocalized(l10n, deadline)),
                       ),
                     for (final deposit in items)
                       _DepositTile(
@@ -137,20 +185,22 @@ class _DepositTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final links = ref.watch(depositDocumentsProvider(deposit.id));
     final linkCount = links.valueOrNull?.length ?? 0;
     return Card(
       child: ListTile(
         leading: const Icon(Icons.savings_outlined),
-        title: Text('Kaution: ${formatCentsDeWithCurrency(deposit.amountCents)}'),
+        title: Text(l10n.depositTileTitle(
+            formatMoneyCents(deposit.amountCents, l10n.localeName))),
         subtitle: Text(
-          'Zahlung: ${depositPaymentStatuses[deposit.paymentStatus] ?? deposit.paymentStatus}'
-          '${deposit.paidCents != null ? ' (${formatCentsDeWithCurrency(deposit.paidCents!)})' : ''}\n'
-          'Rückzahlung: ${depositReturnStatuses[deposit.returnStatus] ?? deposit.returnStatus}'
-          '${deposit.returnedCents != null ? ' (${formatCentsDeWithCurrency(deposit.returnedCents!)})' : ''}'
-          '${deposit.returnDueDate != null ? '\nRückzahlung bis: ${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(deposit.returnDueDate!))}' : ''}'
-          '${deposit.utilitiesDueDate != null ? '\nNebenkostenabrechnung bis: ${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(deposit.utilitiesDueDate!))}' : ''}'
-          '${linkCount > 0 ? '\nVerknüpfte Dokumente: $linkCount' : ''}'
+          '${l10n.depositPaymentLine(depositPaymentStatusLabel(l10n, deposit.paymentStatus))}'
+          '${deposit.paidCents != null ? ' (${formatMoneyCents(deposit.paidCents!, l10n.localeName)})' : ''}\n'
+          '${l10n.depositReturnLine(depositReturnStatusLabel(l10n, deposit.returnStatus))}'
+          '${deposit.returnedCents != null ? ' (${formatMoneyCents(deposit.returnedCents!, l10n.localeName)})' : ''}'
+          '${deposit.returnDueDate != null ? '\n${l10n.depositReturnDueLine(formatDate(DateTime.fromMillisecondsSinceEpoch(deposit.returnDueDate!), l10n.localeName))}' : ''}'
+          '${deposit.utilitiesDueDate != null ? '\n${l10n.depositUtilitiesDueLine(formatDate(DateTime.fromMillisecondsSinceEpoch(deposit.utilitiesDueDate!), l10n.localeName))}' : ''}'
+          '${linkCount > 0 ? '\n${l10n.depositLinkedDocs(linkCount)}' : ''}'
           '${deposit.notes.isNotEmpty ? '\n${deposit.notes}' : ''}',
         ),
         isThreeLine: true,
@@ -229,8 +279,8 @@ class _DepositFormScreenState extends ConsumerState<DepositFormScreen> {
   String? _optionalMoneyValidator(String? value) {
     if (value == null || value.trim().isEmpty) return null;
     final cents = parseGermanAmountToCents(value);
-    if (cents == null) return 'Kein gültiger Betrag (z. B. 12,50)';
-    if (cents < 0) return 'Betrag darf nicht negativ sein';
+    if (cents == null) return context.l10n.moneyInvalidAmount;
+    if (cents < 0) return context.l10n.moneyNegativeNotAllowed;
     return null;
   }
 
@@ -276,11 +326,16 @@ class _DepositFormScreenState extends ConsumerState<DepositFormScreen> {
       await dao.setDepositDocuments(saved.id, _selectedDocIds.toList());
       await ref.read(reminderSyncProvider).syncDeposit(saved);
       if (mounted) {
-        showMessage(context, 'Kaution gespeichert.');
+        showMessage(context, context.l10n.depositSaved);
         Navigator.of(context).pop();
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -288,39 +343,45 @@ class _DepositFormScreenState extends ConsumerState<DepositFormScreen> {
 
   Future<void> _delete() async {
     final deposit = _existing!;
+    final l10n = context.l10n;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Kaution löschen?',
-      message: 'Der Kautions-Eintrag über '
-          '${formatCentsDeWithCurrency(deposit.amountCents)} wird mit '
-          'seinen Dokument-Verknüpfungen gelöscht. Die verknüpften '
-          'Dokumente selbst bleiben im Tresor erhalten.',
+      title: l10n.depositDeleteTitle,
+      message: l10n.depositDeleteMessage(
+          formatMoneyCents(deposit.amountCents, l10n.localeName)),
     );
     if (!confirmed) return;
     try {
       await ref.read(handoverDaoProvider).deleteDeposit(deposit.id);
       await ref.read(reminderSyncProvider).cancelDepositReminders(deposit.id);
       if (mounted) {
-        showMessage(context, 'Kaution gelöscht.');
+        showMessage(context, context.l10n.depositDeleted);
         Navigator.of(context).pop();
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Löschen'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.delete, l10n: context.l10n),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final documents = ref.watch(vaultDocumentsForDepositProvider);
     final handover = ref.watch(handoverDetailProvider(widget.handoverId));
     return Scaffold(
       appBar: AppBar(
-        title: Text(_existing == null ? 'Kaution anlegen' : 'Kaution bearbeiten'),
+        title: Text(
+            _existing == null ? l10n.depositCreateTitle : l10n.depositEditTitle),
         actions: [
           if (_existing != null)
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Löschen',
+              tooltip: l10n.delete,
               onPressed: _delete,
             ),
         ],
@@ -332,18 +393,21 @@ class _DepositFormScreenState extends ConsumerState<DepositFormScreen> {
           children: [
             if (handover.valueOrNull != null)
               Text(
-                'Übergabe: ${handover.valueOrNull!.propertyAddress}',
+                l10n.depositHandoverLine(handover.valueOrNull!.propertyAddress),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             const SizedBox(height: 12),
-            MoneyField(label: 'Kautionsbetrag *', controller: _amount),
+            MoneyField(label: l10n.depositAmountLabel, controller: _amount),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _paymentStatus,
-              decoration: const InputDecoration(labelText: 'Zahlungsstatus'),
+              decoration: InputDecoration(labelText: l10n.depositPaymentStatusLabel),
               items: [
-                for (final e in depositPaymentStatuses.entries)
-                  DropdownMenuItem(value: e.key, child: Text(e.value)),
+                for (final status in depositPaymentStatusKeys)
+                  DropdownMenuItem(
+                    value: status,
+                    child: Text(depositPaymentStatusLabel(l10n, status)),
+                  ),
               ],
               onChanged: (v) =>
                   setState(() => _paymentStatus = v ?? _paymentStatus),
@@ -353,8 +417,8 @@ class _DepositFormScreenState extends ConsumerState<DepositFormScreen> {
               controller: _paid,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Gezahlter Betrag (optional)',
+              decoration: InputDecoration(
+                labelText: l10n.depositPaidAmountLabel,
                 suffixText: '€',
               ),
               validator: _optionalMoneyValidator,
@@ -363,10 +427,13 @@ class _DepositFormScreenState extends ConsumerState<DepositFormScreen> {
             DropdownButtonFormField<String>(
               initialValue: _returnStatus,
               decoration:
-                  const InputDecoration(labelText: 'Rückzahlungsstatus'),
+                  InputDecoration(labelText: l10n.depositReturnStatusLabel),
               items: [
-                for (final e in depositReturnStatuses.entries)
-                  DropdownMenuItem(value: e.key, child: Text(e.value)),
+                for (final status in depositReturnStatusKeys)
+                  DropdownMenuItem(
+                    value: status,
+                    child: Text(depositReturnStatusLabel(l10n, status)),
+                  ),
               ],
               onChanged: (v) =>
                   setState(() => _returnStatus = v ?? _returnStatus),
@@ -376,20 +443,20 @@ class _DepositFormScreenState extends ConsumerState<DepositFormScreen> {
               controller: _returned,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Zurückgezahlter Betrag (optional)',
+              decoration: InputDecoration(
+                labelText: l10n.depositReturnedAmountLabel,
                 suffixText: '€',
               ),
               validator: _optionalMoneyValidator,
             ),
             const SizedBox(height: 12),
             _DateTile(
-              label: 'Frist Rückzahlung (eigene Angabe)',
+              label: l10n.depositReturnDueLabel,
               date: _returnDue,
               onChanged: (d) => setState(() => _returnDue = d),
             ),
             _DateTile(
-              label: 'Frist Nebenkostenabrechnung (eigene Angabe)',
+              label: l10n.depositUtilitiesDueLabel,
               date: _utilitiesDue,
               onChanged: (d) => setState(() => _utilitiesDue = d),
             ),
@@ -397,16 +464,13 @@ class _DepositFormScreenState extends ConsumerState<DepositFormScreen> {
             TextFormField(
               controller: _notes,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Notizen'),
+              decoration: InputDecoration(labelText: l10n.depositNotesLabel),
             ),
-            const SectionHeader('Verknüpfte Tresor-Dokumente'),
+            SectionHeader(l10n.depositLinkedDocsHeader),
             documents.when(
               data: (docs) {
                 if (docs.isEmpty) {
-                  return const Text(
-                    'Keine Dokumente im Tresor. Lege z. B. die '
-                    'Kautionsquittung zuerst im Tresor an.',
-                  );
+                  return Text(l10n.depositNoVaultDocs);
                 }
                 return Column(
                   children: [
@@ -431,17 +495,14 @@ class _DepositFormScreenState extends ConsumerState<DepositFormScreen> {
                 );
               },
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Text(userErrorText(e)),
+              error: (e, _) => Text(userErrorText(e, l10n: l10n)),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Hinweis: Fristen sind deine eigenen Angaben. Die App '
-              'erinnert nur daran und gibt keine Rechtsberatung.',
-            ),
+            Text(l10n.depositHint),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Speichern …' : 'Speichern'),
+              child: Text(_saving ? l10n.handoverSaving : l10n.save),
             ),
           ],
         ),
@@ -463,17 +524,20 @@ class _DateTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(label),
-      subtitle: Text(date == null ? 'nicht gesetzt' : formatDateLabel(date)),
+      subtitle: Text(date == null
+          ? l10n.depositNotSet
+          : formatDate(date, l10n.localeName)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (date != null)
             IconButton(
               icon: const Icon(Icons.clear),
-              tooltip: 'Frist entfernen',
+              tooltip: l10n.depositRemoveDeadline,
               onPressed: () => onChanged(null),
             ),
           const Icon(Icons.calendar_month),

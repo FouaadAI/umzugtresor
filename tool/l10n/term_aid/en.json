@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Officially registering your new address at the citizens' office — usually within 14 days of moving in. You then receive a registration certificate.",
+  "translation": "registration (of address)"
+ },
+ "betriebskosten": {
+  "context": "The running costs of the building that the landlord may pass on to tenants — e.g. water, waste collection, lift, gardening.",
+  "translation": "operating costs"
+ },
+ "bonitaetsauskunft": {
+  "context": "Proof that you pay bills reliably — e.g. a SCHUFA report. Landlords often ask for it before accepting a tenant.",
+  "translation": "credit report"
+ },
+ "buergschaft": {
+  "context": "A person (the guarantor) promises to cover someone else's debts — for example parents guaranteeing their child's rent.",
+  "translation": "guarantee / surety"
+ },
+ "fristsetzung": {
+  "context": "Giving someone a clear written deadline by which something must be done — e.g. the landlord for a repair.",
+  "translation": "setting a deadline"
+ },
+ "gehaltsnachweis": {
+  "context": "Documents showing your income, usually the last three payslips. Landlords use them to check the rent is affordable for you.",
+  "translation": "proof of income"
+ },
+ "halteverbot": {
+  "context": "A temporary parking ban in front of the building so the moving van has space. It must be applied for in good time at the public order office and marked with signs.",
+  "translation": "temporary no-parking zone"
+ },
+ "hausordnung": {
+  "context": "The rules for living together in the building: quiet hours, stairwell, waste, shared rooms.",
+  "translation": "house rules"
+ },
+ "indexmiete": {
+  "context": "A tenancy where the rent follows the official consumer price index (inflation). Increases track general price development.",
+  "translation": "index-linked rent"
+ },
+ "kaltmiete": {
+  "context": "The rent for the flat alone, without service charges and heating. It is the basis e.g. for calculating the deposit.",
+  "translation": "cold rent (base rent)"
+ },
+ "kaution": {
+  "context": "Money the tenant leaves with the landlord as security — at most three months' net cold rent. It is settled after you move out and the remainder must be repaid.",
+  "translation": "security deposit"
+ },
+ "kautionskonto": {
+  "context": "An account where the landlord must keep your deposit separate from their own money.",
+  "translation": "deposit account"
+ },
+ "kuendigung": {
+  "context": "The formal declaration that a contract should end. For flats it must be in writing, signed, and arrive within the notice period.",
+  "translation": "notice of termination"
+ },
+ "kuendigungsfrist": {
+  "context": "The time between the notice arriving and the contract ending. For tenants in Germany it is usually three months for flats.",
+  "translation": "notice period"
+ },
+ "maengelanzeige": {
+  "context": "Reporting a defect to the landlord, best in writing with date and photos. It is required so the defect gets fixed.",
+  "translation": "defect notice"
+ },
+ "mieterselbstauskunft": {
+  "context": "A form where applicants provide information about themselves (job, income, pets). Only permissible questions may be asked.",
+  "translation": "tenant self-disclosure form"
+ },
+ "mietminderung": {
+  "context": "If the flat has a serious defect (e.g. broken heating), the rent may be reduced under certain conditions — after reporting the defect to the landlord.",
+  "translation": "rent reduction"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Confirmation from your previous landlord that you owe no rent. New landlords often ask for it.",
+  "translation": "certificate of no rent arrears"
+ },
+ "mietvertrag": {
+  "context": "The contract between landlord and tenant covering the flat: rent, duration, notice periods and rules.",
+  "translation": "tenancy agreement / lease"
+ },
+ "nachsendeauftrag": {
+  "context": "An order with the postal service to forward letters from your old to your new address — useful during the transition after moving.",
+  "translation": "mail forwarding order"
+ },
+ "nebenkosten": {
+  "context": "All costs on top of the cold rent: heating, water, waste and other operating costs. Usually paid monthly in advance and settled once a year.",
+  "translation": "service charges / additional costs"
+ },
+ "nebenkostenabrechnung": {
+  "context": "The landlord's yearly statement of service charges (water, waste, caretaker, etc.). It shows whether you owe more or get money back.",
+  "translation": "service charge statement"
+ },
+ "schluesseluebergabe": {
+  "context": "The documented handover of all keys (number and type) between landlord and tenant — at move-in and move-out.",
+  "translation": "key handover"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Painting and wallpapering when moving out. Whether the tenant must do this depends on the contract and the condition at move-in — many clauses are invalid.",
+  "translation": "cosmetic repairs"
+ },
+ "sperrmuell": {
+  "context": "Large items that do not fit in the bin (furniture, mattresses). Collection is booked with the municipal waste service.",
+  "translation": "bulky waste"
+ },
+ "staffelmiete": {
+  "context": "A tenancy where the rent rises by fixed amounts at fixed dates. The increases are written into the contract from the start.",
+  "translation": "graduated rent"
+ },
+ "uebergabeprotokoll": {
+  "context": "A document recording the flat's condition at move-in and move-out: rooms, defects, meter readings, keys — best with photos and signatures.",
+  "translation": "handover report"
+ },
+ "ummeldung": {
+  "context": "Updating your registered address at the citizens' office when you move within Germany.",
+  "translation": "change of address registration"
+ },
+ "untermiete": {
+  "context": "The tenant rents the flat (or a room) on to another person. The landlord's permission is usually required.",
+  "translation": "subletting"
+ },
+ "vollmacht": {
+  "context": "Written permission for another person to act on your behalf — e.g. at the key handover or when signing a contract.",
+  "translation": "power of attorney"
+ },
+ "warmmiete": {
+  "context": "The total rent including service charges (and usually heating). This is the amount actually paid each month.",
+  "translation": "warm rent (rent incl. charges)"
+ },
+ "widerruf": {
+  "context": "For many contracts signed online or at the door, you can withdraw within 14 days without giving a reason.",
+  "translation": "withdrawal / revocation"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "A form where the landlord confirms that you have moved in. You need it to register at the citizens' office (Bürgeramt).",
+  "translation": "landlord's confirmation of residence"
+ },
+ "zaehlerstand": {
+  "context": "The value shown on the electricity, gas or water meter. It is noted at move-in and move-out so billing is correct.",
+  "translation": "meter reading"
+ }
+}

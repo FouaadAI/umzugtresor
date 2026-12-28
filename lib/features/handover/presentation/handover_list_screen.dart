@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 
 final handoversProvider = StreamProvider<List<HandoverRow>>((ref) {
   return ref.watch(handoverDaoProvider).watchHandovers();
@@ -18,19 +20,20 @@ class HandoverListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final handovers = ref.watch(handoversProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Übergaben'),
+        title: Text(l10n.handoverListTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.home_work_outlined),
-            tooltip: 'Wohnungs-Presets',
+            tooltip: l10n.handoverPresetsTitle,
             onPressed: () => context.go('/handover/presets'),
           ),
           IconButton(
             icon: const Icon(Icons.search),
-            tooltip: 'Suche',
+            tooltip: l10n.search,
             onPressed: () => context.go('/search'),
           ),
         ],
@@ -38,13 +41,11 @@ class HandoverListScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.go('/handover/new'),
         icon: const Icon(Icons.add),
-        label: const Text('Übergabe'),
+        label: Text(l10n.handoverNew),
       ),
       body: AsyncValueView<List<HandoverRow>>(
         value: handovers,
-        emptyText: 'Noch keine Übergabe.\n'
-            'Lege deine erste Übergabe an — Räume, Zähler und Schlüssel '
-            'werden Schritt für Schritt erfasst.',
+        emptyText: l10n.handoverListEmpty,
         onRetry: () => ref.invalidate(handoversProvider),
         data: (items) => ListView.builder(
           itemCount: items.length,
@@ -58,13 +59,13 @@ class HandoverListScreen extends ConsumerWidget {
                 ),
                 title: Text(
                   h.propertyAddress.isEmpty
-                      ? '(ohne Adresse)'
+                      ? l10n.handoverNoAddress
                       : h.propertyAddress,
                 ),
                 subtitle: Text(
-                  '${h.type == 'move_in' ? 'Einzug' : 'Auszug'} · '
-                  '${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(h.handoverDate))} · '
-                  '${signed ? 'unterschrieben' : 'offen'}',
+                  '${h.type == 'move_in' ? l10n.handoverMoveIn : l10n.handoverMoveOut} · '
+                  '${formatDate(DateTime.fromMillisecondsSinceEpoch(h.handoverDate), l10n.localeName)} · '
+                  '${signed ? l10n.handoverSignedStatus : l10n.handoverOpenStatus}',
                 ),
                 trailing: Icon(
                   signed ? Icons.lock : Icons.edit_outlined,

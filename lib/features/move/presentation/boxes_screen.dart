@@ -7,9 +7,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../domain/packing_progress.dart';
 
 final boxesProvider = StreamProvider.family<List<BoxRow>, String>((
@@ -19,16 +21,16 @@ final boxesProvider = StreamProvider.family<List<BoxRow>, String>((
   return ref.watch(moveDaoProvider).watchBoxes(moveId);
 });
 
-String boxStatusLabel(String status) {
+String boxStatusLabel(AppLocalizations l10n, String status) {
   switch (status) {
     case 'sealed':
-      return 'verschlossen';
+      return l10n.boxStatusSealed;
     case 'transit':
-      return 'im Transport';
+      return l10n.boxStatusTransit;
     case 'unpacked':
-      return 'ausgepackt';
+      return l10n.boxStatusUnpacked;
     default:
-      return 'wird gepackt';
+      return l10n.boxStatusPacking;
   }
 }
 
@@ -46,9 +48,10 @@ class _BoxesScreenState extends ConsumerState<BoxesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final boxes = ref.watch(boxesProvider(widget.moveId));
     return Scaffold(
-      appBar: AppBar(title: const Text('Kartons')),
+      appBar: AppBar(title: Text(l10n.boxesTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           final dao = ref.read(moveDaoProvider);
@@ -59,7 +62,7 @@ class _BoxesScreenState extends ConsumerState<BoxesScreen> {
               .indexEntity(
                 entityType: 'box',
                 entityId: box.id,
-                title: 'Karton ${box.boxNumber}',
+                title: l10n.boxNumberTitle(box.boxNumber),
                 body: '${box.label} ${box.room}',
               );
           if (context.mounted) {
@@ -67,13 +70,11 @@ class _BoxesScreenState extends ConsumerState<BoxesScreen> {
           }
         },
         icon: const Icon(Icons.add),
-        label: const Text('Karton'),
+        label: Text(l10n.boxesAddLabel),
       ),
       body: AsyncValueView<List<BoxRow>>(
         value: boxes,
-        emptyText:
-            'Noch keine Kartons. Lege den ersten Karton an — '
-            'die Nummer und der QR-Code werden automatisch vergeben.',
+        emptyText: l10n.boxesEmpty,
         onRetry: () => ref.invalidate(boxesProvider(widget.moveId)),
         data: (all) {
           final items = _onlyOpenFirst
@@ -85,22 +86,21 @@ class _BoxesScreenState extends ConsumerState<BoxesScreen> {
               SwitchListTile(
                 value: _onlyOpenFirst,
                 onChanged: (v) => setState(() => _onlyOpenFirst = v),
-                title: const Text('Nur Sofort-öffnen-Kartons'),
+                title: Text(l10n.boxesOnlyOpenFirst),
                 subtitle: Text(
                   _onlyOpenFirst
-                      ? '${items.length} von ${all.length} Kartons'
-                      : 'Kartons anzeigen, die am Ziel zuerst geöffnet werden',
+                      ? l10n.boxesOpenFirstCount(items.length, all.length)
+                      : l10n.boxesOpenFirstHint,
                 ),
               ),
               const Divider(height: 1),
               Expanded(
                 child: items.isEmpty
-                    ? const Center(
+                    ? Center(
                         child: Padding(
-                          padding: EdgeInsets.all(24),
+                          padding: const EdgeInsets.all(24),
                           child: Text(
-                            'Keine Sofort-öffnen-Kartons markiert. Die '
-                            'Markierung wird im Karton gesetzt.',
+                            l10n.boxesNoOpenFirst,
                             textAlign: TextAlign.center,
                           ),
                         ),
@@ -120,24 +120,24 @@ class _BoxesScreenState extends ConsumerState<BoxesScreen> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      'Karton ${box.boxNumber}'
+                                      '${l10n.boxNumberTitle(box.boxNumber)}'
                                       '${box.label.isNotEmpty ? ' — ${box.label}' : ''}',
                                     ),
                                   ),
                                   if (box.openFirst)
-                                    const Chip(
-                                      avatar: Icon(
+                                    Chip(
+                                      avatar: const Icon(
                                         Icons.priority_high,
                                         size: 16,
                                       ),
-                                      label: Text('Sofort öffnen'),
+                                      label: Text(l10n.boxOpenFirst),
                                       visualDensity: VisualDensity.compact,
                                     ),
                                 ],
                               ),
                               subtitle: Text(
-                                '${box.room.isNotEmpty ? 'Ziel: ${box.room} · ' : ''}'
-                                '${boxStatusLabel(box.status)}',
+                                '${box.room.isNotEmpty ? '${l10n.boxTargetPrefix(box.room)} · ' : ''}'
+                                '${boxStatusLabel(l10n, box.status)}',
                               ),
                               trailing: const Icon(Icons.chevron_right),
                               onTap: () => context.go(
@@ -166,14 +166,17 @@ class _PackingProgressSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (boxes.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
     final progress = computeRoomPackingProgress([
       for (final b in boxes) PackingBoxInput(room: b.room, status: b.status),
     ]);
     return ExpansionTile(
-      title: const Text('Packquote je Zielraum'),
+      title: Text(l10n.boxesPackingProgressTitle),
       subtitle: Text(
-        '${progress.fold<int>(0, (s, r) => s + r.packed)} von '
-        '${progress.fold<int>(0, (s, r) => s + r.total)} Kartons gepackt',
+        l10n.boxesPackingProgressSubtitle(
+          progress.fold<int>(0, (s, r) => s + r.packed),
+          progress.fold<int>(0, (s, r) => s + r.total),
+        ),
       ),
       children: [
         for (final room in progress)

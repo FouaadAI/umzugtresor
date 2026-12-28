@@ -1,0 +1,313 @@
+{
+ "backupAreaRecords": {
+  "description": "backupAreaRecords",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "backupOverviewAreaLine": {
+  "description": "backupOverviewAreaLine",
+  "placeholders": {
+   "area": {
+    "type": "String"
+   },
+   "media": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "records": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "backupOverviewDatabase": {
+  "description": "backupOverviewDatabase",
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "backupOverviewEstimateFull": {
+  "description": "backupOverviewEstimateFull",
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "backupOverviewEstimatePartial": {
+  "description": "backupOverviewEstimatePartial",
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "backupOverviewVersion": {
+  "description": "backupOverviewVersion",
+  "placeholders": {
+   "appVersion": {
+    "type": "String"
+   },
+   "schema": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "backupPartialRestoreDoneMessage": {
+  "description": "backupPartialRestoreDoneMessage",
+  "placeholders": {
+   "areas": {
+    "type": "String"
+   }
+  }
+ },
+ "backupPasswordStrength": {
+  "description": "backupPasswordStrength",
+  "placeholders": {
+   "strength": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "backupRestoreCounts": {
+  "description": "backupRestoreCounts",
+  "placeholders": {
+   "documents": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "media": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "moves": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "backupRestoreMeta": {
+  "description": "backupRestoreMeta",
+  "placeholders": {
+   "appVersion": {
+    "type": "String"
+   },
+   "createdAt": {
+    "type": "String"
+   },
+   "schema": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "backupRestoreScopeLine": {
+  "description": "backupRestoreScopeLine",
+  "placeholders": {
+   "scope": {
+    "type": "String"
+   }
+  }
+ },
+ "backupRestoreScopePartial": {
+  "description": "backupRestoreScopePartial",
+  "placeholders": {
+   "areas": {
+    "type": "String"
+   }
+  }
+ },
+ "healthDeleteOrphansIntro": {
+  "description": "healthDeleteOrphansIntro",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "listed": {
+    "type": "String"
+   }
+  }
+ },
+ "healthDeleteOrphansMore": {
+  "description": "healthDeleteOrphansMore",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "healthDeleteOrphansTitleCount": {
+  "description": "healthDeleteOrphansTitleCount",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "healthDeletedMessage": {
+  "description": "healthDeletedMessage",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "healthDeletedPartialMessage": {
+  "description": "healthDeletedPartialMessage",
+  "placeholders": {
+   "deleted": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "failed": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "healthOverallSummary": {
+  "description": "healthOverallSummary",
+  "placeholders": {
+   "errors": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "ok": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "warnings": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "healthOverallTitle": {
+  "description": "healthOverallTitle",
+  "placeholders": {
+   "label": {
+    "type": "String"
+   }
+  }
+ },
+ "legalHandoverText": {
+  "description": "legalHandoverText",
+  "placeholders": {
+   "longText": {
+    "type": "String"
+   },
+   "shortText": {
+    "type": "String"
+   }
+  }
+ },
+ "moreVersionTitle": {
+  "description": "moreVersionTitle",
+  "placeholders": {
+   "version": {
+    "type": "String"
+   }
+  }
+ },
+ "settingsDiagnosticsInfo": {
+  "description": "settingsDiagnosticsInfo",
+  "placeholders": {
+   "build": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "schema": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "version": {
+    "type": "String"
+   }
+  }
+ },
+ "settingsUpdateAvailable": {
+  "description": "settingsUpdateAvailable",
+  "placeholders": {
+   "version": {
+    "type": "String"
+   }
+  }
+ },
+ "settingsUpdateAvailableMessage": {
+  "description": "settingsUpdateAvailableMessage",
+  "placeholders": {
+   "version": {
+    "type": "String"
+   }
+  }
+ },
+ "settingsVersionBuild": {
+  "description": "settingsVersionBuild",
+  "placeholders": {
+   "build": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "version": {
+    "type": "String"
+   }
+  }
+ },
+ "storageDeleteExportMessage": {
+  "description": "storageDeleteExportMessage",
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "storageDeleteFileMessage": {
+  "description": "storageDeleteFileMessage",
+  "placeholders": {
+   "path": {
+    "type": "String"
+   }
+  }
+ },
+ "storageMediaCount": {
+  "description": "storageMediaCount",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "storageOrphanCount": {
+  "description": "storageOrphanCount",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "storageTotalSize": {
+  "description": "storageTotalSize",
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ }
+}

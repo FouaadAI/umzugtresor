@@ -34,6 +34,8 @@ import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:uuid/uuid.dart';
 
+import '../../../app/l10n_ext.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/contracts/editor/editor_ports.dart';
@@ -101,11 +103,7 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
       if (widget.id != null) {
         final loaded = await ref.read(utdocStoreProvider).load(widget.id!);
         if (loaded == null) {
-          setState(
-            () => _error =
-                'Dieses Dokument ist kein Rich-Text-Dokument oder '
-                'wurde gelöscht.',
-          );
+          setState(() => _error = context.l10n.editorNotRichText);
           return;
         }
         document = loaded;
@@ -141,14 +139,14 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
         _charCount = controller.document.toPlainText().length;
       });
     } on FormatException {
-      setState(
-        () => _error =
-            'Die Datei ist keine gültige UTF-8-Textdatei und kann nicht '
-            'umgewandelt werden.',
-      );
+      setState(() => _error = context.l10n.editorNotUtf8);
     } catch (e) {
       setState(
-        () => _error = errorWithDetail(e, 'Dokument konnte nicht geladen werden'),
+        () => _error = errorWithDetail(
+          e,
+          context.l10n.editorLoadFailed,
+          l10n: context.l10n,
+        ),
       );
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -174,11 +172,16 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
       _loadedTitle = saved.title;
       if (mounted) {
         setState(() => _dirty = false);
-        showMessage(context, 'Dokument gespeichert.');
+        showMessage(context, context.l10n.editorSaved);
         context.go('/vault/doc/${saved.vaultDocumentId}/view');
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -206,14 +209,22 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
         showMessage(
           context,
           switch (outcome) {
-            ExportOutcome.saved => 'Export gespeichert: $fileName',
-            ExportOutcome.shared => 'Export wird geteilt: $fileName',
-            ExportOutcome.cancelled => 'Export abgebrochen.',
+            ExportOutcome.saved =>
+              context.l10n.editorExportSaved(fileName),
+            ExportOutcome.shared =>
+              context.l10n.editorExportShared(fileName),
+            ExportOutcome.cancelled => context.l10n.pdfExportCancelled,
           },
         );
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Export'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.editorExportOp,
+              l10n: context.l10n),
+        );
+      }
     }
   }
 
@@ -278,7 +289,11 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
       );
     } catch (e) {
       if (mounted) {
-        showMessage(context, operationFailedText(e, 'Bild einfügen'));
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.editorInsertImage,
+              l10n: context.l10n),
+        );
       }
     }
   }
@@ -306,18 +321,16 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
     final leave = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Änderungen verwerfen?'),
-        content: const Text(
-          'Das Dokument wurde geändert, aber nicht gespeichert.',
-        ),
+        title: Text(context.l10n.editorDiscardTitle),
+        content: Text(context.l10n.editorDiscardBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Weiter bearbeiten'),
+            child: Text(context.l10n.editorKeepEditing),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Verwerfen'),
+            child: Text(context.l10n.editorDiscard),
           ),
         ],
       ),
@@ -328,10 +341,14 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
   @override
   Widget build(BuildContext context) {
     // Die Editor-Werkzeugleiste braucht die flutter_quill-Lokalisierung
-    // im Baum (die App selbst läuft fest auf Deutsch).
+    // im Baum — in der aktuell effektiven UI-Locale der App. Die innere
+    // Localizations ersetzt den Scope für ihre Teilbaum-Hälfte, daher
+    // muss auch AppLocalizations hier mitgeführt werden (der Tabellen-
+    // Embed-Builder liest context.l10n innerhalb des Editors).
     return Localizations(
-      locale: const Locale('de'),
+      locale: Localizations.localeOf(context),
       delegates: const [
+        AppLocalizations.delegate,
         FlutterQuillLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
@@ -349,35 +366,35 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
           appBar: AppBar(
             title: Text(
               _isConvert
-                  ? 'Im Editor öffnen'
+                  ? context.l10n.editorOpenInEditor
                   : (widget.id == null
-                        ? 'Neues Dokument'
-                        : 'Dokument bearbeiten'),
+                        ? context.l10n.editorNewDocument
+                        : context.l10n.editorEditDocument),
             ),
             actions: [
               if (_controller != null)
                 PopupMenuButton<DocumentExportFormat>(
                   icon: const Icon(Icons.ios_share_outlined),
-                  tooltip: 'Exportieren',
+                  tooltip: context.l10n.editorExportTooltip,
                   onSelected: _export,
-                  itemBuilder: (context) => const [
+                  itemBuilder: (context) => [
                     PopupMenuItem(
                       value: DocumentExportFormat.pdf,
-                      child: Text('Als PDF exportieren'),
+                      child: Text(context.l10n.editorExportPdf),
                     ),
                     PopupMenuItem(
                       value: DocumentExportFormat.docx,
-                      child: Text('Als DOCX exportieren'),
+                      child: Text(context.l10n.editorExportDocx),
                     ),
                     PopupMenuItem(
                       value: DocumentExportFormat.markdown,
-                      child: Text('Als Markdown exportieren'),
+                      child: Text(context.l10n.editorExportMarkdown),
                     ),
                   ],
                 ),
               IconButton(
                 icon: const Icon(Icons.save_outlined),
-                tooltip: 'Speichern',
+                tooltip: context.l10n.save,
                 onPressed: _saving || _controller == null ? null : _save,
               ),
             ],
@@ -408,24 +425,20 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: TextField(
             controller: _titleController,
-            decoration: const InputDecoration(
-              labelText: 'Titel',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.editorTitleLabel,
+              border: const OutlineInputBorder(),
               isDense: true,
             ),
             textInputAction: TextInputAction.next,
           ),
         ),
         if (_isConvert)
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text(
-                'Der Text wird vollständig übernommen und als neues '
-                'Rich-Text-Dokument gespeichert — das Original bleibt '
-                'unverändert.',
-              ),
+              child: Text(context.l10n.editorConvertNote),
             ),
           ),
         QuillSimpleToolbar(
@@ -439,25 +452,28 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
             showClipboardPaste: false,
             buttonOptions: QuillSimpleToolbarButtonOptions(
               fontFamily: QuillToolbarFontFamilyButtonOptions(
-                items: const {'Serif': 'serif', 'Festbreite': 'monospace'},
+                items: {
+                  context.l10n.editorFontSerif: 'serif',
+                  context.l10n.editorFontMonospace: 'monospace',
+                },
               ),
               fontSize: QuillToolbarFontSizeButtonOptions(
-                items: const {
-                  'Klein': 'small',
-                  'Groß': 'large',
-                  'Sehr groß': 'huge',
+                items: {
+                  context.l10n.editorFontSmall: 'small',
+                  context.l10n.editorFontLarge: 'large',
+                  context.l10n.editorFontHuge: 'huge',
                 },
               ),
             ),
             customButtons: [
               QuillToolbarCustomButtonOptions(
                 icon: const Icon(Icons.image_outlined),
-                tooltip: 'Bild einfügen',
+                tooltip: context.l10n.editorInsertImage,
                 onPressed: _insertImage,
               ),
               QuillToolbarCustomButtonOptions(
                 icon: const Icon(Icons.table_chart_outlined),
-                tooltip: 'Tabelle einfügen',
+                tooltip: context.l10n.editorInsertTable,
                 onPressed: _insertTable,
               ),
             ],
@@ -470,7 +486,7 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
             focusNode: _focusNode,
             scrollController: _scrollController,
             config: QuillEditorConfig(
-              placeholder: 'Text schreiben …',
+              placeholder: context.l10n.editorPlaceholder,
               padding: const EdgeInsets.all(16),
               embedBuilders: [
                 _TableEmbedBuilder(onEdit: _editTableEmbed),
@@ -479,11 +495,7 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
                 ),
               ],
               onLaunchUrl: (url) {
-                showMessage(
-                  context,
-                  'Links werden nicht geöffnet — die App arbeitet '
-                  'vollständig offline.',
-                );
+                showMessage(context, context.l10n.editorLinksOffline);
               },
             ),
           ),
@@ -495,8 +507,7 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
               children: [
                 Expanded(
                   child: Text(
-                    '$_charCount Zeichen · Es wird immer der vollständige '
-                    'Text übernommen und exportiert.',
+                    context.l10n.editorCharCountNote(_charCount),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
@@ -504,7 +515,9 @@ class _RichEditorScreenState extends ConsumerState<RichEditorScreen> {
                 FilledButton.icon(
                   onPressed: _saving ? null : _save,
                   icon: const Icon(Icons.save_outlined),
-                  label: Text(_saving ? 'Speichern …' : 'Speichern'),
+                  label: Text(_saving
+                      ? context.l10n.editorSaving
+                      : context.l10n.save),
                 ),
               ],
             ),
@@ -533,10 +546,10 @@ class _TableEmbedBuilder extends EmbedBuilder {
         embedContext.node.value.data as String,
       );
     } catch (_) {
-      return const Card(
+      return Card(
         child: ListTile(
-          leading: Icon(Icons.error_outline),
-          title: Text('Tabelle konnte nicht gelesen werden'),
+          leading: const Icon(Icons.error_outline),
+          title: Text(context.l10n.editorTableUnreadable),
         ),
       );
     }
@@ -551,7 +564,8 @@ class _TableEmbedBuilder extends EmbedBuilder {
               const Icon(Icons.table_chart_outlined, size: 18),
               const SizedBox(width: 6),
               Text(
-                'Tabelle ${table.rowCount}×${table.columnCount}',
+                context.l10n
+                    .editorTableSize(table.columnCount, table.rowCount),
                 style: theme.textTheme.bodySmall,
               ),
               const Spacer(),
@@ -559,7 +573,7 @@ class _TableEmbedBuilder extends EmbedBuilder {
                 TextButton.icon(
                   onPressed: () => onEdit(embedContext),
                   icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: const Text('Tabelle bearbeiten'),
+                  label: Text(context.l10n.editorEditTable),
                 ),
             ],
           ),
@@ -619,19 +633,19 @@ class _ImageEmbedBuilder extends EmbedBuilder {
         embedContext.node.value.data as String,
       );
     } catch (_) {
-      return const Card(
+      return Card(
         child: ListTile(
-          leading: Icon(Icons.error_outline),
-          title: Text('Bild konnte nicht gelesen werden'),
+          leading: const Icon(Icons.error_outline),
+          title: Text(context.l10n.editorImageUnreadable),
         ),
       );
     }
     final file = File(resolvePath(block.relativePath));
     if (!file.existsSync()) {
-      return const Card(
+      return Card(
         child: ListTile(
-          leading: Icon(Icons.image_not_supported_outlined),
-          title: Text('Bild fehlt im App-Ordner'),
+          leading: const Icon(Icons.image_not_supported_outlined),
+          title: Text(context.l10n.editorImageMissing),
         ),
       );
     }
@@ -641,10 +655,10 @@ class _ImageEmbedBuilder extends EmbedBuilder {
         file,
         width: block.width?.toDouble(),
         fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) => const Card(
+        errorBuilder: (context, error, stackTrace) => Card(
           child: ListTile(
-            leading: Icon(Icons.image_not_supported_outlined),
-            title: Text('Bild kann nicht angezeigt werden'),
+            leading: const Icon(Icons.image_not_supported_outlined),
+            title: Text(context.l10n.editorImageNotDisplayable),
           ),
         ),
       ),

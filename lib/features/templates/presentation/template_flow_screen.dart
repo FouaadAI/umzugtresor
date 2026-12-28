@@ -15,8 +15,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/template_pdf.dart';
@@ -25,6 +27,24 @@ import '../../../core/utils/money.dart';
 import '../domain/cv_typography.dart';
 import '../domain/template_definitions.dart';
 import '../../../core/utils/user_error.dart';
+
+/// Lokalisierte Anzeige eines Schriftgewichts (§10.20); die
+/// Enum-Labels in cv_typography.dart bleiben die internen Werte.
+String cvFontWeightLabel(AppLocalizations l10n, CvFontWeight weight) =>
+    switch (weight) {
+      CvFontWeight.thin => l10n.tplWeightThin,
+      CvFontWeight.light => l10n.tplWeightLight,
+      CvFontWeight.regular => l10n.tplWeightRegular,
+      CvFontWeight.medium => l10n.tplWeightMedium,
+      CvFontWeight.bold => l10n.tplWeightBold,
+    };
+
+/// Lokalisierte Anzeige der Kopf-Ausrichtung (§10.20).
+String cvHeaderAlignLabel(AppLocalizations l10n, CvHeaderAlign align) =>
+    switch (align) {
+      CvHeaderAlign.left => l10n.tplAlignLeft,
+      CvHeaderAlign.center => l10n.tplAlignCenter,
+    };
 
 /// Lädt ein gespeichertes Dokument und öffnet den Ablauf mit seinen Daten.
 class TemplateDocScreen extends ConsumerWidget {
@@ -45,9 +65,9 @@ class TemplateDocScreen extends ConsumerWidget {
         final doc = snapshot.data;
         if (doc == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Dokument nicht gefunden')),
-            body: const Center(
-              child: Text('Dieses Dokument existiert nicht mehr.'),
+            appBar: AppBar(title: Text(context.l10n.tplDocumentNotFound)),
+            body: Center(
+              child: Text(context.l10n.tplDocumentGone),
             ),
           );
         }
@@ -281,16 +301,16 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
       if (!field.required) continue;
       if (field.type == TemplateFieldType.items) {
         if (invoiceItemsFromData(data).isEmpty) {
-          showMessage(context, 'Bitte mindestens eine Position ausfüllen.');
+          showMessage(context, context.l10n.tplFillAtLeastOneItem);
           return false;
         }
       } else if (field.type == TemplateFieldType.entries) {
         if (dataEntries(data, field.key).isEmpty) {
-          showMessage(context, 'Bitte „${field.label}" ausfüllen.');
+          showMessage(context, context.l10n.tplFillField(field.label));
           return false;
         }
       } else if (dataString(data, field.key).isEmpty) {
-        showMessage(context, 'Pflichtfeld fehlt: ${field.label}');
+        showMessage(context, context.l10n.tplRequiredFieldMissing(field.label));
         return false;
       }
     }
@@ -404,7 +424,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
       _controllers['foto_pfad']!.text = relPath;
       _photoBytes = file.bytes;
     });
-    showMessage(context, 'Foto übernommen.');
+    showMessage(context, context.l10n.tplPhotoTaken);
   }
 
   Future<void> _saveToVault() async {
@@ -429,10 +449,11 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
           .setVaultDocumentId(_docId!, vaultDoc.id);
       if (!mounted) return;
       setState(() => _vaultDocumentId = vaultDoc.id);
-      showMessage(context, 'PDF im Tresor gespeichert.');
+      showMessage(context, context.l10n.tplPdfSavedToVault);
     } catch (e) {
       if (mounted) {
-        showMessage(context, operationFailedText(e, 'Speichern'));
+        showMessage(context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n));
       }
     } finally {
       if (mounted) setState(() => _savingToVault = false);
@@ -465,18 +486,19 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
     showMessage(
       context,
       switch (outcome) {
-        ExportOutcome.saved => 'PDF gespeichert.',
-        ExportOutcome.shared => 'PDF wurde geteilt.',
-        ExportOutcome.cancelled => 'Export abgebrochen.',
+        ExportOutcome.saved => context.l10n.tplPdfSaved,
+        ExportOutcome.shared => context.l10n.tplPdfShared,
+        ExportOutcome.cancelled => context.l10n.tplExportCancelled,
       },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final steps = _hasTextStep
-        ? ['Design', 'Formular', 'Text', 'PDF']
-        : ['Design', 'Formular', 'PDF'];
+        ? [l10n.tplStepDesign, l10n.tplStepForm, l10n.tplStepText, l10n.tplStepPdf]
+        : [l10n.tplStepDesign, l10n.tplStepForm, l10n.tplStepPdf];
     return Scaffold(
       appBar: AppBar(
         title: Text(_def.title),
@@ -485,7 +507,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              'Schritt ${_step + 1} von ${steps.length}: ${steps[_step]}',
+              l10n.tplStepIndicator(steps[_step], _step + 1, steps.length),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
@@ -511,8 +533,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('Wähle zuerst ein Design. Du kannst es später mit '
-              'denselben Daten wechseln.'),
+          Text(context.l10n.tplDesignIntro),
           if (_def.legalHint) ...[
             const SizedBox(height: 12),
             const Card(
@@ -566,7 +587,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
             ),
           FilledButton(
             onPressed: _nextFromDesign,
-            child: const Text('Weiter zum Formular'),
+            child: Text(context.l10n.tplContinueToForm),
           ),
         ],
       ),
@@ -588,15 +609,15 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
           children: [
             OutlinedButton(
               onPressed: () => setState(() => _step = 0),
-              child: const Text('Design'),
+              child: Text(context.l10n.tplStepDesign),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: FilledButton(
                 onPressed: _nextFromForm,
                 child: Text(_hasTextStep
-                    ? 'Weiter zum Text'
-                    : 'PDF erstellen'),
+                    ? context.l10n.tplContinueToText
+                    : context.l10n.tplCreatePdf),
               ),
             ),
           ],
@@ -621,10 +642,10 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
                     children: [
                       Row(
                         children: [
-                          Expanded(child: Text('Eintrag ${i + 1}')),
+                          Expanded(child: Text(context.l10n.tplEntryNumber(i + 1))),
                           IconButton(
                             icon: const Icon(Icons.delete_outline),
-                            tooltip: 'Eintrag entfernen',
+                            tooltip: context.l10n.tplRemoveEntry,
                             onPressed: entries.length <= 1
                                 ? null
                                 : () => setState(() => entries.removeAt(i)),
@@ -647,7 +668,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
             OutlinedButton.icon(
               onPressed: () => _addEntry(field),
               icon: const Icon(Icons.add),
-              label: Text('${field.label}: Eintrag hinzufügen'),
+              label: Text(context.l10n.tplAddEntry(field.label)),
             ),
           ],
         );
@@ -655,7 +676,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionHeader('Positionen'),
+            SectionHeader(context.l10n.tplItems),
             for (var i = 0; i < _items.length; i++)
               Card(
                 child: Padding(
@@ -664,10 +685,10 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
                     children: [
                       Row(
                         children: [
-                          Expanded(child: Text('Position ${i + 1}')),
+                          Expanded(child: Text(context.l10n.tplItemNumber(i + 1))),
                           IconButton(
                             icon: const Icon(Icons.delete_outline),
-                            tooltip: 'Position entfernen',
+                            tooltip: context.l10n.tplRemoveItem,
                             onPressed: _items.length <= 1
                                 ? null
                                 : () => setState(() => _items.removeAt(i)),
@@ -676,8 +697,8 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
                       ),
                       TextField(
                         controller: _items[i]['beschreibung'],
-                        decoration: const InputDecoration(
-                            labelText: 'Beschreibung'),
+                        decoration: InputDecoration(
+                            labelText: context.l10n.tplItemDescription),
                       ),
                       const SizedBox(height: 8),
                       Row(
@@ -688,8 +709,8 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                       decimal: true),
-                              decoration: const InputDecoration(
-                                  labelText: 'Menge'),
+                              decoration: InputDecoration(
+                                  labelText: context.l10n.tplItemQuantity),
                               onChanged: (_) => setState(() {}),
                             ),
                           ),
@@ -700,8 +721,8 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                       decimal: true),
-                              decoration: const InputDecoration(
-                                  labelText: 'Einzelpreis',
+                              decoration: InputDecoration(
+                                  labelText: context.l10n.tplItemUnitPrice,
                                   suffixText: '€'),
                               onChanged: (_) => setState(() {}),
                             ),
@@ -716,7 +737,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
               onPressed: () =>
                   setState(() => _items.add(_newItemControllers())),
               icon: const Icon(Icons.add),
-              label: const Text('Position hinzufügen'),
+              label: Text(context.l10n.tplAddItem),
             ),
           ],
         );
@@ -763,9 +784,9 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
               controller: _customControllers[field.key],
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Eigener Satz (in Prozent)',
-                hintText: 'z. B. 8,5',
+              decoration: InputDecoration(
+                labelText: context.l10n.tplCustomRateLabel,
+                hintText: context.l10n.tplCustomRateHint,
               ),
               onChanged: (v) => controller.text = v,
             ),
@@ -819,7 +840,7 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
                   OutlinedButton.icon(
                     onPressed: _pickPhoto,
                     icon: const Icon(Icons.photo_outlined),
-                    label: const Text('Foto auswählen'),
+                    label: Text(context.l10n.tplChoosePhoto),
                   ),
                   if (_photoBytes != null) ...[
                     const SizedBox(width: 12),
@@ -838,12 +859,13 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
     final totals = invoiceTotalsFromData(_collectData());
     return Card(
       child: ListTile(
-        title: Text(
-            'Netto ${formatCentsDeWithCurrency(totals.netCents)} · '
-            'MwSt. ${formatCentsDeWithCurrency(totals.vatCents)}'),
+        title: Text(context.l10n.tplTotalsSummary(
+            formatMoneyCents(totals.netCents, context.l10n.localeName),
+            formatMoneyCents(totals.vatCents, context.l10n.localeName))),
         subtitle: Text(totals.smallBusiness
-            ? 'Kleinunternehmer (§ 19 UStG): keine MwSt.'
-            : 'Gesamt: ${formatCentsDeWithCurrency(totals.grossCents)}'),
+            ? context.l10n.tplSmallBusinessNote
+            : context.l10n.tplTotalsGross(formatMoneyCents(
+                totals.grossCents, context.l10n.localeName))),
       ),
     );
   }
@@ -866,8 +888,8 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
               expands: true,
               maxLines: null,
               textAlignVertical: TextAlignVertical.top,
-              decoration: const InputDecoration(
-                labelText: 'Dokumenttext (frei editierbar)',
+              decoration: InputDecoration(
+                labelText: context.l10n.tplDocumentTextLabel,
                 alignLabelWithHint: true,
               ),
             ),
@@ -881,10 +903,9 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               LiveTextStats(controller: _textController),
-              const Text(
-                'Es wird immer der vollständige Text in das PDF '
-                'übernommen.',
-                style: TextStyle(fontSize: 12),
+              Text(
+                context.l10n.tplFullTextNote,
+                style: const TextStyle(fontSize: 12),
               ),
             ],
           ),
@@ -895,13 +916,13 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
             children: [
               OutlinedButton(
                 onPressed: () => setState(() => _step = 1),
-                child: const Text('Formular'),
+                child: Text(context.l10n.tplStepForm),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: FilledButton(
                   onPressed: _goToResult,
-                  child: const Text('PDF erstellen'),
+                  child: Text(context.l10n.tplCreatePdf),
                 ),
               ),
             ],
@@ -916,10 +937,10 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
     return Column(
       children: [
         if (_vaultDocumentId != null)
-          const MaterialBanner(
-            content: Text('Dieses PDF ist im Tresor gespeichert.'),
-            leading: Icon(Icons.lock_outline),
-            actions: [SizedBox.shrink()],
+          MaterialBanner(
+            content: Text(context.l10n.tplSavedInVaultBanner),
+            leading: const Icon(Icons.lock_outline),
+            actions: const [SizedBox.shrink()],
           ),
         Expanded(
           child: _pdfFuture == null
@@ -940,30 +961,30 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
               FilledButton.icon(
                 onPressed: _sharePdf,
                 icon: const Icon(Icons.share_outlined),
-                label: const Text('Teilen'),
+                label: Text(context.l10n.tplShare),
               ),
               OutlinedButton.icon(
                 onPressed: _exportPdf,
                 icon: const Icon(Icons.save_alt_outlined),
-                label: const Text('Exportieren'),
+                label: Text(context.l10n.tplExport),
               ),
               OutlinedButton.icon(
                 onPressed: _savingToVault ? null : _saveToVault,
                 icon: const Icon(Icons.lock_outline),
                 label: Text(_vaultDocumentId == null
-                    ? 'Im Tresor speichern'
-                    : 'Erneut im Tresor speichern'),
+                    ? context.l10n.tplSaveToVault
+                    : context.l10n.tplSaveToVaultAgain),
               ),
               OutlinedButton.icon(
                 onPressed: () => setState(() => _step = 0),
                 icon: const Icon(Icons.palette_outlined),
-                label: const Text('Design wechseln'),
+                label: Text(context.l10n.tplChangeDesign),
               ),
               if (_def.kind == TemplateKind.cv)
                 OutlinedButton.icon(
                   onPressed: _editTypography,
                   icon: const Icon(Icons.text_fields_outlined),
-                  label: const Text('Typografie'),
+                  label: Text(context.l10n.tplTypography),
                 ),
             ],
           ),
@@ -1034,6 +1055,7 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
 
   Widget _colorRow({
     required String label,
+    required bool isAccent,
     required List<String> palette,
     required String? selected,
     required String fallbackHex,
@@ -1076,18 +1098,18 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
                 hexController.clear();
                 onPick(null);
               },
-              child: const Text('Standard'),
+              child: Text(context.l10n.tplTypoDefault),
             ),
           ],
         ),
         const SizedBox(height: 6),
         TextField(
           controller: hexController,
-          decoration: const InputDecoration(
-            labelText: 'Eigene Farbe (Hex, z. B. 37474F)',
+          decoration: InputDecoration(
+            labelText: context.l10n.tplTypoCustomColorLabel,
             isDense: true,
           ),
-          onChanged: (v) => _applyHex(v, accent: label.startsWith('Akzent')),
+          onChanged: (v) => _applyHex(v, accent: isAccent),
         ),
       ],
     );
@@ -1138,14 +1160,13 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Typografie',
+            Text(context.l10n.tplTypography,
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 4),
-            Text('Design: ${widget.design.name} — Änderungen werden mit '
-                'dem Entwurf gespeichert.'),
+            Text(context.l10n.tplTypoDesignNote(widget.design.name)),
             const SizedBox(height: 12),
             _slider(
-              label: 'Schriftgröße gesamt',
+              label: context.l10n.tplTypoFontSizeTotal,
               value: _value.fontScale,
               min: 0.7,
               max: 1.4,
@@ -1154,7 +1175,7 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
               onChanged: (v) => _value = _value.copyWith(fontScale: v),
             ),
             _slider(
-              label: 'Überschriften',
+              label: context.l10n.tplTypoHeadings,
               value: _value.headingScale,
               min: 0.7,
               max: 1.5,
@@ -1163,7 +1184,7 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
               onChanged: (v) => _value = _value.copyWith(headingScale: v),
             ),
             _slider(
-              label: 'Fließtext',
+              label: context.l10n.tplTypoBodyText,
               value: _value.bodyScale,
               min: 0.7,
               max: 1.5,
@@ -1176,11 +1197,13 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
                 Expanded(
                   child: DropdownButtonFormField<CvFontWeight>(
                     initialValue: _value.headingWeight,
-                    decoration: const InputDecoration(
-                        labelText: 'Gewicht Überschriften'),
+                    decoration: InputDecoration(
+                        labelText: context.l10n.tplTypoHeadingWeight),
                     items: [
                       for (final w in CvFontWeight.values)
-                        DropdownMenuItem(value: w, child: Text(w.label)),
+                        DropdownMenuItem(
+                            value: w,
+                            child: Text(cvFontWeightLabel(context.l10n, w))),
                     ],
                     onChanged: (v) {
                       if (v != null) {
@@ -1195,10 +1218,12 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
                   child: DropdownButtonFormField<CvFontWeight>(
                     initialValue: _value.bodyWeight,
                     decoration:
-                        const InputDecoration(labelText: 'Gewicht Text'),
+                        InputDecoration(labelText: context.l10n.tplTypoBodyWeight),
                     items: [
                       for (final w in CvFontWeight.values)
-                        DropdownMenuItem(value: w, child: Text(w.label)),
+                        DropdownMenuItem(
+                            value: w,
+                            child: Text(cvFontWeightLabel(context.l10n, w))),
                     ],
                     onChanged: (v) {
                       if (v != null) {
@@ -1213,7 +1238,7 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<CvFontFamily>(
               initialValue: _value.family,
-              decoration: const InputDecoration(labelText: 'Schriftfamilie'),
+              decoration: InputDecoration(labelText: context.l10n.tplTypoFontFamily),
               items: [
                 for (final f in CvFontFamily.values)
                   DropdownMenuItem(value: f, child: Text(f.label)),
@@ -1226,7 +1251,8 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
             ),
             const SizedBox(height: 16),
             _colorRow(
-              label: 'Akzent-/Kopfband-Farbe',
+              label: context.l10n.tplTypoAccentColor,
+              isAccent: true,
               palette: CvTypography.accentPalette,
               selected: _value.accentHex,
               fallbackHex: widget.design.accentHex,
@@ -1237,7 +1263,8 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
             ),
             const SizedBox(height: 16),
             _colorRow(
-              label: 'Textfarbe',
+              label: context.l10n.tplTypoTextColor,
+              isAccent: false,
               palette: CvTypography.textPalette,
               selected: _value.textHex,
               fallbackHex: '212121',
@@ -1248,7 +1275,7 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
             ),
             const SizedBox(height: 8),
             _slider(
-              label: 'Zeilenabstand',
+              label: context.l10n.tplTypoLineSpacing,
               value: _value.lineSpacing,
               min: 1.0,
               max: 1.7,
@@ -1257,23 +1284,25 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
               onChanged: (v) => _value = _value.copyWith(lineSpacing: v),
             ),
             _slider(
-              label: 'Laufweite Überschriften',
+              label: context.l10n.tplTypoHeadingLetterSpacing,
               value: _value.headingLetterSpacing,
               min: 0,
               max: 3,
               divisions: 12,
-              display: '${_value.headingLetterSpacing.toStringAsFixed(1)} pt',
+              display: context.l10n.tplTypoPtValue(_value.headingLetterSpacing.toStringAsFixed(1)),
               onChanged: (v) =>
                   _value = _value.copyWith(headingLetterSpacing: v),
             ),
             const SizedBox(height: 4),
-            Text('Kopfausrichtung',
+            Text(context.l10n.tplTypoHeaderAlign,
                 style: Theme.of(context).textTheme.titleSmall),
             const SizedBox(height: 6),
             SegmentedButton<CvHeaderAlign>(
               segments: [
                 for (final a in CvHeaderAlign.values)
-                  ButtonSegment(value: a, label: Text(a.label)),
+                  ButtonSegment(
+                      value: a,
+                      label: Text(cvHeaderAlignLabel(context.l10n, a))),
               ],
               selected: {_value.headerAlign},
               onSelectionChanged: (sel) => setState(
@@ -1282,10 +1311,7 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
             if (_overflowRisk) ...[
               const SizedBox(height: 12),
               Text(
-                'Hinweis: Die gewählte Größe ist sehr groß. Lange '
-                'Abschnitte können dadurch auf weitere Seiten fließen '
-                'oder in festen Layouts (Sidebar/Kopfband) überlaufen — '
-                'die Vorschau zeigt das Ergebnis unverändert.',
+                context.l10n.tplTypoOverflowWarning,
                 style: TextStyle(
                     color: Theme.of(context).colorScheme.error),
               ),
@@ -1300,17 +1326,17 @@ class _CvTypoSheetState extends State<_CvTypoSheet> {
                     _accentHexController.clear();
                     _textHexController.clear();
                   }),
-                  child: const Text('Zurücksetzen'),
+                  child: Text(context.l10n.tplReset),
                 ),
                 const Spacer(),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Abbrechen'),
+                  child: Text(context.l10n.cancel),
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(_value),
-                  child: const Text('Anwenden'),
+                  child: Text(context.l10n.tplApply),
                 ),
               ],
             ),

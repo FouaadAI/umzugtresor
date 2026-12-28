@@ -3,6 +3,7 @@ library;
 
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
+import '../../utils/user_message.dart';
 
 import '../database.dart';
 import '../../../features/vault/domain/document_links.dart';
@@ -321,8 +322,7 @@ class VaultDao {
   }) async {
     if (await getDocument(fromDocumentId) == null ||
         await getDocument(toDocumentId) == null) {
-      throw ArgumentError('Beide Dokumente der Verknüpfung müssen '
-          'im Tresor vorhanden sein.');
+      throw const UserMessageException('errLinkDocumentsMissing');
     }
     final existing = [for (final row in await allDocumentLinks()) _edgeOf(row)];
     final rejection = documentLinkRejection(
@@ -331,7 +331,7 @@ class VaultDao {
       relation: relation,
       existing: existing,
     );
-    if (rejection != null) throw ArgumentError(rejection);
+    if (rejection != null) throw UserMessageException(rejection);
     final id = _uuid.v4();
     await _db.into(_db.documentLinks).insert(DocumentLinksCompanion.insert(
           id: id,

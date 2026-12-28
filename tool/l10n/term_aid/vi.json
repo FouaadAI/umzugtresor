@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Việc đăng ký chính thức địa chỉ mới tại văn phòng công dân — thường trong vòng 14 ngày sau khi chuyển vào. Sau đó bạn sẽ nhận được giấy chứng nhận đăng ký cư trú.",
+  "translation": "đăng ký cư trú"
+ },
+ "betriebskosten": {
+  "context": "Các chi phí thường xuyên của tòa nhà mà chủ nhà được phép phân bổ cho người thuê — ví dụ nước, thu gom rác, thang máy, chăm sóc vườn.",
+  "translation": "chi phí vận hành"
+ },
+ "bonitaetsauskunft": {
+  "context": "Bằng chứng cho thấy bạn thanh toán hóa đơn đáng tin cậy — ví dụ báo cáo SCHUFA. Chủ nhà thường yêu cầu giấy này trước khi đồng ý cho thuê.",
+  "translation": "báo cáo tín nhiệm"
+ },
+ "buergschaft": {
+  "context": "Một người (người bảo lãnh) cam kết đứng ra chịu trách nhiệm cho các khoản nợ của người khác — ví dụ cha mẹ bảo lãnh tiền thuê nhà cho con.",
+  "translation": "bảo lãnh"
+ },
+ "fristsetzung": {
+  "context": "Đặt ra bằng văn bản một hạn chót rõ ràng cho ai đó để hoàn thành một việc — ví dụ yêu cầu chủ nhà sửa chữa.",
+  "translation": "ấn định thời hạn"
+ },
+ "gehaltsnachweis": {
+  "context": "Giấy tờ chứng minh thu nhập của bạn, thường là ba phiếu lương gần nhất. Chủ nhà dùng chúng để kiểm tra xem tiền thuê có phù hợp với khả năng của bạn không.",
+  "translation": "giấy tờ chứng minh thu nhập"
+ },
+ "halteverbot": {
+  "context": "Lệnh cấm đỗ xe tạm thời trước tòa nhà để xe chuyển nhà có chỗ đỗ. Phải xin phép kịp thời tại văn phòng trật tự công cộng và đặt biển báo.",
+  "translation": "khu vực cấm đỗ tạm thời"
+ },
+ "hausordnung": {
+  "context": "Các quy định về sinh hoạt chung trong tòa nhà: giờ yên tĩnh, cầu thang, rác thải, phòng dùng chung.",
+  "translation": "nội quy tòa nhà"
+ },
+ "indexmiete": {
+  "context": "Hợp đồng thuê trong đó tiền thuê điều chỉnh theo chỉ số giá chính thức (lạm phát). Các đợt tăng đi theo diễn biến giá chung.",
+  "translation": "tiền thuê theo chỉ số giá"
+ },
+ "kaltmiete": {
+  "context": "Tiền thuê thuần cho căn hộ, chưa gồm chi phí bổ sung và tiền sưởi. Đây là cơ sở để tính tiền đặt cọc, chẳng hạn.",
+  "translation": "tiền thuê cơ bản (chưa gồm chi phí phụ)"
+ },
+ "kaution": {
+  "context": "Số tiền người thuê nhà giao cho chủ nhà làm bảo đảm — tối đa bằng ba tháng tiền thuê nhà cơ bản (chưa gồm chi phí phụ). Sau khi chuyển đi sẽ được quyết toán và phần còn lại phải được hoàn trả.",
+  "translation": "tiền đặt cọc"
+ },
+ "kautionskonto": {
+  "context": "Tài khoản mà chủ nhà phải giữ tiền đặt cọc tách biệt với tài sản của chính mình.",
+  "translation": "tài khoản tiền đặt cọc"
+ },
+ "kuendigung": {
+  "context": "Tuyên bố chính thức rằng một hợp đồng sẽ kết thúc. Đối với nhà ở, việc chấm dứt phải bằng văn bản, có chữ ký và đến nơi trong thời hạn quy định.",
+  "translation": "chấm dứt hợp đồng"
+ },
+ "kuendigungsfrist": {
+  "context": "Khoảng thời gian từ khi thông báo chấm dứt đến tay bên kia cho đến khi hợp đồng kết thúc. Đối với người thuê nhà ở tại Đức, thời hạn này thường là ba tháng.",
+  "translation": "thời hạn báo trước chấm dứt"
+ },
+ "maengelanzeige": {
+  "context": "Việc báo một khiếm khuyết cho chủ nhà, tốt nhất bằng văn bản kèm ngày tháng và hình ảnh. Đây là điều kiện cần để khiếm khuyết được khắc phục.",
+  "translation": "thông báo khiếm khuyết"
+ },
+ "mieterselbstauskunft": {
+  "context": "Mẫu giấy trong đó người muốn thuê nhà cung cấp thông tin về bản thân (nghề nghiệp, thu nhập, thú cưng). Chỉ được phép hỏi những điều hợp lệ.",
+  "translation": "bản tự khai của người thuê nhà"
+ },
+ "mietminderung": {
+  "context": "Nếu căn hộ có khiếm khuyết nghiêm trọng (ví dụ hỏng hệ thống sưởi), tiền thuê có thể được giảm trong một số điều kiện — sau khi đã báo khiếm khuyết cho chủ nhà.",
+  "translation": "giảm tiền thuê nhà"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Xác nhận của chủ nhà trước rằng bạn không còn nợ tiền thuê nhà nào. Chủ nhà mới thường hỏi giấy này.",
+  "translation": "giấy xác nhận không nợ tiền thuê nhà"
+ },
+ "mietvertrag": {
+  "context": "Hợp đồng giữa bên cho thuê và người thuê nhà về căn hộ: tiền thuê, thời hạn, thời hạn báo trước chấm dứt và các quy định đều nằm trong đó.",
+  "translation": "hợp đồng thuê nhà"
+ },
+ "nachsendeauftrag": {
+  "context": "Yêu cầu với bưu điện để chuyển tiếp thư từ địa chỉ cũ sang địa chỉ mới — hữu ích trong giai đoạn chuyển tiếp sau khi chuyển nhà.",
+  "translation": "yêu cầu chuyển tiếp thư"
+ },
+ "nebenkosten": {
+  "context": "Tất cả các chi phí cộng thêm vào tiền thuê nhà cơ bản: sưởi, nước, rác và các chi phí vận hành khác. Thường được trả trước hằng tháng và quyết toán mỗi năm một lần.",
+  "translation": "chi phí bổ sung"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Bản quyết toán hằng năm của chủ nhà về các chi phí bổ sung (ví dụ nước, rác, người trông nhà). Bản này cho biết bạn phải trả thêm hay được hoàn lại tiền.",
+  "translation": "bản quyết toán chi phí bổ sung"
+ },
+ "schluesseluebergabe": {
+  "context": "Việc bàn giao có ghi chép tất cả chìa khóa (số lượng và loại) giữa chủ nhà và người thuê nhà — khi nhận nhà và khi trả nhà.",
+  "translation": "bàn giao chìa khóa"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Sơn và dán giấy dán tường khi chuyển đi. Người thuê có phải làm hay không tùy thuộc vào hợp đồng và tình trạng lúc nhận nhà — nhiều điều khoản về việc này không có hiệu lực.",
+  "translation": "sửa chữa thẩm mỹ"
+ },
+ "sperrmuell": {
+  "context": "Các vật lớn không vừa thùng rác (đồ nội thất, nệm). Việc thu gom được đăng ký với dịch vụ vệ sinh đô thị.",
+  "translation": "rác cồng kềnh"
+ },
+ "staffelmiete": {
+  "context": "Hợp đồng thuê trong đó tiền thuê tăng theo các mức cố định vào các thời điểm cố định. Các mức tăng đã được ghi trong hợp đồng ngay từ đầu.",
+  "translation": "tiền thuê tăng theo bậc"
+ },
+ "uebergabeprotokoll": {
+  "context": "Tài liệu ghi lại tình trạng căn hộ khi nhận nhà và khi trả nhà: các phòng, khiếm khuyết, chỉ số công tơ, chìa khóa — tốt nhất kèm hình ảnh và chữ ký.",
+  "translation": "biên bản bàn giao"
+ },
+ "ummeldung": {
+  "context": "Việc cập nhật địa chỉ đã đăng ký tại văn phòng công dân khi bạn chuyển nhà trong nước Đức.",
+  "translation": "đăng ký thay đổi địa chỉ"
+ },
+ "untermiete": {
+  "context": "Người thuê nhà cho một người khác thuê lại căn hộ (hoặc một phòng). Việc này thường cần sự cho phép của chủ nhà.",
+  "translation": "cho thuê lại"
+ },
+ "vollmacht": {
+  "context": "Văn bản cho phép một người khác hành động thay mặt bạn — ví dụ khi bàn giao chìa khóa hoặc ký hợp đồng.",
+  "translation": "giấy ủy quyền"
+ },
+ "warmmiete": {
+  "context": "Tổng tiền thuê đã bao gồm chi phí bổ sung (và thường cả tiền sưởi). Đây là số tiền thực tế phải trả mỗi tháng.",
+  "translation": "tiền thuê trọn gói (đã gồm chi phí phụ)"
+ },
+ "widerruf": {
+  "context": "Đối với nhiều hợp đồng ký trực tuyến hoặc tại cửa nhà, bạn có thể rút lại trong vòng 14 ngày mà không cần nêu lý do.",
+  "translation": "hủy bỏ / rút lại"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Mẫu giấy mà chủ nhà (bên cung cấp nhà ở) xác nhận rằng bạn đã chuyển vào ở. Giấy này cần thiết để đăng ký cư trú tại văn phòng công dân (Bürgeramt).",
+  "translation": "giấy xác nhận cư trú của chủ nhà"
+ },
+ "zaehlerstand": {
+  "context": "Giá trị đọc được trên công tơ điện, gas hoặc nước. Chỉ số này được ghi lại khi nhận nhà và trả nhà để việc thanh toán được chính xác.",
+  "translation": "chỉ số công tơ"
+ }
+}

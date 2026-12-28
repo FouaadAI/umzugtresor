@@ -5,9 +5,12 @@ library;
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/generated/app_localizations_de.dart';
 import '../../utils/qr_payload.dart';
 import '../database.dart';
 import '../seed.dart';
+import '../seed_text.dart';
 
 class MoveDao {
   MoveDao(this._db);
@@ -31,14 +34,18 @@ class MoveDao {
     )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
-  /// Legt einen Umzug an und sät die DE-Checkliste (Anhang A) ein.
+  /// Legt einen Umzug an und sät die Checkliste (Anhang A) ein — in der
+  /// Sprache von [seedL10n] (ohne Angabe: Deutsch als Quellsprache;
+  /// die UI übergibt immer die aufgelöste App-Sprache, §10.20).
   Future<MoveRow> createMove({
     required String title,
     DateTime? targetDate,
     String oldAddress = '',
     String newAddress = '',
     int? budgetCents,
+    AppLocalizations? seedL10n,
   }) async {
+    final l10n = seedL10n ?? AppLocalizationsDe();
     final now = _now();
     final id = _uuid.v4();
     await _db.transaction(() async {
@@ -64,8 +71,12 @@ class MoveDao {
               ChecklistItemsCompanion.insert(
                 id: _uuid.v4(),
                 moveId: id,
-                title: item.title,
-                description: Value(item.description),
+                title: seedText(l10n, item.titleKey),
+                description: Value(
+                  item.descriptionKey == null
+                      ? ''
+                      : seedText(l10n, item.descriptionKey!),
+                ),
                 category: Value(item.category),
                 daysOffset: Value(item.daysOffset),
                 sortOrder: Value(order++),

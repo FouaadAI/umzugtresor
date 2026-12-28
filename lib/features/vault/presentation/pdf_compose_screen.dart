@@ -25,11 +25,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../app/providers.dart';
+import '../../../app/labels.dart';
+import '../../../app/l10n_ext.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
 import '../../../core/utils/text_stats.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../application/pdf_pro_service.dart';
 import 'pdf_studio_color.dart';
 import 'saved_signatures_screen.dart';
@@ -116,7 +119,7 @@ class PdfComposeScreen extends ConsumerStatefulWidget {
 }
 
 class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
-  final _titleController = TextEditingController(text: 'Neues PDF');
+  late final TextEditingController _titleController;
   List<_PageDraft> _pages = [_PageDraft()];
   late final EditorHistory<List<_PageDraft>> _history;
   int _pageIndex = 0;
@@ -129,7 +132,21 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
   @override
   void initState() {
     super.initState();
+    _titleController = TextEditingController();
     _history = EditorHistory<List<_PageDraft>>(_copyPages(_pages));
+  }
+
+  bool _titleSeeded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Der Standard-Titel braucht die Lokalisierung (InheritedWidget) —
+    // daher nicht in initState, sondern einmalig hier gesetzt.
+    if (!_titleSeeded) {
+      _titleSeeded = true;
+      _titleController.text = context.l10n.composeNewPdf;
+    }
   }
 
   _PageDraft get _page => _pages[_pageIndex];
@@ -284,7 +301,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Textblock'),
+          title: Text(context.l10n.composeTextBlock),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -292,9 +309,9 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
               children: [
                 TextField(
                   controller: textController,
-                  decoration: const InputDecoration(
-                    labelText: 'Text (mehrzeilig möglich)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.composeTextMultilineLabel,
+                    border: const OutlineInputBorder(),
                   ),
                   minLines: 2,
                   maxLines: 8,
@@ -304,11 +321,9 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                 // sagen, dass nichts gekürzt wird.
                 LiveTextStats(controller: textController),
                 const SizedBox(height: 4),
-                const Text(
-                  'Es wird immer der vollständige Text übernommen und '
-                  'exportiert — das Feld zeigt bei langem Text nur '
-                  'einen Ausschnitt.',
-                  style: TextStyle(fontSize: 12),
+                Text(
+                  context.l10n.composeFullTextNote,
+                  style: const TextStyle(fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -317,9 +332,9 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                       width: 100,
                       child: TextField(
                         controller: sizeController,
-                        decoration: const InputDecoration(
-                          labelText: 'Größe (pt)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: context.l10n.pdfSizePtLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         keyboardType: const TextInputType.numberWithOptions(
                             decimal: true),
@@ -347,13 +362,13 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                 Row(
                   children: [
                     FilterChip(
-                      label: const Text('Fett'),
+                      label: Text(context.l10n.pdfBold),
                       selected: bold,
                       onSelected: (v) => setState(() => bold = v),
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
-                      label: const Text('Kursiv'),
+                      label: Text(context.l10n.pdfItalic),
                       selected: italic,
                       onSelected: (v) => setState(() => italic = v),
                     ),
@@ -370,16 +385,14 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                           setState(() => color = picked);
                         }
                       },
-                      child: const Text('Farbe'),
+                      child: Text(context.l10n.pdfColorFieldLabel),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Der Text wird im Block umbrochen. Verbindlich ist '
-                  'der Umbruch der PDF-Schrift beim Export — die '
-                  'Vorschau kann minimal abweichen.',
-                  style: TextStyle(fontSize: 12),
+                Text(
+                  context.l10n.composeWrapNote,
+                  style: const TextStyle(fontSize: 12),
                 ),
               ],
             ),
@@ -387,7 +400,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () {
@@ -408,7 +421,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                       0xFF000000,
                 ));
               },
-              child: const Text('Übernehmen'),
+              child: Text(context.l10n.pdfApply),
             ),
           ],
         ),
@@ -492,9 +505,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
     final signatures = ref.read(savedSignaturesProvider).valueOrNull;
     if (signatures == null || signatures.isEmpty) {
       if (mounted) {
-        showMessage(context,
-            'Noch keine gespeicherte Signatur — lege zuerst eine unter '
-            '„Gespeicherte Signaturen" an.');
+        showMessage(context, context.l10n.signNoneYetLong);
       }
       return;
     }
@@ -504,12 +515,9 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ListTile(
-              title: Text('Signatur wählen'),
-              subtitle: Text(
-                'Die Unterschrift wird als Bild eingefügt. Das ist '
-                'keine digitale (kryptografische) Signatur.',
-              ),
+            ListTile(
+              title: Text(context.l10n.signChooseTitle),
+              subtitle: Text(context.l10n.signImageNote),
             ),
             for (final row in signatures)
               ListTile(
@@ -575,10 +583,12 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
     if (_pages.length <= 1) return;
     final ok = await showConfirmDialog(
       context,
-      title: 'Seite löschen?',
-      message: 'Seite ${_pageIndex + 1} mit ${_page.elements.length} '
-          'Element(en) wird aus der Komposition entfernt.',
-      confirmLabel: 'Löschen',
+      title: context.l10n.composeDeletePageTitle,
+      message: context.l10n.composeDeletePageMessage(
+        _page.elements.length,
+        _pageIndex + 1,
+      ),
+      confirmLabel: context.l10n.delete,
     );
     if (!ok) return;
     setState(() {
@@ -606,7 +616,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
   Future<void> _create() async {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      setState(() => _status = 'Bitte einen Titel eingeben.');
+      setState(() => _status = context.l10n.composeEnterTitle);
       return;
     }
     setState(() {
@@ -644,12 +654,14 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
           );
       setState(() {
         _createdPath = file.path;
-        _status = 'PDF erstellt und im Tresor gespeichert '
-            '(${specs.length} Seite(n), SHA-256: $hash). Es ist über '
-            'die Dokumentenliste im Viewer öffenbar.';
+        _status = context.l10n.composeCreated(specs.length, hash);
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Erstellen fehlgeschlagen'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.composeCreateFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -719,9 +731,9 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
     if (!mounted) return;
     setState(() {
       _status = switch (outcome) {
-        ExportOutcome.saved => 'PDF zusätzlich gespeichert.',
-        ExportOutcome.shared => 'PDF wurde geteilt.',
-        ExportOutcome.cancelled => 'Export abgebrochen.',
+        ExportOutcome.saved => context.l10n.composeExportExtraSaved,
+        ExportOutcome.shared => context.l10n.pdfExportPdfShared,
+        ExportOutcome.cancelled => context.l10n.pdfExportCancelled,
       };
     });
   }
@@ -733,21 +745,21 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
     final size = _pageSizePt;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PDF erstellen'),
+        title: Text(context.l10n.pdfProCreatePdf),
         actions: [
           IconButton(
             onPressed: _busy || !_history.canUndo
                 ? null
                 : () => _restoreHistory(_history.undo()),
             icon: const Icon(Icons.undo),
-            tooltip: 'Rückgängig',
+            tooltip: context.l10n.composeUndo,
           ),
           IconButton(
             onPressed: _busy || !_history.canRedo
                 ? null
                 : () => _restoreHistory(_history.redo()),
             icon: const Icon(Icons.redo),
-            tooltip: 'Wiederholen',
+            tooltip: context.l10n.composeRedo,
           ),
         ],
       ),
@@ -756,15 +768,15 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
         children: [
           TextField(
             controller: _titleController,
-            decoration: const InputDecoration(
-              labelText: 'Titel im Tresor',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: context.l10n.composeTitleInVault,
+              border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              const Text('Seite:'),
+              Text(context.l10n.pdfPageColon),
               const SizedBox(width: 8),
               Expanded(
                 child: SingleChildScrollView(
@@ -797,31 +809,31 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
               OutlinedButton.icon(
                 onPressed: _busy ? null : _addPage,
                 icon: const Icon(Icons.add),
-                label: const Text('Seite hinzufügen'),
+                label: Text(context.l10n.composeAddPage),
               ),
               OutlinedButton.icon(
                 onPressed: _busy || _pages.length <= 1 ? null : _deletePage,
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Seite löschen'),
+                label: Text(context.l10n.composeDeletePage),
               ),
               OutlinedButton.icon(
                 onPressed: _busy || _pageIndex == 0 ? null : () => _movePage(-1),
                 icon: const Icon(Icons.arrow_back),
-                label: const Text('Seite nach vorn'),
+                label: Text(context.l10n.composePageForward),
               ),
               OutlinedButton.icon(
                 onPressed: _busy || _pageIndex >= _pages.length - 1
                     ? null
                     : () => _movePage(1),
                 icon: const Icon(Icons.arrow_forward),
-                label: const Text('Seite nach hinten'),
+                label: Text(context.l10n.composePageBack),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              const Text('Format:'),
+              Text(context.l10n.composeFormatLabel),
               const SizedBox(width: 12),
               DropdownButton<PdfComposeFormat>(
                 value: _page.format,
@@ -841,9 +853,13 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
               const SizedBox(width: 16),
               DropdownButton<bool>(
                 value: _page.landscape,
-                items: const [
-                  DropdownMenuItem(value: false, child: Text('Hochformat')),
-                  DropdownMenuItem(value: true, child: Text('Querformat')),
+                items: [
+                  DropdownMenuItem(
+                      value: false,
+                      child: Text(context.l10n.composePortrait)),
+                  DropdownMenuItem(
+                      value: true,
+                      child: Text(context.l10n.composeLandscape)),
                 ],
                 onChanged: _busy
                     ? null
@@ -863,31 +879,31 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
               FilledButton.tonalIcon(
                 onPressed: _busy ? null : _addText,
                 icon: const Icon(Icons.text_fields),
-                label: const Text('Textblock'),
+                label: Text(context.l10n.composeTextBlock),
               ),
               FilledButton.tonalIcon(
                 onPressed: _busy ? null : _addImage,
                 icon: const Icon(Icons.image_outlined),
-                label: const Text('Bild'),
+                label: Text(context.l10n.pdfImage),
               ),
               FilledButton.tonalIcon(
                 onPressed: _busy ? null : _addSignature,
                 icon: const Icon(Icons.draw_outlined),
-                label: const Text('Signatur'),
+                label: Text(context.l10n.pdfSignature),
               ),
               FilledButton.tonalIcon(
                 onPressed: _busy
                     ? null
                     : () => _addShape(PdfComposeElementKind.rectangle),
                 icon: const Icon(Icons.rectangle_outlined),
-                label: const Text('Rechteck'),
+                label: Text(context.l10n.pdfRectangle),
               ),
               FilledButton.tonalIcon(
                 onPressed: _busy
                     ? null
                     : () => _addShape(PdfComposeElementKind.line),
                 icon: const Icon(Icons.horizontal_rule),
-                label: const Text('Linie'),
+                label: Text(context.l10n.pdfLine),
               ),
             ],
           ),
@@ -919,27 +935,27 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
             },
           ),
           const SizedBox(height: 12),
-          const Text(
-            'Elemente der Seite (Zeichenreihenfolge):',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          Text(
+            context.l10n.composeElementsHeading,
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           if (_page.elements.isEmpty)
-            const ListTile(
+            ListTile(
               dense: true,
-              title: Text('Noch keine Elemente — oben hinzufügen.'),
+              title: Text(context.l10n.composeNoElements),
             ),
           for (var i = 0; i < _page.elements.length; i++)
             ListTile(
               dense: true,
               selected: i == _selectedElement,
               leading: Icon(_iconFor(_page.elements[i].kind)),
-              title: Text(_labelFor(_page.elements[i])),
+              title: Text(_labelFor(context.l10n, _page.elements[i])),
               // Text-Elemente zeigen ihren vollen Umfang als
               // Untertitel (§10.18) — die Titel-Kürzung auf 24
               // Zeichen ist nur eine Vorschau, kein Abschneiden.
               subtitle: _page.elements[i].kind ==
                       PdfComposeElementKind.text
-                  ? Text(formatTextStats(_page.elements[i].text))
+                  ? Text(textStatsLine(context.l10n, _page.elements[i].text))
                   : null,
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -948,15 +964,14 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                     icon: Icon(_page.elements[i].hidden
                         ? Icons.visibility_off_outlined
                         : Icons.visibility_outlined),
-                    tooltip: 'Ein-/Ausblenden (ausgeblendete Elemente '
-                        'werden nicht exportiert)',
+                    tooltip: context.l10n.composeToggleVisibility,
                     onPressed: () => setState(() {
                       _page.elements[i].hidden = !_page.elements[i].hidden;
                     }),
                   ),
                   IconButton(
                     icon: const Icon(Icons.arrow_upward),
-                    tooltip: 'Nach oben (darüber zeichnen)',
+                    tooltip: context.l10n.composeMoveUpDraw,
                     onPressed: i == 0
                         ? null
                         : () {
@@ -970,7 +985,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.arrow_downward),
-                    tooltip: 'Nach unten',
+                    tooltip: context.l10n.pdfMoveDown,
                     onPressed: i >= _page.elements.length - 1
                         ? null
                         : () {
@@ -984,7 +999,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.delete_outline),
-                    tooltip: 'Element löschen',
+                    tooltip: context.l10n.composeDeleteElement,
                     onPressed: () {
                       setState(() {
                         _page.elements.removeAt(i);
@@ -1004,14 +1019,14 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
           FilledButton.icon(
             onPressed: _busy ? null : _create,
             icon: const Icon(Icons.picture_as_pdf_outlined),
-            label: const Text('PDF erstellen und im Tresor speichern'),
+            label: Text(context.l10n.composeCreateAndSave),
           ),
           if (_createdPath != null) ...[
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _busy ? null : _exportCreated,
               icon: const Icon(Icons.save_alt),
-              label: const Text('Erstelltes PDF zusätzlich exportieren'),
+              label: Text(context.l10n.composeExportExtra),
             ),
           ],
           if (_busy) ...[
@@ -1163,17 +1178,20 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Ausgewählt: ${_labelFor(element)}'),
+            Text(context.l10n
+                .pdfSelectedElement(_labelFor(context.l10n, element))),
             Text(
-              'Position: ${(element.relLeft * size.width).round()} × '
-              '${(element.relTop * size.height).round()} pt · '
-              'Breite: ${(element.relWidth * size.width).round()} pt',
+              context.l10n.pdfPositionWidth(
+                (element.relWidth * size.width).round(),
+                (element.relLeft * size.width).round(),
+                (element.relTop * size.height).round(),
+              ),
               style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text('Farbe:'),
+                Text(context.l10n.pdfColorLabel),
                 const SizedBox(width: 12),
                 PdfStudioColorSwatch(color: element.color),
                 const SizedBox(width: 12),
@@ -1192,20 +1210,22 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                       _commitHistory();
                     }
                   },
-                  child: const Text('Farbwähler'),
+                  child: Text(context.l10n.pdfColorPicker),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
                   icon: Icon(element.locked
                       ? Icons.lock_outlined
                       : Icons.lock_open_outlined),
-                  tooltip: element.locked ? 'Entsperren' : 'Sperren',
+                  tooltip: element.locked
+                      ? context.l10n.pdfUnlock
+                      : context.l10n.pdfLock,
                   onPressed: () =>
                       setState(() => element.locked = !element.locked),
                 ),
                 IconButton(
                   icon: const Icon(Icons.copy_outlined),
-                  tooltip: 'Duplizieren',
+                  tooltip: context.l10n.pdfDuplicate,
                   onPressed: () {
                     setState(() {
                       final copy = element.copy()
@@ -1220,7 +1240,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                 if (element.kind == PdfComposeElementKind.text)
                   IconButton(
                     icon: const Icon(Icons.edit_outlined),
-                    tooltip: 'Text bearbeiten',
+                    tooltip: context.l10n.composeEditText,
                     onPressed: () => _editText(element),
                   ),
               ],
@@ -1229,7 +1249,7 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Text('Größe: ${element.fontSize.round()}'),
+                  Text(context.l10n.pdfSizeValue(element.fontSize.round())),
                   Expanded(
                     child: Slider(
                       value: element.fontSize.clamp(6, 200),
@@ -1247,27 +1267,24 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
               // Transparenz (§10.18): voller Umfang, Umbruch- und
               // Seiten-Schätzung und der komplette Text zum Prüfen.
               Text(
-                formatTextStats(element.text),
+                textStatsLine(context.l10n, element.text),
                 style: const TextStyle(fontSize: 12),
               ),
               Text(
-                'ca. ${_wrappedLineCount(element)} umbrochene Zeilen · '
-                'füllt ca. ${_estimatedPageCount(element)} Seite(n) '
-                'dieses Formats bei dieser Schriftgröße',
+                '${context.l10n.composeWrappedLines(_wrappedLineCount(element))} · '
+                '${context.l10n.composeFillsPages(_estimatedPageCount(element))}',
                 style: const TextStyle(fontSize: 12),
               ),
               const SizedBox(height: 4),
               ExpandableTextPreview(text: element.text),
-              const Text(
-                'Es wird immer der vollständige Text exportiert.',
-                style: TextStyle(fontSize: 12),
+              Text(
+                context.l10n.composeFullTextExported,
+                style: const TextStyle(fontSize: 12),
               ),
               if (_textOverflowsPage(element))
-                const Text(
-                  'Warnung: Der Textblock läuft über den unteren '
-                  'Seitenrand hinaus. Der Export zeichnet ihn wie '
-                  'eingegeben — bitte Position oder Größe prüfen.',
-                  style: TextStyle(fontSize: 12),
+                Text(
+                  context.l10n.composeOverflowWarning,
+                  style: const TextStyle(fontSize: 12),
                 ),
             ],
           ],
@@ -1286,14 +1303,16 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
     };
   }
 
-  String _labelFor(_ElementDraft element) {
+  String _labelFor(AppLocalizations l10n, _ElementDraft element) {
     return switch (element.kind) {
-      PdfComposeElementKind.text =>
-        'Text: ${element.text.length > 24 ? '${element.text.substring(0, 24)}…' : element.text}',
-      PdfComposeElementKind.image => 'Bild',
-      PdfComposeElementKind.signature => 'Signatur',
-      PdfComposeElementKind.rectangle => 'Rechteck',
-      PdfComposeElementKind.line => 'Linie',
+      PdfComposeElementKind.text => l10n.composeTextPreview(
+          element.text.length > 24
+              ? '${element.text.substring(0, 24)}…'
+              : element.text),
+      PdfComposeElementKind.image => l10n.pdfImage,
+      PdfComposeElementKind.signature => l10n.pdfSignature,
+      PdfComposeElementKind.rectangle => l10n.pdfRectangle,
+      PdfComposeElementKind.line => l10n.pdfLine,
     };
   }
 }

@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -41,7 +42,10 @@ class _PdfToolsScreenState extends ConsumerState<PdfToolsScreen> {
       final text = await action();
       if (mounted) setState(() => _resultText = text);
     } catch (e) {
-      if (mounted) setState(() => _resultText = errorWithDetail(e, 'Fehler'));
+      if (mounted) {
+        setState(() => _resultText =
+            errorWithDetail(e, context.l10n.commonError, l10n: context.l10n));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -58,39 +62,34 @@ class _PdfToolsScreenState extends ConsumerState<PdfToolsScreen> {
     showMessage(
       context,
       switch (outcome) {
-        ExportOutcome.saved => 'Datei gespeichert.',
-        ExportOutcome.shared => 'Datei wurde geteilt.',
-        ExportOutcome.cancelled => 'Abgebrochen.',
+        ExportOutcome.saved => context.l10n.pdfExportFileSaved,
+        ExportOutcome.shared => context.l10n.pdfExportFileShared,
+        ExportOutcome.cancelled => context.l10n.pdfExportCancelledShort,
       },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final service = ref.watch(pdfToolsServiceProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('PDF-Werkzeuge')),
+      appBar: AppBar(title: Text(context.l10n.pdfToolsTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('So arbeiten die Werkzeuge'),
-              subtitle: Text(
-                'Seiten werden auf dem Gerät als Bilder verarbeitet. Das '
-                'Ergebnis ist ein neues PDF ohne Textlayer (Seiten sind '
-                'nicht durchsuchbar) und ohne Metadaten des Originals. '
-                'Das Original bleibt immer unverändert.',
-              ),
+              leading: const Icon(Icons.info_outline),
+              title: Text(context.l10n.pdfToolsHowTitle),
+              subtitle: Text(context.l10n.pdfToolsHowBody),
             ),
           ),
           const SizedBox(height: 12),
           ListTile(
             leading: const Icon(Icons.merge_type),
-            title: const Text('PDFs zusammenführen'),
-            subtitle:
-                const Text('Mehrere PDFs in gewählter Reihenfolge zu einem PDF'),
+            title: Text(context.l10n.pdfToolsMerge),
+            subtitle: Text(context.l10n.pdfToolsMergeSubtitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: _busy
                 ? null
@@ -98,82 +97,73 @@ class _PdfToolsScreenState extends ConsumerState<PdfToolsScreen> {
                       final files =
                           await pickMultipleFiles(allowedExtensions: ['pdf']);
                       if (files.length < 2) {
-                        return 'Bitte mindestens 2 PDFs auswählen.';
+                        return l10n.pdfToolsSelectAtLeastTwo;
                       }
                       final result = await service.mergePdfs(files);
                       await _exportResult(result.path, 'zusammengefuehrt.pdf');
-                      return 'Zusammengeführt: ${files.length} PDFs → neue Datei erstellt.';
+                      return l10n.pdfToolsMerged(files.length);
                     }),
           ),
           ListTile(
             leading: const Icon(Icons.compress),
-            title: const Text('PDF komprimieren'),
-            subtitle: const Text(
-              'Seiten als Bilder neu kodieren — ehrlich mit Größenvergleich',
-            ),
+            title: Text(context.l10n.pdfToolsCompress),
+            subtitle: Text(context.l10n.pdfToolsCompressSubtitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: _busy
                 ? null
                 : () => _run(() async {
                       final file =
                           await pickSingleFile(allowedExtensions: ['pdf']);
-                      if (file == null) return 'Abgebrochen.';
+                      if (file == null) {
+                        return l10n.pdfExportCancelledShort;
+                      }
                       final result = await service.compressPdf(file);
                       if (result.resultBytes >= result.originalBytes) {
-                        return 'Das Ergebnis (${result.resultBytes} Bytes) ist '
-                            'nicht kleiner als das Original '
-                            '(${result.originalBytes} Bytes). Es wurde nichts '
-                            'exportiert — das Original bleibt die bessere Datei.';
+                        return l10n.pdfToolsCompressNotSmaller(
+                          result.originalBytes,
+                          result.resultBytes,
+                        );
                       }
                       await _exportResult(result.file.path, 'komprimiert.pdf');
-                      return 'Komprimiert: ${result.originalBytes} → '
-                          '${result.resultBytes} Bytes.';
+                      return l10n.pdfToolsCompressed(
+                        result.originalBytes,
+                        result.resultBytes,
+                      );
                     }),
           ),
           ListTile(
             leading: const Icon(Icons.draw_outlined),
-            title: const Text('Signatur einbetten'),
-            subtitle: const Text(
-              'Gespeicherte oder neue Signatur frei auf der Seite '
-              'platzieren (keine qualifizierte Signatur)',
-            ),
+            title: Text(context.l10n.pdfToolsEmbedSignature),
+            subtitle: Text(context.l10n.pdfToolsEmbedSignatureSubtitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: _busy ? null : _embedSignatureFlow,
           ),
           ListTile(
             leading: const Icon(Icons.format_color_fill),
-            title: const Text('Echt schwärzen (Redaction)'),
-            subtitle: const Text(
-              'Bereiche werden als Pixel entfernt — nicht nur übermalt',
-            ),
+            title: Text(context.l10n.pdfToolsRedact),
+            subtitle: Text(context.l10n.pdfToolsRedactSubtitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/vault/tools/redact'),
           ),
           ListTile(
             leading: const Icon(Icons.edit_document),
-            title: const Text('PDF Pro'),
-            subtitle: const Text(
-              'Text, Stempel und Bilder platzieren, Seiten verwalten — '
-              'der Textlayer bleibt erhalten',
-            ),
+            title: Text(context.l10n.pdfToolsPro),
+            subtitle: Text(context.l10n.pdfToolsProSubtitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/vault/tools/pro'),
           ),
           ListTile(
             leading: const Icon(Icons.draw),
-            title: const Text('Gespeicherte Signaturen'),
-            subtitle: const Text(
-              'Signaturen einmal zeichnen und beliebig oft verwenden',
-            ),
+            title: Text(context.l10n.signSavedTitle),
+            subtitle: Text(context.l10n.pdfToolsSavedSignaturesSubtitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/vault/signatures'),
           ),
           if (_busy) ...[
             const SizedBox(height: 16),
             const Center(child: CircularProgressIndicator()),
-            const Center(
-              child:
-                  Text('Wird verarbeitet — große PDFs brauchen einen Moment.'),
+            Center(
+              child: Text(context.l10n.pdfToolsProcessing),
             ),
           ],
           if (_resultText != null) ...[
@@ -209,7 +199,7 @@ class _PdfToolsScreenState extends ConsumerState<PdfToolsScreen> {
           pdfPath: file,
           element: ImagePlacementElement(bytes: bytes, aspect: aspect),
           target: PlacementTarget.rasterSignatur,
-          title: 'Signatur platzieren',
+          title: context.l10n.signPlaceTitle,
         ),
       ),
     );
@@ -224,7 +214,7 @@ class _PdfToolsScreenState extends ConsumerState<PdfToolsScreen> {
     final action = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Signatur wählen'),
+        title: Text(context.l10n.signChooseTitle),
         children: [
           for (final sig in saved)
             SimpleDialogOption(
@@ -233,7 +223,7 @@ class _PdfToolsScreenState extends ConsumerState<PdfToolsScreen> {
             ),
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop('new'),
-            child: const Text('Neu zeichnen …'),
+            child: Text(context.l10n.signDrawNewEllipsis),
           ),
         ],
       ),

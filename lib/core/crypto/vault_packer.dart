@@ -34,8 +34,13 @@ const _magic = [0x55, 0x54, 0x56, 0x31]; // "UTV1"
 
 /// Basisfehler des Vault-Formats.
 class VaultException implements Exception {
-  VaultException(this.message);
+  VaultException(this.message, {this.messageKey, this.messageArgs = const {}});
   final String message;
+
+  /// Optionaler l10n-Meldungsschlüssel (§10.20); [userErrorText] löst
+  /// ihn in der aktiven Sprache auf, wenn gesetzt.
+  final String? messageKey;
+  final Map<String, Object> messageArgs;
   @override
   String toString() => 'VaultException: $message';
 }
@@ -44,22 +49,32 @@ class VaultException implements Exception {
 /// um kein Entschlüsselungs-Orakel zu bieten, Spezifikation §8.4).
 class VaultAuthenticationException extends VaultException {
   VaultAuthenticationException()
-      : super('Passwort falsch oder Datei beschädigt.');
+      : super(
+          'Passwort falsch oder Datei beschädigt.',
+          messageKey: 'errVaultAuth',
+        );
 }
 
 /// Das Backup wurde mit einer neueren App-/Schema-Version erstellt.
 class VaultSchemaTooNewException extends VaultException {
   VaultSchemaTooNewException(this.backupSchemaVersion, this.supportedVersion)
-      : super('Das Backup stammt aus einer neueren App-Version '
-            '(Schema $backupSchemaVersion, unterstützt: $supportedVersion). '
-            'Bitte zuerst die App aktualisieren.');
+      : super(
+          'Das Backup stammt aus einer neueren App-Version '
+          '(Schema $backupSchemaVersion, unterstützt: $supportedVersion). '
+          'Bitte zuerst die App aktualisieren.',
+          messageKey: 'errBackupFromNewerVersion',
+          messageArgs: {
+            'backupVersion': backupSchemaVersion,
+            'supportedVersion': supportedVersion,
+          },
+        );
   final int backupSchemaVersion;
   final int supportedVersion;
 }
 
 /// Die Datei ist kein gültiges .utvault oder intern inkonsistent.
 class VaultCorruptedException extends VaultException {
-  VaultCorruptedException(super.message);
+  VaultCorruptedException(super.message, {super.messageKey, super.messageArgs});
 }
 
 /// Geparster, noch unverschlüsselter Header eines .utvault-Backups.
@@ -116,7 +131,10 @@ class VaultHeader {
         payloadSha256: json['payload_sha256'] as String,
       );
     } catch (e) {
-      throw VaultCorruptedException('Backup-Header ist beschädigt.');
+      throw VaultCorruptedException(
+        'Backup-Header ist beschädigt.',
+        messageKey: 'errVaultHeaderDamaged',
+      );
     }
   }
 }
@@ -147,7 +165,10 @@ Future<Uint8List> packVault({
   DateTime? createdAt,
 }) async {
   if (password.length < 10) {
-    throw VaultException('Das Passwort muss mindestens 10 Zeichen lang sein.');
+    throw VaultException(
+        'Das Passwort muss mindestens 10 Zeichen lang sein.',
+        messageKey: 'errPasswordTooShort',
+      );
   }
   final salt = _secureRandomBytes(vaultSaltLength);
   final nonce = _secureRandomBytes(vaultNonceLength);
@@ -198,38 +219,59 @@ class _ParsedContainer {
 
 _ParsedContainer _parseContainer(List<int> fileBytes) {
   if (fileBytes.length < 8) {
-    throw VaultCorruptedException('Datei ist zu kurz für ein .utvault-Backup.');
+    throw VaultCorruptedException(
+      'Datei ist zu kurz für ein .utvault-Backup.',
+      messageKey: 'errVaultFileTooShort',
+    );
   }
   for (var i = 0; i < 4; i++) {
     if (fileBytes[i] != _magic[i]) {
-      throw VaultCorruptedException('Keine gültige .utvault-Datei.');
+      throw VaultCorruptedException(
+      'Keine gültige .utvault-Datei.',
+      messageKey: 'errVaultInvalidFile',
+    );
     }
   }
   final headerLength =
       ByteData.sublistView(Uint8List.fromList(fileBytes.sublist(4, 8)))
           .getUint32(0, Endian.big);
   if (headerLength <= 0 || 8 + headerLength + 16 > fileBytes.length) {
-    throw VaultCorruptedException('Backup-Header ist beschädigt.');
+    throw VaultCorruptedException(
+        'Backup-Header ist beschädigt.',
+        messageKey: 'errVaultHeaderDamaged',
+      );
   }
   final headerBytes = Uint8List.fromList(fileBytes.sublist(8, 8 + headerLength));
   final Map<String, dynamic> headerJson;
   try {
     headerJson = jsonDecode(utf8.decode(headerBytes)) as Map<String, dynamic>;
   } catch (_) {
-    throw VaultCorruptedException('Backup-Header ist beschädigt.');
+    throw VaultCorruptedException(
+        'Backup-Header ist beschädigt.',
+        messageKey: 'errVaultHeaderDamaged',
+      );
   }
   final header = VaultHeader.fromJson(headerJson);
   if (header.formatVersion != vaultFormatVersion) {
     throw VaultCorruptedException(
-        'Unbekannte Formatversion ${header.formatVersion}.');
+      'Unbekannte Formatversion ${header.formatVersion}.',
+      messageKey: 'errVaultUnknownFormatVersion',
+      messageArgs: {'version': header.formatVersion},
+    );
   }
   if (header.salt.length != vaultSaltLength ||
       header.nonce.length != vaultNonceLength) {
-    throw VaultCorruptedException('Backup-Header ist beschädigt.');
+    throw VaultCorruptedException(
+        'Backup-Header ist beschädigt.',
+        messageKey: 'errVaultHeaderDamaged',
+      );
   }
   final body = fileBytes.sublist(8 + headerLength);
   if (body.length < 16) {
-    throw VaultCorruptedException('Backup-Inhalt ist beschädigt.');
+    throw VaultCorruptedException(
+    'Backup-Inhalt ist beschädigt.',
+    messageKey: 'errVaultContentDamaged',
+  );
   }
   final cipherText = Uint8List.fromList(body.sublist(0, body.length - 16));
   final mac = Uint8List.fromList(body.sublist(body.length - 16));
@@ -252,7 +294,11 @@ Future<Uint8List> unpackVault({
         header.schemaVersion, maxSupportedSchemaVersion);
   }
   if (header.kdfType != 'pbkdf2-sha256') {
-    throw VaultCorruptedException('Unbekanntes KDF-Verfahren: ${header.kdfType}');
+    throw VaultCorruptedException(
+      'Unbekanntes KDF-Verfahren: ${header.kdfType}',
+      messageKey: 'errVaultUnknownKdf',
+      messageArgs: {'kdfType': header.kdfType},
+    );
   }
   final key = await _deriveKey(password, header.salt, header.kdfIterations);
   final algorithm = AesGcm.with256bits();
@@ -269,7 +315,9 @@ Future<Uint8List> unpackVault({
   final actualHash = crypto_hash.sha256.convert(plain).toString();
   if (actualHash != header.payloadSha256) {
     throw VaultCorruptedException(
-        'Prüfsumme des Backup-Inhalts stimmt nicht überein.');
+      'Prüfsumme des Backup-Inhalts stimmt nicht überein.',
+      messageKey: 'errVaultChecksumMismatch',
+    );
   }
   return Uint8List.fromList(plain);
 }

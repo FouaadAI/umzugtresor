@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../../core/crypto/hash_chain.dart';
+import '../../../core/utils/user_message.dart';
 import '../../../core/database/daos/handover_dao.dart';
 import '../../../core/database/daos/ledger_dao.dart';
 import '../../../core/database/database.dart';
@@ -403,10 +404,9 @@ class HandoverService {
   }) async {
     final integrity = await checkIntegrity(handover);
     if (!integrity.isClean) {
-      throw StateError(
-        'Integritätsprüfung fehlgeschlagen: ${integrity.mismatchedPaths.length} '
-        'Foto(s) stimmen nicht mit dem gespeicherten Hash überein. '
-        'Das Protokoll wird nicht unterschrieben.',
+      throw UserMessageException(
+        'errIntegrityCheckFailed',
+        args: {'count': integrity.mismatchedPaths.length},
       );
     }
     final now = DateTime.now();
@@ -505,7 +505,7 @@ class HandoverService {
   /// Verifiziert die gespeicherte Kette einer unterschriebenen Übergabe neu.
   Future<ChainVerification> verify(HandoverRow handover) async {
     if (handover.chainHash == null || handover.prevHash == null) {
-      throw StateError('Diese Übergabe ist nicht unterschrieben.');
+      throw const UserMessageException('errHandoverNotSigned');
     }
     final prevBytes = hashFromHex(handover.prevHash!) ?? genesisHash;
     final data = await buildChainData(handover);

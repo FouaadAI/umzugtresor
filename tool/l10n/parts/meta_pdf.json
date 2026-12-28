@@ -1,0 +1,470 @@
+{
+ "composeCreated": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "hash": {
+    "type": "String"
+   }
+  }
+ },
+ "composeDeletePageMessage": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "page": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "composeFillsPages": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "composeTextPreview": {
+  "placeholders": {
+   "preview": {
+    "type": "String"
+   }
+  }
+ },
+ "composeWrappedLines": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "editorCharCountNote": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "editorExportSaved": {
+  "placeholders": {
+   "fileName": {
+    "type": "String"
+   }
+  }
+ },
+ "editorExportShared": {
+  "placeholders": {
+   "fileName": {
+    "type": "String"
+   }
+  }
+ },
+ "editorTableSize": {
+  "placeholders": {
+   "cols": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "rows": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "imageTitleEdited": {
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfEditElementsWritten": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "page": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfEditLinesDetected": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfEditOriginalFont": {
+  "placeholders": {
+   "family": {
+    "type": "String"
+   },
+   "fontName": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfObjectsAnnotationPage": {
+  "placeholders": {
+   "page": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "type": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfObjectsRemoveMessage": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfObjectsRemoveSelection": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfObjectsRemoved": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfPageNumber": {
+  "placeholders": {
+   "page": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfPagesDeleteMessage": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfPagesDeleted": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfPagesRotated": {
+  "placeholders": {
+   "page": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfPagesSelected": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfPagesSplitSaved": {
+  "placeholders": {
+   "end": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "start": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfPickOther": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfPositionWidth": {
+  "placeholders": {
+   "width": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "x": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "y": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfProPickOtherPages": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfReplaceFound": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfReplaceHitsOnPage": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfReplaceNoHit": {
+  "placeholders": {
+   "query": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfReplaceNoHitScan": {
+  "placeholders": {
+   "pages": {
+    "type": "String"
+   },
+   "query": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfReplaceNotSearchedSuffix": {
+  "placeholders": {
+   "pages": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfReplaceNoticeableBody": {
+  "placeholders": {
+   "warnings": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfReplaceSelectedBase": {
+  "placeholders": {
+   "page": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "text": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfReplaceSelectedFont": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfReplaceSelectedSize": {
+  "placeholders": {
+   "size": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfSelectedElement": {
+  "placeholders": {
+   "label": {
+    "type": "String"
+   }
+  }
+ },
+ "pdfSizeValue": {
+  "placeholders": {
+   "size": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfToolsCompressNotSmaller": {
+  "placeholders": {
+   "originalBytes": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "resultBytes": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfToolsCompressed": {
+  "placeholders": {
+   "originalBytes": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "resultBytes": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "pdfToolsMerged": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "redactProfileApplyMessage": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "redactProfileApplyTitle": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "redactProfileCorrupt": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "redactProfileDeleteMessage": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "redactProfileEmpty": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "redactProfileSaved": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "redactRectCount": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "redactRegionCoords": {
+  "placeholders": {
+   "h": {
+    "type": "String"
+   },
+   "w": {
+    "type": "String"
+   },
+   "x": {
+    "type": "String"
+   },
+   "y": {
+    "type": "String"
+   }
+  }
+ },
+ "redactRegionDefault": {
+  "placeholders": {
+   "index": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "redactRegionLabel": {
+  "placeholders": {
+   "index": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "redactVerifyPartial": {
+  "placeholders": {
+   "terms": {
+    "type": "String"
+   }
+  }
+ },
+ "redactVerifyWarning": {
+  "placeholders": {
+   "terms": {
+    "type": "String"
+   }
+  }
+ },
+ "signCreatedOn": {
+  "placeholders": {
+   "date": {
+    "type": "String"
+   }
+  }
+ },
+ "signDeleteMessage": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ }
+}

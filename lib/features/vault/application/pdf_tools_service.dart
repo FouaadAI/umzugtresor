@@ -4,6 +4,7 @@
 /// Originale werden nie überschrieben; Ergebnisse sind neue Dateien.
 library;
 
+import '../../../core/utils/user_error.dart';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -92,7 +93,7 @@ class PdfToolsService {
   /// Ergebnis: neues PDF, Seiten als Bilder ohne Textlayer.
   Future<File> mergePdfs(List<String> absolutePaths) async {
     if (absolutePaths.length < 2) {
-      throw ArgumentError('Zum Zusammenführen sind mindestens 2 PDFs nötig.');
+      throw const UserMessageException('errMergeMinTwo');
     }
     final allPages = <RenderedPage>[];
     for (final path in absolutePaths) {
@@ -113,7 +114,7 @@ class PdfToolsService {
     required List<RelativeRect> rects,
   }) async {
     if (rects.isEmpty) {
-      throw ArgumentError('Keine Schwärzungsbereiche angegeben.');
+      throw const UserMessageException('errNoRedactAreas');
     }
     final pages = await renderAllPages(absolutePath, dpi: redactionDpi);
     final target = pages[pageNumber - 1];

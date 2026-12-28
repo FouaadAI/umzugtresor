@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Službena prijava nove adrese u upravnom tijelu za građane — obično unutar 14 dana nakon useljenja. Nakon toga dobivaš potvrdu o prijavi prebivališta.",
+  "translation": "prijava prebivališta"
+ },
+ "betriebskosten": {
+  "context": "Tekući troškovi zgrade koje najmodavac smije prenijeti na najmoprimce — npr. voda, odvoz otpada, dizalo, održavanje vrta.",
+  "translation": "operativni troškovi"
+ },
+ "bonitaetsauskunft": {
+  "context": "Dokaz da račune pouzdano plaćaš — na primjer SCHUFA izvješće. Najmodavci ga često traže prije nego što prihvate najmoprimca.",
+  "translation": "izvješće o kreditnoj sposobnosti"
+ },
+ "buergschaft": {
+  "context": "Osoba (jamac) se obvezuje odgovarati za dugove drugoga — na primjer roditelji za najamninu svoje djece.",
+  "translation": "jamstvo"
+ },
+ "fristsetzung": {
+  "context": "Nekome u pisanom obliku postaviti jasan rok do kojeg nešto mora biti učinjeno — na primjer najmodavcu za popravak.",
+  "translation": "određivanje roka"
+ },
+ "gehaltsnachweis": {
+  "context": "Dokumenti o prihodu, obično posljednje tri platne liste. Najmodavci njima provjeravaju je li najamnina podnošljiva.",
+  "translation": "dokaz o prihodu"
+ },
+ "halteverbot": {
+  "context": "Privremena zabrana parkiranja ispred zgrade kako bi kombi za selidbe imao mjesta. Mora se pravodobno zatražiti kod ureda za javni red i označiti znakovima.",
+  "translation": "privremena zabrana parkiranja"
+ },
+ "hausordnung": {
+  "context": "Pravila suživota u zgradi: vrijeme tišine, stubište, otpad, zajedničke prostorije.",
+  "translation": "kućni red"
+ },
+ "indexmiete": {
+  "context": "Ugovor o najmu pri kojem se najamnina ravna prema službenom indeksu cijena (inflaciji). Povećanja prate opći razvoj cijena.",
+  "translation": "indeksna najamnina"
+ },
+ "kaltmiete": {
+  "context": "Čista najamnina za stan bez dodatnih troškova i grijanja. Osnova je, na primjer, za izračun jamčevine.",
+  "translation": "hladna najamnina (osnovna najamnina)"
+ },
+ "kaution": {
+  "context": "Novac koji najmoprimac ostavlja najmodavcu kao osiguranje — najviše tri neto hladne najamnine. Nakon iseljenja se obračunava, a ostatak se mora vratiti.",
+  "translation": "jamčevina (polog)"
+ },
+ "kautionskonto": {
+  "context": "Račun na kojem najmodavac jamčevinu mora držati odvojeno od vlastite imovine.",
+  "translation": "račun jamčevine"
+ },
+ "kuendigung": {
+  "context": "Službena izjava da ugovor treba završiti. Za stanove mora biti u pisanom obliku, potpisana i mora stići unutar otkaznog roka.",
+  "translation": "otkaz (ugovora)"
+ },
+ "kuendigungsfrist": {
+  "context": "Razdoblje između primitka otkaza i kraja ugovora. Za najmoprimce u Njemačkoj za stanove obično iznosi tri mjeseca.",
+  "translation": "otkazni rok"
+ },
+ "maengelanzeige": {
+  "context": "Prijava nedostatka najmodavcu, najbolje u pisanom obliku s datumom i fotografijama. Ona je preduvjet da se nedostatak otkloni.",
+  "translation": "prijava nedostatka"
+ },
+ "mieterselbstauskunft": {
+  "context": "Obrazac u kojem zainteresirani za najam daju podatke o sebi (zanimanje, prihod, kućni ljubimci). Smiju se postavljati samo dopuštena pitanja.",
+  "translation": "obrazac s podacima o najmoprimcu"
+ },
+ "mietminderung": {
+  "context": "Ako stan ima znatan nedostatak (npr. pokvareno grijanje), najamnina se pod određenim uvjetima smije smanjiti — nakon prijave nedostatka najmodavcu.",
+  "translation": "smanjenje najamnine"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Potvrda dosadašnjeg najmodavca da ne postoje dugovi za najamninu. Novi je najmodavci često traže.",
+  "translation": "potvrda o nepostojanju dugova za najamninu"
+ },
+ "mietvertrag": {
+  "context": "Ugovor između najmodavca i najmoprimca o stanu: u njemu su navedeni najamnina, trajanje, otkazni rokovi i pravila.",
+  "translation": "ugovor o najmu"
+ },
+ "nachsendeauftrag": {
+  "context": "Nalog kod pošte da pisma prosljeđuje sa stare na novu adresu — korisno za prijelazno razdoblje nakon selidbe.",
+  "translation": "zahtjev za prosljeđivanje pošte"
+ },
+ "nebenkosten": {
+  "context": "Svi troškovi koji dolaze povrh hladne najamnine: grijanje, voda, otpad i drugi operativni troškovi. Obično se plaćaju mjesečno unaprijed i obračunavaju jednom godišnje.",
+  "translation": "dodatni troškovi"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Godišnji obračun najmodavca za dodatne troškove (npr. voda, odvoz otpada, domar). Pokazuje postoji li doplata ili preplata.",
+  "translation": "obračun dodatnih troškova"
+ },
+ "schluesseluebergabe": {
+  "context": "Dokumentirana primopredaja svih ključeva (broj i vrsta) između najmodavca i najmoprimca — pri useljenju i iseljenju.",
+  "translation": "primopredaja ključeva"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Bojanje i tapetiranje pri iseljenju. Mora li to najmoprimac učiniti, ovisi o ugovoru i o stanju pri useljenju — mnoge su klauzule nevažeće.",
+  "translation": "kozmetički popravci"
+ },
+ "sperrmuell": {
+  "context": "Veliki predmeti koji ne stanu u kantu za otpad (namještaj, madraci). Odvoz se prijavljuje kod gradske čistoće.",
+  "translation": "glomazni otpad"
+ },
+ "staffelmiete": {
+  "context": "Ugovor o najmu pri kojem najamnina raste za fiksne iznose u fiksnim terminima. Povećanja su od početka navedena u ugovoru.",
+  "translation": "stupnjevana najamnina"
+ },
+ "uebergabeprotokoll": {
+  "context": "Dokument koji pri useljenju i iseljenju bilježi stanje stana: prostorije, nedostaci, stanja brojila i ključevi — najbolje s fotografijama i potpisima.",
+  "translation": "zapisnik o primopredaji"
+ },
+ "ummeldung": {
+  "context": "Izmjena prijavljene adrese u upravnom tijelu za građane kada se seliš unutar Njemačke.",
+  "translation": "promjena prijave prebivališta"
+ },
+ "untermiete": {
+  "context": "Najmoprimac stan (ili sobu) iznajmljuje dalje drugoj osobi. Za to je obično potrebna dozvola najmodavca.",
+  "translation": "podnajam"
+ },
+ "vollmacht": {
+  "context": "Pisana dozvola da druga osoba smije djelovati u tvoje ime — na primjer pri primopredaji ključeva ili potpisivanju ugovora.",
+  "translation": "punomoć"
+ },
+ "warmmiete": {
+  "context": "Ukupna najamnina uključujući dodatne troškove (i obično grijanje). To je iznos koji se stvarno plaća svaki mjesec.",
+  "translation": "topla najamnina (najamnina s troškovima)"
+ },
+ "widerruf": {
+  "context": "Kod mnogih ugovora sklopljenih putem interneta ili na vratima može se odustati unutar 14 dana bez navođenja razloga.",
+  "translation": "opoziv / odustanak"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Obrazac kojim najmodavac (davatelj stana) potvrđuje da si se uselio. Potrebna je za prijavu prebivališta u upravnom tijelu za građane (Bürgeramt).",
+  "translation": "potvrda najmodavca o prebivalištu"
+ },
+ "zaehlerstand": {
+  "context": "Očitana vrijednost na brojilu struje, plina ili vode. Bilježi se pri useljenju i iseljenju kako bi obračun bio točan.",
+  "translation": "stanje brojila"
+ }
+}

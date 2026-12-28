@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
@@ -61,8 +62,7 @@ class _HandoverPdfScreenState extends ConsumerState<HandoverPdfScreen> {
     if (handover.signedAt != null) {
       showMessage(
         context,
-        'Diese Übergabe ist unterschrieben und gesperrt. Die Vorlage '
-        'erzeugt ein neues Dokument; das Original bleibt unverändert.',
+        context.l10n.handoverPdfLockedNote,
       );
     }
     unawaited(context.push(
@@ -75,7 +75,8 @@ class _HandoverPdfScreenState extends ConsumerState<HandoverPdfScreen> {
           meters: meters,
           keys: keys,
         ),
-        title: 'Übergabeprotokoll – ${handover.propertyAddress}',
+        title: context.l10n
+            .handoverPdfTemplateTitle(handover.propertyAddress),
       ),
     ));
   }
@@ -98,19 +99,20 @@ class _HandoverPdfScreenState extends ConsumerState<HandoverPdfScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final handover = ref.watch(handoverDetailProvider(widget.handoverId));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Protokoll-PDF'),
+        title: Text(l10n.handoverPdfTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.code_outlined),
-            tooltip: 'Als HTML-Vorlage öffnen (mit S/W-Export)',
+            tooltip: l10n.handoverOpenHtmlTemplate,
             onPressed: () => _openAsHtmlTemplate(handover.valueOrNull),
           ),
           IconButton(
             icon: const Icon(Icons.share_outlined),
-            tooltip: 'PDF teilen',
+            tooltip: l10n.pdfShareTooltip,
             onPressed: _pdfFuture == null
                 ? null
                 : () async {
@@ -126,7 +128,7 @@ class _HandoverPdfScreenState extends ConsumerState<HandoverPdfScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.save_alt_outlined),
-            tooltip: 'PDF speichern (SAF)',
+            tooltip: l10n.pdfSaveSafTooltip,
             onPressed: _pdfFuture == null
                 ? null
                 : () async {
@@ -145,9 +147,10 @@ class _HandoverPdfScreenState extends ConsumerState<HandoverPdfScreen> {
                       showMessage(
                         context,
                         switch (outcome) {
-                          ExportOutcome.saved => 'PDF gespeichert.',
-                          ExportOutcome.shared => 'PDF wurde geteilt.',
-                          ExportOutcome.cancelled => 'Export abgebrochen.',
+                          ExportOutcome.saved => context.l10n.pdfSaved,
+                          ExportOutcome.shared => context.l10n.pdfShared,
+                          ExportOutcome.cancelled =>
+                            context.l10n.pdfExportCancelled,
                         },
                       );
                     }
@@ -160,27 +163,22 @@ class _HandoverPdfScreenState extends ConsumerState<HandoverPdfScreen> {
           if (_integrity != null && !_integrity!.isClean)
             MaterialBanner(
               content: Text(
-                'Achtung: ${_integrity!.mismatchedPaths.length} Foto(s) '
-                'stimmen nicht mit dem gespeicherten Hash überein oder '
-                'fehlen. Das Protokoll kann so nicht als unverändert '
-                'gelten.',
+                l10n.handoverPdfIntegrityWarning(
+                    _integrity!.mismatchedPaths.length),
               ),
               leading: const Icon(Icons.warning_amber),
               actions: [
                 TextButton(
                   onPressed: _prepare,
-                  child: const Text('Erneut prüfen'),
+                  child: Text(l10n.handoverPdfRecheck),
                 ),
               ],
             ),
           if (handover.valueOrNull?.signedAt == null)
-            const MaterialBanner(
-              content: Text(
-                'Diese Übergabe ist noch nicht unterschrieben. Das PDF '
-                'zeigt „nicht unterschrieben“ und keine Hashkette.',
-              ),
-              leading: Icon(Icons.info_outline),
-              actions: [SizedBox.shrink()],
+            MaterialBanner(
+              content: Text(l10n.handoverPdfUnsignedBanner),
+              leading: const Icon(Icons.info_outline),
+              actions: const [SizedBox.shrink()],
             ),
           Expanded(
             child: _pdfFuture == null

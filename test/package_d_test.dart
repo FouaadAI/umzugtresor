@@ -5,7 +5,9 @@ import 'package:umzugtresor/core/pdf/comparison_pdf.dart';
 import 'package:umzugtresor/core/pdf/handover_pdf.dart';
 import 'package:umzugtresor/core/pdf/landlord_confirmation_pdf.dart';
 import 'package:umzugtresor/core/pdf/qr_sheet_pdf.dart';
+import 'package:umzugtresor/app/labels.dart';
 import 'package:umzugtresor/core/utils/dates.dart';
+import 'package:umzugtresor/l10n/generated/app_localizations_de.dart';
 import 'package:umzugtresor/features/handover/domain/handover_comparison.dart';
 import 'package:umzugtresor/features/handover/domain/handover_completeness.dart';
 
@@ -127,14 +129,14 @@ void main() {
       );
       expect(deadline, DateTime(2026, 5, 1));
       expect(isOverdue(now, deadline), isTrue);
-      expect(deadlineLabel(now, deadline), 'Frist verstrichen (vor 9 Tagen)');
+      expect(deadlineLabel(AppLocalizationsDe(), now, deadline), 'Frist verstrichen (vor 9 Tagen)');
     });
 
     test('gestaffelte Reihe und Einheiten-Labels', () {
       expect(noticeLeadDaysStaggered, [90, 60, 30, 14, 7, 1]);
-      expect(noticePeriodUnitLabel('days'), 'Tage');
-      expect(noticePeriodUnitLabel('weeks'), 'Wochen');
-      expect(noticePeriodUnitLabel('months'), 'Monate');
+      expect(noticePeriodUnitLabel(AppLocalizationsDe(), 'days'), 'Tage');
+      expect(noticePeriodUnitLabel(AppLocalizationsDe(), 'weeks'), 'Wochen');
+      expect(noticePeriodUnitLabel(AppLocalizationsDe(), 'months'), 'Monate');
     });
   });
 

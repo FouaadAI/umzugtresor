@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/templates/template_engine.dart';
@@ -144,12 +145,14 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
           .read(htmlTemplateServiceProvider)
           .importPackageZip(file!.bytes!);
       if (!mounted) return;
-      showMessage(
-          context, 'Vorlage „${package.title}" importiert und geprüft.');
+      showMessage(context,
+          context.l10n.galleryImportSuccess(package.title));
       await _reload();
     } catch (e) {
       if (mounted) {
-        showMessage(context, errorWithDetail(e, 'Import abgelehnt'));
+        showMessage(context,
+              errorWithDetail(e, context.l10n.galleryImportRejected,
+                  l10n: context.l10n));
       }
     } finally {
       if (mounted) setState(() => _importing = false);
@@ -163,8 +166,8 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
       child: ListTile(
         leading: Icon(templateIcon(def.iconName)),
         title: Text(def.title),
-        subtitle:
-            Text('${def.description}\n${def.designs.length} Designs'),
+        subtitle: Text(
+            '${def.description}\n${context.l10n.galleryDesignCount(def.designs.length)}'),
         isThreeLine: true,
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.go('/templates/${def.id}'),
@@ -188,20 +191,19 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
         ),
         subtitle: Text(
           '${package.schema.description}'
-          '${isImport ? '\nImportiertes Paket' : ''}',
+          '${isImport ? '\n${context.l10n.galleryImportedPackage}' : ''}',
         ),
         isThreeLine: package.schema.description.isNotEmpty,
         trailing: isImport
             ? IconButton(
                 icon: const Icon(Icons.delete_outline),
-                tooltip: 'Importiertes Paket löschen',
+                tooltip: context.l10n.galleryDeletePackageTooltip,
                 onPressed: () async {
                   final confirmed = await showConfirmDialog(
                     context,
-                    title: 'Paket löschen?',
-                    message: '„${package.title}" wird entfernt. '
-                        'Gespeicherte Entwürfe bleiben bestehen, lassen '
-                        'sich aber ohne das Paket nicht mehr öffnen.',
+                    title: context.l10n.galleryDeletePackageTitle,
+                    message: context.l10n
+                        .galleryDeletePackageMessage(package.title),
                   );
                   if (!confirmed) return;
                   await ref
@@ -243,16 +245,10 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
     }
 
     final children = <Widget>[
-      const Padding(
-        key: ValueKey('gallery-intro'),
-        padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
-        child: Text(
-          'Erst ein Design wählen, dann das Formular ausfüllen — '
-          'der Text ist danach frei editierbar. Alles bleibt offline '
-          'auf diesem Gerät. Einträge mit HTML-Badge sind Vorlagen '
-          'der lokalen HTML-Engine (Formular, Direkt-Bearbeitung und '
-          'Schwarz-Weiß-Druckmodus).',
-        ),
+      Padding(
+        key: const ValueKey('gallery-intro'),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: Text(context.l10n.galleryIntro),
       ),
       if (_packagesLoading)
         const Padding(
@@ -265,8 +261,8 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
           key: const ValueKey('gallery-load-error'),
           padding: const EdgeInsets.all(16),
           child: Text(
-            'Vorlagen konnten nicht geladen werden: '
-            '${userErrorText(_packagesError!)}',
+            errorWithDetail(_packagesError!, context.l10n.galleryLoadFailed,
+                l10n: context.l10n),
           ),
         ),
       for (final error in _importErrors)
@@ -290,7 +286,8 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
       ]..sort((a, b) => a.$1.toLowerCase().compareTo(b.$1.toLowerCase()));
       if (entries.isEmpty) continue;
       children.add(
-        SectionHeader(category, key: ValueKey('gallery-cat-$category')),
+        SectionHeader(galleryAreaLabel(context.l10n, category),
+            key: ValueKey('gallery-cat-$category')),
       );
       children.addAll(entries.map((e) => e.$2));
     }
@@ -307,15 +304,15 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.file_upload_outlined),
-          label: const Text('Eigenes Vorlagen-Paket importieren (ZIP)'),
+          label: Text(context.l10n.galleryImportZip),
           onPressed: _importing ? null : _importZip,
         ),
       ),
     );
 
     children.add(
-      const SectionHeader('Meine Dokumente',
-          key: ValueKey('gallery-my-docs')),
+      SectionHeader(context.l10n.galleryMyDocuments,
+          key: const ValueKey('gallery-my-docs')),
     );
     children.add(
       myDocs.when(
@@ -326,10 +323,9 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
               .where((d) => !d.templateId.startsWith(htmlTemplateIdPrefix))
               .toList();
           if (docs.isEmpty) {
-            return const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text('Noch keine Dokumente. Wähle oben eine '
-                  'Vorlage, um das erste zu erstellen.'),
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(context.l10n.galleryNoDocuments),
             );
           }
           return Column(
@@ -344,27 +340,25 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
                         templateById(doc.templateId).iconName)),
                     title: Text(doc.title),
                     subtitle: Text(
-                      '${templateById(doc.templateId).title} · '
-                      'Design: ${templateById(doc.templateId).designById(doc.designId).name}'
-                      '${doc.vaultDocumentId != null ? ' · im Tresor gespeichert' : ''}',
+                      '${context.l10n.galleryDocSubtitle(templateById(doc.templateId).designById(doc.designId).name, templateById(doc.templateId).title)}'
+                      '${doc.vaultDocumentId != null ? context.l10n.galleryInVaultSuffix : ''}',
                     ),
                     trailing: IconButton(
                       icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Dokument löschen',
+                      tooltip: context.l10n.galleryDeleteDocumentTooltip,
                       onPressed: () async {
                         final confirmed = await showConfirmDialog(
                           context,
-                          title: 'Dokument löschen?',
-                          message: '„${doc.title}" wird gelöscht. Ein '
-                              'bereits im Tresor gespeichertes PDF '
-                              'bleibt dort erhalten.',
+                          title: context.l10n.galleryDeleteDocumentTitle,
+                          message: context.l10n
+                              .galleryDeleteDocumentMessage(doc.title),
                         );
                         if (!confirmed) return;
                         await ref
                             .read(templateDaoProvider)
                             .deleteDocument(doc.id);
                         if (context.mounted) {
-                          showMessage(context, 'Dokument gelöscht.');
+                          showMessage(context, context.l10n.galleryDocumentDeleted);
                         }
                       },
                     ),
@@ -380,7 +374,8 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
         ),
         error: (e, _) => Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(errorWithDetail(e, 'Fehler beim Laden')),
+          child: Text(errorWithDetail(e, context.l10n.galleryLoadError,
+              l10n: context.l10n)),
         ),
       ),
     );
@@ -391,8 +386,8 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
         const [];
     if (htmlDrafts.isNotEmpty) {
       children.add(
-        const SectionHeader('Meine HTML-Entwürfe',
-            key: ValueKey('gallery-my-html-docs')),
+        SectionHeader(context.l10n.galleryMyHtmlDrafts,
+            key: const ValueKey('gallery-my-html-docs')),
       );
       for (final doc in htmlDrafts) {
         children.add(
@@ -404,18 +399,18 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
               leading: const Icon(Icons.article_outlined),
               title: Text(doc.title),
               subtitle: Text(
-                'HTML-Vorlage'
-                '${doc.vaultDocumentId != null ? ' · PDF im Tresor' : ''}',
+                '${context.l10n.galleryHtmlTemplate}'
+                '${doc.vaultDocumentId != null ? context.l10n.galleryHtmlVaultSuffix : ''}',
               ),
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),
-                tooltip: 'Entwurf löschen',
+                tooltip: context.l10n.galleryDeleteDraftTooltip,
                 onPressed: () async {
                   final confirmed = await showConfirmDialog(
                     context,
-                    title: 'Entwurf löschen?',
-                    message: '„${doc.title}" wird gelöscht. Ein bereits '
-                        'im Tresor gespeichertes PDF bleibt dort erhalten.',
+                    title: context.l10n.galleryDeleteDraftTitle,
+                    message: context.l10n
+                        .galleryDeleteDocumentMessage(doc.title),
                   );
                   if (!confirmed) return;
                   await ref.read(htmlTemplateServiceProvider).deleteDraft(
@@ -433,7 +428,7 @@ class _TemplatesHomeScreenState extends ConsumerState<TemplatesHomeScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Vorlagen & Designs')),
+      appBar: AppBar(title: Text(context.l10n.galleryTitle)),
       body: ListView(
         // PageStorageKey: sichert die Scroll-Position, falls die
         // Liste innerhalb derselben Route neu aufgebaut wird. Beim

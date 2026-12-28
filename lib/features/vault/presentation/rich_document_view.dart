@@ -10,6 +10,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../core/contracts/editor/rich_document.dart';
 import '../../../core/editor/export_common.dart';
 
@@ -46,7 +47,7 @@ class RichDocumentView extends StatelessWidget {
       }
     }
     if (children.isEmpty) {
-      children.add(const Text('(Leeres Dokument)'));
+      children.add(Text(context.l10n.docEmptyDocument));
     }
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -264,20 +265,20 @@ class _ImageView extends StatelessWidget {
   Widget build(BuildContext context) {
     final file = File(resolvePath(block.relativePath));
     if (!file.existsSync()) {
-      return const Card(
+      return Card(
         child: ListTile(
-          leading: Icon(Icons.image_not_supported_outlined),
-          title: Text('Bild fehlt im App-Ordner'),
+          leading: const Icon(Icons.image_not_supported_outlined),
+          title: Text(context.l10n.docImageMissing),
         ),
       );
     }
     return Image.file(
       file,
       semanticLabel: block.alt.isEmpty ? null : block.alt,
-      errorBuilder: (context, error, stackTrace) => const Card(
+      errorBuilder: (context, error, stackTrace) => Card(
         child: ListTile(
-          leading: Icon(Icons.image_not_supported_outlined),
-          title: Text('Bild kann nicht angezeigt werden'),
+          leading: const Icon(Icons.image_not_supported_outlined),
+          title: Text(context.l10n.docImageCannotShow),
         ),
       ),
     );

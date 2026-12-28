@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
@@ -43,7 +44,7 @@ class _HandoverCompareScreenState extends ConsumerState<HandoverCompareScreen> {
           .read(handoverDaoProvider)
           .getHandover(widget.handoverId);
       if (handover == null) {
-        if (mounted) setState(() => _error = 'Übergabe nicht gefunden.');
+        if (mounted) setState(() => _error = context.l10n.handoverNotFound);
         return;
       }
       final data = await ref
@@ -56,20 +57,24 @@ class _HandoverCompareScreenState extends ConsumerState<HandoverCompareScreen> {
       }
       setState(() => _pdfFuture = buildComparisonPdf(data));
     } catch (e) {
-      if (mounted) setState(() => _error = errorWithDetail(e, 'Vergleich fehlgeschlagen'));
+      if (mounted) {
+        setState(() => _error =
+            errorWithDetail(e, context.l10n.handoverCompareFailed, l10n: context.l10n));
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final handover = ref.watch(handoverDetailProvider(widget.handoverId));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vergleich + Kaution'),
+        title: Text(l10n.handoverCompareTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.share_outlined),
-            tooltip: 'PDF teilen',
+            tooltip: l10n.pdfShareTooltip,
             onPressed: _pdfFuture == null
                 ? null
                 : () async {
@@ -87,7 +92,7 @@ class _HandoverCompareScreenState extends ConsumerState<HandoverCompareScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.save_alt_outlined),
-            tooltip: 'PDF speichern (SAF)',
+            tooltip: l10n.pdfSaveSafTooltip,
             onPressed: _pdfFuture == null
                 ? null
                 : () async {
@@ -104,9 +109,10 @@ class _HandoverCompareScreenState extends ConsumerState<HandoverCompareScreen> {
                     );
                     if (context.mounted) {
                       showMessage(context, switch (outcome) {
-                        ExportOutcome.saved => 'PDF gespeichert.',
-                        ExportOutcome.shared => 'PDF wurde geteilt.',
-                        ExportOutcome.cancelled => 'Export abgebrochen.',
+                        ExportOutcome.saved => context.l10n.pdfSaved,
+                        ExportOutcome.shared => context.l10n.pdfShared,
+                        ExportOutcome.cancelled =>
+                          context.l10n.pdfExportCancelled,
                       });
                     }
                   },
@@ -116,14 +122,11 @@ class _HandoverCompareScreenState extends ConsumerState<HandoverCompareScreen> {
       body: _error != null
           ? Center(child: Text(_error!))
           : _noMoveIn
-          ? const Center(
+          ? Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
+                padding: const EdgeInsets.all(24),
                 child: Text(
-                  'Zu dieser Auszugs-Übergabe wurde keine '
-                  'Einzugs-Übergabe gefunden (gleicher Umzug oder '
-                  'gleiche Adresse). Bitte zuerst die Einzugs-Übergabe '
-                  'erfassen.',
+                  l10n.handoverCompareNoMoveIn,
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -131,15 +134,10 @@ class _HandoverCompareScreenState extends ConsumerState<HandoverCompareScreen> {
           : Column(
               children: [
                 if (handover.valueOrNull != null)
-                  const MaterialBanner(
-                    content: Text(
-                      'Der Bericht vergleicht Räume und Mängel des '
-                      'Einzugs mit diesem Auszug und rechnet die '
-                      'Reparaturkosten neuer Mängel gegen die Kaution '
-                      '(Ledger, Bereich Kaution).',
-                    ),
-                    leading: Icon(Icons.info_outline),
-                    actions: [SizedBox.shrink()],
+                  MaterialBanner(
+                    content: Text(l10n.handoverCompareBanner),
+                    leading: const Icon(Icons.info_outline),
+                    actions: const [SizedBox.shrink()],
                   ),
                 Expanded(
                   child: _pdfFuture == null

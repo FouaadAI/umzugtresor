@@ -9,10 +9,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/landlord_confirmation_pdf.dart';
+import '../../../core/utils/dates.dart';
 import 'handover_detail_screen.dart';
 import '../../../core/utils/user_error.dart';
 
@@ -55,7 +57,7 @@ class _LandlordConfirmationScreenState
         .getHandover(widget.handoverId);
     if (!mounted) return;
     if (handover == null) {
-      showMessage(context, 'Übergabe nicht gefunden.');
+      showMessage(context, context.l10n.handoverNotFound);
       Navigator.of(context).pop();
       return;
     }
@@ -80,6 +82,7 @@ class _LandlordConfirmationScreenState
       _moveInDate != null;
 
   Future<void> _saveToVault() async {
+    final l10n = context.l10n;
     setState(() => _savingToVault = true);
     try {
       final bytes = await buildLandlordConfirmationPdf(_data());
@@ -90,16 +93,21 @@ class _LandlordConfirmationScreenState
       await ref
           .read(vaultDaoProvider)
           .addDocument(
-            title: 'Wohnungsgeberbestätigung ${_address.text.trim()}',
+            title: l10n.landlordDocTitle(_address.text.trim()),
             category: 'other',
             filePath: relPath,
             fileSha256: sha256.convert(bytes).toString(),
             mimeType: 'application/pdf',
             fileSizeBytes: bytes.length,
           );
-      if (mounted) showMessage(context, 'PDF im Tresor gespeichert.');
+      if (mounted) showMessage(context, l10n.landlordSavedToVault);
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, l10n.save, l10n: l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => _savingToVault = false);
     }
@@ -107,14 +115,15 @@ class _LandlordConfirmationScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final handover = ref.watch(handoverDetailProvider(widget.handoverId));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Wohnungsgeberbestätigung'),
+        title: Text(l10n.handoverLandlordTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.share_outlined),
-            tooltip: 'PDF teilen',
+            tooltip: l10n.pdfShareTooltip,
             onPressed: !_loaded || !_isValid
                 ? null
                 : () async {
@@ -132,7 +141,7 @@ class _LandlordConfirmationScreenState
           ),
           IconButton(
             icon: const Icon(Icons.save_alt_outlined),
-            tooltip: 'PDF speichern (SAF)',
+            tooltip: l10n.pdfSaveSafTooltip,
             onPressed: !_loaded || !_isValid
                 ? null
                 : () async {
@@ -149,9 +158,10 @@ class _LandlordConfirmationScreenState
                     );
                     if (context.mounted) {
                       showMessage(context, switch (outcome) {
-                        ExportOutcome.saved => 'PDF gespeichert.',
-                        ExportOutcome.shared => 'PDF wurde geteilt.',
-                        ExportOutcome.cancelled => 'Export abgebrochen.',
+                        ExportOutcome.saved => context.l10n.pdfSaved,
+                        ExportOutcome.shared => context.l10n.pdfShared,
+                        ExportOutcome.cancelled =>
+                          context.l10n.pdfExportCancelled,
                       });
                     }
                   },
@@ -168,31 +178,32 @@ class _LandlordConfirmationScreenState
                     children: [
                       TextFormField(
                         controller: _tenant,
-                        decoration: const InputDecoration(
-                          labelText: 'Einziehende Person (Mieter/in) *',
+                        decoration: InputDecoration(
+                          labelText: l10n.landlordTenantLabel,
                         ),
                         onChanged: (_) => setState(() {}),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _address,
-                        decoration: const InputDecoration(
-                          labelText: 'Anschrift der Wohnung *',
+                        decoration: InputDecoration(
+                          labelText: l10n.landlordAddressLabel,
                         ),
                         onChanged: (_) => setState(() {}),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _landlord,
-                        decoration: const InputDecoration(
-                          labelText: 'Wohnungsgeber / Vermieter/in *',
+                        decoration: InputDecoration(
+                          labelText: l10n.landlordLandlordLabel,
                         ),
                         onChanged: (_) => setState(() {}),
                       ),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Datum des Einzugs'),
-                        subtitle: Text(formatDateLabel(_moveInDate)),
+                        title: Text(l10n.landlordMoveInDateLabel),
+                        subtitle:
+                            Text(formatDate(_moveInDate, l10n.localeName)),
                         trailing: const Icon(Icons.calendar_month),
                         onTap: () async {
                           final picked = await pickDate(
@@ -213,8 +224,8 @@ class _LandlordConfirmationScreenState
                           icon: const Icon(Icons.lock_outline),
                           label: Text(
                             _savingToVault
-                                ? 'Wird gespeichert …'
-                                : 'Im Tresor speichern',
+                                ? l10n.landlordSaving
+                                : l10n.landlordSaveToVault,
                           ),
                         ),
                       ),
@@ -223,10 +234,9 @@ class _LandlordConfirmationScreenState
                 ),
                 Expanded(
                   child: !_isValid
-                      ? const Center(
+                      ? Center(
                           child: Text(
-                            'Bitte alle Angaben ausfüllen — die Vorschau '
-                            'erscheint dann hier.',
+                            l10n.landlordFillAll,
                             textAlign: TextAlign.center,
                           ),
                         )

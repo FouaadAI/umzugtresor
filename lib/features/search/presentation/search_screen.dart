@@ -7,8 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../core/database/daos/search_dao.dart';
 
 final searchResultsProvider =
@@ -17,26 +19,26 @@ final searchResultsProvider =
   return ref.watch(searchDaoProvider).search(query);
 });
 
-String _typeLabel(String entityType) {
+String _typeLabel(AppLocalizations l10n, String entityType) {
   switch (entityType) {
     case 'box':
-      return 'Kartons';
+      return l10n.searchBoxes;
     case 'box_item':
-      return 'Kartoninhalte';
+      return l10n.searchBoxItems;
     case 'document':
-      return 'Dokumente';
+      return l10n.searchDocuments;
     case 'checklist':
-      return 'Checkliste';
+      return l10n.searchChecklist;
     case 'ledger':
-      return 'Buchungen';
+      return l10n.searchLedger;
     case 'subscription':
-      return 'Abos & Verträge';
+      return l10n.searchSubscriptions;
     case 'handover':
-      return 'Übergaben';
+      return l10n.searchHandovers;
     case 'template_doc':
-      return 'Vorlagen-Entwürfe';
+      return l10n.searchTemplateDrafts;
     default:
-      return 'Sonstige';
+      return l10n.searchOther;
   }
 }
 
@@ -96,7 +98,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         if (box != null && mounted) {
           context.go('/move/${box.moveId}/boxes/${box.id}');
         } else if (mounted) {
-          showMessage(context, 'Karton nicht mehr vorhanden.');
+          showMessage(context, context.l10n.searchBoxGone);
         }
       case 'box_item':
         // Die übergeordnete Box über die Umzüge finden (lokal, kleine Datenmengen).
@@ -116,7 +118,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           if (found) break;
         }
         if (!found && mounted) {
-          showMessage(context, 'Eintrag nicht mehr vorhanden.');
+          showMessage(context, context.l10n.searchEntryGone);
         }
       case 'checklist':
         final moves = await moveDao.watchMoves().first;
@@ -130,10 +132,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           }
         }
         if (!found && mounted) {
-          showMessage(context, 'Aufgabe nicht mehr vorhanden.');
+          showMessage(context, context.l10n.searchTaskGone);
         }
       default:
-        showMessage(context, 'Für diesen Treffer gibt es keine Detailseite.');
+        showMessage(context, context.l10n.searchNoDetailPage);
     }
   }
 
@@ -141,7 +143,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final results = ref.watch(searchResultsProvider(_query));
     return Scaffold(
-      appBar: AppBar(title: const Text('Suche')),
+      appBar: AppBar(title: Text(context.l10n.search)),
       body: Column(
         children: [
           Padding(
@@ -149,31 +151,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: TextField(
               controller: _controller,
               autofocus: true,
-              decoration: const InputDecoration(
-                labelText: 'Suchen',
-                hintText: 'z. B. Küchenmaschine, Mietvertrag, Ummeldung …',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.searchFieldLabel,
+                hintText: context.l10n.searchHintExample,
+                prefixIcon: const Icon(Icons.search),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (v) => setState(() => _query = v),
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              'Die Suche läuft vollständig auf diesem Gerät (FTS5-Index). '
-              'Es werden keine Daten gesendet.',
-              style: TextStyle(fontSize: 12),
+              context.l10n.searchLocalNote,
+              style: const TextStyle(fontSize: 12),
             ),
           ),
           Expanded(
             child: _query.trim().isEmpty
-                ? const Center(
-                    child: Text('Suchbegriff eingeben, um alle Module zu durchsuchen.'),
+                ? Center(
+                    child: Text(context.l10n.searchEmptyPrompt),
                   )
                 : AsyncValueView<List<SearchHit>>(
                     value: results,
-                    emptyText: 'Keine Treffer für „$_query“.',
+                    emptyText: context.l10n.searchNoResults(_query),
                     onRetry: () =>
                         ref.invalidate(searchResultsProvider(_query)),
                     data: (hits) {
@@ -185,7 +186,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       return ListView(
                         children: [
                           for (final type in types) ...[
-                            SectionHeader(_typeLabel(type)),
+                            SectionHeader(_typeLabel(context.l10n, type)),
                             for (final hit in groups[type]!)
                               ListTile(
                                 leading: Icon(_typeIcon(type)),

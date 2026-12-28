@@ -1,0 +1,64 @@
+{
+ "errBackupFromNewerVersion": {
+  "placeholders": {
+   "backupVersion": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "supportedVersion": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "errDocxMissingEntry": {
+  "placeholders": {
+   "entry": {
+    "type": "String"
+   }
+  }
+ },
+ "errDocxParagraphMissing": {
+  "placeholders": {
+   "index": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "total": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "errDocxValidationParagraph": {
+  "placeholders": {
+   "index": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "errIntegrityCheckFailed": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "errVaultUnknownFormatVersion": {
+  "placeholders": {
+   "version": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "errVaultUnknownKdf": {
+  "placeholders": {
+   "kdfType": {
+    "type": "String"
+   }
+  }
+ }
+}

@@ -9,10 +9,12 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/utils/validation.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../application/handover_service.dart';
 import 'handover_detail_screen.dart';
 
@@ -30,6 +32,28 @@ const meterTypes = [
   'other'
 ];
 
+/// Lokalisierte Anzeige eines Zählertyps (die gespeicherten Typ-Schlüssel
+/// und das deutsche `meterTypeLabel` der Dokument-/Service-Schicht
+/// bleiben unverändert).
+String meterTypeLabelLocalized(AppLocalizations l10n, String type) {
+  switch (type) {
+    case 'electricity':
+      return l10n.metersTypeElectricity;
+    case 'gas':
+      return l10n.metersTypeGas;
+    case 'water_cold':
+      return l10n.metersTypeWaterCold;
+    case 'water_warm':
+      return l10n.metersTypeWaterWarm;
+    case 'heating':
+      return l10n.metersTypeHeating;
+    case 'other':
+      return l10n.metersTypeOther;
+    default:
+      return type;
+  }
+}
+
 class MetersScreen extends ConsumerWidget {
   const MetersScreen({super.key, required this.handoverId});
 
@@ -37,21 +61,22 @@ class MetersScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final meters = ref.watch(metersProvider(handoverId));
     final handover = ref.watch(handoverDetailProvider(handoverId));
     final locked = handover.valueOrNull?.signedAt != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Zählerstände')),
+      appBar: AppBar(title: Text(l10n.metersTitle)),
       floatingActionButton: locked
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _showMeterDialog(context, ref),
               icon: const Icon(Icons.add),
-              label: const Text('Zähler'),
+              label: Text(l10n.metersAdd),
             ),
       body: AsyncValueView<List<MeterReadingRow>>(
         value: meters,
-        emptyText: 'Noch keine Zählerstände erfasst.',
+        emptyText: l10n.metersEmpty,
         onRetry: () => ref.invalidate(metersProvider(handoverId)),
         data: (items) => ListView.builder(
           itemCount: items.length,
@@ -61,13 +86,12 @@ class MetersScreen extends ConsumerWidget {
               child: ListTile(
                 leading: const Icon(Icons.speed_outlined),
                 title: Text(
-                  '${meterTypeLabel(m.type)}'
-                  '${m.meterNumber.isNotEmpty ? ' · Nr. ${m.meterNumber}' : ''}',
+                  '${meterTypeLabelLocalized(l10n, m.type)}'
+                  '${m.meterNumber.isNotEmpty ? ' · ${l10n.metersNumberSuffix(m.meterNumber)}' : ''}',
                 ),
                 subtitle: Text(
-                  'Alt: ${m.previousValue != null ? canonicalNumber(m.previousValue!) : '—'} · '
-                  'Neu: ${canonicalNumber(m.currentValue)} ${m.unit}'
-                  '${m.warningAcknowledged ? '\n⚠ Warnung wurde bestätigt' : ''}',
+                  '${l10n.metersOldNewLine(canonicalNumber(m.currentValue), m.previousValue != null ? canonicalNumber(m.previousValue!) : '—', m.unit)}'
+                  '${m.warningAcknowledged ? '\n${l10n.metersWarningLine}' : ''}',
                 ),
                 isThreeLine: m.warningAcknowledged,
                 trailing: locked
@@ -80,10 +104,9 @@ class MetersScreen extends ConsumerWidget {
                           } else if (action == 'delete') {
                             final confirmed = await showConfirmDialog(
                               context,
-                              title: 'Zählerstand löschen?',
-                              message:
-                                  'Der Zählerstand für ${meterTypeLabel(m.type)} '
-                                  'wird gelöscht.',
+                              title: l10n.metersDeleteTitle,
+                              message: l10n.metersDeleteMessage(
+                                  meterTypeLabelLocalized(l10n, m.type)),
                             );
                             if (confirmed) {
                               await ref
@@ -92,9 +115,12 @@ class MetersScreen extends ConsumerWidget {
                             }
                           }
                         },
-                        itemBuilder: (context) => const [
-                          PopupMenuItem(value: 'edit', child: Text('Bearbeiten')),
-                          PopupMenuItem(value: 'delete', child: Text('Löschen')),
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                              value: 'edit', child: Text(context.l10n.edit)),
+                          PopupMenuItem(
+                              value: 'delete',
+                              child: Text(context.l10n.delete)),
                         ],
                       ),
               ),
@@ -131,18 +157,22 @@ class MetersScreen extends ConsumerWidget {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
           title: Text(existing == null
-              ? 'Zählerstand hinzufügen'
-              : 'Zählerstand bearbeiten'),
+              ? context.l10n.metersAddTitle
+              : context.l10n.metersEditTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
                   initialValue: type,
-                  decoration: const InputDecoration(labelText: 'Zählerart'),
+                  decoration:
+                      InputDecoration(labelText: context.l10n.metersTypeLabel),
                   items: [
                     for (final t in meterTypes)
-                      DropdownMenuItem(value: t, child: Text(meterTypeLabel(t))),
+                      DropdownMenuItem(
+                          value: t,
+                          child:
+                              Text(meterTypeLabelLocalized(context.l10n, t))),
                   ],
                   onChanged: (v) {
                     if (v == null) return;
@@ -157,16 +187,16 @@ class MetersScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 TextField(
                   controller: numberController,
-                  decoration:
-                      const InputDecoration(labelText: 'Zählernummer'),
+                  decoration: InputDecoration(
+                      labelText: context.l10n.metersNumberLabel),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: previousController,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Alter Stand (optional)',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.metersPreviousLabel,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -174,13 +204,14 @@ class MetersScreen extends ConsumerWidget {
                   controller: currentController,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration:
-                      const InputDecoration(labelText: 'Neuer Stand *'),
+                  decoration: InputDecoration(
+                      labelText: context.l10n.metersCurrentLabel),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: unitController,
-                  decoration: const InputDecoration(labelText: 'Einheit'),
+                  decoration:
+                      InputDecoration(labelText: context.l10n.metersUnitLabel),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -193,8 +224,8 @@ class MetersScreen extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(photoPath != null
-                          ? 'Foto vorhanden'
-                          : 'Kein Foto'),
+                          ? context.l10n.metersPhotoPresent
+                          : context.l10n.metersNoPhoto),
                     ),
                     TextButton(
                       onPressed: () async {
@@ -212,7 +243,7 @@ class MetersScreen extends ConsumerWidget {
                           });
                         }
                       },
-                      child: const Text('Foto'),
+                      child: Text(context.l10n.metersPhotoButton),
                     ),
                   ],
                 ),
@@ -222,11 +253,11 @@ class MetersScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Speichern'),
+              child: Text(context.l10n.save),
             ),
           ],
         ),
@@ -236,7 +267,7 @@ class MetersScreen extends ConsumerWidget {
     final current = parseMeterValue(currentController.text);
     if (current == null) {
       if (context.mounted) {
-        showMessage(context, 'Bitte einen gültigen neuen Zählerstand eingeben.');
+        showMessage(context, context.l10n.metersInvalidReading);
       }
       return;
     }
@@ -251,22 +282,21 @@ class MetersScreen extends ConsumerWidget {
         context: context,
         builder: (context) => AlertDialog(
           icon: const Icon(Icons.warning_amber, size: 40),
-          title: const Text('Zählerstand prüfen'),
+          title: Text(context.l10n.metersCheckTitle),
           content: Text(
-            'Der neue Stand (${canonicalNumber(current)}) ist NIEDRIGER als '
-            'der alte Stand (${canonicalNumber(previous!)}). Das ist ungewöhnlich '
-            'und kann auf einen Ablese- oder Eingabefehler hindeuten.\n\n'
-            'Nur speichern, wenn der Wert wirklich stimmt (z. B. Zählertausch). '
-            'Die bestätigte Warnung wird im Protokoll ausgewiesen.',
+            context.l10n.metersDecreasedMessage(
+              canonicalNumber(current),
+              canonicalNumber(previous!),
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Wert stimmt — speichern'),
+              child: Text(context.l10n.metersConfirmValue),
             ),
           ],
         ),

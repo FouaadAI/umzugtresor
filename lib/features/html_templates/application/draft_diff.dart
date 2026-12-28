@@ -8,6 +8,8 @@ library;
 import '../../../core/templates/block_model.dart';
 import '../../../core/templates/template_engine.dart';
 import '../../../core/templates/template_schema.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/generated/app_localizations_de.dart';
 
 /// Eine geänderte Formular-Angabe (Anzeige-Werte, keine Rohdaten).
 class DraftFieldChange {
@@ -55,19 +57,24 @@ class DraftBlockChange {
 /// Anzeige-Form eines Feldwerts für die Änderungsübersicht: Daten im
 /// deutschen Format, Tabellen als Zeilenzahl, Signaturen nur als
 /// „ausgewählt" (die gespeicherte Signatur-ID ist kein Anzeigeinhalt).
-String draftValueDisplay(TemplateFieldDef field, Object? value) {
+String draftValueDisplay(
+  TemplateFieldDef field,
+  Object? value, {
+  AppLocalizations? l10n,
+}) {
+  final texts = l10n ?? AppLocalizationsDe();
   switch (field.type) {
     case TemplateFieldType.table:
       if (value is List) {
         if (value.isEmpty) return '—';
-        return value.length == 1 ? '1 Zeile' : '${value.length} Zeilen';
+        return texts.diffValueRows(value.length);
       }
       return '—';
     case TemplateFieldType.boolean:
-      return value == true ? 'Ja' : 'Nein';
+      return value == true ? texts.diffValueYes : texts.diffValueNo;
     case TemplateFieldType.signature:
       final s = value?.toString().trim() ?? '';
-      return s.isEmpty ? '—' : 'ausgewählt';
+      return s.isEmpty ? '—' : texts.diffValueSelected;
     default:
       final s = formatValueForTemplate(field, value).trim();
       return s.isEmpty ? '—' : s;
@@ -79,13 +86,14 @@ String draftValueDisplay(TemplateFieldDef field, Object? value) {
 /// in Schema-Reihenfolge.
 List<DraftFieldChange> draftFieldChanges(
   TemplatePackage package,
-  Map<String, Object?> values,
-) {
+  Map<String, Object?> values, {
+  AppLocalizations? l10n,
+}) {
   final defaults = package.schema.emptyValues();
   final changes = <DraftFieldChange>[];
   for (final field in package.schema.fields) {
-    final before = draftValueDisplay(field, defaults[field.key]);
-    final after = draftValueDisplay(field, values[field.key]);
+    final before = draftValueDisplay(field, defaults[field.key], l10n: l10n);
+    final after = draftValueDisplay(field, values[field.key], l10n: l10n);
     if (before != after) {
       changes.add(
           DraftFieldChange(label: field.label, before: before, after: after));

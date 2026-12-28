@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:drift/drift.dart' show Value;
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -38,36 +39,37 @@ class RoomDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final rooms = ref.watch(roomsProvider(handoverId));
     final room = rooms.valueOrNull?.where((r) => r.id == roomId).firstOrNull;
     final handover = ref.watch(handoverDetailProvider(handoverId));
     final locked = handover.valueOrNull?.signedAt != null;
     final defects = ref.watch(roomDefectsProvider(roomId));
     return Scaffold(
-      appBar: AppBar(title: Text(room?.name ?? 'Raum')),
+      appBar: AppBar(title: Text(room?.name ?? l10n.roomsRoom)),
       body: room == null
-          ? const Center(child: Text('Raum nicht gefunden.'))
+          ? Center(child: Text(l10n.roomsNotFound))
           : ListView(
               children: [
-                const SectionHeader('Zustand'),
+                SectionHeader(l10n.roomsConditionHeader),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: SegmentedButton<String>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: 'uninspected',
-                        label: Text('offen'),
-                        icon: Icon(Icons.help_outline),
+                        label: Text(l10n.roomsConditionOpen),
+                        icon: const Icon(Icons.help_outline),
                       ),
                       ButtonSegment(
                         value: 'ok',
-                        label: Text('in Ordnung'),
-                        icon: Icon(Icons.check_circle_outline),
+                        label: Text(l10n.roomsConditionOk),
+                        icon: const Icon(Icons.check_circle_outline),
                       ),
                       ButtonSegment(
                         value: 'defect',
-                        label: Text('Mängel'),
-                        icon: Icon(Icons.warning_amber_outlined),
+                        label: Text(l10n.roomsConditionDefect),
+                        icon: const Icon(Icons.warning_amber_outlined),
                       ),
                     ],
                     selected: {room.condition},
@@ -82,10 +84,10 @@ class RoomDetailScreen extends ConsumerWidget {
                           },
                   ),
                 ),
-                const SectionHeader('Mängel'),
+                SectionHeader(l10n.roomsDefectsHeader),
                 AsyncValueView<List<HandoverDefectRow>>(
                   value: defects,
-                  emptyText: 'Keine Mängel in diesem Raum.',
+                  emptyText: l10n.roomsNoDefects,
                   data: (items) => Column(
                     children: [
                       for (final defect in items)
@@ -107,7 +109,7 @@ class RoomDetailScreen extends ConsumerWidget {
                     child: FilledButton.icon(
                       onPressed: () => _addDefect(context, ref),
                       icon: const Icon(Icons.add),
-                      label: const Text('Mangel hinzufügen'),
+                      label: Text(l10n.roomsAddDefect),
                     ),
                   ),
                 if (!locked)
@@ -117,10 +119,9 @@ class RoomDetailScreen extends ConsumerWidget {
                       onPressed: () async {
                         final confirmed = await showConfirmDialog(
                           context,
-                          title: 'Raum löschen?',
+                          title: context.l10n.roomsDeleteRoomTitle,
                           message:
-                              'Der Raum „${room.name}“ wird mit allen Mängeln '
-                              'und Fotos gelöscht.',
+                              context.l10n.roomsDeleteRoomMessage(room.name),
                         );
                         if (!confirmed) return;
                         await ref
@@ -129,7 +130,7 @@ class RoomDetailScreen extends ConsumerWidget {
                         if (context.mounted) Navigator.of(context).pop();
                       },
                       icon: const Icon(Icons.delete_outline),
-                      label: const Text('Raum löschen'),
+                      label: Text(context.l10n.roomsDeleteRoom),
                     ),
                   ),
                 const SizedBox(height: 24),
@@ -165,8 +166,8 @@ class RoomDetailScreen extends ConsumerWidget {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
           title: Text(existing == null
-              ? 'Mangel hinzufügen'
-              : 'Mangel bearbeiten'),
+              ? context.l10n.roomsAddDefect
+              : context.l10n.roomsDefectEditTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -174,15 +175,15 @@ class RoomDetailScreen extends ConsumerWidget {
                 TextField(
                   controller: titleController,
                   autofocus: true,
-                  decoration:
-                      const InputDecoration(labelText: 'Bezeichnung *'),
+                  decoration: InputDecoration(
+                      labelText: context.l10n.roomsDefectTitleLabel),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: descController,
                   maxLines: 3,
-                  decoration:
-                      const InputDecoration(labelText: 'Beschreibung'),
+                  decoration: InputDecoration(
+                      labelText: context.l10n.roomsDefectDescLabel),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -191,19 +192,21 @@ class RoomDetailScreen extends ConsumerWidget {
                     decimal: true,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Reparaturkosten (optional)',
+                    labelText: context.l10n.roomsDefectCostLabel,
                     suffixText: '€',
-                    helperText:
-                        'Für die Kautionsabrechnung beim Auszug; leer = '
-                        'nicht beziffert.',
+                    helperText: context.l10n.roomsDefectCostHelper,
                     errorText: costError,
                   ),
                 ),
                 const SizedBox(height: 12),
                 SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'minor', label: Text('gering')),
-                    ButtonSegment(value: 'major', label: Text('erheblich')),
+                  segments: [
+                    ButtonSegment(
+                        value: 'minor',
+                        label: Text(context.l10n.defectsSeverityMinor)),
+                    ButtonSegment(
+                        value: 'major',
+                        label: Text(context.l10n.defectsSeverityMajor)),
                   ],
                   selected: {severity},
                   onSelectionChanged: (s) =>
@@ -215,7 +218,7 @@ class RoomDetailScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () {
@@ -223,12 +226,14 @@ class RoomDetailScreen extends ConsumerWidget {
                 if (costText.isNotEmpty &&
                     parseGermanAmountToCents(costText) == null) {
                   setState(() => costError =
-                      'Kein gültiger Betrag (z. B. 120,50)');
+                      context.l10n.roomsDefectCostInvalid);
                   return;
                 }
                 Navigator.of(context).pop(true);
               },
-              child: Text(existing == null ? 'Hinzufügen' : 'Speichern'),
+              child: Text(existing == null
+                  ? context.l10n.add
+                  : context.l10n.save),
             ),
           ],
         ),
@@ -273,6 +278,7 @@ class _DefectCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final photos = ref.watch(defectPhotosProvider(defect.id));
     final mediaStore = ref.watch(mediaStoreProvider);
     return Card(
@@ -298,26 +304,26 @@ class _DefectCard extends ConsumerWidget {
                   ),
                 ),
                 Text(
-                  defect.severity == 'major' ? 'erheblich' : 'gering',
+                  defect.severity == 'major'
+                      ? l10n.defectsSeverityMajor
+                      : l10n.defectsSeverityMinor,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 if (!locked && onEdit != null)
                   IconButton(
                     icon: const Icon(Icons.edit_outlined),
-                    tooltip: 'Mangel bearbeiten',
+                    tooltip: l10n.roomsDefectEditTitle,
                     onPressed: onEdit,
                   ),
                 if (!locked)
                   IconButton(
                     icon: const Icon(Icons.delete_outline),
-                    tooltip: 'Mangel löschen',
+                    tooltip: l10n.roomsDefectDeleteTooltip,
                     onPressed: () async {
                       final confirmed = await showConfirmDialog(
                         context,
-                        title: 'Mangel löschen?',
-                        message:
-                            'Der Mangel „${defect.title}“ wird mit allen '
-                            'Fotos gelöscht.',
+                        title: l10n.roomsDefectDeleteTitle,
+                        message: l10n.roomsDefectDeleteMessage(defect.title),
                       );
                       if (!confirmed) return;
                       await ref
@@ -331,9 +337,9 @@ class _DefectCard extends ConsumerWidget {
               Text(defect.description),
             Text(
               defect.repairCostCents != null
-                  ? 'Reparaturkosten: '
-                      '${formatCentsDeWithCurrency(defect.repairCostCents!)}'
-                  : 'Reparaturkosten: nicht beziffert',
+                  ? l10n.roomsRepairCostLine(formatMoneyCents(
+                      defect.repairCostCents!, l10n.localeName))
+                  : l10n.roomsRepairCostUnknown,
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
@@ -377,7 +383,9 @@ class _DefectCard extends ConsumerWidget {
                 ],
               ),
               loading: () => const CircularProgressIndicator(),
-              error: (e, _) => Text(errorWithDetail(e, 'Fotos konnten nicht geladen werden')),
+              error: (e, _) => Text(errorWithDetail(
+                  e, l10n.roomsPhotosLoadFailed,
+                  l10n: l10n)),
             ),
           ],
         ),
@@ -399,7 +407,11 @@ class _DefectCard extends ConsumerWidget {
           );
     } catch (e) {
       if (context.mounted) {
-        showMessage(context, errorWithDetail(e, 'Foto konnte nicht importiert werden'));
+        showMessage(
+          context,
+          errorWithDetail(e, context.l10n.roomsPhotoImportFailed,
+              l10n: context.l10n),
+        );
       }
     }
   }

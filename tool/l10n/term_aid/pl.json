@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Oficjalna rejestracja nowego adresu w urzędzie meldunkowym — z reguły w ciągu 14 dni po wprowadzeniu się. Potem otrzymuje się zaświadczenie o zameldowaniu.",
+  "translation": "zameldowanie"
+ },
+ "betriebskosten": {
+  "context": "Bieżące koszty budynku, które wynajmujący może przerzucić na najemców — np. woda, wywóz śmieci, winda, pielęgnacja ogrodu.",
+  "translation": "koszty eksploatacyjne"
+ },
+ "bonitaetsauskunft": {
+  "context": "Dowód, że rzetelnie płacisz rachunki — np. zaświadczenie SCHUFA. Wynajmujący często o nie proszą przed wyrażeniem zgody.",
+  "translation": "informacja o zdolności kredytowej"
+ },
+ "buergschaft": {
+  "context": "Osoba (poręczyciel) zobowiązuje się odpowiadać za długi innej osoby — np. rodzice za czynsz swoich dzieci.",
+  "translation": "poręczenie"
+ },
+ "fristsetzung": {
+  "context": "Wyznaczenie komuś na piśmie jasnego terminu, do którego coś musi zostać wykonane — np. wynajmującemu na naprawę.",
+  "translation": "wyznaczenie terminu"
+ },
+ "gehaltsnachweis": {
+  "context": "Dokumenty potwierdzające dochód, zwykle trzy ostatnie odcinki wypłaty. Wynajmujący sprawdzają nimi, czy czynsz jest dla Ciebie osiągalny.",
+  "translation": "zaświadczenie o dochodach"
+ },
+ "halteverbot": {
+  "context": "Czasowy zakaz parkowania przed domem, aby samochód przeprowadzkowy miał miejsce. Trzeba go zawczasu wnioskować w urzędzie porządku publicznego i oznaczyć znakami.",
+  "translation": "czasowy zakaz zatrzymywania się"
+ },
+ "hausordnung": {
+  "context": "Zasady współżycia w budynku: cisza nocna, klatka schodowa, śmieci, pomieszczenia wspólne.",
+  "translation": "regulamin domu"
+ },
+ "indexmiete": {
+  "context": "Umowa najmu, w której czynsz zależy od oficjalnego wskaźnika cen (inflacji). Podwyżki podążają za ogólnym rozwojem cen.",
+  "translation": "czynsz indeksowany"
+ },
+ "kaltmiete": {
+  "context": "Sam czynsz za mieszkanie bez kosztów dodatkowych i ogrzewania. Podstawa np. do obliczenia kaucji.",
+  "translation": "czynsz netto (podstawowy)"
+ },
+ "kaution": {
+  "context": "Pieniądze, które najemca przekazuje wynajmującemu jako zabezpieczenie — maksymalnie trzy miesięczne czynsze netto (bez kosztów dodatkowych). Po wyprowadzeniu się następuje rozliczenie, a reszta podlega zwrotowi.",
+  "translation": "kaucja"
+ },
+ "kautionskonto": {
+  "context": "Konto, na którym wynajmujący musi przechowywać kaucję oddzielnie od własnego majątku.",
+  "translation": "konto kaucji"
+ },
+ "kuendigung": {
+  "context": "Formalne oświadczenie, że umowa ma się zakończyć. W przypadku mieszkań musi mieć formę pisemną z podpisem i dotrzeć w terminie.",
+  "translation": "wypowiedzenie (umowy)"
+ },
+ "kuendigungsfrist": {
+  "context": "Okres między doręczeniem wypowiedzenia a końcem umowy. Dla najemców mieszkań wynosi w Niemczech z reguły trzy miesiące.",
+  "translation": "okres wypowiedzenia"
+ },
+ "maengelanzeige": {
+  "context": "Zgłoszenie usterki wynajmującemu, najlepiej pisemnie z datą i zdjęciami. Jest warunkiem usunięcia usterki.",
+  "translation": "zgłoszenie usterki"
+ },
+ "mieterselbstauskunft": {
+  "context": "Formularz, w którym osoby zainteresowane najmem podają informacje o sobie (zawód, dochód, zwierzęta). Można pytać tylko o kwestie dopuszczalne.",
+  "translation": "oświadczenie własne najemcy"
+ },
+ "mietminderung": {
+  "context": "Gdy mieszkanie ma istotną wadę (np. zepsute ogrzewanie), czynsz można w określonych warunkach obniżyć — po zgłoszeniu wady wynajmującemu.",
+  "translation": "obniżka czynszu"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Potwierdzenie dotychczasowego wynajmującego, że nie istnieją zaległości czynszowe. Nowi wynajmujący często o nie pytają.",
+  "translation": "zaświadczenie o braku zaległości czynszowych"
+ },
+ "mietvertrag": {
+  "context": "Umowa między wynajmującym a najemcą dotycząca mieszkania: zapisane są w niej czynsz, czas trwania, okresy wypowiedzenia i zasady.",
+  "translation": "umowa najmu"
+ },
+ "nachsendeauftrag": {
+  "context": "Zlecenie na poczcie, aby przekierowywała listy ze starego adresu na nowy — przydatne w okresie przejściowym po przeprowadzce.",
+  "translation": "wniosek o przekierowanie poczty"
+ },
+ "nebenkosten": {
+  "context": "Wszystkie koszty doliczane do czynszu netto: ogrzewanie, woda, śmieci i inne koszty eksploatacyjne. Zwykle płacone miesięcznie jako zaliczka i rozliczane raz w roku.",
+  "translation": "koszty dodatkowe"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Roczne rozliczenie wynajmującego dotyczące kosztów dodatkowych (np. woda, śmieci, dozorca). Pokazuje, czy występuje dopłata, czy nadpłata.",
+  "translation": "rozliczenie kosztów dodatkowych"
+ },
+ "schluesseluebergabe": {
+  "context": "Udokumentowane przekazanie wszystkich kluczy (liczba i rodzaj) między wynajmującym a najemcą — przy wprowadzeniu i wyprowadzeniu.",
+  "translation": "przekazanie kluczy"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Malowanie i tapetowanie przy wyprowadzce. Czy najemca musi to wykonać, zależy od umowy i stanu przy wprowadzeniu — wiele klauzul jest nieskutecznych.",
+  "translation": "naprawy kosmetyczne (odświeżenie mieszkania)"
+ },
+ "sperrmuell": {
+  "context": "Duże przedmioty, które nie mieszczą się w pojemniku na śmieci (meble, materace). Odbiór zgłasza się w miejskich zakładach oczyszczania.",
+  "translation": "odpady wielkogabarytowe"
+ },
+ "staffelmiete": {
+  "context": "Umowa najmu, w której czynsz rośnie o stałe kwoty w stałych terminach. Podwyżki są zapisane w umowie od samego początku.",
+  "translation": "czynsz stopniowany"
+ },
+ "uebergabeprotokoll": {
+  "context": "Dokument, który przy wprowadzeniu i wyprowadzeniu utrwala stan mieszkania: pomieszczenia, usterki, stany liczników, klucze — najlepiej ze zdjęciami i podpisami.",
+  "translation": "protokół zdawczo-odbiorczy"
+ },
+ "ummeldung": {
+  "context": "Zmiana zameldowanego adresu w urzędzie meldunkowym przy przeprowadzce w obrębie Niemiec.",
+  "translation": "przemeldowanie"
+ },
+ "untermiete": {
+  "context": "Najemca wynajmuje mieszkanie (lub pokój) dalej innej osobie. Z reguły wymaga to zgody wynajmującego.",
+  "translation": "podnajem"
+ },
+ "vollmacht": {
+  "context": "Pisemne upoważnienie, że inna osoba może działać w Twoim imieniu — np. przy przekazaniu kluczy lub podpisywaniu umowy.",
+  "translation": "pełnomocnictwo"
+ },
+ "warmmiete": {
+  "context": "Całkowity czynsz wraz z kosztami dodatkowymi (i zwykle ogrzewaniem). To kwota faktycznie płacona co miesiąc.",
+  "translation": "czynsz brutto (z kosztami dodatkowymi)"
+ },
+ "widerruf": {
+  "context": "W przypadku wielu umów zawartych online lub poza lokalem przedsiębiorstwa można w ciągu 14 dni odstąpić od umowy bez podania przyczyny.",
+  "translation": "odstąpienie od umowy"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Formularz, którym wynajmujący (osoba użyczająca mieszkanie) potwierdza, że się wprowadziłeś. Jest potrzebny do zameldowania w urzędzie meldunkowym (Bürgeramt).",
+  "translation": "potwierdzenie zamieszkania od wynajmującego"
+ },
+ "zaehlerstand": {
+  "context": "Wartość odczytana z licznika prądu, gazu lub wody. Jest zapisywana przy wprowadzeniu i wyprowadzeniu, aby rozliczenie było prawidłowe.",
+  "translation": "stan licznika"
+ }
+}

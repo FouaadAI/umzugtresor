@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/daos/pdf_studio_dao.dart';
@@ -56,8 +57,11 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
       if (mounted) setState(() => _stampFavorites = favorites);
     } catch (e) {
       if (mounted) {
-        setState(() => _status =
-            errorWithDetail(e, 'Stempel-Favoriten konnten nicht geladen werden'));
+        setState(() => _status = errorWithDetail(
+              e,
+              context.l10n.pdfProFavoritesLoadFailed,
+              l10n: context.l10n,
+            ));
       }
     }
   }
@@ -74,7 +78,8 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
         _status = null;
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
+      setState(() => _status =
+          errorWithDetail(e, context.l10n.pdfLoadFailed, l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -105,8 +110,9 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
   }
 
   Future<void> _placeText() async {
+    final l10n = context.l10n;
     final result = await _textDialog(
-      title: 'Text platzieren',
+      title: l10n.pdfPlaceTextTitle,
       withColor: true,
     );
     if (result == null) return;
@@ -116,11 +122,12 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
         fontSize: result.fontSize,
         color: result.color,
       ),
-      'Text platzieren',
+      l10n.pdfPlaceTextTitle,
     );
   }
 
   Future<void> _placeStamp() async {
+    final l10n = context.l10n;
     final result = await _stampDialog();
     if (result == null) return;
     _openPlacement(
@@ -131,7 +138,7 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
         stamp: true,
         stampRed: result.stampRed,
       ),
-      'Stempel platzieren',
+      l10n.pdfProPlaceStamp,
     );
   }
 
@@ -149,7 +156,7 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Stempel platzieren'),
+          title: Text(context.l10n.pdfProPlaceStamp),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -157,24 +164,27 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
               children: [
                 TextField(
                   controller: controller,
-                  decoration: const InputDecoration(labelText: 'Text'),
+                  decoration:
+                      InputDecoration(labelText: context.l10n.pdfText),
                   autofocus: true,
                 ),
                 const SizedBox(height: 12),
                 DropdownButton<bool>(
                   value: stampRed,
                   isExpanded: true,
-                  items: const [
-                    DropdownMenuItem(value: true, child: Text('Rot')),
-                    DropdownMenuItem(value: false, child: Text('Grau')),
+                  items: [
+                    DropdownMenuItem(
+                        value: true, child: Text(context.l10n.pdfColorRed)),
+                    DropdownMenuItem(
+                        value: false, child: Text(context.l10n.pdfColorGrey)),
                   ],
                   onChanged: (v) => setState(() => stampRed = v ?? true),
                 ),
                 if (favorites.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Text(
-                    'Favoriten',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  Text(
+                    context.l10n.pdfProFavorites,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Wrap(
@@ -210,9 +220,9 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
                     if (text.isEmpty) {
                       messenger
                         ..hideCurrentSnackBar()
-                        ..showSnackBar(const SnackBar(
-                          content: Text(
-                              'Bitte zuerst einen Stempeltext eingeben.'),
+                        ..showSnackBar(SnackBar(
+                          content:
+                              Text(context.l10n.pdfProEnterStampText),
                         ));
                       return;
                     }
@@ -224,7 +234,7 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
                     setState(() => favorites = _stampFavorites);
                   },
                   icon: const Icon(Icons.bookmark_add_outlined),
-                  label: const Text('Als Favorit speichern'),
+                  label: Text(context.l10n.pdfProSaveFavorite),
                 ),
               ],
             ),
@@ -232,11 +242,11 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Weiter zur Platzierung'),
+              child: Text(context.l10n.pdfContinueToPlacement),
             ),
           ],
         ),
@@ -250,7 +260,7 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(content: Text('Bitte einen Text eingeben.')),
+            SnackBar(content: Text(context.l10n.pdfEnterText)),
           );
       }
       return null;
@@ -276,7 +286,8 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
               children: [
                 TextField(
                   controller: controller,
-                  decoration: const InputDecoration(labelText: 'Text'),
+                  decoration:
+                      InputDecoration(labelText: context.l10n.pdfText),
                   autofocus: true,
                 ),
                 if (withColor) ...[
@@ -284,22 +295,26 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
                   DropdownButton<Color>(
                     value: color,
                     isExpanded: true,
-                    items: const [
+                    items: [
                       DropdownMenuItem(
-                          value: Colors.black, child: Text('Schwarz')),
+                          value: Colors.black,
+                          child: Text(context.l10n.pdfColorBlack)),
                       DropdownMenuItem(
-                          value: Colors.blue, child: Text('Blau')),
+                          value: Colors.blue,
+                          child: Text(context.l10n.pdfColorBlue)),
                       DropdownMenuItem(
-                          value: Colors.red, child: Text('Rot')),
+                          value: Colors.red,
+                          child: Text(context.l10n.pdfColorRed)),
                       DropdownMenuItem(
-                          value: Colors.grey, child: Text('Grau')),
+                          value: Colors.grey,
+                          child: Text(context.l10n.pdfColorGrey)),
                     ],
                     onChanged: (v) => setState(() => color = v ?? color),
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Text('Größe: ${fontSize.round()}'),
+                      Text(context.l10n.pdfSizeValue(fontSize.round())),
                       Expanded(
                         child: Slider(
                           value: fontSize,
@@ -316,9 +331,13 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
                   DropdownButton<bool>(
                     value: stampRed,
                     isExpanded: true,
-                    items: const [
-                      DropdownMenuItem(value: true, child: Text('Rot')),
-                      DropdownMenuItem(value: false, child: Text('Grau')),
+                    items: [
+                      DropdownMenuItem(
+                          value: true,
+                          child: Text(context.l10n.pdfColorRed)),
+                      DropdownMenuItem(
+                          value: false,
+                          child: Text(context.l10n.pdfColorGrey)),
                     ],
                     onChanged: (v) => setState(() => stampRed = v ?? true),
                   ),
@@ -329,11 +348,11 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Weiter zur Platzierung'),
+              child: Text(context.l10n.pdfContinueToPlacement),
             ),
           ],
         ),
@@ -347,7 +366,7 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
         messenger
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(content: Text('Bitte einen Text eingeben.')),
+            SnackBar(content: Text(context.l10n.pdfEnterText)),
           );
       }
       return null;
@@ -356,31 +375,30 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
   }
 
   Future<void> _placeImage() async {
+    final l10n = context.l10n;
     final file = await pickSingleFile(allowedExtensions: ['png', 'jpg', 'jpeg']);
     if (file == null) return;
     final bytes = await File(file).readAsBytes();
     final aspect = await _imageAspect(bytes);
     _openPlacement(
       ImagePlacementElement(bytes: bytes, aspect: aspect),
-      'Bild platzieren',
+      l10n.pdfPlaceImageTitle,
     );
   }
 
   Future<void> _placeSavedSignature() async {
+    final l10n = context.l10n;
     final signatures =
         await ref.read(signatureDaoProvider).allSignatures();
     if (!mounted) return;
     if (signatures.isEmpty) {
-      showMessage(
-        context,
-        'Noch keine Signatur gespeichert — lege zuerst eine an.',
-      );
+      showMessage(context, l10n.signNoneYetShort);
       return;
     }
     final chosen = await showDialog<SavedSignatureRow>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Signatur wählen'),
+        title: Text(l10n.signChooseTitle),
         children: [
           for (final sig in signatures)
             SimpleDialogOption(
@@ -396,7 +414,7 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
     final aspect = await _imageAspect(bytes);
     _openPlacement(
       ImagePlacementElement(bytes: bytes, aspect: aspect),
-      'Signatur platzieren',
+      l10n.signPlaceTitle,
     );
   }
 
@@ -407,30 +425,30 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Auf alle Seiten stempeln'),
+          title: Text(context.l10n.pdfProStampAllTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               CheckboxListTile(
                 value: pageNumbers,
                 onChanged: (v) => setState(() => pageNumbers = v ?? false),
-                title: const Text('Seitenzahlen („Seite X von Y")'),
+                title: Text(context.l10n.pdfProPageNumbers),
               ),
               CheckboxListTile(
                 value: dateStamp,
                 onChanged: (v) => setState(() => dateStamp = v ?? false),
-                title: const Text('Aktuelles Datum'),
+                title: Text(context.l10n.pdfProCurrentDate),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Stempeln'),
+              child: Text(context.l10n.pdfProStampAction),
             ),
           ],
         ),
@@ -452,13 +470,17 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
       );
       setState(() {
         _status = switch (outcome) {
-          ExportOutcome.saved => 'Gestempeltes PDF gespeichert.',
-          ExportOutcome.shared => 'Gestempeltes PDF wurde geteilt.',
-          ExportOutcome.cancelled => 'Export abgebrochen.',
+          ExportOutcome.saved => context.l10n.pdfExportStampedSaved,
+          ExportOutcome.shared => context.l10n.pdfExportStampedShared,
+          ExportOutcome.cancelled => context.l10n.pdfExportCancelled,
         };
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Fehler'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.commonError,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -468,23 +490,15 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
   Widget build(BuildContext context) {
     final hasPdf = _path != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('PDF Pro')),
+      appBar: AppBar(title: Text(context.l10n.pdfToolsPro)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Echtes Editieren mit Textlayer'),
-              subtitle: Text(
-                'PDF Pro arbeitet strukturell: Vorhandener Text bleibt '
-                'erhalten und kopierbar. Ehrliche Grenze: Bestehenden '
-                'Text kann man nur visuell ersetzen (abdecken und neu '
-                'schreiben) — der Originaltext bleibt dabei in der Datei '
-                'enthalten; endgültiges Entfernen geht nur über die '
-                'Raster-Schwärzung. Das Original bleibt immer '
-                'unverändert.',
-              ),
+              leading: const Icon(Icons.info_outline),
+              title: Text(context.l10n.pdfProInfoTitle),
+              subtitle: Text(context.l10n.pdfProInfoBody),
             ),
           ),
           const SizedBox(height: 12),
@@ -492,50 +506,49 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
             onPressed: _busy ? null : _pickPdf,
             icon: const Icon(Icons.picture_as_pdf_outlined),
             label: Text(_path == null
-                ? 'PDF auswählen'
-                : 'Andere PDF auswählen (${_path!.split('/').last}, '
-                    '$_pageCount Seite(n))'),
+                ? context.l10n.pdfPick
+                : context.l10n.pdfProPickOtherPages(
+                    _pageCount,
+                    _path!.split('/').last,
+                  )),
           ),
           const SizedBox(height: 8),
           ListTile(
             leading: const Icon(Icons.text_fields),
-            title: const Text('Text platzieren'),
-            subtitle: const Text('Freier Text mit Größe und Farbe'),
+            title: Text(context.l10n.pdfPlaceTextTitle),
+            subtitle: Text(context.l10n.pdfProPlaceTextSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: _placeText,
           ),
           ListTile(
             leading: const Icon(Icons.approval_outlined),
-            title: const Text('Stempel platzieren'),
-            subtitle: const Text('Text in Rahmen, rot oder grau'),
+            title: Text(context.l10n.pdfProPlaceStamp),
+            subtitle: Text(context.l10n.pdfProPlaceStampSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: _placeStamp,
           ),
           ListTile(
             leading: const Icon(Icons.image_outlined),
-            title: const Text('Bild platzieren'),
-            subtitle: const Text('Foto oder Bild aus einer Datei'),
+            title: Text(context.l10n.pdfPlaceImageTitle),
+            subtitle: Text(context.l10n.pdfProPlaceImageSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: _placeImage,
           ),
           ListTile(
             leading: const Icon(Icons.draw_outlined),
-            title: const Text('Gespeicherte Signatur platzieren'),
-            subtitle: const Text('Wiederverwendbare Signatur einfügen'),
+            title: Text(context.l10n.pdfProPlaceSignature),
+            subtitle: Text(context.l10n.pdfProPlaceSignatureSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: _placeSavedSignature,
           ),
           ListTile(
             leading: const Icon(Icons.edit_document),
-            title: const Text('Seite bearbeiten (Editor)'),
-            subtitle: const Text(
-              'Zeile antippen und ersetzen — oder Text, Bilder und '
-              'Signaturen auf die Seite legen',
-            ),
+            title: Text(context.l10n.pdfProPageEditor),
+            subtitle: Text(context.l10n.pdfProPageEditorSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: () => Navigator.of(context).push(
@@ -546,11 +559,8 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.find_replace_outlined),
-            title: const Text('Text ersetzen (visuell)'),
-            subtitle: const Text(
-              'Text suchen, abdecken und neu schreiben — Originaltext '
-              'bleibt in der Datei enthalten',
-            ),
+            title: Text(context.l10n.pdfReplaceTitle),
+            subtitle: Text(context.l10n.pdfProReplaceTextSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: () => Navigator.of(context).push(
@@ -561,10 +571,8 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.format_color_fill_outlined),
-            title: const Text('Bereich abdecken'),
-            subtitle: const Text(
-              'Rechteck farbig abdecken, danach Text/Bild platzieren',
-            ),
+            title: Text(context.l10n.pdfCoverArea),
+            subtitle: Text(context.l10n.pdfProCoverSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: () => Navigator.of(context).push(
@@ -575,10 +583,8 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.delete_sweep_outlined),
-            title: const Text('Objekte entfernen'),
-            subtitle: const Text(
-              'Annotationen und Formularfelder auflisten und löschen',
-            ),
+            title: Text(context.l10n.pdfObjectsTitle),
+            subtitle: Text(context.l10n.pdfProObjectsSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: () => Navigator.of(context).push(
@@ -589,11 +595,8 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.note_add_outlined),
-            title: const Text('PDF erstellen'),
-            subtitle: const Text(
-              'Leere Seiten komponieren (Text, Bild, Formen) und im '
-              'Tresor speichern',
-            ),
+            title: Text(context.l10n.pdfProCreatePdf),
+            subtitle: Text(context.l10n.pdfProCreatePdfSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: !_busy,
             onTap: () => Navigator.of(context).push(
@@ -604,10 +607,8 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.auto_stories_outlined),
-            title: const Text('Seiten verwalten'),
-            subtitle: const Text(
-              'Löschen, umsortieren, rotieren, teilen — mit Vorschau',
-            ),
+            title: Text(context.l10n.pdfPagesTitle),
+            subtitle: Text(context.l10n.pdfProManagePagesSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: () => Navigator.of(context).push(
@@ -618,16 +619,16 @@ class _PdfProScreenState extends ConsumerState<PdfProScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.format_list_numbered),
-            title: const Text('Seitenzahlen / Datum stempeln'),
-            subtitle: const Text('Auf alle Seiten, unten mittig'),
+            title: Text(context.l10n.pdfProStampPages),
+            subtitle: Text(context.l10n.pdfProStampPagesSubtitle),
             trailing: const Icon(Icons.chevron_right),
             enabled: hasPdf && !_busy,
             onTap: _stampAll,
           ),
           ListTile(
             leading: const Icon(Icons.draw),
-            title: const Text('Gespeicherte Signaturen verwalten'),
-            subtitle: const Text('Anlegen, ansehen, löschen'),
+            title: Text(context.l10n.pdfProManageSignatures),
+            subtitle: Text(context.l10n.pdfProManageSignaturesSubtitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(

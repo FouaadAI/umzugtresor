@@ -7,10 +7,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../domain/scenario_compare.dart';
 import 'move_list_screen.dart';
 
@@ -24,14 +27,14 @@ final scenarioItemsProvider =
       return ref.watch(moveDaoProvider).watchScenarioItems(scenarioId);
     });
 
-String scenarioKindLabel(String kind) {
+String scenarioKindLabel(AppLocalizations l10n, String kind) {
   switch (kind) {
     case 'estimate':
-      return 'Kostenvoranschlag';
+      return l10n.costsScenarioEstimate;
     case 'invoice':
-      return 'Rechnung';
+      return l10n.costsScenarioInvoice;
     default:
-      return 'Alternativ-Szenario';
+      return l10n.costsScenarioAlternative;
   }
 }
 
@@ -51,24 +54,23 @@ class CostsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final entries = ref.watch(moveCostsProvider(moveId));
     final move = ref.watch(moveDetailProvider(moveId));
     final mediaStore = ref.watch(mediaStoreProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Kosten & Budget')),
+      appBar: AppBar(title: Text(l10n.costsTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addEntry(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('Kosten'),
+        label: Text(l10n.costsAddLabel),
       ),
       body: Column(
         children: [
           Expanded(
             child: AsyncValueView<List<LedgerEntryRow>>(
               value: entries,
-              emptyText:
-                  'Noch keine Kosten erfasst. Umzugskosten hier eintragen — '
-                  'mit Belegfoto, wenn vorhanden.',
+              emptyText: l10n.costsEmpty,
               onRetry: () => ref.invalidate(moveCostsProvider(moveId)),
               data: (items) {
                 final expenses = items
@@ -89,17 +91,23 @@ class CostsScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Ausgaben gesamt: ${formatCentsDeWithCurrency(expenses)}',
+                            l10n.costsTotalExpenses(
+                              formatMoneyCents(expenses, l10n.localeName),
+                            ),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           if (income > 0)
                             Text(
-                              'Eingänge: ${formatCentsDeWithCurrency(income)}',
+                              l10n.costsIncome(
+                                formatMoneyCents(income, l10n.localeName),
+                              ),
                             ),
                           if (budget != null) ...[
                             const SizedBox(height: 8),
                             Text(
-                              'Budget: ${formatCentsDeWithCurrency(budget)}',
+                              l10n.costsBudget(
+                                formatMoneyCents(budget, l10n.localeName),
+                              ),
                             ),
                             const SizedBox(height: 6),
                             LinearProgressIndicator(value: progress),
@@ -107,20 +115,21 @@ class CostsScreen extends ConsumerWidget {
                               Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(
-                                  'Budget überschritten um '
-                                  '${formatCentsDeWithCurrency(expenses - budget)}',
+                                  l10n.costsBudgetExceeded(
+                                    formatMoneyCents(
+                                      expenses - budget,
+                                      l10n.localeName,
+                                    ),
+                                  ),
                                   style: TextStyle(
                                     color: Theme.of(context).colorScheme.error,
                                   ),
                                 ),
                               ),
                           ] else
-                            const Padding(
-                              padding: EdgeInsets.only(top: 8),
-                              child: Text(
-                                'Kein Budget gesetzt — im Umzug ein Budget eintragen, '
-                                'um den Fortschrittsbalken zu sehen.',
-                              ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(l10n.costsNoBudget),
                             ),
                         ],
                       ),
@@ -151,14 +160,15 @@ class CostsScreen extends ConsumerWidget {
                                 : const Icon(Icons.receipt_long_outlined),
                             title: Text(e.title),
                             subtitle: Text(
-                              formatDateLabel(
+                              formatDate(
                                 DateTime.fromMillisecondsSinceEpoch(
                                   e.entryDate,
                                 ),
+                                l10n.localeName,
                               ),
                             ),
                             trailing: Text(
-                              formatCentsDeWithCurrency(e.amountCents),
+                              formatMoneyCents(e.amountCents, l10n.localeName),
                               style: TextStyle(
                                 color: e.amountCents < 0
                                     ? Theme.of(context).colorScheme.error
@@ -168,9 +178,8 @@ class CostsScreen extends ConsumerWidget {
                             onLongPress: () async {
                               final confirmed = await showConfirmDialog(
                                 context,
-                                title: 'Eintrag löschen?',
-                                message:
-                                    'Der Eintrag „${e.title}“ wird gelöscht.',
+                                title: l10n.costsDeleteEntryTitle,
+                                message: l10n.costsDeleteEntryMessage(e.title),
                               );
                               if (confirmed) {
                                 await ref
@@ -194,6 +203,7 @@ class CostsScreen extends ConsumerWidget {
   }
 
   Future<void> _addEntry(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final titleController = TextEditingController();
     final amountController = TextEditingController();
     var date = DateTime.now();
@@ -202,7 +212,7 @@ class CostsScreen extends ConsumerWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Kosten eintragen'),
+          title: Text(l10n.costsAddEntryTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -210,7 +220,7 @@ class CostsScreen extends ConsumerWidget {
                 TextField(
                   controller: titleController,
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Bezeichnung *'),
+                  decoration: InputDecoration(labelText: l10n.costsFieldTitle),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -218,16 +228,16 @@ class CostsScreen extends ConsumerWidget {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Betrag (Ausgabe)',
+                  decoration: InputDecoration(
+                    labelText: l10n.costsFieldAmount,
                     suffixText: '€',
                   ),
                 ),
                 const SizedBox(height: 12),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Datum'),
-                  subtitle: Text(formatDateLabel(date)),
+                  title: Text(l10n.costsFieldDate),
+                  subtitle: Text(formatDate(date, l10n.localeName)),
                   trailing: const Icon(Icons.calendar_month),
                   onTap: () async {
                     final picked = await pickDate(context, initial: date);
@@ -241,8 +251,8 @@ class CostsScreen extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         receiptPath != null
-                            ? 'Belegfoto vorhanden'
-                            : 'Kein Belegfoto',
+                            ? l10n.costsReceiptPresent
+                            : l10n.costsNoReceipt,
                       ),
                     ),
                     TextButton(
@@ -257,7 +267,7 @@ class CostsScreen extends ConsumerWidget {
                           setState(() => receiptPath = imported.relativePath);
                         }
                       },
-                      child: const Text('Beleg'),
+                      child: Text(l10n.costsReceiptButton),
                     ),
                   ],
                 ),
@@ -267,11 +277,11 @@ class CostsScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Speichern'),
+              child: Text(l10n.save),
             ),
           ],
         ),
@@ -281,7 +291,7 @@ class CostsScreen extends ConsumerWidget {
     final cents = parseGermanAmountToCents(amountController.text);
     if (cents == null) {
       if (context.mounted) {
-        showMessage(context, 'Bitte gültigen Betrag eingeben.');
+        showMessage(context, context.l10n.costsInvalidAmount);
       }
       return;
     }
@@ -325,6 +335,7 @@ class _ScenariosSectionState extends ConsumerState<_ScenariosSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scenarios = ref.watch(moveScenariosProvider(widget.moveId));
     return scenarios.when(
       data: (list) {
@@ -341,17 +352,17 @@ class _ScenariosSectionState extends ConsumerState<_ScenariosSection> {
           _defaultsApplied = true;
         }
         return ExpansionTile(
-          title: const Text('Kosten-Szenarien'),
+          title: Text(l10n.costsScenariosTitle),
           subtitle: Text(
             list.isEmpty
-                ? 'Voranschlag, Rechnung und Alternativen vergleichen'
-                : '${list.length} Szenario/Szenarien',
+                ? l10n.costsScenariosSubtitleEmpty
+                : l10n.costsScenariosCount(list.length),
           ),
           children: [
             for (final scenario in list) _ScenarioTile(scenario: scenario),
             ListTile(
               leading: const Icon(Icons.add),
-              title: const Text('Szenario anlegen'),
+              title: Text(l10n.costsCreateScenario),
               onTap: () => _createScenario(context),
             ),
             if (list.length >= 2) ...[
@@ -359,7 +370,7 @@ class _ScenariosSectionState extends ConsumerState<_ScenariosSection> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Text(
-                  'Szenarien gegenüberstellen',
+                  l10n.costsCompareTitle,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
@@ -375,7 +386,7 @@ class _ScenariosSectionState extends ConsumerState<_ScenariosSection> {
                                 list.any((s) => s.id == _compareAId)
                             ? _compareAId
                             : null,
-                        hint: const Text('Szenario A'),
+                        hint: Text(l10n.costsScenarioA),
                         items: [
                           for (final s in list)
                             DropdownMenuItem(value: s.id, child: Text(s.name)),
@@ -392,7 +403,7 @@ class _ScenariosSectionState extends ConsumerState<_ScenariosSection> {
                                 list.any((s) => s.id == _compareBId)
                             ? _compareBId
                             : null,
-                        hint: const Text('Szenario B'),
+                        hint: Text(l10n.costsScenarioB),
                         items: [
                           for (final s in list)
                             DropdownMenuItem(value: s.id, child: Text(s.name)),
@@ -423,13 +434,14 @@ class _ScenariosSectionState extends ConsumerState<_ScenariosSection> {
   }
 
   Future<void> _createScenario(BuildContext context) async {
+    final l10n = context.l10n;
     final nameController = TextEditingController();
     var kind = 'alternative';
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Szenario anlegen'),
+          title: Text(l10n.costsCreateScenario),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -437,17 +449,17 @@ class _ScenariosSectionState extends ConsumerState<_ScenariosSection> {
                 TextField(
                   controller: nameController,
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Name *'),
+                  decoration: InputDecoration(labelText: l10n.costsFieldName),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: kind,
-                  decoration: const InputDecoration(labelText: 'Art'),
+                  decoration: InputDecoration(labelText: l10n.costsFieldKind),
                   items: [
                     for (final k in ['estimate', 'invoice', 'alternative'])
                       DropdownMenuItem(
                         value: k,
-                        child: Text(scenarioKindLabel(k)),
+                        child: Text(scenarioKindLabel(l10n, k)),
                       ),
                   ],
                   onChanged: (v) {
@@ -460,11 +472,11 @@ class _ScenariosSectionState extends ConsumerState<_ScenariosSection> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Anlegen'),
+              child: Text(l10n.costsCreate),
             ),
           ],
         ),
@@ -488,20 +500,19 @@ class _ScenarioTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final items = ref.watch(scenarioItemsProvider(scenario.id));
     return ExpansionTile(
       title: Text(scenario.name),
-      subtitle: Text(scenarioKindLabel(scenario.kind)),
+      subtitle: Text(scenarioKindLabel(l10n, scenario.kind)),
       trailing: IconButton(
         icon: const Icon(Icons.delete_outline),
-        tooltip: 'Szenario löschen',
+        tooltip: l10n.costsDeleteScenarioTooltip,
         onPressed: () async {
           final confirmed = await showConfirmDialog(
             context,
-            title: 'Szenario löschen?',
-            message:
-                'Das Szenario „${scenario.name}“ wird mit allen '
-                'Positionen gelöscht.',
+            title: l10n.costsDeleteScenarioTitle,
+            message: l10n.costsDeleteScenarioMessage(scenario.name),
           );
           if (confirmed) {
             await ref.read(moveDaoProvider).deleteScenario(scenario.id);
@@ -518,10 +529,10 @@ class _ScenarioTile extends ConsumerWidget {
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(formatCentsDeWithCurrency(item.amountCents)),
+                    Text(formatMoneyCents(item.amountCents, l10n.localeName)),
                     IconButton(
                       icon: const Icon(Icons.delete_outline, size: 20),
-                      tooltip: 'Position löschen',
+                      tooltip: l10n.costsItemDeleteTooltip,
                       onPressed: () =>
                           ref.read(moveDaoProvider).deleteScenarioItem(item.id),
                     ),
@@ -530,24 +541,23 @@ class _ScenarioTile extends ConsumerWidget {
               ),
             ListTile(
               dense: true,
-              title: const Text('Summe'),
+              title: Text(l10n.costsSumLabel),
               trailing: Text(
-                formatCentsDeWithCurrency(
+                formatMoneyCents(
                   list.fold<int>(0, (s, i) => s + i.amountCents),
+                  l10n.localeName,
                 ),
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
           ],
-          loading: () => [const ListTile(title: Text('Lädt …'))],
-          error: (e, _) => [
-            const ListTile(title: Text('Positionen nicht ladbar.')),
-          ],
+          loading: () => [ListTile(title: Text(l10n.costsLoading))],
+          error: (e, _) => [ListTile(title: Text(l10n.costsItemsError))],
         ),
         ListTile(
           dense: true,
           leading: const Icon(Icons.add),
-          title: const Text('Position hinzufügen'),
+          title: Text(l10n.costsAddItem),
           onTap: () => _addItem(context, ref),
         ),
       ],
@@ -555,12 +565,13 @@ class _ScenarioTile extends ConsumerWidget {
   }
 
   Future<void> _addItem(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final labelController = TextEditingController();
     final amountController = TextEditingController();
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Position hinzufügen'),
+        title: Text(l10n.costsAddItem),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -568,7 +579,7 @@ class _ScenarioTile extends ConsumerWidget {
               TextField(
                 controller: labelController,
                 autofocus: true,
-                decoration: const InputDecoration(labelText: 'Bezeichnung *'),
+                decoration: InputDecoration(labelText: l10n.costsFieldTitle),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -576,8 +587,8 @@ class _ScenarioTile extends ConsumerWidget {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
-                  labelText: 'Betrag',
+                decoration: InputDecoration(
+                  labelText: l10n.costsFieldAmountPlain,
                   suffixText: '€',
                 ),
               ),
@@ -587,11 +598,11 @@ class _ScenarioTile extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Abbrechen'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Hinzufügen'),
+            child: Text(l10n.add),
           ),
         ],
       ),
@@ -600,7 +611,7 @@ class _ScenarioTile extends ConsumerWidget {
     final cents = parseGermanAmountToCents(amountController.text);
     if (cents == null) {
       if (context.mounted) {
-        showMessage(context, 'Bitte gültigen Betrag eingeben.');
+        showMessage(context, context.l10n.costsInvalidAmount);
       }
       return;
     }
@@ -629,12 +640,13 @@ class _ScenarioCompareView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final itemsA = ref.watch(scenarioItemsProvider(scenarioAId));
     final itemsB = ref.watch(scenarioItemsProvider(scenarioBId));
     if (!itemsA.hasValue || !itemsB.hasValue) {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Text('Vergleich wird geladen …'),
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(l10n.costsCompareLoading),
       );
     }
     final comparison = compareScenarios(
@@ -648,15 +660,14 @@ class _ScenarioCompareView extends ConsumerWidget {
       ],
     );
     String fmt(int? cents) =>
-        cents == null ? '—' : formatCentsDeWithCurrency(cents);
+        cents == null ? '—' : formatMoneyCents(cents, l10n.localeName);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${nameOf(scenarioAId)} → ${nameOf(scenarioBId)} '
-            '(Differenz: B − A)',
+            l10n.costsCompareHeader(nameOf(scenarioAId), nameOf(scenarioBId)),
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
@@ -672,7 +683,7 @@ class _ScenarioCompareView extends ConsumerWidget {
                     flex: 2,
                     child: Text(
                       row.diffCents == null
-                          ? (row.onlyInA ? 'nur in A' : 'nur in B')
+                          ? (row.onlyInA ? l10n.costsOnlyInA : l10n.costsOnlyInB)
                           : fmt(row.diffCents),
                       style: TextStyle(
                         color: row.diffCents != null && row.diffCents! > 0
@@ -687,7 +698,7 @@ class _ScenarioCompareView extends ConsumerWidget {
           const Divider(),
           Row(
             children: [
-              const Expanded(flex: 3, child: Text('Gesamt')),
+              Expanded(flex: 3, child: Text(l10n.costsTotalLabel)),
               Expanded(flex: 2, child: Text(fmt(comparison.totalACents))),
               Expanded(flex: 2, child: Text(fmt(comparison.totalBCents))),
               Expanded(

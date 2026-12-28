@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:umzugtresor/app/labels.dart';
 import 'package:umzugtresor/core/utils/dates.dart';
+import 'package:umzugtresor/l10n/generated/app_localizations_de.dart';
 import 'package:umzugtresor/core/utils/money.dart';
 import 'package:umzugtresor/core/utils/qr_payload.dart';
 import 'package:umzugtresor/core/utils/signature_svg.dart';
 import 'package:umzugtresor/core/utils/validation.dart';
+
+final _de = AppLocalizationsDe();
 
 void main() {
   group('money', () {
@@ -104,10 +108,10 @@ void main() {
 
     test('deadlineLabel ohne negative Tagesanzeige', () {
       final now = DateTime(2026, 5, 10);
-      expect(deadlineLabel(now, DateTime(2026, 5, 10)), 'heute fällig');
-      expect(deadlineLabel(now, DateTime(2026, 5, 11)), 'morgen fällig');
-      expect(deadlineLabel(now, DateTime(2026, 5, 15)), 'in 5 Tagen fällig');
-      expect(deadlineLabel(now, DateTime(2026, 5, 8)),
+      expect(deadlineLabel(_de, now, DateTime(2026, 5, 10)), 'heute fällig');
+      expect(deadlineLabel(_de, now, DateTime(2026, 5, 11)), 'morgen fällig');
+      expect(deadlineLabel(_de, now, DateTime(2026, 5, 15)), 'in 5 Tagen fällig');
+      expect(deadlineLabel(_de, now, DateTime(2026, 5, 8)),
           'Frist verstrichen (vor 2 Tagen)');
       expect(isOverdue(now, DateTime(2026, 5, 9)), isTrue);
       expect(isOverdue(now, DateTime(2026, 5, 10)), isFalse);

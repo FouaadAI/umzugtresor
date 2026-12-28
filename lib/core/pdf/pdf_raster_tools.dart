@@ -10,6 +10,7 @@
 library;
 
 import 'dart:typed_data';
+import '../utils/user_message.dart';
 
 import 'package:image/image.dart' as img;
 import 'package:pdf/pdf.dart';
@@ -240,7 +241,7 @@ Uint8List recompressPngAsJpeg(Uint8List pngBytes, {int quality = 70}) {
 /// nicht übernommen (leerer Titel/Autor der neuen Datei).
 Future<Uint8List> buildPdfFromRenderedPages(List<RenderedPage> pages) async {
   if (pages.isEmpty) {
-    throw ArgumentError('Keine Seiten zum Zusammenführen.');
+    throw const UserMessageException('errNoPagesToMerge');
   }
   final doc = pw.Document(
     title: '',

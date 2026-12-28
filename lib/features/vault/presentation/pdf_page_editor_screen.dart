@@ -26,7 +26,9 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart' hide RelativeRect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
@@ -138,7 +140,8 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
       setState(() => _pageCount = count);
       await _loadPage(1);
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
+      setState(() => _status =
+          errorWithDetail(e, context.l10n.pdfLoadFailed, l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -163,7 +166,11 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
         _selectedElement = null;
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Seite konnte nicht geladen werden'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfEditPageLoadFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -221,7 +228,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
     );
     final line = pdfLineAtPoint(text.lines, stored.x, stored.y);
     if (line == null) {
-      setState(() => _status = 'Keine Textzeile an dieser Stelle.');
+      setState(() => _status = context.l10n.pdfEditNoLineHere);
       return;
     }
     _openLineEditor(line);
@@ -330,12 +337,14 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
       setState(() => _path = result.path);
       await _loadPage(_page);
       if (mounted) {
-        setState(() => _status =
-            'Zeile ersetzt (neue Datei). Der ursprüngliche Text bleibt '
-            'in der Datei enthalten und kopierbar.');
+        setState(() => _status = context.l10n.pdfEditLineReplaced);
       }
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Ersetzen fehlgeschlagen'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfReplaceFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -433,9 +442,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
     final signatures = ref.read(savedSignaturesProvider).valueOrNull;
     if (signatures == null || signatures.isEmpty) {
       if (mounted) {
-        showMessage(context,
-            'Noch keine gespeicherte Signatur — lege zuerst eine unter '
-            '„Gespeicherte Signaturen" an.');
+        showMessage(context, context.l10n.signNoneYetLong);
       }
       return;
     }
@@ -445,12 +452,9 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ListTile(
-              title: Text('Signatur wählen'),
-              subtitle: Text(
-                'Die Unterschrift wird als Bild eingefügt. Das ist '
-                'keine digitale (kryptografische) Signatur.',
-              ),
+            ListTile(
+              title: Text(context.l10n.signChooseTitle),
+              subtitle: Text(context.l10n.signImageNote),
             ),
             for (final row in signatures)
               ListTile(
@@ -562,7 +566,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
         ));
       }
       if (specs.isEmpty) {
-        setState(() => _status = 'Alle Elemente sind ausgeblendet.');
+        setState(() => _status = context.l10n.pdfEditAllHidden);
         return;
       }
       final result = await service.applyElementsToPage(
@@ -579,11 +583,14 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
       await _loadPage(_page);
       if (mounted) {
         setState(() => _status =
-            '${specs.length} Element(e) auf Seite $_page geschrieben '
-            '(neue Datei).');
+            context.l10n.pdfEditElementsWritten(specs.length, _page));
       }
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Anwenden fehlgeschlagen'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfEditApplyFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -599,9 +606,9 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
     if (!mounted) return;
     setState(() {
       _status = switch (outcome) {
-        ExportOutcome.saved => 'Aktueller Stand gespeichert.',
-        ExportOutcome.shared => 'Aktueller Stand wurde geteilt.',
-        ExportOutcome.cancelled => 'Export abgebrochen.',
+        ExportOutcome.saved => context.l10n.pdfExportCurrentSaved,
+        ExportOutcome.shared => context.l10n.pdfExportCurrentShared,
+        ExportOutcome.cancelled => context.l10n.pdfExportCancelled,
       };
     });
   }
@@ -613,38 +620,29 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
     final rendered = _rendered;
     final text = _pageText;
     return Scaffold(
-      appBar: AppBar(title: const Text('Seite bearbeiten')),
+      appBar: AppBar(title: Text(context.l10n.pdfEditTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Zwei Wege auf einer Seite'),
-              subtitle: Text(
-                '„Zeile bearbeiten": Textzeile antippen und visuell '
-                'ersetzen — der ursprüngliche Text bleibt in der Datei '
-                'enthalten und kann weiterhin gefunden und kopiert '
-                'werden; endgültiges Entfernen geht nur über '
-                '„Schwärzen". „Elemente": neuen Text, Bilder und '
-                'Signaturen auf die Seite legen. Die Unterschrift wird '
-                'als Bild eingefügt — keine digitale (kryptografische) '
-                'Signatur.',
-              ),
+              leading: const Icon(Icons.info_outline),
+              title: Text(context.l10n.pdfEditInfoTitle),
+              subtitle: Text(context.l10n.pdfEditInfoBody),
             ),
           ),
           const SizedBox(height: 12),
           SegmentedButton<_EditorMode>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: _EditorMode.lines,
-                icon: Icon(Icons.text_fields),
-                label: Text('Zeile bearbeiten'),
+                icon: const Icon(Icons.text_fields),
+                label: Text(context.l10n.pdfEditLineMode),
               ),
               ButtonSegment(
                 value: _EditorMode.elements,
-                icon: Icon(Icons.widgets_outlined),
-                label: Text('Elemente'),
+                icon: const Icon(Icons.widgets_outlined),
+                label: Text(context.l10n.pdfEditElementsMode),
               ),
             ],
             selected: {_mode},
@@ -656,7 +654,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text('Seite:'),
+                Text(context.l10n.pdfPageColon),
                 const SizedBox(width: 12),
                 DropdownButton<int>(
                   value: _page,
@@ -677,11 +675,9 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
                       text == null
                           ? ''
                           : text.hasTextLayer
-                              ? '${text.lines.length} Textzeile(n) erkannt — '
-                                  'tippe eine Zeile an.'
-                              : 'Diese Seite hat keinen Textlayer (Scan) — '
-                                  'Zeilen-Bearbeitung ist nicht möglich, '
-                                  'Elemente schon.',
+                              ? context.l10n
+                                  .pdfEditLinesDetected(text.lines.length)
+                              : context.l10n.pdfEditNoTextLayer,
                     ),
                   ),
               ],
@@ -691,7 +687,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
             SwitchListTile(
               value: _showLines,
               onChanged: (v) => setState(() => _showLines = v),
-              title: const Text('Erkannte Zeilen einblenden'),
+              title: Text(context.l10n.pdfEditShowLines),
               dense: true,
               contentPadding: EdgeInsets.zero,
             ),
@@ -704,40 +700,40 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
                 FilledButton.tonalIcon(
                   onPressed: _busy ? null : _addTextElement,
                   icon: const Icon(Icons.text_fields),
-                  label: const Text('Text'),
+                  label: Text(context.l10n.pdfText),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: _busy ? null : _addImageElement,
                   icon: const Icon(Icons.image_outlined),
-                  label: const Text('Bild'),
+                  label: Text(context.l10n.pdfImage),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: _busy ? null : _addSignatureElement,
                   icon: const Icon(Icons.draw_outlined),
-                  label: const Text('Signatur'),
+                  label: Text(context.l10n.pdfSignature),
                 ),
                 FilledButton.tonalIcon(
                   onPressed: _busy
                       ? null
                       : () => _addShape(PdfComposeElementKind.rectangle),
                   icon: const Icon(Icons.rectangle_outlined),
-                  label: const Text('Rechteck'),
+                  label: Text(context.l10n.pdfRectangle),
                 ),
                 FilledButton.tonalIcon(
                   onPressed:
                       _busy ? null : () => _addShape(PdfComposeElementKind.line),
                   icon: const Icon(Icons.horizontal_rule),
-                  label: const Text('Linie'),
+                  label: Text(context.l10n.pdfLine),
                 ),
                 IconButton(
                   onPressed: _busy || !_history.canUndo ? null : _undo,
                   icon: const Icon(Icons.undo),
-                  tooltip: 'Rückgängig',
+                  tooltip: context.l10n.composeUndo,
                 ),
                 IconButton(
                   onPressed: _busy || !_history.canRedo ? null : _redo,
                   icon: const Icon(Icons.redo),
-                  tooltip: 'Wiederholen',
+                  tooltip: context.l10n.composeRedo,
                 ),
               ],
             ),
@@ -800,16 +796,16 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
             ),
           if (_mode == _EditorMode.elements && _elements.isNotEmpty) ...[
             const SizedBox(height: 12),
-            const Text(
-              'Elemente (Zeichenreihenfolge):',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              context.l10n.pdfEditElementsHeading,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             for (var i = 0; i < _elements.length; i++)
               ListTile(
                 dense: true,
                 selected: i == _selectedElement,
                 leading: Icon(_iconFor(_elements[i].kind)),
-                title: Text(_labelFor(_elements[i])),
+                title: Text(_labelFor(context.l10n, _elements[i])),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -817,14 +813,14 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
                       icon: Icon(_elements[i].hidden
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined),
-                      tooltip: 'Ein-/Ausblenden',
+                      tooltip: context.l10n.pdfEditToggleVisibility,
                       onPressed: () => setState(() {
                         _elements[i].hidden = !_elements[i].hidden;
                       }),
                     ),
                     IconButton(
                       icon: const Icon(Icons.arrow_upward),
-                      tooltip: 'Nach oben (darüber zeichnen)',
+                      tooltip: context.l10n.composeMoveUpDraw,
                       onPressed: i == 0
                           ? null
                           : () => setState(() {
@@ -835,7 +831,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.arrow_downward),
-                      tooltip: 'Nach unten',
+                      tooltip: context.l10n.pdfMoveDown,
                       onPressed: i >= _elements.length - 1
                           ? null
                           : () => setState(() {
@@ -846,7 +842,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Element löschen',
+                      tooltip: context.l10n.composeDeleteElement,
                       onPressed: () {
                         setState(() {
                           _elements.removeAt(i);
@@ -866,14 +862,14 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
             FilledButton.icon(
               onPressed: _busy ? null : _applyElements,
               icon: const Icon(Icons.check),
-              label: const Text('Elemente auf die Seite schreiben'),
+              label: Text(context.l10n.pdfEditApplyElements),
             ),
           ],
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _busy ? null : _exportCurrent,
             icon: const Icon(Icons.save_alt),
-            label: const Text('Aktuellen Stand exportieren'),
+            label: Text(context.l10n.pdfExportCurrent),
           ),
           if (_busy) ...[
             const SizedBox(height: 16),
@@ -1050,18 +1046,21 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Ausgewählt: ${_labelFor(element)}'),
+            Text(context.l10n
+                .pdfSelectedElement(_labelFor(context.l10n, element))),
             if (info != null)
               Text(
-                'Position: ${(element.relLeft * info.widthPt).round()} × '
-                '${(element.relTop * info.heightPt).round()} pt · '
-                'Breite: ${(element.relWidth * info.widthPt).round()} pt',
+                context.l10n.pdfPositionWidth(
+                  (element.relWidth * info.widthPt).round(),
+                  (element.relLeft * info.widthPt).round(),
+                  (element.relTop * info.heightPt).round(),
+                ),
                 style: const TextStyle(fontSize: 12),
               ),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text('Farbe:'),
+                Text(context.l10n.pdfColorLabel),
                 const SizedBox(width: 12),
                 PdfStudioColorSwatch(color: element.color),
                 const SizedBox(width: 12),
@@ -1080,20 +1079,22 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
                       _commitHistory();
                     }
                   },
-                  child: const Text('Farbwähler'),
+                  child: Text(context.l10n.pdfColorPicker),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
                   icon: Icon(element.locked
                       ? Icons.lock_outlined
                       : Icons.lock_open_outlined),
-                  tooltip: element.locked ? 'Entsperren' : 'Sperren',
+                  tooltip: element.locked
+                      ? context.l10n.pdfUnlock
+                      : context.l10n.pdfLock,
                   onPressed: () =>
                       setState(() => element.locked = !element.locked),
                 ),
                 IconButton(
                   icon: const Icon(Icons.copy_outlined),
-                  tooltip: 'Duplizieren',
+                  tooltip: context.l10n.pdfDuplicate,
                   onPressed: () {
                     setState(() {
                       final copy = element.copy()
@@ -1111,7 +1112,7 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Text('Größe: ${element.fontSize.round()}'),
+                  Text(context.l10n.pdfSizeValue(element.fontSize.round())),
                   Expanded(
                     child: Slider(
                       value: element.fontSize.clamp(6, 200),
@@ -1142,14 +1143,16 @@ class _PdfPageEditorScreenState extends ConsumerState<PdfPageEditorScreen> {
     };
   }
 
-  String _labelFor(_EditorElement element) {
+  String _labelFor(AppLocalizations l10n, _EditorElement element) {
     return switch (element.kind) {
-      PdfComposeElementKind.text =>
-        'Text: ${element.text.length > 24 ? '${element.text.substring(0, 24)}…' : element.text}',
-      PdfComposeElementKind.image => 'Bild',
-      PdfComposeElementKind.signature => 'Signatur',
-      PdfComposeElementKind.rectangle => 'Rechteck',
-      PdfComposeElementKind.line => 'Linie',
+      PdfComposeElementKind.text => l10n.composeTextPreview(
+          element.text.length > 24
+              ? '${element.text.substring(0, 24)}…'
+              : element.text),
+      PdfComposeElementKind.image => l10n.pdfImage,
+      PdfComposeElementKind.signature => l10n.pdfSignature,
+      PdfComposeElementKind.rectangle => l10n.pdfRectangle,
+      PdfComposeElementKind.line => l10n.pdfLine,
     };
   }
 }
@@ -1242,27 +1245,30 @@ class _LineEditorSheetState extends State<_LineEditorSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Zeile ersetzen (visuell)',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            Text(
+              context.l10n.pdfEditReplaceLineTitle,
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             const SizedBox(height: 4),
             Text(
-              'Original: ${widget.fontName.isEmpty ? 'unbekannte Schrift' : widget.fontName} '
-              '→ neu gezeichnet als ${composeFontFamilyLabel(widget.family)}.',
+              context.l10n.pdfEditOriginalFont(
+                composeFontFamilyLabel(widget.family),
+                widget.fontName.isEmpty
+                    ? context.l10n.pdfEditUnknownFont
+                    : widget.fontName,
+              ),
             ),
-            const Text(
-              'Die Schrift wird so ähnlich wie möglich nachgebildet. '
-              'Die Originalschrift ist in der Datei nur teilweise '
-              'enthalten und kann nicht exakt wiederverwendet werden.',
-              style: TextStyle(fontSize: 12),
+            Text(
+              context.l10n.pdfEditFontApproxNote,
+              style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _textController,
-              decoration: const InputDecoration(
-                labelText: 'Neuer Zeilentext',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.pdfEditNewLineText,
+                border: const OutlineInputBorder(),
               ),
               minLines: 1,
               maxLines: 4,
@@ -1275,9 +1281,9 @@ class _LineEditorSheetState extends State<_LineEditorSheet> {
                   width: 110,
                   child: TextField(
                     controller: _sizeController,
-                    decoration: const InputDecoration(
-                      labelText: 'Größe (pt)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.pdfSizePtLabel,
+                      border: const OutlineInputBorder(),
                     ),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
@@ -1285,13 +1291,13 @@ class _LineEditorSheetState extends State<_LineEditorSheet> {
                 ),
                 const SizedBox(width: 12),
                 FilterChip(
-                  label: const Text('Fett'),
+                  label: Text(context.l10n.pdfBold),
                   selected: _bold,
                   onSelected: (v) => setState(() => _bold = v),
                 ),
                 const SizedBox(width: 8),
                 FilterChip(
-                  label: const Text('Kursiv'),
+                  label: Text(context.l10n.pdfItalic),
                   selected: _italic,
                   onSelected: (v) => setState(() => _italic = v),
                 ),
@@ -1300,7 +1306,7 @@ class _LineEditorSheetState extends State<_LineEditorSheet> {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Text('Textfarbe:'),
+                Text(context.l10n.pdfTextColorLabel),
                 const SizedBox(width: 12),
                 PdfStudioColorSwatch(color: _textColor),
                 const SizedBox(width: 12),
@@ -1312,14 +1318,14 @@ class _LineEditorSheetState extends State<_LineEditorSheet> {
                     );
                     if (color != null) setState(() => _textColor = color);
                   },
-                  child: const Text('Farbwähler'),
+                  child: Text(context.l10n.pdfColorPicker),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text('Hintergrund:'),
+                Text(context.l10n.pdfBackgroundLabel),
                 const SizedBox(width: 12),
                 PdfStudioColorSwatch(color: _coverColor),
                 const SizedBox(width: 12),
@@ -1331,25 +1337,21 @@ class _LineEditorSheetState extends State<_LineEditorSheet> {
                     );
                     if (color != null) setState(() => _coverColor = color);
                   },
-                  child: const Text('Farbwähler'),
+                  child: Text(context.l10n.pdfColorPicker),
                 ),
               ],
             ),
             if (!widget.backgroundUniform) ...[
               const SizedBox(height: 8),
-              const Text(
-                'Hinweis: Über Fotos oder Mustern kann die Abdeckung '
-                'sichtbar sein. Für solche Stellen ist „Schwärzen" die '
-                'sauberere Wahl.',
-                style: TextStyle(fontSize: 12),
+              Text(
+                context.l10n.pdfCoverPhotoHint,
+                style: const TextStyle(fontSize: 12),
               ),
             ],
             const SizedBox(height: 8),
-            const Text(
-              'Längerer Ersatztext wird nicht automatisch umgebrochen '
-              'wie in Word. Prüfe nach dem Ersetzen, ob alles auf die '
-              'Seite passt.',
-              style: TextStyle(fontSize: 12),
+            Text(
+              context.l10n.pdfEditLongerTextNote,
+              style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 16),
             Row(
@@ -1357,7 +1359,7 @@ class _LineEditorSheetState extends State<_LineEditorSheet> {
               children: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Abbrechen'),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: () {
@@ -1375,7 +1377,7 @@ class _LineEditorSheetState extends State<_LineEditorSheet> {
                       textColor: _textColor,
                     ));
                   },
-                  child: const Text('Ersetzen'),
+                  child: Text(context.l10n.pdfEditReplaceAction),
                 ),
               ],
             ),
@@ -1413,7 +1415,7 @@ class _TextElementDialogState extends State<_TextElementDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Textblock hinzufügen'),
+      title: Text(context.l10n.pdfEditAddTextBlock),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1421,9 +1423,9 @@ class _TextElementDialogState extends State<_TextElementDialog> {
           children: [
             TextField(
               controller: _textController,
-              decoration: const InputDecoration(
-                labelText: 'Text (mehrzeilig möglich)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.composeTextMultilineLabel,
+                border: const OutlineInputBorder(),
               ),
               minLines: 2,
               maxLines: 6,
@@ -1438,9 +1440,9 @@ class _TextElementDialogState extends State<_TextElementDialog> {
                   width: 100,
                   child: TextField(
                     controller: _sizeController,
-                    decoration: const InputDecoration(
-                      labelText: 'Größe (pt)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.pdfSizePtLabel,
+                      border: const OutlineInputBorder(),
                     ),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
@@ -1468,13 +1470,13 @@ class _TextElementDialogState extends State<_TextElementDialog> {
             Row(
               children: [
                 FilterChip(
-                  label: const Text('Fett'),
+                  label: Text(context.l10n.pdfBold),
                   selected: _bold,
                   onSelected: (v) => setState(() => _bold = v),
                 ),
                 const SizedBox(width: 8),
                 FilterChip(
-                  label: const Text('Kursiv'),
+                  label: Text(context.l10n.pdfItalic),
                   selected: _italic,
                   onSelected: (v) => setState(() => _italic = v),
                 ),
@@ -1487,7 +1489,7 @@ class _TextElementDialogState extends State<_TextElementDialog> {
                         await showPdfStudioColorPicker(context, initial: _color);
                     if (color != null) setState(() => _color = color);
                   },
-                  child: const Text('Farbe'),
+                  child: Text(context.l10n.pdfColorFieldLabel),
                 ),
               ],
             ),
@@ -1497,7 +1499,7 @@ class _TextElementDialogState extends State<_TextElementDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Abbrechen'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () {
@@ -1518,7 +1520,7 @@ class _TextElementDialogState extends State<_TextElementDialog> {
                   0xFF000000,
             ));
           },
-          child: const Text('Hinzufügen'),
+          child: Text(context.l10n.add),
         ),
       ],
     );

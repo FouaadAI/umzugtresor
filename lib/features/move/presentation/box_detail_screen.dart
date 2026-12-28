@@ -5,12 +5,16 @@ library;
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import 'boxes_screen.dart';
 
 final boxItemsProvider = StreamProvider.family<List<BoxItemRow>, String>((
@@ -31,16 +35,16 @@ final statusHistoryProvider =
           .watchStatusHistory(key.entityType, key.entityId);
     });
 
-String itemStatusLabel(String status) {
+String itemStatusLabel(AppLocalizations l10n, String status) {
   switch (status) {
     case 'unpacked':
-      return 'ausgepackt';
+      return l10n.boxItemStatusUnpacked;
     case 'damaged':
-      return 'beschädigt';
+      return l10n.boxItemStatusDamaged;
     case 'missing':
-      return 'fehlt';
+      return l10n.boxItemStatusMissing;
     default:
-      return 'gepackt';
+      return l10n.boxItemStatusPacked;
   }
 }
 
@@ -57,10 +61,9 @@ String boxItemSearchBody(BoxItemRow item) {
   ].where((s) => s.trim().isNotEmpty).join(' ');
 }
 
-String _historyTimeLabel(int millis) {
+String _historyTimeLabel(int millis, String localeTag) {
   final d = DateTime.fromMillisecondsSinceEpoch(millis);
-  String two(int v) => v.toString().padLeft(2, '0');
-  return '${two(d.day)}.${two(d.month)}.${d.year} ${two(d.hour)}:${two(d.minute)}';
+  return '${formatDate(d, localeTag)} ${DateFormat.Hm(localeTag).format(d)}';
 }
 
 /// Einblendbarer Statusverlauf (neueste zuerst) für Karton oder Item.
@@ -74,18 +77,17 @@ class StatusHistoryView extends ConsumerWidget {
 
   final String entityType;
   final String entityId;
-  final String Function(String status) labelFor;
+  final String Function(AppLocalizations l10n, String status) labelFor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final history = ref.watch(
       statusHistoryProvider((entityType: entityType, entityId: entityId)),
     );
     return history.when(
       data: (entries) => entries.isEmpty
-          ? const ListTile(
-              title: Text('Noch keine Statusänderungen protokolliert.'),
-            )
+          ? ListTile(title: Text(l10n.boxHistoryEmpty))
           : Column(
               children: [
                 for (final e in entries)
@@ -93,19 +95,18 @@ class StatusHistoryView extends ConsumerWidget {
                     dense: true,
                     leading: const Icon(Icons.history, size: 20),
                     title: Text(
-                      '${e.fromStatus == null ? '—' : labelFor(e.fromStatus!)}'
-                      ' → ${labelFor(e.toStatus)}',
+                      '${e.fromStatus == null ? '—' : labelFor(l10n, e.fromStatus!)}'
+                      ' → ${labelFor(l10n, e.toStatus)}',
                     ),
                     subtitle: Text(
-                      '${_historyTimeLabel(e.createdAt)}'
+                      '${_historyTimeLabel(e.createdAt, l10n.localeName)}'
                       '${e.note.isNotEmpty ? ' · ${e.note}' : ''}',
                     ),
                   ),
               ],
             ),
-      loading: () => const ListTile(title: Text('Verlauf wird geladen …')),
-      error: (e, _) =>
-          const ListTile(title: Text('Verlauf konnte nicht geladen werden.')),
+      loading: () => ListTile(title: Text(l10n.boxHistoryLoading)),
+      error: (e, _) => ListTile(title: Text(l10n.boxHistoryError)),
     );
   }
 }
@@ -118,26 +119,26 @@ class BoxDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final boxes = ref.watch(boxesProvider(moveId));
     final box = boxes.valueOrNull?.where((b) => b.id == boxId).firstOrNull;
     final items = ref.watch(boxItemsProvider(boxId));
     return Scaffold(
       appBar: AppBar(
-        title: Text(box != null ? 'Karton ${box.boxNumber}' : 'Karton'),
+        title: Text(
+          box != null ? l10n.boxNumberTitle(box.boxNumber) : l10n.boxTitle,
+        ),
         actions: [
           if (box != null)
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Karton löschen',
+              tooltip: l10n.boxDeleteTooltip,
               onPressed: () async {
                 final count = items.valueOrNull?.length ?? 0;
                 final confirmed = await showConfirmDialog(
                   context,
-                  title: 'Karton ${box.boxNumber} löschen?',
-                  message:
-                      'Der Karton wird mit $count Gegenstand/Gegenständen '
-                      'endgültig gelöscht. Die Kartonnummer wird nicht '
-                      'wiederverwendet.',
+                  title: l10n.boxDeleteTitle(box.boxNumber),
+                  message: l10n.boxDeleteMessage(count),
                 );
                 if (!confirmed) return;
                 await ref.read(moveDaoProvider).deleteBox(boxId);
@@ -150,7 +151,7 @@ class BoxDetailScreen extends ConsumerWidget {
         ],
       ),
       body: box == null
-          ? const Center(child: Text('Karton nicht gefunden.'))
+          ? Center(child: Text(l10n.boxNotFound))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -175,19 +176,28 @@ class BoxDetailScreen extends ConsumerWidget {
                   value: box.openFirst,
                   onChanged: (v) =>
                       ref.read(moveDaoProvider).setBoxOpenFirst(box.id, v),
-                  title: const Text('Sofort öffnen'),
-                  subtitle: const Text(
-                    'Dieser Karton wird am Ziel zuerst gebraucht '
-                    '(Badge in der Kartonliste).',
-                  ),
+                  title: Text(l10n.boxOpenFirst),
+                  subtitle: Text(l10n.boxOpenFirstHint),
                 ),
-                const SectionHeader('Status'),
+                SectionHeader(l10n.moveSectionStatus),
                 SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'packing', label: Text('Packen')),
-                    ButtonSegment(value: 'sealed', label: Text('Zu')),
-                    ButtonSegment(value: 'transit', label: Text('Transport')),
-                    ButtonSegment(value: 'unpacked', label: Text('Ausgepackt')),
+                  segments: [
+                    ButtonSegment(
+                      value: 'packing',
+                      label: Text(l10n.boxSegPacking),
+                    ),
+                    ButtonSegment(
+                      value: 'sealed',
+                      label: Text(l10n.boxSegSealed),
+                    ),
+                    ButtonSegment(
+                      value: 'transit',
+                      label: Text(l10n.boxSegTransit),
+                    ),
+                    ButtonSegment(
+                      value: 'unpacked',
+                      label: Text(l10n.boxSegUnpacked),
+                    ),
                   ],
                   selected: {box.status},
                   onSelectionChanged: (s) async {
@@ -197,7 +207,7 @@ class BoxDetailScreen extends ConsumerWidget {
                   },
                 ),
                 ExpansionTile(
-                  title: const Text('Statusverlauf des Kartons'),
+                  title: Text(l10n.boxStatusHistoryTitle),
                   children: [
                     StatusHistoryView(
                       entityType: 'box',
@@ -206,10 +216,10 @@ class BoxDetailScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                const SectionHeader('Gegenstände'),
+                SectionHeader(l10n.boxSectionItems),
                 AsyncValueView<List<BoxItemRow>>(
                   value: items,
-                  emptyText: 'Noch keine Gegenstände in diesem Karton.',
+                  emptyText: l10n.boxItemsEmpty,
                   data: (list) {
                     final total = list.fold<int>(
                       0,
@@ -222,20 +232,19 @@ class BoxDetailScreen extends ConsumerWidget {
                           ListTile(
                             title: Text(item.name),
                             subtitle: Text(
-                              'Menge: ${item.quantity}'
-                              ' · Status: ${itemStatusLabel(item.status)}'
-                              '${item.estimatedValueCents != null ? ' · Schätzwert: ${formatCentsDeWithCurrency(item.estimatedValueCents!)}' : ''}'
+                              '${l10n.boxItemQuantityStatus(item.quantity, itemStatusLabel(l10n, item.status))}'
+                              '${item.estimatedValueCents != null ? l10n.boxItemEstimatedValue(formatMoneyCents(item.estimatedValueCents!, l10n.localeName)) : ''}'
                               '${item.notes.isNotEmpty ? '\n${item.notes}' : ''}'
-                              '${item.doorWidthCm != null ? '\nTürbreite: ${item.doorWidthCm} cm' : ''}'
-                              '${item.stairsNote.isNotEmpty ? '\nTreppenhaus/Zugang: ${item.stairsNote}' : ''}'
-                              '${item.disassemblyNote.isNotEmpty ? '\nDemontage: ${item.disassemblyNote}' : ''}',
+                              '${item.doorWidthCm != null ? l10n.boxItemDoorWidth(item.doorWidthCm!) : ''}'
+                              '${item.stairsNote.isNotEmpty ? l10n.boxItemStairs(item.stairsNote) : ''}'
+                              '${item.disassemblyNote.isNotEmpty ? l10n.boxItemDisassembly(item.disassemblyNote) : ''}',
                             ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 IconButton(
                                   icon: const Icon(Icons.history),
-                                  tooltip: 'Statusverlauf',
+                                  tooltip: l10n.boxItemHistoryTooltip,
                                   onPressed: () => showModalBottomSheet<void>(
                                     context: context,
                                     builder: (context) => SafeArea(
@@ -251,19 +260,20 @@ class BoxDetailScreen extends ConsumerWidget {
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.edit_outlined),
-                                  tooltip: 'Gegenstand bearbeiten',
+                                  tooltip: l10n.boxItemEditTooltip,
                                   onPressed: () =>
                                       _editItem(context, ref, item),
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.delete_outline),
-                                  tooltip: 'Gegenstand löschen',
+                                  tooltip: l10n.boxItemDeleteTooltip,
                                   onPressed: () async {
                                     final confirmed = await showConfirmDialog(
                                       context,
-                                      title: 'Gegenstand löschen?',
-                                      message:
-                                          '„${item.name}“ wird aus dem Karton entfernt.',
+                                      title: l10n.boxItemDeleteTitle,
+                                      message: l10n.boxItemDeleteMessage(
+                                        item.name,
+                                      ),
                                     );
                                     if (confirmed) {
                                       await ref
@@ -283,9 +293,9 @@ class BoxDetailScreen extends ConsumerWidget {
                             onTap: () => _editItem(context, ref, item),
                           ),
                         ListTile(
-                          title: const Text('Summe Schätzwerte'),
+                          title: Text(l10n.boxItemsTotalLabel),
                           trailing: Text(
-                            formatCentsDeWithCurrency(total),
+                            formatMoneyCents(total, l10n.localeName),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
@@ -297,7 +307,7 @@ class BoxDetailScreen extends ConsumerWidget {
                 FilledButton.icon(
                   onPressed: () => _addItem(context, ref),
                   icon: const Icon(Icons.add),
-                  label: const Text('Gegenstand hinzufügen'),
+                  label: Text(l10n.boxAddItem),
                 ),
                 const SizedBox(height: 24),
               ],
@@ -323,6 +333,7 @@ class BoxDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     BoxItemRow? existing,
   ) async {
+    final l10n = context.l10n;
     final nameController = TextEditingController(text: existing?.name ?? '');
     final quantityController = TextEditingController(
       text: '${existing?.quantity ?? 1}',
@@ -348,9 +359,7 @@ class BoxDetailScreen extends ConsumerWidget {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
           title: Text(
-            existing == null
-                ? 'Gegenstand hinzufügen'
-                : 'Gegenstand bearbeiten',
+            existing == null ? l10n.boxAddItem : l10n.boxItemEditTitle,
           ),
           content: SingleChildScrollView(
             child: Column(
@@ -359,13 +368,15 @@ class BoxDetailScreen extends ConsumerWidget {
                 TextField(
                   controller: nameController,
                   autofocus: true,
-                  decoration: const InputDecoration(labelText: 'Name *'),
+                  decoration: InputDecoration(labelText: l10n.boxItemNameLabel),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: quantityController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Menge'),
+                  decoration: InputDecoration(
+                    labelText: l10n.boxItemQuantityLabel,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -373,25 +384,25 @@ class BoxDetailScreen extends ConsumerWidget {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Schätzwert (optional)',
+                  decoration: InputDecoration(
+                    labelText: l10n.boxItemValueLabel,
                     suffixText: '€',
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: notesController,
-                  decoration: const InputDecoration(labelText: 'Notiz'),
+                  decoration: InputDecoration(labelText: l10n.boxItemNotesLabel),
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: status,
-                  decoration: const InputDecoration(labelText: 'Status'),
+                  decoration: InputDecoration(labelText: l10n.moveSectionStatus),
                   items: [
                     for (final s in itemStatusValues)
                       DropdownMenuItem(
                         value: s,
-                        child: Text(itemStatusLabel(s)),
+                        child: Text(itemStatusLabel(l10n, s)),
                       ),
                   ],
                   onChanged: (v) {
@@ -402,23 +413,23 @@ class BoxDetailScreen extends ConsumerWidget {
                 TextField(
                   controller: doorController,
                   keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Türbreite (cm, optional)',
+                  decoration: InputDecoration(
+                    labelText: l10n.boxItemDoorWidthLabel,
                     suffixText: 'cm',
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: stairsController,
-                  decoration: const InputDecoration(
-                    labelText: 'Treppenhaus / Zugang (optional)',
+                  decoration: InputDecoration(
+                    labelText: l10n.boxItemStairsLabel,
                   ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: disassemblyController,
-                  decoration: const InputDecoration(
-                    labelText: 'Demontage (optional)',
+                  decoration: InputDecoration(
+                    labelText: l10n.boxItemDisassemblyLabel,
                   ),
                 ),
               ],
@@ -427,11 +438,11 @@ class BoxDetailScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: Text(existing == null ? 'Hinzufügen' : 'Speichern'),
+              child: Text(existing == null ? l10n.add : l10n.save),
             ),
           ],
         ),
@@ -523,21 +534,22 @@ class _BoxFormState extends ConsumerState<_BoxForm> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       children: [
         TextField(
           controller: _label,
-          decoration: const InputDecoration(labelText: 'Label'),
+          decoration: InputDecoration(labelText: l10n.boxLabelField),
         ),
         const SizedBox(height: 12),
         TextField(
           controller: _room,
-          decoration: const InputDecoration(labelText: 'Zielraum'),
+          decoration: InputDecoration(labelText: l10n.boxRoomField),
         ),
         const SizedBox(height: 12),
         TextField(
           controller: _notes,
-          decoration: const InputDecoration(labelText: 'Notizen'),
+          decoration: InputDecoration(labelText: l10n.boxNotesField),
         ),
         const SizedBox(height: 8),
         Align(
@@ -554,11 +566,11 @@ class _BoxFormState extends ConsumerState<_BoxForm> {
                     ),
                   );
               if (context.mounted) {
-                showMessage(context, 'Karton gespeichert.');
+                showMessage(context, context.l10n.boxSavedMessage);
               }
             },
             icon: const Icon(Icons.save_outlined),
-            label: const Text('Karton speichern'),
+            label: Text(l10n.boxSaveButton),
           ),
         ),
       ],

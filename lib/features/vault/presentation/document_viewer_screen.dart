@@ -19,6 +19,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/contracts/editor/editor_ports.dart';
@@ -27,6 +28,7 @@ import '../../../core/database/database.dart';
 import '../../../core/docs/docx_text.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
+import '../../../core/utils/dates.dart';
 import '../application/pdf_tools_service.dart';
 import 'document_kind.dart';
 import 'rich_document_view.dart';
@@ -100,8 +102,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
           final rich = await ref.read(utdocStoreProvider).load(widget.id);
           if (rich == null) {
             setState(
-              () => _error =
-                  'Das Rich-Text-Dokument konnte nicht gelesen werden.',
+              () => _error = context.l10n.docRichReadError,
             );
           } else {
             setState(() => _richDocument = rich);
@@ -111,12 +112,12 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       }
     } on FormatException {
       setState(
-        () => _error =
-            'Die Datei ist keine gültige UTF-8-Textdatei und kann nicht '
-            'angezeigt werden.',
+        () => _error = context.l10n.docInvalidUtf8View,
       );
     } catch (e) {
-      setState(() => _error = errorWithDetail(e, 'Dokument konnte nicht geladen werden'));
+      setState(() => _error = errorWithDetail(
+          e, context.l10n.docLoadFailed,
+          l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -136,7 +137,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         _rendered = rendered;
       });
     } catch (e) {
-      setState(() => _error = errorWithDetail(e, 'Seite konnte nicht gerendert werden'));
+      setState(() => _error = errorWithDetail(
+          e, context.l10n.docPageRenderFailed,
+          l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _pageBusy = false);
     }
@@ -151,7 +154,13 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         subject: doc.title,
       );
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Teilen'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.vaultShare,
+              l10n: context.l10n),
+        );
+      }
     }
   }
 
@@ -176,101 +185,109 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         fallbackSharePath: fallback.path,
       );
       if (mounted) {
+        final l10n = context.l10n;
         showMessage(
           context,
           switch (outcome) {
-            ExportOutcome.saved => 'Export gespeichert: $fileName',
-            ExportOutcome.shared => 'Export wird geteilt: $fileName',
-            ExportOutcome.cancelled => 'Export abgebrochen.',
+            ExportOutcome.saved => l10n.docExportSaved(fileName),
+            ExportOutcome.shared => l10n.docExportShared(fileName),
+            ExportOutcome.cancelled => l10n.docExportCancelled,
           },
         );
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Export'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.docExportOperation,
+              l10n: context.l10n),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final doc = _doc;
     return Scaffold(
       appBar: AppBar(
-        title: Text(doc?.title ?? 'Dokument'),
+        title: Text(doc?.title ?? l10n.docFallbackTitle),
         actions: [
           if (doc?.filePath != null)
             IconButton(
               icon: const Icon(Icons.share_outlined),
-              tooltip: 'Teilen',
+              tooltip: l10n.vaultShare,
               onPressed: _share,
             ),
           if (doc != null && isEditableText(doc))
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Text bearbeiten',
+              tooltip: l10n.docEditText,
               onPressed: () => context.go('/vault/doc/${doc.id}/edit'),
             ),
           if (doc != null && isEditableText(doc))
             IconButton(
               icon: const Icon(Icons.edit_note_outlined),
-              tooltip: 'Im Rich-Text-Editor öffnen',
+              tooltip: l10n.docOpenInRichEditorTooltip,
               onPressed: () =>
                   context.go('/vault/doc/${doc.id}/rich-convert'),
             ),
           if (doc != null && isRichDocument(doc))
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Im Editor bearbeiten',
+              tooltip: l10n.docEditInEditorTooltip,
               onPressed: () => context.go('/vault/doc/${doc.id}/rich-edit'),
             ),
           if (doc != null && isRichDocument(doc))
             PopupMenuButton<DocumentExportFormat>(
               icon: const Icon(Icons.ios_share_outlined),
-              tooltip: 'Exportieren',
+              tooltip: l10n.docExportTooltip,
               onSelected: _exportRich,
-              itemBuilder: (context) => const [
+              itemBuilder: (context) => [
                 PopupMenuItem(
                   value: DocumentExportFormat.pdf,
-                  child: Text('Als PDF exportieren'),
+                  child: Text(l10n.docExportAsPdf),
                 ),
                 PopupMenuItem(
                   value: DocumentExportFormat.docx,
-                  child: Text('Als DOCX exportieren'),
+                  child: Text(l10n.docExportAsDocx),
                 ),
                 PopupMenuItem(
                   value: DocumentExportFormat.markdown,
-                  child: Text('Als Markdown exportieren'),
+                  child: Text(l10n.docExportAsMarkdown),
                 ),
               ],
             ),
           if (doc != null && _kind == DocumentKind.docx)
             IconButton(
               icon: const Icon(Icons.edit_outlined),
-              tooltip: 'Text bearbeiten',
+              tooltip: l10n.docEditText,
               onPressed: () => context.go('/vault/doc/${doc.id}/docx-edit'),
             ),
           if (doc != null && isEditableImage(doc))
             IconButton(
               icon: const Icon(Icons.image_outlined),
-              tooltip: 'Bild bearbeiten',
+              tooltip: l10n.docEditImage,
               onPressed: () => context.go('/vault/doc/${doc.id}/image-edit'),
             ),
           if (doc != null)
             IconButton(
               icon: const Icon(Icons.account_tree_outlined),
-              tooltip: 'Vertrags-Stammbaum (Verknüpfungen)',
+              tooltip: l10n.docLinksTooltip,
               onPressed: () => context.go('/vault/doc/${doc.id}/links'),
             ),
           if (doc != null)
             IconButton(
               icon: const Icon(Icons.mark_email_read_outlined),
-              tooltip: 'Kündigungs-Paket',
+              tooltip: l10n.cancelPkgTitle,
               onPressed: () =>
                   context.go('/vault/doc/${doc.id}/cancel-package'),
             ),
           if (doc != null)
             IconButton(
               icon: const Icon(Icons.tune_outlined),
-              tooltip: 'Metadaten bearbeiten',
+              tooltip: l10n.docEditMetadataTooltip,
               onPressed: () => context.go('/vault/doc/${doc.id}'),
             ),
         ],
@@ -302,7 +319,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
                   });
                   await _load();
                 },
-                child: const Text('Erneut versuchen'),
+                child: Text(context.l10n.commonRetry),
               ),
             ],
           ),
@@ -332,6 +349,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   }
 
   Widget _buildPdf() {
+    final l10n = context.l10n;
     final rendered = _rendered;
     return Column(
       children: [
@@ -349,15 +367,15 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             children: [
               IconButton(
                 icon: const Icon(Icons.chevron_left),
-                tooltip: 'Vorherige Seite',
+                tooltip: l10n.docPrevPage,
                 onPressed: _pageBusy || _page <= 1
                     ? null
                     : () => _renderPage(_page - 1),
               ),
-              Text('Seite $_page von $_pageCount'),
+              Text(l10n.docPageOf(_page, _pageCount)),
               IconButton(
                 icon: const Icon(Icons.chevron_right),
-                tooltip: 'Nächste Seite',
+                tooltip: l10n.docNextPage,
                 onPressed: _pageBusy || _page >= _pageCount
                     ? null
                     : () => _renderPage(_page + 1),
@@ -382,6 +400,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   }
 
   Widget _buildText() {
+    final l10n = context.l10n;
     final text = _text;
     if (text == null) {
       return const Center(child: CircularProgressIndicator());
@@ -391,9 +410,9 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('Rohtext')),
-              ButtonSegment(value: true, label: Text('Vorschau')),
+            segments: [
+              ButtonSegment(value: false, label: Text(l10n.docRawText)),
+              ButtonSegment(value: true, label: Text(l10n.docPreview)),
             ],
             selected: {_showPreview},
             onSelectionChanged: (s) => setState(() => _showPreview = s.first),
@@ -404,11 +423,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
               ? Markdown(
                   data: text,
                   onTapLink: (linkText, href, title) {
-                    showMessage(
-                      context,
-                      'Links werden nicht geöffnet — die App arbeitet '
-                      'vollständig offline.',
-                    );
+                    showMessage(context, l10n.docLinksNotOpened);
                   },
                   imageBuilder: (uri, title, alt) => _markdownImage(uri, alt),
                 )
@@ -427,6 +442,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   /// Markdown-Bilder: nur lokale Dateien neben dem Dokument werden
   /// geladen; Netz-URLs bekommen einen Hinweis statt eines Requests.
   Widget _markdownImage(Uri uri, String? alt) {
+    final l10n = context.l10n;
     final doc = _doc;
     if ((uri.scheme.isEmpty || uri.scheme == 'file') && doc?.filePath != null) {
       final baseDir = p.dirname(
@@ -442,15 +458,14 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.image_not_supported_outlined),
-        title: Text(alt == null || alt.isEmpty ? 'Bild' : alt),
-        subtitle: const Text(
-          'Dieses Bild wird nicht geladen (keine Netz-Bilder in der App).',
-        ),
+        title: Text(alt == null || alt.isEmpty ? l10n.docImageFallbackTitle : alt),
+        subtitle: Text(l10n.docImageNotLoaded),
       ),
     );
   }
 
   Widget _buildDocx() {
+    final l10n = context.l10n;
     final paragraphs = _paragraphs;
     if (paragraphs == null) {
       return const Center(child: CircularProgressIndicator());
@@ -458,16 +473,11 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Card(
+        Card(
           child: ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Textansicht des Word-Dokuments'),
-            subtitle: Text(
-              'Gezeigt werden die Absätze des Dokuments. Über „Text '
-              'bearbeiten" (Stift-Symbol oben) lassen sich die Absatztexte '
-              'ändern; Tabellen und Bilder bleiben unverändert erhalten, '
-              'sind aber nicht editierbar.',
-            ),
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.docDocxViewTitle),
+            subtitle: Text(l10n.docDocxViewSubtitle),
           ),
         ),
         const SizedBox(height: 12),
@@ -484,37 +494,34 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   }
 
   Widget _buildMetadata() {
+    final l10n = context.l10n;
     final doc = _doc!;
     final created = DateTime.fromMillisecondsSinceEpoch(doc.createdAt);
     final updated = DateTime.fromMillisecondsSinceEpoch(doc.updatedAt);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Card(
+        Card(
           child: ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Für diesen Dateityp gibt es keine Vorschau'),
-            subtitle: Text(
-              'Die Datei ist im Tresor gespeichert (mit Hash und Größe) '
-              'und kann geteilt bzw. über das Teilen-Menü in einer '
-              'anderen App geöffnet werden.',
-            ),
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.docNoPreviewTitle),
+            subtitle: Text(l10n.docNoPreviewSubtitle),
           ),
         ),
-        ListTile(title: const Text('Titel'), subtitle: Text(doc.title)),
+        ListTile(title: Text(l10n.docTitlePlain), subtitle: Text(doc.title)),
         ListTile(
-          title: const Text('Kategorie'),
-          subtitle: Text(documentCategoryLabel(doc.category)),
+          title: Text(l10n.docCategory),
+          subtitle: Text(documentCategoryLabel(l10n, doc.category)),
         ),
         ListTile(
-          title: const Text('Dateityp'),
-          subtitle: Text(doc.mimeType.isEmpty ? 'unbekannt' : doc.mimeType),
+          title: Text(l10n.docMimeTypeLabel),
+          subtitle: Text(doc.mimeType.isEmpty ? l10n.docUnknown : doc.mimeType),
         ),
         ListTile(
-          title: const Text('Größe'),
+          title: Text(l10n.docSizeLabel),
           subtitle: Text(
             doc.fileSizeBytes > 0
-                ? '${(doc.fileSizeBytes / 1024).toStringAsFixed(1)} KB'
+                ? l10n.docSizeKb((doc.fileSizeBytes / 1024).toStringAsFixed(1))
                 : '—',
           ),
         ),
@@ -524,32 +531,34 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
         ),
         if (doc.warrantyUntil != null)
           ListTile(
-            title: const Text('Garantie endet am'),
-            subtitle: Text(formatDateLabel(
-                DateTime.fromMillisecondsSinceEpoch(doc.warrantyUntil!))),
+            title: Text(l10n.docWarrantyUntilLabel),
+            subtitle: Text(formatDate(
+                DateTime.fromMillisecondsSinceEpoch(doc.warrantyUntil!),
+                l10n.localeName)),
           ),
         if (doc.guaranteeUntil != null)
           ListTile(
-            title: const Text('Gewährleistung endet am (eigene Angabe)'),
-            subtitle: Text(formatDateLabel(
-                DateTime.fromMillisecondsSinceEpoch(doc.guaranteeUntil!))),
+            title: Text(l10n.docGuaranteeUntilLabel),
+            subtitle: Text(formatDate(
+                DateTime.fromMillisecondsSinceEpoch(doc.guaranteeUntil!),
+                l10n.localeName)),
           ),
         ListTile(
-          title: const Text('Hinzugefügt'),
-          subtitle: Text(formatDateLabel(created)),
+          title: Text(l10n.docAddedLabel),
+          subtitle: Text(formatDate(created, l10n.localeName)),
         ),
         ListTile(
-          title: const Text('Zuletzt geändert'),
-          subtitle: Text(formatDateLabel(updated)),
+          title: Text(l10n.docModifiedLabel),
+          subtitle: Text(formatDate(updated, l10n.localeName)),
         ),
         if (doc.notes.isNotEmpty)
-          ListTile(title: const Text('Notizen'), subtitle: Text(doc.notes)),
+          ListTile(title: Text(l10n.vaultNotes), subtitle: Text(doc.notes)),
         const SizedBox(height: 16),
         if (doc.filePath != null)
           FilledButton.icon(
             onPressed: _share,
             icon: const Icon(Icons.share_outlined),
-            label: const Text('Teilen / in anderer App öffnen'),
+            label: Text(l10n.docShareOpenOtherApp),
           ),
       ],
     );

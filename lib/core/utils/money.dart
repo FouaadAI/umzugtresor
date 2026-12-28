@@ -1,6 +1,10 @@
 /// Geldbeträge werden intern immer als Integer-Cent geführt, nie als double
-/// (Spezifikation §4.5). Anzeige und Eingabe folgen dem deutschen Format.
+/// (Spezifikation §4.5). Eingabe und die Dokument-Schicht (PDF) folgen dem
+/// deutschen Format; die UI-Anzeige nutzt [formatMoneyCents] mit der
+/// jeweils aktiven Locale (§10.20).
 library;
+
+import 'package:intl/intl.dart';
 
 /// Formatiert Cent als deutschen Betrag ohne Währungszeichen, z. B. 123456 -> "1.234,56".
 String formatCentsDe(int cents) {
@@ -51,4 +55,21 @@ int? parseGermanAmountToCents(String input) {
   if (value == null || value.isNaN || value.isInfinite) return null;
   final cents = (value * 100).round();
   return negative ? -cents : cents;
+}
+
+/// UI-Anzeige eines Cent-Betrags in den Konventionen der Locale
+/// (EUR-Symbol, locale-typische Gruppierung/Trenner), z. B. de:
+/// „1.234,56 €", en: „€1,234.56". Nur Anzeige — gespeichert und
+/// gerechnet wird weiter in Integer-Cent.
+String formatMoneyCents(int cents, String localeTag) {
+  return NumberFormat.currency(
+    locale: localeTag,
+    symbol: '€',
+    decimalDigits: 2,
+  ).format(cents / 100);
+}
+
+/// Locale-typische Zahlengruppierung für Zähler in der UI.
+String formatCountLocalized(int value, String localeTag) {
+  return NumberFormat.decimalPattern(localeTag).format(value);
 }

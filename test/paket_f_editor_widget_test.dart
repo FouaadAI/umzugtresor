@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_quill_test/flutter_quill_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'test_wrap.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:umzugtresor/app/providers.dart';
@@ -134,7 +135,12 @@ void main() {
           databaseProvider.overrideWithValue(db),
           mediaStoreProvider.overrideWithValue(mediaStore),
         ],
-        child: MaterialApp.router(routerConfig: buildRouter()),
+        child: MaterialApp.router(
+          locale: const Locale('de'),
+          supportedLocales: kTestSupportedLocales,
+          localizationsDelegates: kTestLocalizationDelegates,
+          routerConfig: buildRouter(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

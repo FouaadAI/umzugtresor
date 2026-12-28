@@ -10,6 +10,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
@@ -64,7 +65,8 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
         setState(() => _thumbs[i] = thumb);
       }
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
+      setState(() => _status =
+          errorWithDetail(e, context.l10n.pdfLoadFailed, l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -88,9 +90,9 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
     if (!mounted) return;
     setState(() {
       _status = switch (outcome) {
-        ExportOutcome.saved => 'PDF gespeichert.',
-        ExportOutcome.shared => 'PDF wurde geteilt.',
-        ExportOutcome.cancelled => 'Export abgebrochen.',
+        ExportOutcome.saved => context.l10n.pdfExportPdfSaved,
+        ExportOutcome.shared => context.l10n.pdfExportPdfShared,
+        ExportOutcome.cancelled => context.l10n.pdfExportCancelled,
       };
     });
   }
@@ -104,7 +106,11 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
       final result = await action();
       await _applyResult(result, message);
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Fehler'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.commonError,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -116,27 +122,22 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Seiten verwalten')),
+      appBar: AppBar(title: Text(context.l10n.pdfPagesTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Text bleibt erhalten'),
-              subtitle: Text(
-                'Seiten löschen, sortieren, rotieren und teilen arbeitet '
-                'strukturell — der Text der Seiten bleibt Text. '
-                'Bestehenden Text ändern geht nicht. Das Original bleibt '
-                'unverändert; exportiere am Ende das Ergebnis.',
-              ),
+              leading: const Icon(Icons.info_outline),
+              title: Text(context.l10n.pdfPagesInfoTitle),
+              subtitle: Text(context.l10n.pdfPagesInfoBody),
             ),
           ),
           const SizedBox(height: 12),
           Text(
             _selectedPositions.isEmpty
-                ? 'Seiten antippen zum Auswählen.'
-                : '${_selectedPositions.length} Seite(n) ausgewählt.',
+                ? context.l10n.pdfPagesTapToSelect
+                : context.l10n.pdfPagesSelected(_selectedPositions.length),
           ),
           const SizedBox(height: 8),
           if (_pageCount > 0)
@@ -183,7 +184,7 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
                               : Image.memory(thumb.pngBytes,
                                   fit: BoxFit.contain),
                         ),
-                        Text('Seite $page'),
+                        Text(context.l10n.pdfPageNumber(page)),
                       ],
                     ),
                   ),
@@ -200,19 +201,19 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
                     ? null
                     : _moveSelectedUp,
                 icon: const Icon(Icons.arrow_upward),
-                label: const Text('Nach oben'),
+                label: Text(context.l10n.pdfMoveUp),
               ),
               OutlinedButton.icon(
                 onPressed: _busy || _selectedPositions.length != 1
                     ? null
                     : _moveSelectedDown,
                 icon: const Icon(Icons.arrow_downward),
-                label: const Text('Nach unten'),
+                label: Text(context.l10n.pdfMoveDown),
               ),
               OutlinedButton.icon(
                 onPressed: _busy || !_orderChanged ? null : _applyOrder,
                 icon: const Icon(Icons.sort),
-                label: const Text('Reihenfolge anwenden'),
+                label: Text(context.l10n.pdfPagesApplyOrder),
               ),
               OutlinedButton.icon(
                 onPressed: _busy || _selectedPositions.isEmpty
@@ -223,24 +224,24 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
                                 pageNumber: _selectedPages.first,
                                 degrees: 90,
                               ),
-                          'Seite ${_selectedPages.first} um 90° gedreht.',
+                          context.l10n.pdfPagesRotated(_selectedPages.first),
                         ),
                 icon: const Icon(Icons.rotate_right),
-                label: const Text('Rotieren (erste Auswahl)'),
+                label: Text(context.l10n.pdfPagesRotateFirst),
               ),
               OutlinedButton.icon(
                 onPressed: _busy || _selectedPositions.isEmpty
                     ? null
                     : _splitAtSelection,
                 icon: const Icon(Icons.call_split),
-                label: const Text('Teilen an Auswahl'),
+                label: Text(context.l10n.pdfPagesSplitAtSelection),
               ),
               FilledButton.icon(
                 onPressed: _busy || _selectedPositions.isEmpty
                     ? null
                     : _deleteSelected,
                 icon: const Icon(Icons.delete_outline),
-                label: const Text('Auswahl löschen'),
+                label: Text(context.l10n.pdfPagesDeleteSelection),
               ),
             ],
           ),
@@ -248,7 +249,7 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
           FilledButton.icon(
             onPressed: _busy ? null : () => _exportWorking('pdf-seiten.pdf'),
             icon: const Icon(Icons.save_alt),
-            label: const Text('Aktuellen Stand exportieren'),
+            label: Text(context.l10n.pdfExportCurrent),
           ),
           if (_busy) ...[
             const SizedBox(height: 16),
@@ -307,7 +308,7 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
             absolutePath: _workingPath,
             newOrder: List.of(_order),
           ),
-      'Neue Reihenfolge übernommen.',
+      context.l10n.pdfPagesOrderApplied,
     );
   }
 
@@ -334,26 +335,30 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
       setState(() {
         _status = switch (outcome) {
           ExportOutcome.saved =>
-            'Bereich Seite $start–$end als eigene Datei gespeichert.',
-          ExportOutcome.shared => 'Bereich wurde geteilt.',
-          ExportOutcome.cancelled => 'Export abgebrochen.',
+            context.l10n.pdfPagesSplitSaved(end, start),
+          ExportOutcome.shared => context.l10n.pdfPagesSplitShared,
+          ExportOutcome.cancelled => context.l10n.pdfExportCancelled,
         };
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Fehler'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.commonError,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _deleteSelected() async {
+    final l10n = context.l10n;
     final pages = _selectedPages;
     final ok = await showConfirmDialog(
       context,
-      title: 'Seiten löschen?',
-      message: '${pages.length} Seite(n) werden aus der Arbeitskopie '
-          'entfernt (Original bleibt unverändert).',
-      confirmLabel: 'Löschen',
+      title: l10n.pdfPagesDeleteTitle,
+      message: l10n.pdfPagesDeleteMessage(pages.length),
+      confirmLabel: l10n.delete,
     );
     if (!ok) return;
     await _run(
@@ -361,7 +366,7 @@ class _PdfPagesScreenState extends ConsumerState<PdfPagesScreen> {
             absolutePath: _workingPath,
             pages: pages,
           ),
-      '${pages.length} Seite(n) gelöscht.',
+      l10n.pdfPagesDeleted(pages.length),
     );
   }
 }

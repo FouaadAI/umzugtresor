@@ -16,6 +16,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart' hide RelativeRect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
@@ -64,7 +65,8 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
       setState(() => _pageCount = count);
       await _render(1);
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
+      setState(() => _status =
+          errorWithDetail(e, context.l10n.pdfLoadFailed, l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -84,7 +86,11 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
         _rendered = rendered;
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Seite konnte nicht gerendert werden'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfPageLoadFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -114,7 +120,7 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
       setState(() {
         _color = color;
         _eyedropper = false;
-        _status = 'Farbe aus der Seite übernommen.';
+        _status = context.l10n.pdfColorSampled;
       });
     }
   }
@@ -153,13 +159,15 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
       );
       setState(() {
         _workingPath = result.path;
-        _status = 'Bereich abgedeckt (neue Arbeitsdatei). Jetzt kann '
-            'Text oder ein Bild an dieser Stelle platziert oder das '
-            'Ergebnis exportiert werden.';
+        _status = context.l10n.pdfCoverApplied;
       });
       await _render(_page);
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Abdecken fehlgeschlagen'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfCoverFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -175,9 +183,9 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
     if (!mounted) return;
     setState(() {
       _status = switch (outcome) {
-        ExportOutcome.saved => 'Neues PDF gespeichert.',
-        ExportOutcome.shared => 'Neues PDF wurde geteilt.',
-        ExportOutcome.cancelled => 'Export abgebrochen.',
+        ExportOutcome.saved => context.l10n.pdfExportNewPdfSaved,
+        ExportOutcome.shared => context.l10n.pdfExportNewPdfShared,
+        ExportOutcome.cancelled => context.l10n.pdfExportCancelled,
       };
     });
   }
@@ -196,25 +204,26 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
   }
 
   Future<void> _placeText() async {
+    final l10n = context.l10n;
     final controller = TextEditingController();
     var fontSize = 14.0;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Text an dieser Stelle platzieren'),
+          title: Text(l10n.pdfCoverPlaceTextTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: controller,
-                decoration: const InputDecoration(labelText: 'Text'),
+                decoration: InputDecoration(labelText: l10n.pdfText),
                 autofocus: true,
               ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  Text('Größe: ${fontSize.round()}'),
+                  Text(l10n.pdfSizeValue(fontSize.round())),
                   Expanded(
                     child: Slider(
                       value: fontSize,
@@ -231,11 +240,11 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Weiter zur Platzierung'),
+              child: Text(l10n.pdfContinueToPlacement),
             ),
           ],
         ),
@@ -245,13 +254,13 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
     controller.dispose();
     if (confirmed != true) return;
     if (text.isEmpty) {
-      if (mounted) showMessage(context, 'Bitte einen Text eingeben.');
+      if (mounted) showMessage(context, l10n.pdfEnterText);
       return;
     }
     _openPlacement(
       TextPlacementElement(
           text: text, fontSize: fontSize, color: Colors.black),
-      'Text platzieren',
+      l10n.pdfPlaceTextTitle,
     );
   }
 
@@ -265,13 +274,14 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
   }
 
   Future<void> _placeImage() async {
+    final l10n = context.l10n;
     final file = await pickSingleFile(allowedExtensions: ['png', 'jpg', 'jpeg']);
     if (file == null) return;
     final bytes = await File(file).readAsBytes();
     final aspect = await _imageAspect(bytes);
     _openPlacement(
       ImagePlacementElement(bytes: bytes, aspect: aspect),
-      'Bild platzieren',
+      l10n.pdfPlaceImageTitle,
     );
   }
 
@@ -279,26 +289,22 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
   Widget build(BuildContext context) {
     final rendered = _rendered;
     return Scaffold(
-      appBar: AppBar(title: const Text('Bereich abdecken')),
+      appBar: AppBar(title: Text(context.l10n.pdfCoverArea)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Nur visuell abdecken'),
-              subtitle: Text(
-                'Das Rechteck wird farbig übermalt. Der Inhalt darunter '
-                'bleibt in der Datei enthalten und kopierbar — zum '
-                'endgültigen Entfernen bitte „Echt schwärzen" nutzen.',
-              ),
+              leading: const Icon(Icons.info_outline),
+              title: Text(context.l10n.pdfCoverInfoTitle),
+              subtitle: Text(context.l10n.pdfCoverInfoBody),
             ),
           ),
           const SizedBox(height: 12),
           if (_pageCount > 0)
             Row(
               children: [
-                const Text('Seite:'),
+                Text(context.l10n.pdfPageColon),
                 const SizedBox(width: 12),
                 DropdownButton<int>(
                   value: _page,
@@ -317,13 +323,13 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Text('Farbe:'),
+              Text(context.l10n.pdfColorLabel),
               const SizedBox(width: 12),
               PdfStudioColorSwatch(color: _color),
               const SizedBox(width: 12),
               OutlinedButton(
                 onPressed: _busy ? null : _pickColor,
-                child: const Text('Farbwähler'),
+                child: Text(context.l10n.pdfColorPicker),
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
@@ -331,13 +337,15 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
                     ? null
                     : () => setState(() => _eyedropper = !_eyedropper),
                 icon: const Icon(Icons.colorize_outlined),
-                label: Text(_eyedropper ? 'Tippe die Seite an …' : 'Pipette'),
+                label: Text(_eyedropper
+                    ? context.l10n.pdfTapPageHint
+                    : context.l10n.pdfEyedropper),
               ),
             ],
           ),
           if (rendered != null) ...[
             const SizedBox(height: 12),
-            const Text('Bereich mit dem Finger oder der Maus aufziehen:'),
+            Text(context.l10n.pdfDragAreaHint),
             const SizedBox(height: 8),
             LayoutBuilder(
               builder: (context, constraints) {
@@ -412,7 +420,7 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
             FilledButton.icon(
               onPressed: _busy || _rect == null ? null : _applyCover,
               icon: const Icon(Icons.format_color_fill),
-              label: const Text('Bereich abdecken'),
+              label: Text(context.l10n.pdfCoverArea),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -422,17 +430,17 @@ class _PdfCoverScreenState extends ConsumerState<PdfCoverScreen> {
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _placeText,
                   icon: const Icon(Icons.text_fields),
-                  label: const Text('Text hier platzieren'),
+                  label: Text(context.l10n.pdfCoverTextHere),
                 ),
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _placeImage,
                   icon: const Icon(Icons.image_outlined),
-                  label: const Text('Bild hier platzieren'),
+                  label: Text(context.l10n.pdfCoverImageHere),
                 ),
                 OutlinedButton.icon(
                   onPressed: _busy ? null : _export,
                   icon: const Icon(Icons.save_alt),
-                  label: const Text('Ergebnis exportieren'),
+                  label: Text(context.l10n.pdfExportResult),
                 ),
               ],
             ),

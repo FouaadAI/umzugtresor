@@ -11,17 +11,29 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/crypto/vault_packer.dart';
 import '../../../core/database/daos/settings_dao.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/utils/validation.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../application/backup_service.dart';
 import '../../../core/utils/user_error.dart';
 
 /// Ergebnis des Sicherheits-Backup-Angebots vor einem Restore.
 enum _SafetyChoice { create, skip, abort }
+
+/// Lokalisierter Anzeigename eines Backup-Bereichs. Die Labels des
+/// Enums in backup_service.dart bleiben die stabilen deutschen
+/// Fallback-Namen; die UI zeigt die Übersetzung der aktuellen Locale.
+String _areaLabel(AppLocalizations l10n, BackupArea area) => switch (area) {
+      BackupArea.handover => l10n.navHandover,
+      BackupArea.move => l10n.navMove,
+      BackupArea.vault => l10n.navVault,
+      BackupArea.settings => l10n.settings,
+    };
 
 class BackupScreen extends ConsumerStatefulWidget {
   const BackupScreen({super.key});
@@ -64,7 +76,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         setState(
           () => _overviewError = errorWithDetail(
             e,
-            'Übersicht konnte nicht geladen werden',
+            context.l10n.backupOverviewLoadFailed,
+            l10n: context.l10n,
           ),
         );
       }
@@ -75,25 +88,23 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       _selectedAreas.length == BackupArea.values.length;
 
   Future<void> _create() async {
+    final l10n = context.l10n;
     final pw = _createPw1.text;
     final error = validateBackupPassword(pw);
     if (error != null) {
-      setState(() => _status = error);
+      setState(() => _status = l10n.errPasswordTooShort);
       return;
     }
     if (pw != _createPw2.text) {
-      setState(() => _status = 'Die Passwörter stimmen nicht überein.');
+      setState(() => _status = l10n.backupPasswordsMismatch);
       return;
     }
     if (!_understoodLoss) {
-      setState(
-        () => _status =
-            'Bitte bestätige unten: Passwort verloren = Backup verloren.',
-      );
+      setState(() => _status = l10n.backupConfirmLossRequired);
       return;
     }
     if (_selectedAreas.isEmpty) {
-      setState(() => _status = 'Bitte mindestens einen Bereich auswählen.');
+      setState(() => _status = l10n.backupSelectAreaRequired);
       return;
     }
     setState(() {
@@ -121,17 +132,16 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       );
       setState(() {
         _status = switch (outcome) {
-          ExportOutcome.saved =>
-            'Backup gespeichert. Bewahre Datei und Passwort getrennt und '
-                'sicher auf.',
-          ExportOutcome.shared => 'Backup wurde geteilt.',
-          ExportOutcome.cancelled =>
-            'Backup liegt im App-Ordner (Export abgebrochen).',
+          ExportOutcome.saved => l10n.backupSaved,
+          ExportOutcome.shared => l10n.backupShared,
+          ExportOutcome.cancelled => l10n.backupExportCancelled,
         };
       });
       await _loadOverview();
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Backup fehlgeschlagen'));
+      setState(
+        () => _status = errorWithDetail(e, l10n.backupFailed, l10n: l10n),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -141,29 +151,25 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   /// Erstellen braucht ein eigenes Passwort (Dialog); Ablehnen ist
   /// möglich, wird aber sichtbar vermerkt — kein stilles Überschreiben.
   Future<_SafetyChoice> _offerSafetyBackup() async {
+    final l10n = context.l10n;
     final pwController = TextEditingController();
     try {
       final choice = await showDialog<_SafetyChoice>(
         context: context,
         builder: (context) => StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
-            title: const Text('Sicherheits-Backup erstellen?'),
+            title: Text(l10n.backupSafetyTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Vor der Wiederherstellung kann der aktuelle Bestand '
-                  'als eigenes Voll-Backup (Dateiname mit „sicherheit") '
-                  'gesichert werden. So lässt sich der Restore rückgängig '
-                  'machen.',
-                ),
+                Text(l10n.backupSafetyText),
                 const SizedBox(height: 12),
                 TextField(
                   controller: pwController,
                   obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Passwort für das Sicherheits-Backup',
+                  decoration: InputDecoration(
+                    labelText: l10n.backupSafetyPasswordLabel,
                   ),
                   onChanged: (_) => setDialogState(() {}),
                 ),
@@ -172,17 +178,17 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(_SafetyChoice.abort),
-                child: const Text('Abbrechen'),
+                child: Text(l10n.cancel),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(_SafetyChoice.skip),
-                child: const Text('Ohne fortfahren'),
+                child: Text(l10n.backupContinueWithout),
               ),
               FilledButton(
                 onPressed: validateBackupPassword(pwController.text) == null
                     ? () => Navigator.of(context).pop(_SafetyChoice.create)
                     : null,
-                child: const Text('Sichern & fortfahren'),
+                child: Text(l10n.backupSaveAndContinue),
               ),
             ],
           ),
@@ -200,11 +206,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
               DateTime.now().millisecondsSinceEpoch,
             );
         if (mounted) {
-          setState(
-            () => _status =
-                'Sicherheits-Backup des aktuellen Bestands wurde im '
-                'App-Ordner erstellt.',
-          );
+          setState(() => _status = l10n.backupSafetyCreated);
         }
       }
       return result;
@@ -214,11 +216,12 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   }
 
   Future<void> _restore() async {
+    final l10n = context.l10n;
     final path = await pickSingleFile(allowedExtensions: ['utvault']);
     if (path == null) return;
     final pw = _restorePw.text;
     if (pw.isEmpty) {
-      setState(() => _status = 'Bitte zuerst das Backup-Passwort eingeben.');
+      setState(() => _status = l10n.backupEnterPasswordFirst);
       return;
     }
     setState(() {
@@ -232,51 +235,37 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       try {
         preview = await service.previewBackup(fileBytes: bytes, password: pw);
       } on VaultAuthenticationException {
-        setState(
-          () => _status =
-              'Passwort falsch oder Datei beschädigt — es wurde nichts verändert.',
-        );
+        setState(() => _status = l10n.backupWrongPasswordOrCorrupt);
         return;
       } on VaultSchemaTooNewException {
-        setState(
-          () => _status =
-              'Dieses Backup stammt aus einer neueren App-Version. Bitte '
-              'zuerst die App aktualisieren — es wurde nichts verändert.',
-        );
+        setState(() => _status = l10n.backupFromNewerVersion);
         return;
       }
       if (!mounted) return;
-      final areaNames = preview.areas.map((a) => a.label).join(', ');
+      final areaNames =
+          preview.areas.map((a) => _areaLabel(l10n, a)).join(', ');
       final confirmed = await showConfirmDialog(
         context,
         title: preview.isPartial
-            ? 'Teil-Backup wiederherstellen?'
-            : 'Backup wiederherstellen?',
+            ? l10n.backupRestorePartialTitle
+            : l10n.backupRestoreFullTitle,
         message:
-            'Erstellt am ${preview.createdAtIso}\n'
-            'App-Version ${preview.appVersion}, Schema ${preview.schemaVersion}\n'
-            'Umfang: ${preview.isPartial ? 'Teil-Backup ($areaNames)' : 'Voll-Backup'}\n'
-            'Umzüge: ${preview.moveCount}, Dokumente: ${preview.documentCount}, '
-            'Mediendateien: ${preview.mediaFileCount}\n\n'
-            '${preview.isPartial ? 'Nur die enthaltenen Bereiche werden ersetzt; alle anderen Daten bleiben unverändert. ' : 'Die aktuellen Daten werden vorher im App-Ordner gesichert und dann durch das Backup ersetzt. '}'
-            'Vorher wird ein Sicherheits-Backup des aktuellen Bestands angeboten.',
-        confirmLabel: 'Weiter',
+            '${l10n.backupRestoreMeta(preview.appVersion, preview.createdAtIso, preview.schemaVersion)}\n'
+            '${l10n.backupRestoreScopeLine(preview.isPartial ? l10n.backupRestoreScopePartial(areaNames) : l10n.backupRestoreScopeFull)}\n'
+            '${l10n.backupRestoreCounts(preview.documentCount, preview.mediaFileCount, preview.moveCount)}\n\n'
+            '${preview.isPartial ? l10n.backupRestorePartialNote : l10n.backupRestoreFullNote}'
+            '${l10n.backupRestoreSafetyOffer}',
+        confirmLabel: l10n.backupContinue,
       );
       if (!confirmed) return;
       if (!mounted) return;
       final safety = await _offerSafetyBackup();
       if (safety == _SafetyChoice.abort) {
-        setState(
-          () => _status =
-              'Wiederherstellung abgebrochen — es wurde nichts verändert.',
-        );
+        setState(() => _status = l10n.backupRestoreAborted);
         return;
       }
       if (safety == _SafetyChoice.skip) {
-        setState(
-          () =>
-              _status = 'Hinweis: Es wird ohne Sicherheitskopie fortgefahren.',
-        );
+        setState(() => _status = l10n.backupRestoreNoSafetyNote);
       }
       await service.restoreBackup(
         fileBytes: bytes,
@@ -290,16 +279,12 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         await showDialog<void>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Teil-Wiederherstellung abgeschlossen'),
-            content: Text(
-              'Die Bereiche $areaNames wurden aus dem Backup übernommen. '
-              'Alle anderen Bereiche sind unverändert. Ein Neustart der '
-              'App ist nicht nötig.',
-            ),
+            title: Text(l10n.backupPartialRestoreDoneTitle),
+            content: Text(l10n.backupPartialRestoreDoneMessage(areaNames)),
             actions: [
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Verstanden'),
+                child: Text(l10n.backupUnderstood),
               ),
             ],
           ),
@@ -310,15 +295,12 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           context: context,
           barrierDismissible: false,
           builder: (context) => AlertDialog(
-            title: const Text('Wiederherstellung abgeschlossen'),
-            content: const Text(
-              'Bitte die App jetzt vollständig beenden und neu starten, '
-              'damit die wiederhergestellte Datenbank geöffnet wird.',
-            ),
+            title: Text(l10n.backupRestoreDoneTitle),
+            content: Text(l10n.backupRestoreDoneMessage),
             actions: [
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Verstanden'),
+                child: Text(l10n.backupUnderstood),
               ),
             ],
           ),
@@ -327,8 +309,8 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     } catch (e) {
       setState(
         () => _status =
-            '${operationFailedText(e, 'Wiederherstellung')} '
-            'Die bisherigen Daten wurden nicht ersetzt.',
+            '${operationFailedText(e, l10n.backupRestoreOperation, l10n: l10n)} '
+            '${l10n.backupRestoreDataKept}',
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -342,6 +324,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   }
 
   Widget _overviewCard() {
+    final l10n = context.l10n;
     if (_overviewError != null) {
       return Card(
         child: ListTile(
@@ -352,10 +335,10 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     }
     final overview = _overview;
     if (overview == null) {
-      return const Card(
+      return Card(
         child: ListTile(
-          leading: CircularProgressIndicator(),
-          title: Text('Bestand wird gelesen …'),
+          leading: const CircularProgressIndicator(),
+          title: Text(l10n.backupLoadingOverview),
         ),
       );
     }
@@ -367,40 +350,32 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'App-Version ${overview.appVersion} · '
-              'Datenbank-Schema ${overview.schemaVersion}',
+              l10n.backupOverviewVersion(
+                overview.appVersion,
+                overview.schemaVersion,
+              ),
             ),
-            Text('Datenbank: ${_formatBytes(overview.databaseBytes)}'),
+            Text(l10n.backupOverviewDatabase(_formatBytes(overview.databaseBytes))),
             const SizedBox(height: 8),
             for (final area in overview.areas)
               Text(
-                '${area.area.label}: ${area.recordCount} Datensätze, '
-                '${area.mediaFileCount} Mediendateien '
-                '(${_formatBytes(area.mediaBytes)})',
+                l10n.backupOverviewAreaLine(
+                  _areaLabel(l10n, area.area),
+                  area.mediaFileCount,
+                  area.recordCount,
+                  _formatBytes(area.mediaBytes),
+                ),
               ),
             const SizedBox(height: 8),
             Text(
-              'Geschätzter Speicherbedarf für die Auswahl: '
-              '${_formatBytes(estimate)} (Schätzung'
-              '${_isFullSelection ? '' : ', Obergrenze — ein Teil-Backup ist meist kleiner'})',
+              _isFullSelection
+                  ? l10n.backupOverviewEstimateFull(_formatBytes(estimate))
+                  : l10n.backupOverviewEstimatePartial(_formatBytes(estimate)),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Hinweis zur Signatur: Ob diese Installation eine '
-              'Test-Version oder eine regulär signierte Version ist, '
-              'kann die App selbst nicht zuverlässig erkennen. Falls '
-              'diese Installation noch eine Test-Version ist, kann eine '
-              'später regulär signierte Version nicht einfach darüber '
-              'installiert werden — dann zuerst ein Backup erstellen, '
-              'die alte Version deinstallieren und das Backup in der '
-              'neuen Version wiederherstellen.',
-            ),
+            Text(l10n.backupSignatureNote),
             const SizedBox(height: 8),
-            const Text(
-              'Bitte vor dem Erstellen prüfen, dass am Zielort genügend '
-              'freier Speicher vorhanden ist — der freie Speicher lässt '
-              'sich aus der App heraus nicht zuverlässig abfragen.',
-            ),
+            Text(l10n.backupFreeSpaceNote),
           ],
         ),
       ),
@@ -409,27 +384,23 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final strength = passwordStrength(_createPw1.text);
     return Scaffold(
-      appBar: AppBar(title: const Text('Backup & Wiederherstellung')),
+      appBar: AppBar(title: Text(l10n.backupTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.warning_amber),
-              title: Text('Kein Cloud-Backup'),
-              subtitle: Text(
-                'UmzugTresor speichert nichts auf Servern. Das verschlüsselte '
-                'Backup ist die einzige Sicherung. Ohne Passwort kann das '
-                'Backup niemand öffnen — auch nicht der Support. '
-                'Passwort verloren = Backup verloren.',
-              ),
+              leading: const Icon(Icons.warning_amber),
+              title: Text(l10n.backupNoCloudTitle),
+              subtitle: Text(l10n.backupNoCloudText),
             ),
           ),
-          const SectionHeader('Schritt 1: Übersicht'),
+          SectionHeader(l10n.backupStep1Overview),
           _overviewCard(),
-          const SectionHeader('Schritt 2: Bereiche wählen'),
+          SectionHeader(l10n.backupStep2Areas),
           for (final area in BackupArea.values)
             CheckboxListTile(
               value: _selectedAreas.contains(area),
@@ -440,26 +411,26 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   _selectedAreas.remove(area);
                 }
               }),
-              title: Text(area.label),
+              title: Text(_areaLabel(l10n, area)),
               subtitle: Text(
                 _overview == null
                     ? ''
-                    : '${_overview!.areaOverview(area).recordCount} Datensätze',
+                    : l10n.backupAreaRecords(
+                        _overview!.areaOverview(area).recordCount,
+                      ),
               ),
             ),
           Text(
             _isFullSelection
-                ? 'Alle Bereiche gewählt: Es wird ein Voll-Backup erstellt.'
-                : 'Teil-Backup: Nur die gewählten Bereiche kommen ins '
-                      'Backup; beim Wiederherstellen bleiben alle anderen '
-                      'Bereiche unverändert.',
+                ? l10n.backupFullSelectionNote
+                : l10n.backupPartialSelectionNote,
           ),
-          const SectionHeader('Schritt 3: Passwort'),
+          SectionHeader(l10n.backupStep3Password),
           TextField(
             controller: _createPw1,
             obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Backup-Passwort (mind. 10 Zeichen)',
+            decoration: InputDecoration(
+              labelText: l10n.backupPasswordLabel,
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -467,47 +438,44 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
           LinearProgressIndicator(
             value: _createPw1.text.isEmpty ? 0 : strength / 4,
           ),
-          Text('Passwortstärke: $strength von 4'),
+          Text(l10n.backupPasswordStrength(strength)),
           const SizedBox(height: 12),
           TextField(
             controller: _createPw2,
             obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Passwort wiederholen',
+            decoration: InputDecoration(
+              labelText: l10n.backupPasswordRepeatLabel,
             ),
           ),
           CheckboxListTile(
             value: _understoodLoss,
             onChanged: (v) => setState(() => _understoodLoss = v ?? false),
-            title: const Text(
-              'Ich weiß: Wenn ich das Passwort verliere, ist das Backup '
-              'endgültig verloren.',
-            ),
+            title: Text(l10n.backupLossCheckbox),
           ),
-          const SectionHeader('Schritt 4: Erstellen & Export'),
+          SectionHeader(l10n.backupStep4Create),
           FilledButton.icon(
             onPressed: _busy ? null : _create,
             icon: const Icon(Icons.backup_outlined),
             label: Text(
               _isFullSelection
-                  ? 'Verschlüsseltes Voll-Backup erstellen'
-                  : 'Verschlüsseltes Teil-Backup erstellen',
+                  ? l10n.backupCreateFull
+                  : l10n.backupCreatePartial,
             ),
           ),
           const Divider(height: 32),
-          const SectionHeader('Backup wiederherstellen'),
+          SectionHeader(l10n.backupRestoreSection),
           TextField(
             controller: _restorePw,
             obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Passwort des Backups',
+            decoration: InputDecoration(
+              labelText: l10n.backupRestorePasswordLabel,
             ),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: _busy ? null : _restore,
             icon: const Icon(Icons.restore_outlined),
-            label: const Text('Backup-Datei wählen und Vorschau ansehen'),
+            label: Text(l10n.backupPickFile),
           ),
           if (_busy) ...[
             const SizedBox(height: 16),

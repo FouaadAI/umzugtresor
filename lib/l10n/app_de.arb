@@ -1,1 +1,4131 @@
-{"@@locale":"de","@appTitle":{"description":"App-Titel"},"add":"Hinzufügen","appTitle":"UmzugTresor","backup":"Backup","cancel":"Abbrechen","delete":"Löschen","done":"Fertig","edit":"Bearbeiten","navHandover":"Übergabe","navMore":"Mehr","navMove":"Umzug","navStart":"Start","navVault":"Tresor","offlineNote":"Alles bleibt auf deinem Gerät — Internet nur für die Update-Prüfung, kein Konto, keine Werbung.","save":"Speichern","search":"Suche","settings":"Einstellungen"}
+{
+  "@@locale": "de",
+  "add": "Hinzufügen",
+  "appTitle": "UmzugTresor & Editor",
+  "auditChainComponentNote": " Bei {count} Übergabe(n) liegen keine Komponenten-Hashes vor (Altbestand) — dort gilt nur das Gesamtergebnis der Kette.",
+  "@auditChainComponentNote": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditChainDeviating": " Abweichende Komponente(n): {list}.",
+  "@auditChainDeviating": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "auditChainFailureEntry": "Übergabe {label} ({id}): Kette stimmt NICHT überein.",
+  "@auditChainFailureEntry": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "auditChainNone": "Keine signierten Übergaben vorhanden — nichts zu prüfen.",
+  "auditChainOk": "Alle {total} signierten Übergabe(n) verifiziert (Ketten-Hash und, wo vorhanden, Komponenten-Hashes stimmen überein).",
+  "@auditChainOk": {
+    "placeholders": {
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditChainPartial": "{ok} von {total} signierten Übergabe(n) verifiziert, {failures} mit Abweichung/Fehler. {list}",
+  "@auditChainPartial": {
+    "placeholders": {
+      "failures": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      },
+      "ok": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditChainUnavailable": "{count} signierte Übergabe(n) vorhanden, aber die Verifikation war in diesem Kontext nicht verfügbar.",
+  "@auditChainUnavailable": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditChainVerifyFailed": "Übergabe {id}: Verifikation fehlgeschlagen ({error}).",
+  "@auditChainVerifyFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      },
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "auditDbFailed": "Die Integritätsprüfung konnte nicht ausgeführt werden ({error}).",
+  "@auditDbFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "auditDbFkNote": " Zusätzlich {count} Fremdschlüssel-Verletzung(en) (PRAGMA foreign_key_check).",
+  "@auditDbFkNote": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditDbNoResult": "PRAGMA integrity_check lieferte kein Ergebnis.",
+  "auditDbOk": "PRAGMA integrity_check: „ok\" (wörtlich). PRAGMA foreign_key_check: keine Verletzungen. Schema-Version {version}.",
+  "@auditDbOk": {
+    "placeholders": {
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditDbRestoreHint": " Bitte ein Backup aus einer intakten Datei wiederherstellen.",
+  "auditDbViolations": "PRAGMA integrity_check meldete: {violations}",
+  "@auditDbViolations": {
+    "placeholders": {
+      "violations": {
+        "type": "String"
+      }
+    }
+  },
+  "auditFilesClean": "Keine verwaisten und keine fehlenden Dateien.",
+  "auditFilesMissing": "{count} DB-Eintrag/-Einträge ohne Datei (fehlend): {list}",
+  "@auditFilesMissing": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "auditFilesOrphans": "{count} verwaiste Datei(en) ohne DB-Eintrag. ",
+  "@auditFilesOrphans": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditFilesSummary": "{onDisk} Datei(en) im Medienordner, {referenced} referenzierte Pfade, {thumbnails} Thumbnail(s) (abgeleitet, ohne eigene Referenz). ",
+  "@auditFilesSummary": {
+    "placeholders": {
+      "onDisk": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "referenced": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "thumbnails": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditFtsDangling": "{count} Index-Zeile(n) verweisen auf Datensätze, die es nicht mehr gibt (veraltete Suchtreffer möglich).",
+  "@auditFtsDangling": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditFtsIntegrityError": "Das FTS5-Kommando „integrity-check\" meldete einen Fehler.",
+  "auditFtsIntegrityOk": "Das FTS5-Kommando „integrity-check\" lief erfolgreich (interne Index-Struktur in Ordnung).",
+  "auditFtsIntegrityUnsupported": "Das FTS5-Kommando „integrity-check\" wird von der gebündelten SQLite-Version nicht unterstützt — geprüft wurde stattdessen der Verweis-Abgleich unten.",
+  "auditFtsMissing": "Die FTS5-Tabelle „search_index\" existiert nicht — die Volltextsuche fällt auf die langsamere LIKE-Suche zurück.",
+  "auditFtsNoDangling": "Keine Index-Zeilen verweisen auf gelöschte Datensätze.",
+  "auditFtsRows": "Index-Zeilen: {count}.",
+  "@auditFtsRows": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditHashesAllChecked": "Alle {total} Dateien mit gespeichertem Hash wurden geprüft (keine Stichproben-Kürzung nötig).",
+  "@auditHashesAllChecked": {
+    "placeholders": {
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditHashesMismatch": "{count} Datei(en) stimmen NICHT mit dem gespeicherten Hash überein oder fehlen: {list}",
+  "@auditHashesMismatch": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "auditHashesNone": "Keine Dateien mit gespeichertem SHA-256 vorhanden — nichts zu prüfen.",
+  "auditHashesOkSuffix": "Alle geprüften Hashes stimmen überein.",
+  "auditHashesSampleNote": "Stichprobe von {checked} Dateien (von {total} Dateien mit gespeichertem Hash; Begrenzung auf {limit} aus Performance-Gründen, Auswahl in Pfad-Reihenfolge — die übrigen {rest} Dateien waren nicht Teil der Stichprobe).",
+  "@auditHashesSampleNote": {
+    "placeholders": {
+      "checked": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "limit": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "rest": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditMismatchEntry": "{path} ({label}: {reason})",
+  "@auditMismatchEntry": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "path": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "auditOfflineForced": "„Offline-Modus erzwingen\" ist AN: Die Update-Prüfung ist vollständig blockiert, es findet keinerlei Internet-Zugriff statt.",
+  "auditOfflineNotForced": "„Offline-Modus erzwingen\" ist AUS: Die einzige Netz-Nutzung der App bleibt die optionale Update-Prüfung; alle Funktionen arbeiten offline.",
+  "auditPermBootPurpose": "Erinnerungen nach Geräteneustart neu planen.",
+  "auditPermCameraPurpose": "QR-Scan und Fotos in der App.",
+  "auditPermDetailHead": "{count} Berechtigungen sind im Manifest deklariert. ",
+  "@auditPermDetailHead": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "auditPermInternetPurpose": "Nur für die Update-Prüfung (kleine Versionsdatei).",
+  "auditPermLine": "{name}: {purpose} {runtime}",
+  "@auditPermLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "purpose": {
+        "type": "String"
+      },
+      "runtime": {
+        "type": "String"
+      }
+    }
+  },
+  "auditPermNotCheckable": "Zur Laufzeit nicht einzeln prüfbar (kein vorhandener Mechanismus) — nur deklariert.",
+  "auditPermNotificationsPurpose": "Lokale Erinnerungen an Fristen.",
+  "auditPermRuntimeDenied": "Laufzeit-Status: NICHT erteilt.",
+  "auditPermRuntimeGranted": "Laufzeit-Status: erteilt.",
+  "auditPermRuntimeNotQueryable": "Laufzeit-Status hier nicht abfragbar.",
+  "auditPermRuntimeUnknown": "Laufzeit-Status nicht ermittelbar.",
+  "auditPermVibratePurpose": "Vibration bei Benachrichtigungen.",
+  "auditReasonHashDiffers": "Hash weicht ab",
+  "auditReasonMissing": "Datei fehlt",
+  "auditReasonUnreadable": "nicht lesbar",
+  "auditSourceDefectPhoto": "Mangelfoto",
+  "auditSourceMeterPhoto": "Zählerfoto",
+  "auditSourceMoveCasePhoto": "Retouren-/Schadensfoto",
+  "auditSourceSignature": "Gespeicherte Signatur (SVG)",
+  "auditSourceVaultDocument": "Tresor-Dokument",
+  "auditTitleDbIntegrity": "Datenbank-Integrität",
+  "auditTitleFileHashes": "Datei-Hashes (SHA-256)",
+  "auditTitleFiles": "Dateien-Abgleich",
+  "auditTitleFts": "Suchindex (FTS5)",
+  "auditTitleHashChain": "Hashkette signierter Übergaben",
+  "auditTitleOfflineMode": "Offline-Modus",
+  "auditTitlePermissions": "Berechtigungen",
+  "auditTitleUpdateCheck": "Letzter Update-Check",
+  "auditUpdateNotStored": "Nicht gespeichert: Die App speichert Zeitpunkt und Ergebnis der Update-Prüfung derzeit nicht dauerhaft — das Ergebnis ist nur während der laufenden Sitzung in den Einstellungen („Nach Updates suchen\") sichtbar. Ein älterer Zeitpunkt kann daher ehrlich nicht angezeigt werden.",
+  "backup": "Backup",
+  "backupAreaRecords": "{count, plural, =1{1 Datensatz} other{{count} Datensätze}}",
+  "@backupAreaRecords": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "backupConfirmLossRequired": "Bitte bestätige unten: Passwort verloren = Backup verloren.",
+  "backupContinue": "Weiter",
+  "backupContinueWithout": "Ohne fortfahren",
+  "backupCreateFull": "Verschlüsseltes Voll-Backup erstellen",
+  "backupCreatePartial": "Verschlüsseltes Teil-Backup erstellen",
+  "backupEnterPasswordFirst": "Bitte zuerst das Backup-Passwort eingeben.",
+  "backupExportCancelled": "Backup liegt im App-Ordner (Export abgebrochen).",
+  "backupFailed": "Backup fehlgeschlagen",
+  "backupFreeSpaceNote": "Bitte vor dem Erstellen prüfen, dass am Zielort genügend freier Speicher vorhanden ist — der freie Speicher lässt sich aus der App heraus nicht zuverlässig abfragen.",
+  "backupFromNewerVersion": "Dieses Backup stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren — es wurde nichts verändert.",
+  "backupFullSelectionNote": "Alle Bereiche gewählt: Es wird ein Voll-Backup erstellt.",
+  "backupLoadingOverview": "Bestand wird gelesen …",
+  "backupLossCheckbox": "Ich weiß: Wenn ich das Passwort verliere, ist das Backup endgültig verloren.",
+  "backupNoCloudText": "UmzugTresor speichert nichts auf Servern. Das verschlüsselte Backup ist die einzige Sicherung. Ohne Passwort kann das Backup niemand öffnen — auch nicht der Support. Passwort verloren = Backup verloren.",
+  "backupNoCloudTitle": "Kein Cloud-Backup",
+  "backupOverviewAreaLine": "{area}: {records} Datensätze, {media} Mediendateien ({size})",
+  "@backupOverviewAreaLine": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "media": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "records": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupOverviewDatabase": "Datenbank: {size}",
+  "@backupOverviewDatabase": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupOverviewEstimateFull": "Geschätzter Speicherbedarf für die Auswahl: {size} (Schätzung)",
+  "@backupOverviewEstimateFull": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupOverviewEstimatePartial": "Geschätzter Speicherbedarf für die Auswahl: {size} (Schätzung, Obergrenze — ein Teil-Backup ist meist kleiner)",
+  "@backupOverviewEstimatePartial": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupOverviewLoadFailed": "Übersicht konnte nicht geladen werden",
+  "backupOverviewVersion": "App-Version {appVersion} · Datenbank-Schema {schema}",
+  "@backupOverviewVersion": {
+    "placeholders": {
+      "appVersion": {
+        "type": "String"
+      },
+      "schema": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "backupPartialRestoreDoneMessage": "Die Bereiche {areas} wurden aus dem Backup übernommen. Alle anderen Bereiche sind unverändert. Ein Neustart der App ist nicht nötig.",
+  "@backupPartialRestoreDoneMessage": {
+    "placeholders": {
+      "areas": {
+        "type": "String"
+      }
+    }
+  },
+  "backupPartialRestoreDoneTitle": "Teil-Wiederherstellung abgeschlossen",
+  "backupPartialSelectionNote": "Teil-Backup: Nur die gewählten Bereiche kommen ins Backup; beim Wiederherstellen bleiben alle anderen Bereiche unverändert.",
+  "backupPasswordLabel": "Backup-Passwort (mind. 10 Zeichen)",
+  "backupPasswordRepeatLabel": "Passwort wiederholen",
+  "backupPasswordStrength": "Passwortstärke: {strength} von 4",
+  "@backupPasswordStrength": {
+    "placeholders": {
+      "strength": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "backupPasswordsMismatch": "Die Passwörter stimmen nicht überein.",
+  "backupPickFile": "Backup-Datei wählen und Vorschau ansehen",
+  "backupRestoreAborted": "Wiederherstellung abgebrochen — es wurde nichts verändert.",
+  "backupRestoreCounts": "Umzüge: {moves}, Dokumente: {documents}, Mediendateien: {media}",
+  "@backupRestoreCounts": {
+    "placeholders": {
+      "documents": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "media": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "moves": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreDataKept": "Die bisherigen Daten wurden nicht ersetzt.",
+  "backupRestoreDoneMessage": "Bitte die App jetzt vollständig beenden und neu starten, damit die wiederhergestellte Datenbank geöffnet wird.",
+  "backupRestoreDoneTitle": "Wiederherstellung abgeschlossen",
+  "backupRestoreFullNote": "Die aktuellen Daten werden vorher im App-Ordner gesichert und dann durch das Backup ersetzt. ",
+  "backupRestoreFullTitle": "Backup wiederherstellen?",
+  "backupRestoreMeta": "Erstellt am {createdAt}\nApp-Version {appVersion}, Schema {schema}",
+  "@backupRestoreMeta": {
+    "placeholders": {
+      "appVersion": {
+        "type": "String"
+      },
+      "createdAt": {
+        "type": "String"
+      },
+      "schema": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "backupRestoreNoSafetyNote": "Hinweis: Es wird ohne Sicherheitskopie fortgefahren.",
+  "backupRestoreOperation": "Wiederherstellung",
+  "backupRestorePartialNote": "Nur die enthaltenen Bereiche werden ersetzt; alle anderen Daten bleiben unverändert. ",
+  "backupRestorePartialTitle": "Teil-Backup wiederherstellen?",
+  "backupRestorePasswordLabel": "Passwort des Backups",
+  "backupRestoreSafetyOffer": "Vorher wird ein Sicherheits-Backup des aktuellen Bestands angeboten.",
+  "backupRestoreScopeFull": "Voll-Backup",
+  "backupRestoreScopeLine": "Umfang: {scope}",
+  "@backupRestoreScopeLine": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreScopePartial": "Teil-Backup ({areas})",
+  "@backupRestoreScopePartial": {
+    "placeholders": {
+      "areas": {
+        "type": "String"
+      }
+    }
+  },
+  "backupRestoreSection": "Backup wiederherstellen",
+  "backupSafetyCreated": "Sicherheits-Backup des aktuellen Bestands wurde im App-Ordner erstellt.",
+  "backupSafetyPasswordLabel": "Passwort für das Sicherheits-Backup",
+  "backupSafetyText": "Vor der Wiederherstellung kann der aktuelle Bestand als eigenes Voll-Backup (Dateiname mit „sicherheit“) gesichert werden. So lässt sich der Restore rückgängig machen.",
+  "backupSafetyTitle": "Sicherheits-Backup erstellen?",
+  "backupSaveAndContinue": "Sichern & fortfahren",
+  "backupSaved": "Backup gespeichert. Bewahre Datei und Passwort getrennt und sicher auf.",
+  "backupSelectAreaRequired": "Bitte mindestens einen Bereich auswählen.",
+  "backupShared": "Backup wurde geteilt.",
+  "backupSignatureNote": "Hinweis zur Signatur: Ob diese Installation eine Test-Version oder eine regulär signierte Version ist, kann die App selbst nicht zuverlässig erkennen. Falls diese Installation noch eine Test-Version ist, kann eine später regulär signierte Version nicht einfach darüber installiert werden — dann zuerst ein Backup erstellen, die alte Version deinstallieren und das Backup in der neuen Version wiederherstellen.",
+  "backupStep1Overview": "Schritt 1: Übersicht",
+  "backupStep2Areas": "Schritt 2: Bereiche wählen",
+  "backupStep3Password": "Schritt 3: Passwort",
+  "backupStep4Create": "Schritt 4: Erstellen & Export",
+  "backupTitle": "Backup & Wiederherstellung",
+  "backupUnderstood": "Verstanden",
+  "backupWrongPasswordOrCorrupt": "Passwort falsch oder Datei beschädigt — es wurde nichts verändert.",
+  "boxAddItem": "Gegenstand hinzufügen",
+  "boxDeleteMessage": "Der Karton wird mit {count, plural, =1{1 Gegenstand} other{{count} Gegenständen}} endgültig gelöscht. Die Kartonnummer wird nicht wiederverwendet.",
+  "@boxDeleteMessage": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "boxDeleteTitle": "Karton {number} löschen?",
+  "@boxDeleteTitle": {
+    "placeholders": {
+      "number": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "boxDeleteTooltip": "Karton löschen",
+  "boxHistoryEmpty": "Noch keine Statusänderungen protokolliert.",
+  "boxHistoryError": "Verlauf konnte nicht geladen werden.",
+  "boxHistoryLoading": "Verlauf wird geladen …",
+  "boxItemDeleteMessage": "„{name}“ wird aus dem Karton entfernt.",
+  "@boxItemDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boxItemDeleteTitle": "Gegenstand löschen?",
+  "boxItemDeleteTooltip": "Gegenstand löschen",
+  "boxItemDisassembly": "\nDemontage: {note}",
+  "@boxItemDisassembly": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "boxItemDisassemblyLabel": "Demontage (optional)",
+  "boxItemDoorWidth": "\nTürbreite: {width} cm",
+  "@boxItemDoorWidth": {
+    "placeholders": {
+      "width": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "boxItemDoorWidthLabel": "Türbreite (cm, optional)",
+  "boxItemEditTitle": "Gegenstand bearbeiten",
+  "boxItemEditTooltip": "Gegenstand bearbeiten",
+  "boxItemEstimatedValue": " · Schätzwert: {value}",
+  "@boxItemEstimatedValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "boxItemHistoryTooltip": "Statusverlauf",
+  "boxItemNameLabel": "Name *",
+  "boxItemNotesLabel": "Notiz",
+  "boxItemQuantityLabel": "Menge",
+  "boxItemQuantityStatus": "Menge: {quantity} · Status: {status}",
+  "@boxItemQuantityStatus": {
+    "placeholders": {
+      "quantity": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "boxItemStairs": "\nTreppenhaus/Zugang: {note}",
+  "@boxItemStairs": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "boxItemStairsLabel": "Treppenhaus / Zugang (optional)",
+  "boxItemStatusDamaged": "beschädigt",
+  "boxItemStatusMissing": "fehlt",
+  "boxItemStatusPacked": "gepackt",
+  "boxItemStatusUnpacked": "ausgepackt",
+  "boxItemValueLabel": "Schätzwert (optional)",
+  "boxItemsEmpty": "Noch keine Gegenstände in diesem Karton.",
+  "boxItemsTotalLabel": "Summe Schätzwerte",
+  "boxLabelField": "Label",
+  "boxNotFound": "Karton nicht gefunden.",
+  "boxNotesField": "Notizen",
+  "boxNumberTitle": "Karton {number}",
+  "@boxNumberTitle": {
+    "placeholders": {
+      "number": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "boxOpenFirst": "Sofort öffnen",
+  "boxOpenFirstHint": "Dieser Karton wird am Ziel zuerst gebraucht (Badge in der Kartonliste).",
+  "boxRoomField": "Zielraum",
+  "boxSaveButton": "Karton speichern",
+  "boxSavedMessage": "Karton gespeichert.",
+  "boxSectionItems": "Gegenstände",
+  "boxSegPacking": "Packen",
+  "boxSegSealed": "Zu",
+  "boxSegTransit": "Transport",
+  "boxSegUnpacked": "Ausgepackt",
+  "boxStatusHistoryTitle": "Statusverlauf des Kartons",
+  "boxStatusPacking": "wird gepackt",
+  "boxStatusSealed": "verschlossen",
+  "boxStatusTransit": "im Transport",
+  "boxStatusUnpacked": "ausgepackt",
+  "boxTargetPrefix": "Ziel: {room}",
+  "@boxTargetPrefix": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "boxTitle": "Karton",
+  "boxesAddLabel": "Karton",
+  "boxesEmpty": "Noch keine Kartons. Lege den ersten Karton an — die Nummer und der QR-Code werden automatisch vergeben.",
+  "boxesNoOpenFirst": "Keine Sofort-öffnen-Kartons markiert. Die Markierung wird im Karton gesetzt.",
+  "boxesOnlyOpenFirst": "Nur Sofort-öffnen-Kartons",
+  "boxesOpenFirstCount": "{shown} von {total} Kartons",
+  "@boxesOpenFirstCount": {
+    "placeholders": {
+      "shown": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "boxesOpenFirstHint": "Kartons anzeigen, die am Ziel zuerst geöffnet werden",
+  "boxesPackingProgressSubtitle": "{packed} von {total} Kartons gepackt",
+  "@boxesPackingProgressSubtitle": {
+    "placeholders": {
+      "packed": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "boxesPackingProgressTitle": "Packquote je Zielraum",
+  "boxesTitle": "Kartons",
+  "cancel": "Abbrechen",
+  "cancelPkgCreateAction": "Anlegen",
+  "cancelPkgCreateTitle": "Kündigungs-Paket anlegen",
+  "cancelPkgDeleteMessage": "Das Paket mit seinem Versandnachweis wird gelöscht. Vertrag und Kündigung-Entwurf bleiben erhalten.",
+  "cancelPkgDeleteTitle": "Kündigungs-Paket löschen?",
+  "cancelPkgDraftDeleted": "Entwurf wurde gelöscht",
+  "cancelPkgEditTitle": "Kündigungs-Paket bearbeiten",
+  "cancelPkgEmpty": "Noch kein Kündigungs-Paket zu diesem Vertrag.",
+  "cancelPkgFab": "Paket",
+  "cancelPkgForTitle": "Zu: {title}",
+  "@cancelPkgForTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelPkgGoToTemplates": "Zum Vorlagen-Bereich",
+  "cancelPkgIntro": "Die App versendet nichts. Das Paket dokumentiert nur deinen eigenen Versand der Kündigung — Entwurf, Versandweg, Datum und Sendungsnummer an einem Ort.",
+  "cancelPkgLineCancellation": "Kündigung: {title}",
+  "@cancelPkgLineCancellation": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelPkgLineSent": "Versand: {via}",
+  "@cancelPkgLineSent": {
+    "placeholders": {
+      "via": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelPkgLineTracking": "Sendungsnummer: {number}",
+  "@cancelPkgLineTracking": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelPkgLoadFailed": "Kündigungs-Pakete konnten nicht geladen werden",
+  "cancelPkgNewTemplateAction": "Neue Kündigung im Vorlagen-Bereich erstellen",
+  "cancelPkgNoDraft": "Noch kein Kündigung-Entwurf vorhanden. Lege zuerst im Vorlagen-Bereich eine Kündigung an — das Paket kann auch ohne Entwurf angelegt und später verknüpft werden.",
+  "cancelPkgNoSendNote": "Die App versendet die Kündigung nicht — das Paket dokumentiert nur deinen eigenen Versand.",
+  "cancelPkgOtherTemplateSuffix": "{title} (andere Vorlage)",
+  "@cancelPkgOtherTemplateSuffix": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelPkgSentDateLabel": "Versanddatum",
+  "cancelPkgSentOnSuffix": " am {date}",
+  "@cancelPkgSentOnSuffix": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelPkgSentViaEmail": "E-Mail",
+  "cancelPkgSentViaLabel": "Versandweg",
+  "cancelPkgSentViaNone": "Noch nicht versendet",
+  "cancelPkgSentViaPersonal": "Persönlich übergeben",
+  "cancelPkgSentViaPortal": "Online-Portal",
+  "cancelPkgSentViaPost": "Post",
+  "cancelPkgStatusAcknowledged": "Bestätigt",
+  "cancelPkgStatusCancelled": "Abgebrochen",
+  "cancelPkgStatusDraft": "Entwurf",
+  "cancelPkgStatusSent": "Versendet",
+  "cancelPkgTemplateLabel": "Kündigung (Vorlagen-Entwurf)",
+  "cancelPkgTitle": "Kündigungs-Paket",
+  "cancelPkgTrackingLabel": "Sendungsnummer (Freitext, optional)",
+  "cancelPkgWithoutDraft": "Ohne Entwurf",
+  "checklistAddTask": "Aufgabe",
+  "checklistCategoryAdmin": "Behörden & Anmeldung",
+  "checklistCategoryContracts": "Verträge",
+  "checklistCategoryFinance": "Finanzen",
+  "checklistCategoryHome": "Wohnung & Packen",
+  "checklistCategoryOther": "Sonstiges",
+  "checklistCustomTaskTitle": "Eigene Aufgabe",
+  "checklistDisclaimer": "Fristen (z. B. Ummeldung) sind übliche Orientierungswerte und je nach Kommune verschieden — bitte örtlich prüfen. Keine Rechtsberatung.",
+  "checklistDue": " · fällig {date} ({deadline})",
+  "@checklistDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistEmpty": "Keine Aufgaben vorhanden.",
+  "checklistFieldCategory": "Kategorie",
+  "checklistFieldDescription": "Beschreibung",
+  "checklistFieldOffsetHelper": "z. B. -14 = 14 Tage vorher, 7 = danach",
+  "checklistFieldOffsetLabel": "Tage relativ zum Umzugstag",
+  "checklistFieldTitle": "Titel *",
+  "checklistNoMovingDay": "Kein Umzugstag festgelegt — Fristen werden ohne Datum angezeigt. Umzugstag im Umzug eintragen.",
+  "checklistOffset": " · Offset {days} Tage",
+  "@checklistOffset": {
+    "placeholders": {
+      "days": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "checklistProgress": "Fortschritt: {done} von {total}",
+  "@checklistProgress": {
+    "placeholders": {
+      "done": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "checklistTitle": "Checkliste",
+  "commonBaseWithDetail": "{base}: {detail}",
+  "@commonBaseWithDetail": {
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "commonError": "Fehler",
+  "commonGenericError": "Das hat leider nicht geklappt. Bitte versuche es erneut.",
+  "commonOperationFailed": "{operation} fehlgeschlagen.",
+  "@commonOperationFailed": {
+    "placeholders": {
+      "operation": {
+        "type": "String"
+      }
+    }
+  },
+  "commonOperationFailedDetail": "{operation} fehlgeschlagen: {detail}",
+  "@commonOperationFailedDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      },
+      "operation": {
+        "type": "String"
+      }
+    }
+  },
+  "commonRetry": "Erneut versuchen",
+  "commonShowFullText": "Volltext anzeigen",
+  "commonShowLess": "Weniger anzeigen",
+  "commonSomethingWrong": "Etwas ist schiefgegangen.\n{error}",
+  "@commonSomethingWrong": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "composeAddPage": "Seite hinzufügen",
+  "composeCreateAndSave": "PDF erstellen und im Tresor speichern",
+  "composeCreateFailed": "Erstellen fehlgeschlagen",
+  "composeCreated": "PDF erstellt und im Tresor gespeichert ({count, plural, =1{1 Seite} other{{count} Seiten}}, SHA-256: {hash}). Es ist über die Dokumentenliste im Viewer öffenbar.",
+  "@composeCreated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "composeDeleteElement": "Element löschen",
+  "composeDeletePage": "Seite löschen",
+  "composeDeletePageMessage": "Seite {page} mit {count, plural, =1{1 Element} other{{count} Elementen}} wird aus der Komposition entfernt.",
+  "@composeDeletePageMessage": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "page": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "composeDeletePageTitle": "Seite löschen?",
+  "composeEditText": "Text bearbeiten",
+  "composeElementsHeading": "Elemente der Seite (Zeichenreihenfolge):",
+  "composeEnterTitle": "Bitte einen Titel eingeben.",
+  "composeExportExtra": "Erstelltes PDF zusätzlich exportieren",
+  "composeExportExtraSaved": "PDF zusätzlich gespeichert.",
+  "composeFillsPages": "füllt ca. {count, plural, =1{1 Seite} other{{count} Seiten}} dieses Formats bei dieser Schriftgröße",
+  "@composeFillsPages": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "composeFormatLabel": "Format:",
+  "composeFullTextExported": "Es wird immer der vollständige Text exportiert.",
+  "composeFullTextNote": "Es wird immer der vollständige Text übernommen und exportiert — das Feld zeigt bei langem Text nur einen Ausschnitt.",
+  "composeLandscape": "Querformat",
+  "composeMoveUpDraw": "Nach oben (darüber zeichnen)",
+  "composeNewPdf": "Neues PDF",
+  "composeNoElements": "Noch keine Elemente — oben hinzufügen.",
+  "composeOverflowWarning": "Warnung: Der Textblock läuft über den unteren Seitenrand hinaus. Der Export zeichnet ihn wie eingegeben — bitte Position oder Größe prüfen.",
+  "composePageBack": "Seite nach hinten",
+  "composePageForward": "Seite nach vorn",
+  "composePortrait": "Hochformat",
+  "composeRedo": "Wiederholen",
+  "composeTextBlock": "Textblock",
+  "composeTextMultilineLabel": "Text (mehrzeilig möglich)",
+  "composeTextPreview": "Text: {preview}",
+  "@composeTextPreview": {
+    "placeholders": {
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
+  "composeTitleInVault": "Titel im Tresor",
+  "composeToggleVisibility": "Ein-/Ausblenden (ausgeblendete Elemente werden nicht exportiert)",
+  "composeUndo": "Rückgängig",
+  "composeWrapNote": "Der Text wird im Block umbrochen. Verbindlich ist der Umbruch der PDF-Schrift beim Export — die Vorschau kann minimal abweichen.",
+  "composeWrappedLines": "ca. {count, plural, =1{1 umbrochene Zeile} other{{count} umbrochene Zeilen}}",
+  "@composeWrappedLines": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "costsAddEntryTitle": "Kosten eintragen",
+  "costsAddItem": "Position hinzufügen",
+  "costsAddLabel": "Kosten",
+  "costsBudget": "Budget: {amount}",
+  "@costsBudget": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "costsBudgetExceeded": "Budget überschritten um {amount}",
+  "@costsBudgetExceeded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "costsCompareHeader": "{nameA} → {nameB} (Differenz: B − A)",
+  "@costsCompareHeader": {
+    "placeholders": {
+      "nameA": {
+        "type": "String"
+      },
+      "nameB": {
+        "type": "String"
+      }
+    }
+  },
+  "costsCompareLoading": "Vergleich wird geladen …",
+  "costsCompareTitle": "Szenarien gegenüberstellen",
+  "costsCreate": "Anlegen",
+  "costsCreateScenario": "Szenario anlegen",
+  "costsDeleteEntryMessage": "Der Eintrag „{title}“ wird gelöscht.",
+  "@costsDeleteEntryMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "costsDeleteEntryTitle": "Eintrag löschen?",
+  "costsDeleteScenarioMessage": "Das Szenario „{name}“ wird mit allen Positionen gelöscht.",
+  "@costsDeleteScenarioMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "costsDeleteScenarioTitle": "Szenario löschen?",
+  "costsDeleteScenarioTooltip": "Szenario löschen",
+  "costsEmpty": "Noch keine Kosten erfasst. Umzugskosten hier eintragen — mit Belegfoto, wenn vorhanden.",
+  "costsFieldAmount": "Betrag (Ausgabe)",
+  "costsFieldAmountPlain": "Betrag",
+  "costsFieldDate": "Datum",
+  "costsFieldKind": "Art",
+  "costsFieldName": "Name *",
+  "costsFieldTitle": "Bezeichnung *",
+  "costsIncome": "Eingänge: {amount}",
+  "@costsIncome": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "costsInvalidAmount": "Bitte gültigen Betrag eingeben.",
+  "costsItemDeleteTooltip": "Position löschen",
+  "costsItemsError": "Positionen nicht ladbar.",
+  "costsLoading": "Lädt …",
+  "costsNoBudget": "Kein Budget gesetzt — im Umzug ein Budget eintragen, um den Fortschrittsbalken zu sehen.",
+  "costsNoReceipt": "Kein Belegfoto",
+  "costsOnlyInA": "nur in A",
+  "costsOnlyInB": "nur in B",
+  "costsReceiptButton": "Beleg",
+  "costsReceiptPresent": "Belegfoto vorhanden",
+  "costsScenarioA": "Szenario A",
+  "costsScenarioAlternative": "Alternativ-Szenario",
+  "costsScenarioB": "Szenario B",
+  "costsScenarioEstimate": "Kostenvoranschlag",
+  "costsScenarioInvoice": "Rechnung",
+  "costsScenariosCount": "{count, plural, =1{1 Szenario} other{{count} Szenarien}}",
+  "@costsScenariosCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "costsScenariosSubtitleEmpty": "Voranschlag, Rechnung und Alternativen vergleichen",
+  "costsScenariosTitle": "Kosten-Szenarien",
+  "costsSumLabel": "Summe",
+  "costsTitle": "Kosten & Budget",
+  "costsTotalExpenses": "Ausgaben gesamt: {amount}",
+  "@costsTotalExpenses": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "costsTotalLabel": "Gesamt",
+  "customRemindersBody": "Lokale Benachrichtigungen vor dem Kündigungstag oder dem Vertragsende. Leer = keine eigenen Erinnerungen.",
+  "customRemindersEmpty": "Keine eigenen Erinnerungen.",
+  "customRemindersTitle": "Eigene Erinnerungen",
+  "dashboardActiveMove": "Aktiver Umzug",
+  "dashboardBackupOld": "Letztes Backup ist über 30 Tage alt",
+  "dashboardBackupWarning": "Ohne Backup sind deine Daten bei Geräteverlust weg. Erstelle ein verschlüsseltes .utvault-Backup.",
+  "dashboardCancelDeadline": "Kündigen: {title}",
+  "@dashboardCancelDeadline": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardChecklistProgress": "Checkliste: {done} von {total} erledigt",
+  "@dashboardChecklistProgress": {
+    "placeholders": {
+      "done": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "dashboardLastHandover": "Letzte Übergabe",
+  "dashboardMovingDay": "Umzugstag: {date}",
+  "@dashboardMovingDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNextDeadlines": "Nächste Fristen",
+  "dashboardNoActiveMove": "Kein aktiver Umzug",
+  "dashboardNoActiveMoveHint": "Lege einen Umzug an, um Kartons und die Checkliste zu nutzen.",
+  "dashboardNoBackupYet": "Noch kein Backup erstellt",
+  "dashboardNoDeadlines": "Keine Fristen vorhanden.",
+  "dashboardNoHandover": "Noch keine Übergabe",
+  "dashboardSignedSuffix": " · unterschrieben",
+  "dashboardTagline": "Alles auf diesem Gerät — ohne Konto, ohne Netz.",
+  "dashboardVaultCardText": "Dokumente, Abos mit Kosten-Hochrechnung und die Notfallkarte findest du im Tresor-Tab.",
+  "deadlineInDays": "in {days} Tagen fällig",
+  "@deadlineInDays": {
+    "placeholders": {
+      "days": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "deadlineOverdue": "{days, plural, =1{Frist verstrichen (vor 1 Tag)} other{Frist verstrichen (vor {days} Tagen)}}",
+  "@deadlineOverdue": {
+    "placeholders": {
+      "days": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "deadlineToday": "heute fällig",
+  "deadlineTomorrow": "morgen fällig",
+  "defectsFirstRecorded": "erstmals erfasst",
+  "defectsHeader": "Mängel im Verlauf",
+  "defectsNoPhotos": "Keine Fotos",
+  "defectsOccurrences": "{count, plural, =1{1 Erfassung} other{{count} Erfassungen}}, zuerst {date}",
+  "@defectsOccurrences": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "defectsPhotoLine": "Foto {date} · Hash {hash}…",
+  "@defectsPhotoLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "defectsRoomConditionLine": "Raumzustand: {condition} · Schwere: {severity}",
+  "@defectsRoomConditionLine": {
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      },
+      "severity": {
+        "type": "String"
+      }
+    }
+  },
+  "defectsRoomConditionsHeader": "Raumzustände im Verlauf",
+  "defectsSeverityMajor": "erheblich",
+  "defectsSeverityMinor": "gering",
+  "defectsTimelineEmpty": "Keine Mängel in den Übergaben dieser Wohnung.",
+  "defectsTimelineTitle": "Mängel-Timeline",
+  "delete": "Löschen",
+  "depositAdd": "Kaution",
+  "depositAmountLabel": "Kautionsbetrag *",
+  "depositCreateTitle": "Kaution anlegen",
+  "depositDeadlineKindReturn": "Kautions-Rückzahlung",
+  "depositDeadlineKindUtilities": "Nebenkostenabrechnung",
+  "depositDeadlineLine": "{kind}: {date} ({when})",
+  "@depositDeadlineLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "kind": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "depositDeadlinesOwnText": "Die hier eingetragenen Fristen stammen von dir. Die App erinnert nur daran — sie prüft keine Rechtslage und gibt keine Rechtsberatung.",
+  "depositDeadlinesOwnTitle": "Fristen sind eigene Angaben",
+  "depositDeleteMessage": "Der Kautions-Eintrag über {amount} wird mit seinen Dokument-Verknüpfungen gelöscht. Die verknüpften Dokumente selbst bleiben im Tresor erhalten.",
+  "@depositDeleteMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "depositDeleteTitle": "Kaution löschen?",
+  "depositDeleted": "Kaution gelöscht.",
+  "depositEditTitle": "Kaution bearbeiten",
+  "depositEmpty": "Noch keine Kaution erfasst.\nLege Betrag, Zahlungsstand und deine Fristen an — die App erinnert dich daran.",
+  "depositHandoverLine": "Übergabe: {address}",
+  "@depositHandoverLine": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "depositHint": "Hinweis: Fristen sind deine eigenen Angaben. Die App erinnert nur daran und gibt keine Rechtsberatung.",
+  "depositLinkedDocs": "Verknüpfte Dokumente: {count}",
+  "@depositLinkedDocs": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "depositLinkedDocsHeader": "Verknüpfte Tresor-Dokumente",
+  "depositMemoTitle": "Merkposten Kaution",
+  "depositNextDeadline": "Nächste Frist",
+  "depositNoVaultDocs": "Keine Dokumente im Tresor. Lege z. B. die Kautionsquittung zuerst im Tresor an.",
+  "depositNotSet": "nicht gesetzt",
+  "depositNotesLabel": "Notizen",
+  "depositOverdueDays": "{days, plural, =1{seit 1 Tag überfällig} other{seit {days} Tagen überfällig}}",
+  "@depositOverdueDays": {
+    "placeholders": {
+      "days": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "depositPaidAmountLabel": "Gezahlter Betrag (optional)",
+  "depositPaymentLine": "Zahlung: {status}",
+  "@depositPaymentLine": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "depositPaymentOpen": "offen",
+  "depositPaymentPaid": "vollständig gezahlt",
+  "depositPaymentPartial": "teilweise gezahlt",
+  "depositPaymentStatusLabel": "Zahlungsstatus",
+  "depositRemoveDeadline": "Frist entfernen",
+  "depositReturnDueLabel": "Frist Rückzahlung (eigene Angabe)",
+  "depositReturnDueLine": "Rückzahlung bis: {date}",
+  "@depositReturnDueLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "depositReturnLine": "Rückzahlung: {status}",
+  "@depositReturnLine": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "depositReturnOpen": "offen",
+  "depositReturnPartial": "teilweise zurückgezahlt",
+  "depositReturnReturned": "vollständig zurückgezahlt",
+  "depositReturnStatusLabel": "Rückzahlungsstatus",
+  "depositReturnWithheld": "einbehalten",
+  "depositReturnedAmountLabel": "Zurückgezahlter Betrag (optional)",
+  "depositSaved": "Kaution gespeichert.",
+  "depositTileTitle": "Kaution: {amount}",
+  "@depositTileTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "depositTitle": "Kautions-Safe",
+  "depositUtilitiesDueLabel": "Frist Nebenkostenabrechnung (eigene Angabe)",
+  "depositUtilitiesDueLine": "Nebenkostenabrechnung bis: {date}",
+  "@depositUtilitiesDueLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "diffValueNo": "Nein",
+  "diffValueRows": "{count, plural, =1{1 Zeile} other{{count} Zeilen}}",
+  "@diffValueRows": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "diffValueSelected": "ausgewählt",
+  "diffValueYes": "Ja",
+  "docAddTitle": "Dokument hinzufügen",
+  "docAddedLabel": "Hinzugefügt",
+  "docCategory": "Kategorie",
+  "docContractEndLabel": "Vertragsende / Ablaufdatum",
+  "docDeleteMessage": "Das Dokument „{title}“ und seine Datei werden aus dem Tresor gelöscht.",
+  "@docDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "docDeleteTitle": "Dokument löschen?",
+  "docDocxSaved": "Dokument gespeichert.",
+  "docDocxTextLevelText": "Geänderter Text übernimmt die Formatierung des ersten Absatz-Abschnitts (Run). Tabellen und Bilder bleiben unverändert erhalten, sind aber nicht editierbar. Vor dem Speichern prüft die App das Ergebnis durch erneutes Lesen.",
+  "docDocxTextLevelTitle": "Textebene des Word-Dokuments",
+  "docDocxViewSubtitle": "Gezeigt werden die Absätze des Dokuments. Über „Text bearbeiten“ (Stift-Symbol oben) lassen sich die Absatztexte ändern; Tabellen und Bilder bleiben unverändert erhalten, sind aber nicht editierbar.",
+  "docDocxViewTitle": "Textansicht des Word-Dokuments",
+  "docEditImage": "Bild bearbeiten",
+  "docEditInEditorTooltip": "Im Editor bearbeiten",
+  "docEditMetadataTooltip": "Metadaten bearbeiten",
+  "docEditText": "Text bearbeiten",
+  "docEditWordText": "Word-Text bearbeiten",
+  "docEmptyDocument": "(Leeres Dokument)",
+  "docEmptyParagraphHint": "Leerer Absatz — hier Text einfügen möglich",
+  "docExportAsDocx": "Als DOCX exportieren",
+  "docExportAsMarkdown": "Als Markdown exportieren",
+  "docExportAsPdf": "Als PDF exportieren",
+  "docExportCancelled": "Export abgebrochen.",
+  "docExportOperation": "Export",
+  "docExportSaved": "Export gespeichert: {fileName}",
+  "@docExportSaved": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "docExportShared": "Export wird geteilt: {fileName}",
+  "@docExportShared": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "docExportTooltip": "Exportieren",
+  "docFallbackTitle": "Dokument",
+  "docFileLoadFailed": "Datei konnte nicht geladen werden",
+  "docFileReplaced": "Datei ersetzt",
+  "docFileReplacedWithSize": "Datei ersetzt: {size}",
+  "@docFileReplacedWithSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "docFileSaved": "Datei gespeichert.",
+  "docGuaranteeHint": "Hinweis: Das Gewährleistungsdatum ist deine eigene Angabe/Schätzung. Die App kennt die rechtliche Lage deines Einzelfalls nicht — das ist keine Rechtsberatung und keine geprüfte Frist.",
+  "docGuaranteeUntilLabel": "Gewährleistung endet am (eigene Angabe)",
+  "docImageCannotShow": "Bild kann nicht angezeigt werden",
+  "docImageFallbackTitle": "Bild",
+  "docImageMissing": "Bild fehlt im App-Ordner",
+  "docImageNotLoaded": "Dieses Bild wird nicht geladen (keine Netz-Bilder in der App).",
+  "docImportAnyFile": "Beliebige Datei importieren (nur speichern/teilen)",
+  "docImportFileLabel": "Datei importieren (PDF/Bild/Text/DOCX)",
+  "docInvalidUtf8Edit": "Die Datei ist keine gültige UTF-8-Textdatei und kann nicht bearbeitet werden.",
+  "docInvalidUtf8View": "Die Datei ist keine gültige UTF-8-Textdatei und kann nicht angezeigt werden.",
+  "docLinkCreateAction": "Verknüpfen",
+  "docLinkCreateTitle": "Verknüpfung anlegen",
+  "docLinkDeleteMessage": "Die Verknüpfung wird entfernt. Die Dokumente selbst bleiben im Tresor.",
+  "docLinkDeleteTitle": "Verknüpfung löschen?",
+  "docLinkDeleteTooltip": "Verknüpfung löschen",
+  "docLinkDeletedDocument": "Gelöschtes Dokument",
+  "docLinkFab": "Verknüpfung",
+  "docLinkKindLabel": "Art",
+  "docLinkLabelHint": "z. B. Nachtrag Nr. 2",
+  "docLinkLabelOptional": "Bezeichnung (optional)",
+  "docLinkLoadFailed": "Verknüpfungen konnten nicht geladen werden",
+  "docLinkNoSecondDocument": "Es gibt noch kein zweites Dokument im Tresor, mit dem dieses Dokument verknüpft werden könnte.",
+  "docLinkRelationCancellation": "Kündigung",
+  "docLinkRelationInvoice": "Rechnung",
+  "docLinkRelationRelated": "Sonstiger Bezug",
+  "docLinkRelationSupplement": "Nachtrag / Ergänzung",
+  "docLinkTargetLabel": "Verweist auf Dokument",
+  "docLinksEmpty": "Noch keine Verknüpfungen.\nVerknüpfe dieses Dokument z. B. mit seinem Nachtrag, der zugehörigen Kündigung oder einer Rechnung.",
+  "docLinksIncoming": "Wird verwiesen von",
+  "docLinksIntro": "Der Stammbaum zeigt, welche Dokumente zusammenhängen — z. B. Vertrag, Nachtrag, Kündigung und Rechnung.",
+  "docLinksNotOpened": "Links werden nicht geöffnet — die App arbeitet vollständig offline.",
+  "docLinksOutgoing": "Verweist auf",
+  "docLinksTitle": "Vertrags-Stammbaum",
+  "docLinksTooltip": "Vertrags-Stammbaum (Verknüpfungen)",
+  "docLoadFailed": "Dokument konnte nicht geladen werden",
+  "docMimeTypeLabel": "Dateityp",
+  "docModifiedLabel": "Zuletzt geändert",
+  "docNextPage": "Nächste Seite",
+  "docNoChanges": "Keine Änderungen.",
+  "docNoPreviewSubtitle": "Die Datei ist im Tresor gespeichert (mit Hash und Größe) und kann geteilt bzw. über das Teilen-Menü in einer anderen App geöffnet werden.",
+  "docNoPreviewTitle": "Für diesen Dateityp gibt es keine Vorschau",
+  "docNotFound": "Dokument nicht gefunden.",
+  "docNoticeDeadlineLine": "Kündigung spätestens am: {deadline} (Vertragsende: {contractEnd})",
+  "@docNoticeDeadlineLine": {
+    "placeholders": {
+      "contractEnd": {
+        "type": "String"
+      },
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "docNoticePeriodHelper": "Vor dem Vertragsende, in der gewählten Einheit.",
+  "docNoticePeriodLabel": "Kündigungsfrist",
+  "docOcrHelper": "Text aus dem Dokument hier einfügen, damit die Volltextsuche ihn findet. Automatische Texterkennung (OCR) folgt in einer späteren Version — sie braucht ein mitgeliefertes Modell, weil die App für solche Funktionen kein Internet nutzt.",
+  "docOcrLabel": "Erkannter Text (optional)",
+  "docOpenInRichEditorTooltip": "Im Rich-Text-Editor öffnen",
+  "docPageOf": "Seite {page} von {total}",
+  "@docPageOf": {
+    "placeholders": {
+      "page": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docPageRenderFailed": "Seite konnte nicht gerendert werden",
+  "docParagraphLabel": "Absatz {index}",
+  "@docParagraphLabel": {
+    "placeholders": {
+      "index": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docPrevPage": "Vorherige Seite",
+  "docPreview": "Vorschau",
+  "docRawText": "Rohtext",
+  "docReminderActivate": "Erinnerung aktivieren",
+  "docReminderSubtitle": "Lokale Benachrichtigung vor der Frist (Standard 14 und 3 Tage vorher, in den Einstellungen änderbar). Gilt mit denselben Vorläufen auch für das Garantie- und das Gewährleistungsdatum.",
+  "docRichReadError": "Das Rich-Text-Dokument konnte nicht gelesen werden.",
+  "docShareOpenOtherApp": "Teilen / in anderer App öffnen",
+  "docShow": "Anzeigen",
+  "docSizeKb": "{size} KB",
+  "@docSizeKb": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "docSizeLabel": "Größe",
+  "docStatusActive": "Aktiv",
+  "docStatusArchived": "Archiviert",
+  "docStatusCancelled": "Gekündigt",
+  "docStatusHelper": "Gekündigte und archivierte Dokumente lösen keine Erinnerungen mehr aus.",
+  "docTableAddColumn": "Spalte",
+  "docTableAddRow": "Zeile",
+  "docTableApply": "Übernehmen",
+  "docTableCellHint": "Zelle",
+  "docTableEditTitle": "Tabelle bearbeiten",
+  "docTableFirstRowHeader": "Erste Zeile ist Kopfzeile",
+  "docTableHeaderHint": "Kopf",
+  "docTableRemoveColumn": "Spalte {index} entfernen",
+  "@docTableRemoveColumn": {
+    "placeholders": {
+      "index": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docTableRemoveRow": "Zeile {index} entfernen",
+  "@docTableRemoveRow": {
+    "placeholders": {
+      "index": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docTextHint": "Text des Dokuments",
+  "docTitleLabel": "Titel *",
+  "docTitlePlain": "Titel",
+  "docUnknown": "unbekannt",
+  "docWarrantyUntilLabel": "Garantie endet am",
+  "done": "Fertig",
+  "edit": "Bearbeiten",
+  "editorCharCountNote": "{count, plural, =1{1 Zeichen} other{{count} Zeichen}} · Es wird immer der vollständige Text übernommen und exportiert.",
+  "@editorCharCountNote": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "editorConvertNote": "Der Text wird vollständig übernommen und als neues Rich-Text-Dokument gespeichert — das Original bleibt unverändert.",
+  "editorDiscard": "Verwerfen",
+  "editorDiscardBody": "Das Dokument wurde geändert, aber nicht gespeichert.",
+  "editorDiscardTitle": "Änderungen verwerfen?",
+  "editorEditDocument": "Dokument bearbeiten",
+  "editorEditTable": "Tabelle bearbeiten",
+  "editorExportDocx": "Als DOCX exportieren",
+  "editorExportMarkdown": "Als Markdown exportieren",
+  "editorExportOp": "Export",
+  "editorExportPdf": "Als PDF exportieren",
+  "editorExportSaved": "Export gespeichert: {fileName}",
+  "@editorExportSaved": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "editorExportShared": "Export wird geteilt: {fileName}",
+  "@editorExportShared": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "editorExportTooltip": "Exportieren",
+  "editorFontHuge": "Sehr groß",
+  "editorFontLarge": "Groß",
+  "editorFontMonospace": "Festbreite",
+  "editorFontSerif": "Serif",
+  "editorFontSmall": "Klein",
+  "editorImageMissing": "Bild fehlt im App-Ordner",
+  "editorImageNotDisplayable": "Bild kann nicht angezeigt werden",
+  "editorImageUnreadable": "Bild konnte nicht gelesen werden",
+  "editorInsertImage": "Bild einfügen",
+  "editorInsertTable": "Tabelle einfügen",
+  "editorKeepEditing": "Weiter bearbeiten",
+  "editorLinksOffline": "Links werden nicht geöffnet — die App arbeitet vollständig offline.",
+  "editorLoadFailed": "Dokument konnte nicht geladen werden",
+  "editorNewDocument": "Neues Dokument",
+  "editorNotRichText": "Dieses Dokument ist kein Rich-Text-Dokument oder wurde gelöscht.",
+  "editorNotUtf8": "Die Datei ist keine gültige UTF-8-Textdatei und kann nicht umgewandelt werden.",
+  "editorOpenInEditor": "Im Editor öffnen",
+  "editorPlaceholder": "Text schreiben …",
+  "editorSaved": "Dokument gespeichert.",
+  "editorSaving": "Speichern …",
+  "editorTableSize": "Tabelle {rows}×{cols}",
+  "@editorTableSize": {
+    "placeholders": {
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "editorTableUnreadable": "Tabelle konnte nicht gelesen werden",
+  "editorTitleLabel": "Titel",
+  "emergencyAllergiesLabel": "Allergien / Unverträglichkeiten",
+  "emergencyBloodTypeLabel": "Blutgruppe",
+  "emergencyContact1Label": "Notfallkontakt 1 (Name, Telefon)",
+  "emergencyContact2Label": "Notfallkontakt 2 (Name, Telefon)",
+  "emergencyContactsOnlySubject": "Notfallkarte — Nur Notkontakte",
+  "emergencyContactsOnlyText": "Erzeugt eine reduzierte Karte zum Teilen, die ausschließlich Name und die beiden Notkontakte enthält — keine Blutgruppe, keine Medikamente, keine Versicherungsdaten.",
+  "emergencyContactsOnlyTitle": "Export: Nur Notkontakte",
+  "emergencyInsuranceLabel": "Krankenversicherung",
+  "emergencyMedicationsLabel": "Medikamente",
+  "emergencyNameLabel": "Name",
+  "emergencyNotesLabel": "Weitere Hinweise",
+  "emergencyPdfPreviewTab": "PDF-Vorschau",
+  "emergencyPolicyNumberLabel": "Versichertennummer",
+  "emergencySaved": "Notfallkarte gespeichert.",
+  "emergencySensitiveText": "Die Notfallkarte enthält Gesundheitsdaten. Sie bleibt auf dem Gerät — teile das PDF nur bewusst mit vertrauenswürdigen Personen.",
+  "emergencySensitiveTitle": "Sensible Daten",
+  "emergencyShareContactsOnly": "Nur Notkontakte als PDF teilen",
+  "emergencySharePdfTooltip": "PDF teilen",
+  "emergencyTitle": "Notfallkarte",
+  "errBackupFromNewerVersion": "Das Backup stammt aus einer neueren App-Version (Schema {backupVersion}, unterstützt: {supportedVersion}). Bitte zuerst die App aktualisieren.",
+  "@errBackupFromNewerVersion": {
+    "placeholders": {
+      "backupVersion": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "supportedVersion": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCropEmpty": "Der Zuschnitt-Bereich ist leer.",
+  "errDocxInvalidZip": "Die Datei ist kein gültiges DOCX (ZIP defekt).",
+  "errDocxMissingEntry": "Die Datei ist kein gültiges DOCX ({entry} fehlt).",
+  "@errDocxMissingEntry": {
+    "placeholders": {
+      "entry": {
+        "type": "String"
+      }
+    }
+  },
+  "errDocxParagraphMissing": "Absatz {index} existiert nicht ({total} Absätze).",
+  "@errDocxParagraphMissing": {
+    "placeholders": {
+      "index": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errDocxUnreadable": "Das DOCX-Dokument konnte nicht gelesen werden.",
+  "errDocxValidationCountChanged": "Validierung fehlgeschlagen: Absatzanzahl hat sich geändert.",
+  "errDocxValidationParagraph": "Validierung fehlgeschlagen: Absatz {index} wurde nicht korrekt geschrieben.",
+  "@errDocxValidationParagraph": {
+    "placeholders": {
+      "index": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errElementOutsidePage": "Ein Element liegt außerhalb der Seite.",
+  "errElementSizeInvalid": "Ein Element hat keine gültige Größe.",
+  "errFontSizePositive": "Die Schriftgröße muss größer als 0 sein.",
+  "errHandoverNotSigned": "Diese Übergabe ist nicht unterschrieben.",
+  "errImageAspectInvalid": "Das Seitenverhältnis des Bildes ist ungültig.",
+  "errImageUnreadable": "Das Bild konnte nicht gelesen werden (unbekanntes oder defektes Format).",
+  "errIntegrityCheckFailed": "Integritätsprüfung fehlgeschlagen: {count} Foto(s) stimmen nicht mit dem gespeicherten Hash überein. Das Protokoll wird nicht unterschrieben.",
+  "@errIntegrityCheckFailed": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errLinkCycle": "Diese Verknüpfung würde einen Kreis im Vertrags-Stammbaum erzeugen und wird deshalb abgelehnt.",
+  "errLinkDocumentsMissing": "Beide Dokumente der Verknüpfung müssen im Tresor vorhanden sein.",
+  "errLinkDuplicate": "Diese Verknüpfung gibt es bereits.",
+  "errLinkSelfReference": "Ein Dokument kann nicht auf sich selbst verweisen.",
+  "errLinkUnknownRelation": "Unbekannte Verknüpfungs-Art.",
+  "errMergeMinTwo": "Zum Zusammenführen sind mindestens 2 PDFs nötig.",
+  "errNoPagesToMerge": "Keine Seiten zum Zusammenführen.",
+  "errNoRedactAreas": "Keine Schwärzungsbereiche angegeben.",
+  "errPageSizeInvalid": "Die Seitengröße ist ungültig.",
+  "errPasswordTooShort": "Das Passwort muss mindestens 10 Zeichen lang sein.",
+  "errSelectArea": "Bitte mindestens einen Bereich auswählen.",
+  "errSelectObjects": "Bitte mindestens ein Objekt auswählen.",
+  "errSignatureNameRequired": "Bitte einen Namen für die Signatur angeben.",
+  "errVaultAuth": "Passwort falsch oder Datei beschädigt.",
+  "errVaultChecksumMismatch": "Prüfsumme des Backup-Inhalts stimmt nicht überein.",
+  "errVaultContentDamaged": "Backup-Inhalt ist beschädigt.",
+  "errVaultFileTooShort": "Datei ist zu kurz für ein .utvault-Backup.",
+  "errVaultHeaderDamaged": "Backup-Header ist beschädigt.",
+  "errVaultInvalidFile": "Keine gültige .utvault-Datei.",
+  "errVaultUnknownFormatVersion": "Unbekannte Formatversion {version}.",
+  "@errVaultUnknownFormatVersion": {
+    "placeholders": {
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errVaultUnknownKdf": "Unbekanntes KDF-Verfahren: {kdfType}",
+  "@errVaultUnknownKdf": {
+    "placeholders": {
+      "kdfType": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryAreaCareer": "Beruf & Bewerbung",
+  "galleryAreaHousing": "Wohnen & Übergabe",
+  "galleryAreaLegal": "Recht & Vollmachten",
+  "galleryAreaMoney": "Geld & Geschäft",
+  "galleryAreaMoving": "Umzug",
+  "galleryAreaOther": "Sonstiges",
+  "galleryAreaPrivate": "Privat & Feiern",
+  "galleryAreaTerminations": "Kündigungen",
+  "galleryAreaWork": "Arbeit & Organisation",
+  "galleryDeleteDocumentMessage": "„{title}“ wird gelöscht. Ein bereits im Tresor gespeichertes PDF bleibt dort erhalten.",
+  "@galleryDeleteDocumentMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDeleteDocumentTitle": "Dokument löschen?",
+  "galleryDeleteDocumentTooltip": "Dokument löschen",
+  "galleryDeleteDraftTitle": "Entwurf löschen?",
+  "galleryDeleteDraftTooltip": "Entwurf löschen",
+  "galleryDeletePackageMessage": "„{title}“ wird entfernt. Gespeicherte Entwürfe bleiben bestehen, lassen sich aber ohne das Paket nicht mehr öffnen.",
+  "@galleryDeletePackageMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDeletePackageTitle": "Paket löschen?",
+  "galleryDeletePackageTooltip": "Importiertes Paket löschen",
+  "galleryDesignCount": "{count, plural, =1{1 Design} other{{count} Designs}}",
+  "@galleryDesignCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "galleryDocSubtitle": "{templateTitle} · Design: {designName}",
+  "@galleryDocSubtitle": {
+    "placeholders": {
+      "designName": {
+        "type": "String"
+      },
+      "templateTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryDocumentDeleted": "Dokument gelöscht.",
+  "galleryHtmlTemplate": "HTML-Vorlage",
+  "galleryHtmlVaultSuffix": " · PDF im Tresor",
+  "galleryImportRejected": "Import abgelehnt",
+  "galleryImportSuccess": "Vorlage „{title}“ importiert und geprüft.",
+  "@galleryImportSuccess": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryImportZip": "Eigenes Vorlagen-Paket importieren (ZIP)",
+  "galleryImportedPackage": "Importiertes Paket",
+  "galleryInVaultSuffix": " · im Tresor gespeichert",
+  "galleryIntro": "Erst ein Design wählen, dann das Formular ausfüllen — der Text ist danach frei editierbar. Alles bleibt offline auf diesem Gerät. Einträge mit HTML-Badge sind Vorlagen der lokalen HTML-Engine (Formular, Direkt-Bearbeitung und Schwarz-Weiß-Druckmodus).",
+  "galleryLoadError": "Fehler beim Laden",
+  "galleryLoadFailed": "Vorlagen konnten nicht geladen werden",
+  "galleryMyDocuments": "Meine Dokumente",
+  "galleryMyHtmlDrafts": "Meine HTML-Entwürfe",
+  "galleryNoDocuments": "Noch keine Dokumente. Wähle oben eine Vorlage, um das erste zu erstellen.",
+  "galleryTitle": "Vorlagen & Designs",
+  "handoverAddressLabel": "Adresse der Wohnung *",
+  "handoverAddressRequired": "Bitte Adresse eingeben",
+  "handoverClose": "Schließen",
+  "handoverCompareBanner": "Der Bericht vergleicht Räume und Mängel des Einzugs mit diesem Auszug und rechnet die Reparaturkosten neuer Mängel gegen die Kaution (Ledger, Bereich Kaution).",
+  "handoverCompareFailed": "Vergleich fehlgeschlagen",
+  "handoverCompareNoMoveIn": "Zu dieser Auszugs-Übergabe wurde keine Einzugs-Übergabe gefunden (gleicher Umzug oder gleiche Adresse). Bitte zuerst die Einzugs-Übergabe erfassen.",
+  "handoverCompareSubtitle": "Einzug gegen Auszug vergleichen, Reparaturkosten gegen die Kaution abrechnen (PDF)",
+  "handoverCompareTitle": "Vergleich + Kaution",
+  "handoverDateLabel": "Datum der Übergabe",
+  "handoverDeleteMessage": "Die Übergabe „{address}“ wird mit allen Räumen, Mängeln, Fotos, Zählerständen und Schlüsseln endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
+  "@handoverDeleteMessage": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverDeleteTitle": "Übergabe löschen?",
+  "handoverDepositSubtitle": "Betrag, Zahlungs-/Rückzahlungsstand, eigene Fristen und verknüpfte Dokumente",
+  "handoverDeviationsText": "Diese Komponenten stimmen nicht mehr mit dem Stand bei der Unterschrift überein. Tippe auf eine Komponente, um zur Stelle zu springen:",
+  "handoverDeviationsTitle": "Abweichung gefunden",
+  "handoverEditTitle": "Übergabe bearbeiten",
+  "handoverHashChanges": "Hash: {hash}\nÄnderungen sind nur als neue Version möglich.",
+  "@handoverHashChanges": {
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverKeysSubtitle": "Typ, Anzahl, Beschriftung, übergeben ja/nein",
+  "handoverLandlordLabel": "Vermieter/in",
+  "handoverLandlordSubtitle": "Einseitige Bestätigung für die Anmeldung beim Bürgeramt, aus den Protokolldaten vorbefüllt (PDF)",
+  "handoverLandlordTitle": "Wohnungsgeberbestätigung",
+  "handoverLedgerSubtitle": "Lokales Ledger — kein Konto, keine IBAN nötig",
+  "handoverLedgerTitle": "Kaution & Miete",
+  "handoverListEmpty": "Noch keine Übergabe.\nLege deine erste Übergabe an — Räume, Zähler und Schlüssel werden Schritt für Schritt erfasst.",
+  "handoverListTitle": "Übergaben",
+  "handoverLockedText": "Diese Übergabe kann nicht mehr geändert werden. Für Korrekturen bitte eine neue Version erstellen.",
+  "handoverMeterCourseSubtitle": "Ablesungen je Zähler über alle Übergaben, mit Verbrauchsdifferenzen und Kurve",
+  "handoverMetersSubtitle": "Strom, Gas, Wasser, Heizung — mit Plausibilitätsprüfung",
+  "handoverMoveIn": "Einzug",
+  "handoverMoveOut": "Auszug",
+  "handoverNew": "Übergabe",
+  "handoverNewTitle": "Neue Übergabe",
+  "handoverNewVersionSubtitle": "Kopiert alle Inhalte in eine neue, bearbeitbare Übergabe; die alte Version bleibt unverändert erhalten.",
+  "handoverNewVersionTitle": "Neue Version erstellen",
+  "handoverNoAddress": "(ohne Adresse)",
+  "handoverNoHandoverYet": "Noch keine Übergabe vorhanden.",
+  "handoverNoPreset": "Kein Preset — Standardräume",
+  "handoverNotFound": "Übergabe nicht gefunden.",
+  "handoverNotesLabel": "Anmerkungen",
+  "handoverOpenHtmlTemplate": "Als HTML-Vorlage öffnen (mit S/W-Export)",
+  "handoverOpenStatus": "offen",
+  "handoverPdfIntegrityWarning": "{count, plural, =1{Achtung: 1 Foto stimmt nicht mit dem gespeicherten Hash überein oder fehlt.} other{Achtung: {count} Fotos stimmen nicht mit dem gespeicherten Hash überein oder fehlen.}} Das Protokoll kann so nicht als unverändert gelten.",
+  "@handoverPdfIntegrityWarning": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "handoverPdfLockedNote": "Diese Übergabe ist unterschrieben und gesperrt. Die Vorlage erzeugt ein neues Dokument; das Original bleibt unverändert.",
+  "handoverPdfRecheck": "Erneut prüfen",
+  "handoverPdfSubtitle": "Erstellen, prüfen und teilen (mit Hashkette)",
+  "handoverPdfTemplateTitle": "Übergabeprotokoll – {address}",
+  "@handoverPdfTemplateTitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverPdfTitle": "Protokoll-PDF",
+  "handoverPdfUnsignedBanner": "Diese Übergabe ist noch nicht unterschrieben. Das PDF zeigt „nicht unterschrieben“ und keine Hashkette.",
+  "handoverPresetAdd": "Preset",
+  "handoverPresetChooseHandover": "Übergabe wählen",
+  "handoverPresetCreate": "Erstellen",
+  "handoverPresetCreateTitle": "Preset anlegen",
+  "handoverPresetCreated": "Preset „{name}“ erstellt.",
+  "@handoverPresetCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverPresetDefaultName": "Preset",
+  "handoverPresetDeleteMessage": "Das Preset „{name}“ wird gelöscht. Bereits erstellte Übergaben bleiben unverändert.",
+  "@handoverPresetDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverPresetDeleteTitle": "Preset löschen?",
+  "handoverPresetEditTitle": "Preset bearbeiten",
+  "handoverPresetFromHandover": "Aus Übergabe erstellen",
+  "handoverPresetFromSubtitle": "Räume und Zähler einer Übergabe übernehmen",
+  "handoverPresetHelper": "Füllt Räume und Zähler der neuen Übergabe vor",
+  "handoverPresetLabel": "Wohnungs-Preset (optional)",
+  "handoverPresetManual": "Manuell anlegen",
+  "handoverPresetManualSubtitle": "Name und Räume eingeben",
+  "handoverPresetMetersKept": "Zähler des Presets bleiben erhalten. Zähler änderst du am einfachsten über „Aus Übergabe erstellen“.",
+  "handoverPresetMetersLine": "{count, plural, =1{1 Zähler} other{{count} Zähler}}: {meters}",
+  "@handoverPresetMetersLine": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverPresetNameFrom": "Preset: {address}",
+  "@handoverPresetNameFrom": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverPresetNameLabel": "Name des Presets",
+  "handoverPresetNameRequired": "Bitte einen Namen eingeben.",
+  "handoverPresetNameStarLabel": "Name *",
+  "handoverPresetNameTitle": "Preset benennen",
+  "handoverPresetRoomsHint": "Küche\nBad\nFlur",
+  "handoverPresetRoomsLabel": "Räume (einer pro Zeile)",
+  "handoverPresetRoomsLine": "{count, plural, =1{1 Raum} other{{count} Räume}}: {rooms}",
+  "@handoverPresetRoomsLine": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "rooms": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverPresetsEmpty": "Noch keine Presets.\nLege ein Preset an oder erstelle eines aus einer bestehenden Übergabe — neue Übergaben werden damit mit einem Tipp vorbefüllt.",
+  "handoverPresetsTitle": "Wohnungs-Presets",
+  "handoverRoomsSubtitle": "Raum für Raum prüfen, Mängel mit Fotos erfassen",
+  "handoverSaving": "Speichern …",
+  "handoverSignedLocked": "Unterschrieben und gesperrt",
+  "handoverSignedStatus": "unterschrieben",
+  "handoverTenantLabel": "Mieter/in",
+  "handoverTenantLine": "Mieter/in: {tenant} · Vermieter/in: {landlord}",
+  "@handoverTenantLine": {
+    "placeholders": {
+      "landlord": {
+        "type": "String"
+      },
+      "tenant": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverTimelineSubtitle": "Beweis-Verlauf aller Mängel dieser Wohnung über Einzug und Auszug hinweg",
+  "handoverTitle": "Übergabe",
+  "handoverVerifyMismatchLegacy": "Abweichung gefunden: Die gespeicherten Daten stimmen nicht mehr mit dem Protokoll-Hash überein. Für diese Übergabe liegen keine Komponenten-Hashes vor (Altbestand), daher kann die Stelle nicht genauer bestimmt werden.",
+  "handoverVerifyOperation": "Prüfung",
+  "handoverVerifySubtitle": "Hashkette und Foto-Hashes neu berechnen und vergleichen",
+  "handoverVerifySuccess": "Prüfung erfolgreich: Die Hashkette stimmt überein.",
+  "handoverVerifyTitle": "Protokoll prüfen",
+  "healthAuditFailedFallback": "Der Audit konnte nicht ausgeführt werden.",
+  "healthDeleteAction": "Löschen …",
+  "healthDeleteOrphansIntro": "{count} Datei(en) ohne Datenbank-Eintrag werden endgültig gelöscht:\n\n{listed}",
+  "@healthDeleteOrphansIntro": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "listed": {
+        "type": "String"
+      }
+    }
+  },
+  "healthDeleteOrphansIrreversible": "\n\nDas kann nicht rückgängig gemacht werden.",
+  "healthDeleteOrphansMore": "\n… und {count} weitere",
+  "@healthDeleteOrphansMore": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "healthDeleteOrphansSubtitle": "Listet die Dateien vorher auf und löscht erst nach deiner ausdrücklichen Bestätigung im Dialog.",
+  "healthDeleteOrphansTitle": "Verwaiste Dateien löschen?",
+  "healthDeleteOrphansTitleCount": "Verwaiste Dateien löschen ({count})",
+  "@healthDeleteOrphansTitleCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "healthDeletePermanently": "Endgültig löschen",
+  "healthDeletedMessage": "{count, plural, =1{1 verwaiste Datei gelöscht.} other{{count} verwaiste Dateien gelöscht.}}",
+  "@healthDeletedMessage": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "healthDeletedPartialMessage": "{deleted} gelöscht, {failed} konnten nicht gelöscht werden.",
+  "@healthDeletedPartialMessage": {
+    "placeholders": {
+      "deleted": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "failed": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "healthNoResult": "Kein Audit-Ergebnis verfügbar.",
+  "healthOverallSummary": "{ok} OK · {warnings} Warnung(en) · {errors} Fehler. Der Audit ist rein lesend und verändert nichts.",
+  "@healthOverallSummary": {
+    "placeholders": {
+      "errors": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "ok": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "warnings": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "healthOverallTitle": "Gesamtergebnis: {label}",
+  "@healthOverallTitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "healthRepairNote": "Nur auf deine ausdrückliche Aktion — der Audit selbst repariert und löscht nichts.",
+  "healthRepairSection": "Reparatur-Aktionen",
+  "healthRerunTooltip": "Audit erneut ausführen",
+  "healthRescheduleAction": "Neu planen",
+  "healthRescheduleFailedFallback": "Erinnerungen konnten nicht neu geplant werden. Bitte versuche es erneut.",
+  "healthRescheduleSubtitle": "Plant alle Erinnerungen aus dem aktuellen Datenbestand neu (ReminderSync.rescheduleAll).",
+  "healthRescheduleSuccess": "Erinnerungen wurden neu geplant. Hinweis: Fehler des Benachrichtigungs-Plugins werden von der Erinnerungs-Synchronisation intern protokolliert und nicht als Ausnahme weitergereicht — ein stiller Plugin-Fehler kann hier daher nicht einzeln ausgewiesen werden.",
+  "healthRescheduleTitle": "Erinnerungen neu planen",
+  "healthStatusOk": "OK",
+  "healthStatusWarning": "Warnung",
+  "healthTitle": "Gesundheits- & Schutz-Audit",
+  "htmlAddRow": "Zeile hinzufügen",
+  "htmlBack": "Zurück",
+  "htmlBlockDivider": "Trennlinie",
+  "htmlBlockHeading": "Überschrift {level}",
+  "@htmlBlockHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "htmlBlockList": "Liste",
+  "htmlBlockNotEditable": "Dieser Blocktyp wird im Formular gepflegt und kann hier nur verschoben oder gelöscht werden.",
+  "htmlBlockPageBreak": "Seitenumbruch",
+  "htmlBlockParagraph": "Absatz",
+  "htmlBlockSignature": "Unterschrift",
+  "htmlBlockTable": "Tabelle",
+  "htmlBlocksStale": "Das Formular wurde geändert. Die Blöcke unten sind noch der alte Stand.",
+  "htmlBwDescription": "Striktes Schwarz-Weiß: Text reines Schwarz, Flächen weiß (Tabellenköpfe hellgrau), Linien schwarz — für sauberen Ausdruck und handschriftliches Ausfüllen.",
+  "htmlBwMode": "Schwarz-Weiß (Druck)",
+  "htmlChangeKindChanged": "geändert",
+  "htmlChangeKindNew": "neu",
+  "htmlChangeKindRemoved": "entfernt",
+  "htmlClose": "Schließen",
+  "htmlColorDescription": "Farbvorschau wie im Design der Vorlage. Für Ausdrucke auf S/W-Druckern lohnt der Schwarz-Weiß-Modus.",
+  "htmlColorMode": "Farbe",
+  "htmlColumnLabel": "Spalte {number}",
+  "@htmlColumnLabel": {
+    "placeholders": {
+      "number": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "htmlCompleteTitle": "Bitte noch vervollständigen",
+  "htmlCreate": "Erstellen",
+  "htmlDateFormatHint": "TT.MM.JJJJ",
+  "htmlDeleteBlock": "Block löschen",
+  "htmlDeleteRow": "Zeile löschen",
+  "htmlDiffBlockLine": "• Textblock {kind}: {text}",
+  "@htmlDiffBlockLine": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlDiffFieldLine": "• {label}: {before} → {after}",
+  "@htmlDiffFieldLine": {
+    "placeholders": {
+      "after": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlDiffIntro": "Dieser Entwurf weicht von der leeren Vorlage ab:\n\n{lines}",
+  "@htmlDiffIntro": {
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlDiffTitle": "Änderungen gegenüber der Vorlage",
+  "htmlDirectHint": "Tippe auf einen Block, um seinen Text zu ändern. Überschriften lassen sich in Absätze umwandeln und umgekehrt; Blöcke können verschoben, gelöscht und neu eingefügt werden.",
+  "htmlDocumentTitleLabel": "Titel des Dokuments",
+  "htmlDraftNotFound": "Dieser Entwurf wurde nicht gefunden.",
+  "htmlDraftSaved": "Entwurf gespeichert.",
+  "htmlEditListTitle": "Liste bearbeiten",
+  "htmlEditRowTitle": "Zeile {number} bearbeiten",
+  "@htmlEditRowTitle": {
+    "placeholders": {
+      "number": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "htmlEditTableTitle": "Tabelle bearbeiten",
+  "htmlEditTextTitle": "Text bearbeiten",
+  "htmlExportAnyway": "Trotzdem exportieren",
+  "htmlInsertBlock": "Block einfügen",
+  "htmlKindLabel": "Art",
+  "htmlLegalHint": "Formulierungshilfe dieser App — keine Rechtsberatung. Fristen und Formvorgaben ergeben sich aus Vertrag und Gesetz.",
+  "htmlListHint": "Ein Punkt pro Zeile",
+  "htmlLoadFailed": "Die Vorlage konnte nicht geladen werden.\n{error}",
+  "@htmlLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlMenuExport": "PDF exportieren (SAF)",
+  "htmlMenuPortfolio": "Bewerbungsmappe bauen",
+  "htmlMenuPreview": "PDF-Vorschau",
+  "htmlMenuShare": "PDF teilen",
+  "htmlMenuVault": "PDF im Tresor speichern",
+  "htmlModeDesign": "Design & S/W",
+  "htmlModeDirect": "Direkt",
+  "htmlModeForm": "Formular",
+  "htmlMoveDown": "Nach unten",
+  "htmlMoveUp": "Nach oben",
+  "htmlNewHeading": "Neue Überschrift",
+  "htmlNewParagraph": "Neuer Absatz",
+  "htmlNoRows": "Noch keine Zeilen.",
+  "htmlNoSignatureHint": "Keine gespeicherte Signatur — es wird eine Linie gedruckt. Signaturen verwaltest du im Tresor.",
+  "htmlPackageChanged": "Diese Vorlage wurde seit dem letzten Speichern dieses Entwurfs geändert{versions}. Dein Entwurf bleibt unverändert — neue oder geänderte Felder der Vorlage sind hier möglicherweise nicht sichtbar. Speichern setzt diesen Hinweis zurück.",
+  "@htmlPackageChanged": {
+    "placeholders": {
+      "versions": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlPackageChangedVersions": " (Entwurf: Version {draftVersion}, Vorlage: Version {templateVersion})",
+  "@htmlPackageChangedVersions": {
+    "placeholders": {
+      "draftVersion": {
+        "type": "String"
+      },
+      "templateVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlPickDateTooltip": "Datum wählen",
+  "htmlPortfolioBuildTitle": "Bewerbungsmappe bauen",
+  "htmlPortfolioBuilding": "Wird erstellt …",
+  "htmlPortfolioCertificates": "Zeugnisse aus dem Tresor",
+  "htmlPortfolioCoverLetterLabel": "Anschreiben (Entwurf)",
+  "htmlPortfolioCoverSheetLabel": "Deckblatt (Entwurf)",
+  "htmlPortfolioCreate": "Mappe erstellen",
+  "htmlPortfolioCreatedText": "Die Mappe liegt im Tresor ({pages} Seiten):\n\n{parts}",
+  "@htmlPortfolioCreatedText": {
+    "placeholders": {
+      "pages": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlPortfolioCreatedTitle": "Bewerbungsmappe erstellt",
+  "htmlPortfolioImage": "Bild",
+  "htmlPortfolioIntro": "Reihenfolge: Deckblatt, Anschreiben, dieser Lebenslauf, dann die Zeugnisse. Zeugnisse werden als PDF-Seiten (Text bleibt erhalten) oder als Bildseiten übernommen — andere Formate (z. B. DOCX) lassen sich nicht einbetten und stehen nicht zur Auswahl.",
+  "htmlPortfolioLoadFailed": "Die Auswahl konnte nicht geladen werden.\n{error}",
+  "@htmlPortfolioLoadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlPortfolioNoDocs": "Keine PDF- oder Bild-Dokumente im Tresor.",
+  "htmlPortfolioNone": "— keins —",
+  "htmlPortfolioPartLine": "{count, plural, =1{• {label} — 1 Seite} other{• {label} — {count} Seiten}}",
+  "@htmlPortfolioPartLine": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlPortfolioPdf": "PDF",
+  "htmlPortfolioSkipped": "\n\nNicht übernommen:\n{lines}",
+  "@htmlPortfolioSkipped": {
+    "placeholders": {
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlPortfolioSkippedLine": "• {title}: {reason}",
+  "@htmlPortfolioSkippedLine": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlPortfolioTemplateMissing": "Die Vorlage „{id}“ fehlt.",
+  "@htmlPortfolioTemplateMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlPortfolioVaultTitle": "Bewerbungsmappe — {title}",
+  "@htmlPortfolioVaultTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlRegenerate": "Neu erzeugen",
+  "htmlRow": "Zeile",
+  "htmlSaveDraftTooltip": "Entwurf speichern",
+  "htmlSignatureHint": "Gespeicherte Signatur wählen oder Linie drucken.",
+  "htmlSignatureLineOption": "Linie (ohne Signaturbild)",
+  "htmlStayHere": "Hier bleiben",
+  "htmlTableHeaderLine": "Kopf: {cells}",
+  "@htmlTableHeaderLine": {
+    "placeholders": {
+      "cells": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlTemplateNotFound": "Die Vorlage wurde nicht gefunden.",
+  "htmlTemplateTitle": "Vorlage",
+  "htmlTemplateUnavailable": "Die Vorlage „{id}“ ist nicht mehr verfügbar.",
+  "@htmlTemplateUnavailable": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlTemplateWarnings": "Hinweise zur Vorlage: {warnings}",
+  "@htmlTemplateWarnings": {
+    "placeholders": {
+      "warnings": {
+        "type": "String"
+      }
+    }
+  },
+  "htmlTextLabel": "Text",
+  "htmlUnderstood": "Verstanden",
+  "htmlVaultSavedText": "Das PDF liegt jetzt im Tresor und kann dort mit den PDF-Werkzeugen weiterbearbeitet werden (zusammenführen, signieren, Seiten verwalten, schwärzen).",
+  "htmlVaultSavedTitle": "Im Tresor gespeichert",
+  "htmlViewInVault": "Im Tresor ansehen",
+  "imageApplyCrop": "Zuschneiden anwenden",
+  "imageClearStrokes": "Striche löschen",
+  "imageCrop": "Zuschneiden",
+  "imageDoneSave": "Fertig — speichern",
+  "imageDragHint": "Bereich mit dem Finger oder der Maus aufziehen.",
+  "imageDraw": "Zeichnen",
+  "imageDrawHint": "Mit dem Finger oder der Maus auf dem Bild zeichnen (rot).",
+  "imageEditTitle": "Bild bearbeiten",
+  "imageLoadFailed": "Bild konnte nicht geladen werden",
+  "imageNoChanges": "Keine Änderungen.",
+  "imageReplace": "Ersetzen",
+  "imageReplaced": "Bild ersetzt.",
+  "imageRotate": "Drehen",
+  "imageSaveAsNew": "Als neue Datei speichern",
+  "imageSaveBody": "Als neue Datei speichern legt ein neues Dokument im Tresor an und das Original bleibt unverändert. Ersetzen überschreibt das Original unwiderruflich.",
+  "imageSaveTitle": "Bearbeitetes Bild speichern",
+  "imageSavedAsNew": "Als neues Dokument gespeichert.",
+  "imageSaving": "Speichern …",
+  "imageStrokeLabel": "Strich:",
+  "imageStrokeMedium": "Mittel",
+  "imageStrokeThick": "Dick",
+  "imageStrokeThin": "Dünn",
+  "imageTitleEdited": "{title} (bearbeitet)",
+  "@imageTitleEdited": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryCsvExported": "CSV exportiert.",
+  "inventoryCsvTooltip": "Als CSV exportieren",
+  "inventoryExportCancelled": "Export abgebrochen.",
+  "inventoryHtmlTooltip": "Als HTML-Vorlage öffnen (Inventar & Checkliste, S/W-Druck)",
+  "inventoryIntro": "Inventar von „{title}“ mit Schätzwerten — für die Hausrat- oder Umzugsversicherung. Die Werte sind deine Schätzungen, keine Bewertung.",
+  "@inventoryIntro": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryItemCount": "{count, plural, =1{1 Gegenstand} other{{count} Gegenstände}}",
+  "@inventoryItemCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "inventoryLoading": "lädt …",
+  "inventoryNoBoxes": "Keine Kartons vorhanden.",
+  "inventoryOverview": "Übersicht",
+  "inventoryPdfPreview": "PDF-Vorschau",
+  "inventoryTemplateTitle": "Inventar & Checkliste – {title}",
+  "@inventoryTemplateTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryTitle": "Versicherungsinventar",
+  "keysAdd": "Schlüssel",
+  "keysAddTitle": "Schlüssel hinzufügen",
+  "keysAllHandedOver": "Alle Schlüssel sind als übergeben markiert — es fehlt keiner zur Nachlieferung.",
+  "keysDeleteMessage": "Der Eintrag „{type}“ wird gelöscht.",
+  "@keysDeleteMessage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "keysDeleteTitle": "Schlüsseleintrag löschen?",
+  "keysDeliveryDocTitle": "Schlüssel-Nachlieferung – {address}",
+  "@keysDeliveryDocTitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "keysDeliverySubtitle": "Fehlende (nicht übergebene) Schlüssel als Nachlieferung dokumentieren (HTML-Vorlage, PDF)",
+  "keysDeliveryTitle": "Nachlieferung dokumentieren",
+  "keysEmpty": "Noch keine Schlüssel erfasst.",
+  "keysHandedOver": "übergeben",
+  "keysHandedOverLabel": "Übergeben",
+  "keysLabelLabel": "Beschriftung",
+  "keysNoLabel": "ohne Beschriftung",
+  "keysNotHandedOver": "nicht übergeben",
+  "keysQuantityLabel": "Anzahl",
+  "keysReceiptDocTitle": "Schlüsselquittung – {address}",
+  "@keysReceiptDocTitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "keysReceiptSubtitle": "Vorbefüllte Quittung über die übergebenen Schlüssel (HTML-Vorlage, PDF)",
+  "keysReceiptTitle": "Schlüsselquittung erstellen",
+  "keysTitle": "Schlüsselverzeichnis",
+  "keysTypeLabel": "Schlüsseltyp",
+  "labelsDecreaseStartTooltip": "Startposition verringern",
+  "labelsIncreaseStartTooltip": "Startposition erhöhen",
+  "labelsLayoutCompact": "Kompakt (3 × 7)",
+  "labelsLayoutLabel": "Layout:",
+  "labelsLayoutLarge": "Groß (2 × 4)",
+  "labelsLayoutList": "Liste A4",
+  "labelsLeftoverNote": "{count, plural, =1{1 Etikett am Anfang des ersten Bogens bleibt frei.} other{{count} Etiketten am Anfang des ersten Bogens bleiben frei.}}",
+  "@labelsLeftoverNote": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "labelsLeftoverSheet": "Restbogen: Druck beginnt ab Etikett",
+  "labelsListLayoutNote": "Im Listen-Layout gibt es keine festen Etikettenplätze — die Startposition wird dort nicht angewendet.",
+  "labelsNewSheetNote": "Neuer Bogen: Druck beginnt beim ersten Etikett.",
+  "labelsNoneUnprinted": "Keine ungedruckten Etiketten. Schalter aus, um alle Etiketten erneut zu drucken.",
+  "labelsOnSheet": "{included} von {total} Kartons auf dem Bogen",
+  "@labelsOnSheet": {
+    "placeholders": {
+      "included": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "labelsOnlyUnprinted": "Nur noch nicht gedruckte Etiketten",
+  "labelsShareButton": "Teilen",
+  "labelsShareSubject": "QR-Etiketten",
+  "labelsSheetSaved": "Etikettenbogen gespeichert.",
+  "labelsSheetShared": "Etikettenbogen wurde geteilt.",
+  "labelsTitle": "QR-Etikettenbogen",
+  "landlordAddressLabel": "Anschrift der Wohnung *",
+  "landlordDocTitle": "Wohnungsgeberbestätigung {address}",
+  "@landlordDocTitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "landlordFillAll": "Bitte alle Angaben ausfüllen — die Vorschau erscheint dann hier.",
+  "landlordLandlordLabel": "Wohnungsgeber / Vermieter/in *",
+  "landlordMoveInDateLabel": "Datum des Einzugs",
+  "landlordSaveToVault": "Im Tresor speichern",
+  "landlordSavedToVault": "PDF im Tresor gespeichert.",
+  "landlordSaving": "Wird gespeichert …",
+  "landlordTenantLabel": "Einziehende Person (Mieter/in) *",
+  "ledgerAdd": "Eintrag",
+  "ledgerAmountLabel": "Betrag",
+  "ledgerBalance": "Saldo",
+  "ledgerDateLabel": "Datum",
+  "ledgerDeleteMessage": "Der Eintrag „{title}“ wird gelöscht.",
+  "@ledgerDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "ledgerDeleteTitle": "Eintrag löschen?",
+  "ledgerDeposit": "Kaution",
+  "ledgerEmpty": "Keine Einträge. Kaution und Mietzahlungen hier festhalten — sie erscheinen im Übergabeprotokoll.",
+  "ledgerEntryTitle": "Ledger-Eintrag",
+  "ledgerExpense": "Ausgabe",
+  "ledgerIncoming": "Eingang",
+  "ledgerInvalidAmount": "Bitte gültigen Betrag eingeben.",
+  "ledgerLocalNote": "Rein lokales Kassenbuch für Kaution und Miete. Es findet keine Zahlung statt und es wird keine IBAN benötigt.",
+  "ledgerNoteLabel": "Notiz",
+  "ledgerRent": "Miete",
+  "ledgerTitleLabel": "Bezeichnung *",
+  "legalBackupText": "Backups sind mit AES-256-GCM verschlüsselt; der Schlüssel wird per PBKDF2 (210.000 Iterationen) aus deinem Passwort abgeleitet. Es gibt keine Passwort-Wiederherstellung: Passwort verloren = Backup verloren.",
+  "legalBackupTitle": "Backup und Passwort",
+  "legalDeadlinesText": "Alle Fristen (z. B. Ummeldung beim Bürgeramt, Kündigungsfristen, Nachsendeauftrag) sind unverbindliche Orientierungswerte. Gesetzliche Fristen können je nach Ort, Vertrag und Einzelfall abweichen — örtlich und im Vertrag prüfen. Die App bietet keine Rechtsberatung.",
+  "legalDeadlinesTitle": "Fristen in Checkliste, Dokumenten und Abos",
+  "legalDepositRentText": "Das Kautions- und Mietbuch ist eine rein private, lokale Aufzeichnung. Es findet keine Zahlung über die App statt, es wird keine IBAN benötigt und kein Zahlungsdienst eingebunden.",
+  "legalDepositRentTitle": "Kaution und Miete",
+  "legalHandoverText": "{longText}\n\nKurzform (auf jeder Protokoll-PDF): {shortText}",
+  "@legalHandoverText": {
+    "placeholders": {
+      "longText": {
+        "type": "String"
+      },
+      "shortText": {
+        "type": "String"
+      }
+    }
+  },
+  "legalHandoverTitle": "Übergabeprotokoll und Unterschriften",
+  "legalHashChainText": "Jedes unterschriebene Protokoll enthält eine SHA-256-Hashkette. Sie macht nachträgliche Änderungen an den erfassten Daten erkennbar (Prüfung in der App möglich). Sie verhindert Änderungen nicht und ersetzt keine notariellen oder behördlichen Verfahren.",
+  "legalHashChainTitle": "Hashkette",
+  "legalInventoryText": "Die im Inventar erfassten Werte sind Schätzwerte des Nutzers. Sie sind keine Bewertung und keine Zusage einer Versicherung.",
+  "legalInventoryTitle": "Versicherungsinventar und Schätzwerte",
+  "legalPrivacyText": "UmzugTresor erhebt keine Daten, betreibt keine Server, bindet keine Drittanbieter-SDKs ein und hat keine Berechtigung für Internet oder Netzwerkstatus. Alle Daten bleiben lokal auf dem Gerät. Exporte erfolgen nur, wenn du sie aktiv über den Systemdialog speicherst oder teilst. Die vollständige Datenschutzerklärung liegt dem Projekt unter docs/privacy-policy.html bei.",
+  "legalPrivacyTitle": "Datenschutz",
+  "legalRedactionText": "Die Schwärzung arbeitet auf Rasterbasis: Die Seite wird als Bild gerendert, die gewählten Bereiche werden als Pixel geschwärzt, und das Ergebnis ist ein neues PDF ohne Textlayer. Der geschwärzte Inhalt ist im Ergebnis nicht enthalten. Das Original bleibt unverändert auf dem Gerät — prüfe vor dem Weitergeben immer das Ergebnis und gib nie versehentlich das Original weiter.",
+  "legalRedactionTitle": "PDF-Schwärzung",
+  "legalRemindersText": "Erinnerungen werden lokal mit ungenauen Alarmen geplant (gegen 09:00 Uhr). Je nach Gerätehersteller und Akku-Optimierung können sie verspätet eintreffen. Für kritische Fristen zusätzlich einen eigenen Wecker stellen.",
+  "legalRemindersTitle": "Erinnerungen",
+  "legalTitle": "Rechtliches & Hinweise",
+  "metersAdd": "Zähler",
+  "metersAddTitle": "Zählerstand hinzufügen",
+  "metersCheckTitle": "Zählerstand prüfen",
+  "metersConfirmValue": "Wert stimmt — speichern",
+  "metersCourseEmpty": "Noch keine Zählerstände in den Übergaben dieser Wohnung.",
+  "metersCourseMinMax": "Min {min} · Max {max} {unit}",
+  "@metersCourseMinMax": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "metersCourseStartValue": "Startwert",
+  "metersCourseTitle": "Zähler-Verlauf",
+  "metersCourseTotal": "Gesamt {delta} {unit}",
+  "@metersCourseTotal": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "metersCurrentLabel": "Neuer Stand *",
+  "metersDecreasedMessage": "Der neue Stand ({current}) ist NIEDRIGER als der alte Stand ({previous}). Das ist ungewöhnlich und kann auf einen Ablese- oder Eingabefehler hindeuten.\n\nNur speichern, wenn der Wert wirklich stimmt (z. B. Zählertausch). Die bestätigte Warnung wird im Protokoll ausgewiesen.",
+  "@metersDecreasedMessage": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "metersDeleteMessage": "Der Zählerstand für {type} wird gelöscht.",
+  "@metersDeleteMessage": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "metersDeleteTitle": "Zählerstand löschen?",
+  "metersEditTitle": "Zählerstand bearbeiten",
+  "metersEmpty": "Noch keine Zählerstände erfasst.",
+  "metersInvalidReading": "Bitte einen gültigen neuen Zählerstand eingeben.",
+  "metersNoPhoto": "Kein Foto",
+  "metersNumberLabel": "Zählernummer",
+  "metersNumberSuffix": "Nr. {number}",
+  "@metersNumberSuffix": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "metersOldNewLine": "Alt: {old} · Neu: {current} {unit}",
+  "@metersOldNewLine": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "old": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "metersPhotoButton": "Foto",
+  "metersPhotoPresent": "Foto vorhanden",
+  "metersPreviousLabel": "Alter Stand (optional)",
+  "metersTitle": "Zählerstände",
+  "metersTypeElectricity": "Strom",
+  "metersTypeGas": "Gas",
+  "metersTypeHeating": "Heizung",
+  "metersTypeLabel": "Zählerart",
+  "metersTypeOther": "Sonstiger",
+  "metersTypeWaterCold": "Kaltwasser",
+  "metersTypeWaterWarm": "Warmwasser",
+  "metersUnitLabel": "Einheit",
+  "metersWarningLine": "⚠ Warnung wurde bestätigt",
+  "moneyEnterAmount": "Bitte Betrag eingeben",
+  "moneyInvalidAmount": "Kein gültiger Betrag (z. B. 12,50)",
+  "moneyNegativeNotAllowed": "Betrag darf nicht negativ sein",
+  "moreAboutText": "Offline-first · kein Konto · keine Werbung · kein Tracking. Alle Daten bleiben auf diesem Gerät; Internet nutzt die App nur für die Update-Prüfung.",
+  "moreBackupSubtitle": "Verschlüsseltes .utvault-Backup erstellen oder einspielen",
+  "moreLegalSubtitle": "Haftungshinweise, Fristen, Datenschutz",
+  "moreSearchSubtitle": "Alle Module durchsuchen (lokal, FTS5)",
+  "moreSettingsSubtitle": "Design, Erinnerungen, Foto-Import",
+  "moreStorageSubtitle": "Speicherverbrauch und Dateiprüfung ansehen",
+  "moreTemplatesSubtitle": "Lebenslauf, Kündigungen, Rechnung und mehr — Design wählen, ausfüllen, als PDF speichern",
+  "moreTemplatesTitle": "Vorlagen & Lebenslauf",
+  "moreVersionTitle": "UmzugTresor {version}",
+  "@moreVersionTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCaseAmountLine": "\nBetrag: {amount}",
+  "@moveCaseAmountLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCaseChangeButton": "Ändern",
+  "moveCaseDeleteMessage": "Der Vorgang „{title}“ wird mit seinen Foto-Einträgen endgültig gelöscht.",
+  "@moveCaseDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "moveCaseDeleteTitle": "Vorgang löschen?",
+  "moveCaseDeleteTooltip": "Vorgang löschen",
+  "moveCaseFallbackTitle": "Vorgang",
+  "moveCaseLinkReceiptHint": "Optional: Rechnung/Kaufbeleg verknüpfen",
+  "moveCaseNoLink": "Keine Verknüpfung",
+  "moveCaseNoReceiptLinked": "Kein Beleg verknüpft",
+  "moveCaseNotFound": "Vorgang nicht gefunden.",
+  "moveCasePhotoImportFailed": "Foto konnte nicht importiert werden",
+  "moveCasePhotoRemoveTooltip": "Foto entfernen",
+  "moveCasePhotosLoadFailed": "Fotos konnten nicht geladen werden",
+  "moveCasePickReceiptTitle": "Beleg wählen",
+  "moveCaseSectionPhotos": "Fotos",
+  "moveCaseSectionReceipt": "Kaufbeleg aus dem Tresor",
+  "moveCaseStatusClosed": "abgeschlossen",
+  "moveCaseStatusInProgress": "in Bearbeitung",
+  "moveCaseStatusOpen": "offen",
+  "moveCaseStatusResolved": "erledigt",
+  "moveCaseTypeDamage": "Schaden",
+  "moveCaseTypeReturn": "Retoure",
+  "moveCaseVaultError": "Tresor konnte nicht geladen werden.",
+  "moveCaseVaultLoading": "Tresor wird geladen …",
+  "moveCasesAddLabel": "Vorgang",
+  "moveCasesCreate": "Anlegen",
+  "moveCasesCreateTitle": "Vorgang anlegen",
+  "moveCasesEmpty": "Noch keine Vorgänge. Retouren und Schäden hier festhalten — mit Fotos und Kaufbeleg aus dem Tresor.",
+  "moveCasesFieldAmount": "Betrag (optional)",
+  "moveCasesFieldDescription": "Beschreibung",
+  "moveCasesFieldTitle": "Titel *",
+  "moveCasesTitle": "Retouren & Schäden",
+  "moveDetailBoxesSubtitle": "Kartons anlegen, Gegenstände erfassen, Status pflegen",
+  "moveDetailBoxesTitle": "Kartons",
+  "moveDetailCasesSubtitle": "Vorgänge mit Fotos, Status und Kaufbeleg aus dem Tresor",
+  "moveDetailChecklistSubtitle": "Deutsche Umzugscheckliste mit Fristen zum Umzugstag",
+  "moveDetailCostsSubtitle": "Umzugskosten mit Budget-Fortschrittsbalken und Belegen",
+  "moveDetailDeleteMessage": "Der Umzug „{title}“ wird mit allen Kartons, Gegenständen, Checklistenpunkten und Kosten endgültig gelöscht.",
+  "@moveDetailDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "moveDetailDeleteTitle": "Umzug löschen?",
+  "moveDetailFindSubtitle": "Gegenstand suchen — Standort, Zielraum und Status auf einen Blick",
+  "moveDetailFindTitle": "Wo ist …?",
+  "moveDetailFromAddress": "Von: {address}",
+  "@moveDetailFromAddress": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "moveDetailInventorySubtitle": "Inventar mit Schätzwerten als PDF exportieren",
+  "moveDetailLabelsSubtitle": "A4-Bogen mit Schneidemarkierungen als PDF",
+  "moveDetailMovingDayOpen": "Umzugstag offen",
+  "moveDetailScanSubtitle": "Etikett scannen — der Karton öffnet sich direkt (offline)",
+  "moveDetailTitle": "Umzug",
+  "moveFindBoxStatus": " · Karton {status}",
+  "@moveFindBoxStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "moveFindDisassembly": "\nDemontage: {note}",
+  "@moveFindDisassembly": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "moveFindDoorWidth": " · Türbreite {width} cm",
+  "@moveFindDoorWidth": {
+    "placeholders": {
+      "width": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "moveFindEmptyPrompt": "Suchbegriff eingeben — gesucht wird in Kartons, Gegenständen und ihren Notizen (auch Türbreite, Treppenhaus und Demontage). Alles offline.",
+  "moveFindFieldLabel": "Gegenstand, Raum oder Notiz suchen",
+  "moveFindHintExample": "z. B. Bohrmaschine, Küche, Treppenhaus",
+  "moveFindItemLine": "{name} (×{quantity})",
+  "@moveFindItemLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "moveFindLocationLabel": "Standort: ",
+  "moveFindNoRoom": "kein Zielraum",
+  "moveFindNotFound": "Nichts gefunden für „{query}“.",
+  "@moveFindNotFound": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "moveFindRoom": "Zielraum {room}",
+  "@moveFindRoom": {
+    "placeholders": {
+      "room": {
+        "type": "String"
+      }
+    }
+  },
+  "moveFindSearchFailed": "Die Suche konnte nicht ausgeführt werden.",
+  "moveFindStairs": "\nTreppenhaus/Zugang: {note}",
+  "@moveFindStairs": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "moveFindStatusLine": "Status: {status}",
+  "@moveFindStatusLine": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "moveFindTitle": "Wo ist …?",
+  "moveFormBudgetLabel": "Budget (optional)",
+  "moveFormChecklistNote": "Beim Anlegen wird die deutsche Umzugscheckliste mit relativen Fristen zum Umzugstag automatisch erstellt.",
+  "moveFormEditTitle": "Umzug bearbeiten",
+  "moveFormInvalidAmount": "Kein gültiger Betrag",
+  "moveFormMovingDayLabel": "Umzugstag",
+  "moveFormMovingDayUnset": "Noch nicht festgelegt (Checklisten-Fristen brauchen ihn)",
+  "moveFormNewAddress": "Neue Adresse",
+  "moveFormNewTitle": "Neuer Umzug",
+  "moveFormOldAddress": "Alte Adresse",
+  "moveFormSaving": "Speichern …",
+  "moveFormTitleLabel": "Titel *",
+  "moveFormTitleRequired": "Bitte Titel eingeben",
+  "moveListAddLabel": "Umzug",
+  "moveListEmpty": "Noch kein Umzug.\nLege einen Umzug an — die deutsche Umzugscheckliste wird automatisch mit Fristen angelegt.",
+  "moveListTitle": "Umzüge",
+  "moveListToAddress": "Nach: {address}",
+  "@moveListToAddress": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "moveMovingDay": "Umzugstag: {date}",
+  "@moveMovingDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "moveMovingDayOpen": "Umzugstag noch offen",
+  "moveNotFound": "Umzug nicht gefunden.",
+  "moveSectionStatus": "Status",
+  "moveStatusActive": "Aktiv",
+  "moveStatusArchived": "Archiviert",
+  "moveStatusDone": "Abgeschlossen",
+  "moveStatusPlanning": "In Planung",
+  "navHandover": "Übergabe",
+  "navMore": "Mehr",
+  "navMove": "Umzug",
+  "navStart": "Start",
+  "navVault": "Tresor",
+  "notifyChannelDescription": "Erinnerungen an Kündigungs- und Ablauffristen (lokal, ohne Server).",
+  "notifyChannelName": "Fristen-Erinnerungen",
+  "notifyDeadlineTitle": "Frist: {title}",
+  "@notifyDeadlineTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyDepositBody": "Die selbst gesetzte Frist für die Kaution-Rückzahlung ist erreicht — Stand prüfen.",
+  "notifyDepositTitle": "Kaution: Rückzahlung fällig",
+  "notifyExpiryBody": "Vertrag/Dokument läuft bald aus — jetzt prüfen.",
+  "notifyGuaranteeBody": "Das von dir eingetragene Gewährleistungsende rückt näher — eigene Angabe, keine Rechtsberatung.",
+  "notifyGuaranteeTitle": "Gewährleistung (eigene Angabe) endet: {title}",
+  "@notifyGuaranteeTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyNoticeBody": "Der letzte Kündigungstag rückt näher — jetzt prüfen.",
+  "notifyNoticeTitle": "Kündigung spätestens: {title}",
+  "@notifyNoticeTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyUtilitiesBody": "Die selbst gesetzte Frist für die Nebenkostenabrechnung ist erreicht — Stand prüfen.",
+  "notifyUtilitiesTitle": "Nebenkostenabrechnung: Frist",
+  "notifyWarrantyBody": "Die eingetragene Garantie endet bald — jetzt prüfen.",
+  "notifyWarrantyTitle": "Garantie läuft aus: {title}",
+  "@notifyWarrantyTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineNote": "Alles bleibt auf deinem Gerät — Internet nur für die Update-Prüfung, kein Konto, keine Werbung.",
+  "offsetDays": "{value, plural, =1{1 Tag} other{{value} Tage}}",
+  "@offsetDays": {
+    "placeholders": {
+      "value": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "offsetMonths": "{value, plural, =1{1 Monat} other{{value} Monate}}",
+  "@offsetMonths": {
+    "placeholders": {
+      "value": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "offsetWeeks": "{value, plural, =1{1 Woche} other{{value} Wochen}}",
+  "@offsetWeeks": {
+    "placeholders": {
+      "value": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "onboardingNext": "Weiter",
+  "onboardingPage1Text": "UmzugTresor braucht kein Konto und keine Cloud. Alle Funktionen laufen auf diesem Gerät und alle Daten bleiben hier. Das Internet nutzt die App nur für die Update-Prüfung — eine kleine Versionsdatei, ohne dass Daten dein Gerät verlassen.",
+  "onboardingPage1Title": "Offline-first",
+  "onboardingPage2Text": "Übergabeprotokolle mit Hashkette und Unterschriften, Kartons mit QR-Etiketten und Scanner, Checkliste mit Fristen — plus Tresor für Dokumente, Abos und die Notfallkarte.",
+  "onboardingPage2Title": "Übergabe, Umzug, Tresor",
+  "onboardingPage3Text": "Weil nichts in einer Cloud liegt, sicherst du deine Daten selbst: als verschlüsselte .utvault-Datei mit deinem Passwort. Passwort verloren = Backup verloren. Erstelle regelmäßig ein Backup unter „Mehr → Backup“.",
+  "onboardingPage3Title": "Backup ist deine Aufgabe",
+  "onboardingSkip": "Überspringen",
+  "onboardingStart": "Loslegen",
+  "onboardingWelcome": "Willkommen",
+  "pdfApply": "Übernehmen",
+  "pdfBackgroundLabel": "Hintergrund:",
+  "pdfBold": "Fett",
+  "pdfColorBlack": "Schwarz",
+  "pdfColorBlue": "Blau",
+  "pdfColorChoose": "Farbe wählen",
+  "pdfColorFieldLabel": "Farbe",
+  "pdfColorGreen": "Grün",
+  "pdfColorGrey": "Grau",
+  "pdfColorLabel": "Farbe:",
+  "pdfColorPicker": "Farbwähler",
+  "pdfColorRed": "Rot",
+  "pdfColorSampled": "Farbe aus der Seite übernommen.",
+  "pdfColorWhite": "Weiß",
+  "pdfColorYellow": "Gelb",
+  "pdfContinueToPlacement": "Weiter zur Platzierung",
+  "pdfCoverApplied": "Bereich abgedeckt (neue Arbeitsdatei). Jetzt kann Text oder ein Bild an dieser Stelle platziert oder das Ergebnis exportiert werden.",
+  "pdfCoverArea": "Bereich abdecken",
+  "pdfCoverFailed": "Abdecken fehlgeschlagen",
+  "pdfCoverImageHere": "Bild hier platzieren",
+  "pdfCoverInfoBody": "Das Rechteck wird farbig übermalt. Der Inhalt darunter bleibt in der Datei enthalten und kopierbar — zum endgültigen Entfernen bitte „Echt schwärzen\" nutzen.",
+  "pdfCoverInfoTitle": "Nur visuell abdecken",
+  "pdfCoverPhotoHint": "Hinweis: Über Fotos oder Mustern kann die Abdeckung sichtbar sein. Für solche Stellen ist „Schwärzen\" die sauberere Wahl.",
+  "pdfCoverPlaceTextTitle": "Text an dieser Stelle platzieren",
+  "pdfCoverTextHere": "Text hier platzieren",
+  "pdfDragAreaHint": "Bereich mit dem Finger oder der Maus aufziehen:",
+  "pdfDuplicate": "Duplizieren",
+  "pdfEditAddTextBlock": "Textblock hinzufügen",
+  "pdfEditAllHidden": "Alle Elemente sind ausgeblendet.",
+  "pdfEditApplyElements": "Elemente auf die Seite schreiben",
+  "pdfEditApplyFailed": "Anwenden fehlgeschlagen",
+  "pdfEditElementsHeading": "Elemente (Zeichenreihenfolge):",
+  "pdfEditElementsMode": "Elemente",
+  "pdfEditElementsWritten": "{count, plural, =1{1 Element} other{{count} Elemente}} auf Seite {page} geschrieben (neue Datei).",
+  "@pdfEditElementsWritten": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "page": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfEditFontApproxNote": "Die Schrift wird so ähnlich wie möglich nachgebildet. Die Originalschrift ist in der Datei nur teilweise enthalten und kann nicht exakt wiederverwendet werden.",
+  "pdfEditInfoBody": "„Zeile bearbeiten\": Textzeile antippen und visuell ersetzen — der ursprüngliche Text bleibt in der Datei enthalten und kann weiterhin gefunden und kopiert werden; endgültiges Entfernen geht nur über „Schwärzen\". „Elemente\": neuen Text, Bilder und Signaturen auf die Seite legen. Die Unterschrift wird als Bild eingefügt — keine digitale (kryptografische) Signatur.",
+  "pdfEditInfoTitle": "Zwei Wege auf einer Seite",
+  "pdfEditLineMode": "Zeile bearbeiten",
+  "pdfEditLineReplaced": "Zeile ersetzt (neue Datei). Der ursprüngliche Text bleibt in der Datei enthalten und kopierbar.",
+  "pdfEditLinesDetected": "{count, plural, =1{1 Textzeile erkannt — tippe eine Zeile an.} other{{count} Textzeilen erkannt — tippe eine Zeile an.}}",
+  "@pdfEditLinesDetected": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfEditLongerTextNote": "Längerer Ersatztext wird nicht automatisch umgebrochen wie in Word. Prüfe nach dem Ersetzen, ob alles auf die Seite passt.",
+  "pdfEditNewLineText": "Neuer Zeilentext",
+  "pdfEditNoLineHere": "Keine Textzeile an dieser Stelle.",
+  "pdfEditNoTextLayer": "Diese Seite hat keinen Textlayer (Scan) — Zeilen-Bearbeitung ist nicht möglich, Elemente schon.",
+  "pdfEditOriginalFont": "Original: {fontName} → neu gezeichnet als {family}.",
+  "@pdfEditOriginalFont": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      },
+      "fontName": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfEditPageLoadFailed": "Seite konnte nicht geladen werden",
+  "pdfEditReplaceAction": "Ersetzen",
+  "pdfEditReplaceLineTitle": "Zeile ersetzen (visuell)",
+  "pdfEditShowLines": "Erkannte Zeilen einblenden",
+  "pdfEditTitle": "Seite bearbeiten",
+  "pdfEditToggleVisibility": "Ein-/Ausblenden",
+  "pdfEditUnknownFont": "unbekannte Schrift",
+  "pdfEnterText": "Bitte einen Text eingeben.",
+  "pdfExportCancelled": "Export abgebrochen.",
+  "pdfExportCancelledShort": "Abgebrochen.",
+  "pdfExportCurrent": "Aktuellen Stand exportieren",
+  "pdfExportCurrentSaved": "Aktueller Stand gespeichert.",
+  "pdfExportCurrentShared": "Aktueller Stand wurde geteilt.",
+  "pdfExportFileSaved": "Datei gespeichert.",
+  "pdfExportFileShared": "Datei wurde geteilt.",
+  "pdfExportNewPdfSaved": "Neues PDF gespeichert.",
+  "pdfExportNewPdfShared": "Neues PDF wurde geteilt.",
+  "pdfExportPdfSaved": "PDF gespeichert.",
+  "pdfExportPdfShared": "PDF wurde geteilt.",
+  "pdfExportRedactedSaved": "Geschwärztes PDF gespeichert.",
+  "pdfExportRedactedShared": "Geschwärztes PDF wurde geteilt.",
+  "pdfExportResult": "Ergebnis exportieren",
+  "pdfExportResultInAppFolder": "Ergebnis liegt im App-Ordner (Export abgebrochen).",
+  "pdfExportStampedSaved": "Gestempeltes PDF gespeichert.",
+  "pdfExportStampedShared": "Gestempeltes PDF wurde geteilt.",
+  "pdfEyedropper": "Pipette",
+  "pdfImage": "Bild",
+  "pdfItalic": "Kursiv",
+  "pdfLine": "Linie",
+  "pdfLoadFailed": "PDF konnte nicht gelesen werden",
+  "pdfLock": "Sperren",
+  "pdfMoveDown": "Nach unten",
+  "pdfMoveUp": "Nach oben",
+  "pdfObjectsAnnotationPage": "{type} · Seite {page}",
+  "@pdfObjectsAnnotationPage": {
+    "placeholders": {
+      "page": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfObjectsAnnotations": "Annotationen",
+  "pdfObjectsEmptyBody": "Dieses PDF enthält keine Annotationen und keine Formularfelder.",
+  "pdfObjectsEmptyTitle": "Keine Objekte vorhanden",
+  "pdfObjectsFormFields": "Formularfelder",
+  "pdfObjectsInfoBody": "Entfernte Objekte sind im Ergebnis wirklich weg (kein Übermalen). Formularfelder erscheinen nicht zusätzlich als Annotationen — ihre Widget-Annotation wird mit dem Feld entfernt.",
+  "pdfObjectsInfoTitle": "Annotationen und Formularfelder",
+  "pdfObjectsLoadFailed": "Objekte konnten nicht gelesen werden",
+  "pdfObjectsRemoveConfirm": "Entfernen",
+  "pdfObjectsRemoveFailed": "Entfernen fehlgeschlagen",
+  "pdfObjectsRemoveMessage": "{count, plural, =1{1 Objekt wird aus einer neuen Arbeitskopie entfernt. Das Original bleibt unverändert.} other{{count} Objekte werden aus einer neuen Arbeitskopie entfernt. Das Original bleibt unverändert.}}",
+  "@pdfObjectsRemoveMessage": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfObjectsRemoveSelection": "Auswahl entfernen ({count})",
+  "@pdfObjectsRemoveSelection": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfObjectsRemoveTitle": "Objekte entfernen?",
+  "pdfObjectsRemoved": "{count, plural, =1{1 Objekt entfernt (neue Arbeitsdatei). Exportiere das Ergebnis, wenn alles passt.} other{{count} Objekte entfernt (neue Arbeitsdatei). Exportiere das Ergebnis, wenn alles passt.}}",
+  "@pdfObjectsRemoved": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfObjectsTitle": "Objekte entfernen",
+  "pdfObjectsUnnamed": "(ohne Name)",
+  "pdfPageColon": "Seite:",
+  "pdfPageLoadFailed": "Seite konnte nicht gerendert werden",
+  "pdfPageNumber": "Seite {page}",
+  "@pdfPageNumber": {
+    "placeholders": {
+      "page": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfPagesApplyOrder": "Reihenfolge anwenden",
+  "pdfPagesDeleteMessage": "{count, plural, =1{1 Seite wird aus der Arbeitskopie entfernt (Original bleibt unverändert).} other{{count} Seiten werden aus der Arbeitskopie entfernt (Original bleibt unverändert).}}",
+  "@pdfPagesDeleteMessage": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfPagesDeleteSelection": "Auswahl löschen",
+  "pdfPagesDeleteTitle": "Seiten löschen?",
+  "pdfPagesDeleted": "{count, plural, =1{1 Seite gelöscht.} other{{count} Seiten gelöscht.}}",
+  "@pdfPagesDeleted": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfPagesInfoBody": "Seiten löschen, sortieren, rotieren und teilen arbeitet strukturell — der Text der Seiten bleibt Text. Bestehenden Text ändern geht nicht. Das Original bleibt unverändert; exportiere am Ende das Ergebnis.",
+  "pdfPagesInfoTitle": "Text bleibt erhalten",
+  "pdfPagesOrderApplied": "Neue Reihenfolge übernommen.",
+  "pdfPagesRotateFirst": "Rotieren (erste Auswahl)",
+  "pdfPagesRotated": "Seite {page} um 90° gedreht.",
+  "@pdfPagesRotated": {
+    "placeholders": {
+      "page": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfPagesSelected": "{count, plural, =1{1 Seite ausgewählt.} other{{count} Seiten ausgewählt.}}",
+  "@pdfPagesSelected": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfPagesSplitAtSelection": "Teilen an Auswahl",
+  "pdfPagesSplitSaved": "Bereich Seite {start}–{end} als eigene Datei gespeichert.",
+  "@pdfPagesSplitSaved": {
+    "placeholders": {
+      "end": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "start": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfPagesSplitShared": "Bereich wurde geteilt.",
+  "pdfPagesTapToSelect": "Seiten antippen zum Auswählen.",
+  "pdfPagesTitle": "Seiten verwalten",
+  "pdfPick": "PDF auswählen",
+  "pdfPickOther": "Andere PDF auswählen ({name})",
+  "@pdfPickOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfPlaceImageTitle": "Bild platzieren",
+  "pdfPlaceTextTitle": "Text platzieren",
+  "pdfPlacementApply": "Platzieren und als neues PDF exportieren",
+  "pdfPlacementFailed": "Platzieren fehlgeschlagen",
+  "pdfPlacementHint": "Element mit dem Finger ziehen, am Eckgriff unten rechts skalieren. Das Original bleibt unverändert — das Ergebnis ist eine neue Datei.",
+  "pdfPlacementUnknownElement": "Unbekanntes Element.",
+  "pdfPositionWidth": "Position: {x} × {y} pt · Breite: {width} pt",
+  "@pdfPositionWidth": {
+    "placeholders": {
+      "width": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "x": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "y": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfProCoverSubtitle": "Rechteck farbig abdecken, danach Text/Bild platzieren",
+  "pdfProCreatePdf": "PDF erstellen",
+  "pdfProCreatePdfSubtitle": "Leere Seiten komponieren (Text, Bild, Formen) und im Tresor speichern",
+  "pdfProCurrentDate": "Aktuelles Datum",
+  "pdfProEnterStampText": "Bitte zuerst einen Stempeltext eingeben.",
+  "pdfProFavorites": "Favoriten",
+  "pdfProFavoritesLoadFailed": "Stempel-Favoriten konnten nicht geladen werden",
+  "pdfProInfoBody": "PDF Pro arbeitet strukturell: Vorhandener Text bleibt erhalten und kopierbar. Ehrliche Grenze: Bestehenden Text kann man nur visuell ersetzen (abdecken und neu schreiben) — der Originaltext bleibt dabei in der Datei enthalten; endgültiges Entfernen geht nur über die Raster-Schwärzung. Das Original bleibt immer unverändert.",
+  "pdfProInfoTitle": "Echtes Editieren mit Textlayer",
+  "pdfProManagePagesSubtitle": "Löschen, umsortieren, rotieren, teilen — mit Vorschau",
+  "pdfProManageSignatures": "Gespeicherte Signaturen verwalten",
+  "pdfProManageSignaturesSubtitle": "Anlegen, ansehen, löschen",
+  "pdfProObjectsSubtitle": "Annotationen und Formularfelder auflisten und löschen",
+  "pdfProPageEditor": "Seite bearbeiten (Editor)",
+  "pdfProPageEditorSubtitle": "Zeile antippen und ersetzen — oder Text, Bilder und Signaturen auf die Seite legen",
+  "pdfProPageNumbers": "Seitenzahlen („Seite X von Y\")",
+  "pdfProPickOtherPages": "Andere PDF auswählen ({name}, {count, plural, =1{1 Seite} other{{count} Seiten}})",
+  "@pdfProPickOtherPages": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfProPlaceImageSubtitle": "Foto oder Bild aus einer Datei",
+  "pdfProPlaceSignature": "Gespeicherte Signatur platzieren",
+  "pdfProPlaceSignatureSubtitle": "Wiederverwendbare Signatur einfügen",
+  "pdfProPlaceStamp": "Stempel platzieren",
+  "pdfProPlaceStampSubtitle": "Text in Rahmen, rot oder grau",
+  "pdfProPlaceTextSubtitle": "Freier Text mit Größe und Farbe",
+  "pdfProReplaceTextSubtitle": "Text suchen, abdecken und neu schreiben — Originaltext bleibt in der Datei enthalten",
+  "pdfProSaveFavorite": "Als Favorit speichern",
+  "pdfProStampAction": "Stempeln",
+  "pdfProStampAllTitle": "Auf alle Seiten stempeln",
+  "pdfProStampPages": "Seitenzahlen / Datum stempeln",
+  "pdfProStampPagesSubtitle": "Auf alle Seiten, unten mittig",
+  "pdfRectangle": "Rechteck",
+  "pdfReplaceAnyway": "Trotzdem ersetzen",
+  "pdfReplaceApplyExport": "Ersetzen und als neues PDF exportieren",
+  "pdfReplaceBgSampled": "Hintergrundfarbe aus der Seite übernommen.",
+  "pdfReplaceCaseSensitive": "Groß-/Kleinschreibung beachten",
+  "pdfReplaceEnterQuery": "Bitte einen Suchtext eingeben.",
+  "pdfReplaceEnterReplacement": "Bitte einen Ersatztext eingeben.",
+  "pdfReplaceFailed": "Ersetzen fehlgeschlagen",
+  "pdfReplaceFontNote": "Die Schrift wird so ähnlich wie möglich nachgebildet. Die Originalschrift ist in der Datei nur teilweise enthalten und kann nicht exakt wiederverwendet werden. Längerer Ersatztext wird nicht automatisch umgebrochen wie in Word — prüfe nach dem Ersetzen, ob alles auf die Seite passt.",
+  "pdfReplaceFontSizePositive": "Die Schriftgröße muss größer als 0 sein.",
+  "pdfReplaceFound": "{count, plural, =1{1 Treffer gefunden. Tippe auf einen markierten Treffer, um ihn zu ersetzen.} other{{count} Treffer gefunden. Tippe auf einen markierten Treffer, um ihn zu ersetzen.}}",
+  "@pdfReplaceFound": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfReplaceHitsOnPage": "{count, plural, =1{1 Treffer auf dieser Seite} other{{count} Treffer auf dieser Seite}}",
+  "@pdfReplaceHitsOnPage": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfReplaceInfoBody": "Der neue Text wird über die abgedeckte Stelle geschrieben. Der ursprüngliche Text bleibt in der Datei enthalten und kann weiterhin gefunden und kopiert werden. Um Text endgültig zu entfernen, nutze „Schwärzen\".",
+  "pdfReplaceInfoTitle": "Visuelles Ersetzen",
+  "pdfReplaceNoHit": "Kein Treffer für „{query}\".",
+  "@pdfReplaceNoHit": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfReplaceNoHitScan": "Kein Treffer für „{query}\". Hinweis: Seite(n) {pages} haben keinen Textlayer (Scan) — dort kann nicht gesucht werden.",
+  "@pdfReplaceNoHitScan": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfReplaceNotSearchedSuffix": " Seite(n) {pages} haben keinen Textlayer (Scan) und wurden nicht durchsucht.",
+  "@pdfReplaceNotSearchedSuffix": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfReplaceNoticeableBody": "{warnings}\n\nDer Ersatz bleibt dadurch im Dokument erkennbar. Trotzdem ersetzen?",
+  "@pdfReplaceNoticeableBody": {
+    "placeholders": {
+      "warnings": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfReplaceNoticeableTitle": "Ersatz fällt möglicherweise auf",
+  "pdfReplaceReplacementLabel": "Ersatztext",
+  "pdfReplaceSearchLabel": "Suchtext",
+  "pdfReplaceSelectHitFirst": "Bitte zuerst einen Treffer auswählen.",
+  "pdfReplaceSelectedBase": "Ausgewählt: „{text}\" (Seite {page}",
+  "@pdfReplaceSelectedBase": {
+    "placeholders": {
+      "page": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfReplaceSelectedFont": ", {name}",
+  "@pdfReplaceSelectedFont": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfReplaceSelectedSize": ", {size} pt",
+  "@pdfReplaceSelectedSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfReplaceTitle": "Text ersetzen (visuell)",
+  "pdfSaveSafTooltip": "PDF speichern (SAF)",
+  "pdfSaved": "PDF gespeichert.",
+  "pdfSearchButton": "Suchen",
+  "pdfSearchFailed": "Suche fehlgeschlagen",
+  "pdfSelectedElement": "Ausgewählt: {label}",
+  "@pdfSelectedElement": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfShareTooltip": "PDF teilen",
+  "pdfShared": "PDF wurde geteilt.",
+  "pdfSignature": "Signatur",
+  "pdfSizePtLabel": "Größe (pt)",
+  "pdfSizeValue": "Größe: {size}",
+  "@pdfSizeValue": {
+    "placeholders": {
+      "size": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfTapPageHint": "Tippe die Seite an …",
+  "pdfText": "Text",
+  "pdfTextColorLabel": "Textfarbe:",
+  "pdfToolsCompress": "PDF komprimieren",
+  "pdfToolsCompressNotSmaller": "Das Ergebnis ({resultBytes} Bytes) ist nicht kleiner als das Original ({originalBytes} Bytes). Es wurde nichts exportiert — das Original bleibt die bessere Datei.",
+  "@pdfToolsCompressNotSmaller": {
+    "placeholders": {
+      "originalBytes": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "resultBytes": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfToolsCompressSubtitle": "Seiten als Bilder neu kodieren — ehrlich mit Größenvergleich",
+  "pdfToolsCompressed": "Komprimiert: {originalBytes} → {resultBytes} Bytes.",
+  "@pdfToolsCompressed": {
+    "placeholders": {
+      "originalBytes": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "resultBytes": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfToolsEmbedSignature": "Signatur einbetten",
+  "pdfToolsEmbedSignatureSubtitle": "Gespeicherte oder neue Signatur frei auf der Seite platzieren (keine qualifizierte Signatur)",
+  "pdfToolsHowBody": "Seiten werden auf dem Gerät als Bilder verarbeitet. Das Ergebnis ist ein neues PDF ohne Textlayer (Seiten sind nicht durchsuchbar) und ohne Metadaten des Originals. Das Original bleibt immer unverändert.",
+  "pdfToolsHowTitle": "So arbeiten die Werkzeuge",
+  "pdfToolsMerge": "PDFs zusammenführen",
+  "pdfToolsMergeSubtitle": "Mehrere PDFs in gewählter Reihenfolge zu einem PDF",
+  "pdfToolsMerged": "Zusammengeführt: {count} PDFs → neue Datei erstellt.",
+  "@pdfToolsMerged": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "pdfToolsPro": "PDF Pro",
+  "pdfToolsProSubtitle": "Text, Stempel und Bilder platzieren, Seiten verwalten — der Textlayer bleibt erhalten",
+  "pdfToolsProcessing": "Wird verarbeitet — große PDFs brauchen einen Moment.",
+  "pdfToolsRedact": "Echt schwärzen (Redaction)",
+  "pdfToolsRedactSubtitle": "Bereiche werden als Pixel entfernt — nicht nur übermalt",
+  "pdfToolsSavedSignaturesSubtitle": "Signaturen einmal zeichnen und beliebig oft verwenden",
+  "pdfToolsSelectAtLeastTwo": "Bitte mindestens 2 PDFs auswählen.",
+  "pdfToolsTitle": "PDF-Werkzeuge",
+  "pdfUnlock": "Entsperren",
+  "redactApply": "Anwenden",
+  "redactApplyExport": "Schwärzen und als neues PDF exportieren",
+  "redactConfirmLabel": "Schwärzen",
+  "redactConfirmMessage": "Die markierten Bereiche werden auf einer Rasterkopie der Seite dauerhaft als Pixel geschwärzt. Das Ergebnis ist ein neues PDF ohne Textlayer; das Original bleibt unverändert. Prüfe das Ergebnis vor dem Weitergeben.",
+  "redactConfirmTitle": "Wirklich schwärzen?",
+  "redactDeleteProfileTooltip": "Profil löschen",
+  "redactDragHint": "Bereiche mit dem Finger oder der Maus aufziehen:",
+  "redactFailed": "Schwärzung fehlgeschlagen",
+  "redactProfileApplyMessage": "Die aktuellen Bereiche auf dieser Seite werden durch die {count, plural, =1{1 Bereich} other{{count} Bereiche}} des Profils ersetzt. Profile sind seitenunabhängig (relative Koordinaten): Auf Seiten mit anderem Format liegen die Bereiche relativ gleich, decken aber möglicherweise andere Inhalte ab — prüfe die Markierungen vor dem Schwärzen.",
+  "@redactProfileApplyMessage": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "redactProfileApplyTitle": "Profil „{name}\" anwenden?",
+  "@redactProfileApplyTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "redactProfileCorrupt": "Profil „{name}\" ist beschädigt",
+  "@redactProfileCorrupt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "redactProfileDeleteFailed": "Profil konnte nicht gelöscht werden",
+  "redactProfileDeleteMessage": "Profil „{name}\" wirklich löschen?",
+  "@redactProfileDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "redactProfileDeleteTitle": "Profil löschen?",
+  "redactProfileEmpty": "Profil „{name}\" hat keine Bereiche.",
+  "@redactProfileEmpty": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "redactProfileNameLabel": "Profilname (z. B. Ausweiskopie)",
+  "redactProfileSaveFailed": "Profil konnte nicht gespeichert werden",
+  "redactProfileSaveTitle": "Profil speichern",
+  "redactProfileSaved": "Profil „{name}\" gespeichert.",
+  "@redactProfileSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "redactProfilesLoadFailed": "Profile konnten nicht geladen werden",
+  "redactProfilesNote": "Profile sind seitenunabhängig (relative Koordinaten). Anwenden ersetzt die Bereiche der aktuell gewählten Seite — immer erst nach Bestätigung.",
+  "redactRectCount": "{count, plural, =1{1 Bereich} other{{count} Bereiche}}",
+  "@redactRectCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "redactRegionCoords": "x {x} %, y {y} %, {w} % × {h} %",
+  "@redactRegionCoords": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      },
+      "w": {
+        "type": "String"
+      },
+      "x": {
+        "type": "String"
+      },
+      "y": {
+        "type": "String"
+      }
+    }
+  },
+  "redactRegionDefault": "Bereich {index}",
+  "@redactRegionDefault": {
+    "placeholders": {
+      "index": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "redactRegionLabel": "Bezeichnung Bereich {index}",
+  "@redactRegionLabel": {
+    "placeholders": {
+      "index": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "redactRemoveRegion": "Bereich entfernen",
+  "redactSaveRegionsAsProfile": "Bereiche als Profil speichern",
+  "redactSavedProfiles": "Gespeicherte Profile",
+  "redactTitle": "Echt schwärzen",
+  "redactVerifyButton": "Schwärzung prüfen (Prüfcheck)",
+  "redactVerifyCoveredTitle": "Im Original abgedeckte Begriffe:",
+  "redactVerifyFailed": "Prüfcheck fehlgeschlagen",
+  "redactVerifyImportant": "Wichtig: Der Check prüft die Textebene. Was auf dem Bild selbst lesbar bliebe, kann er nicht sehen — gleiche die Begriffsliste oben mit dem Ergebnisbild ab, bevor du es weitergibst.",
+  "redactVerifyNoText": "Unter den geschwärzten Bereichen lag kein lesbarer Text (z. B. Scan ohne Textlayer) — der Text-Check konnte keine Begriffe prüfen. Kontrolliere das Ergebnisbild selbst.",
+  "redactVerifyPartial": "Nur teilweise abgedeckt — bitte im Ergebnisbild kontrollieren: {terms}",
+  "@redactVerifyPartial": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "redactVerifyPassed": "Alle abgedeckten Begriffe sind im Ergebnis nicht mehr auffindbar.",
+  "redactVerifyRasterNote": "Das Ergebnis ist ein Rasterbild ohne Textlayer — Begriffe sind dort nicht durchsuchbar oder kopierbar.",
+  "redactVerifyTitle": "Prüfcheck der Schwärzung",
+  "redactVerifyWarning": "Warnung: Diese Begriffe wurden im Ergebnis noch gefunden: {terms}",
+  "@redactVerifyWarning": {
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      }
+    }
+  },
+  "redactWhyBody": "Einfaches Übermalen lässt den Text im PDF zurück — er bleibt kopierbar. Hier wird die Seite als Bild gerendert und die Bereiche werden als Pixel ersetzt. Preis: Das Ergebnis ist ein Bild-PDF ohne Textlayer und nicht durchsuchbar. Das Original bleibt immer unverändert.",
+  "redactWhyTitle": "Warum Raster-Schwärzung?",
+  "reminderAddButton": "Erinnerung hinzufügen",
+  "reminderAnchorContractEnd": "Vertragsende",
+  "reminderAnchorFieldLabel": "Bezugspunkt",
+  "reminderAnchorNoticeDay": "Kündigungstag",
+  "reminderBeforeAnchorMissingDate": "{offset} vor dem {anchor} → Ankerdatum fehlt",
+  "@reminderBeforeAnchorMissingDate": {
+    "placeholders": {
+      "anchor": {
+        "type": "String"
+      },
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderChipText": "{offset} vorher → Erinnerung am {date}",
+  "@reminderChipText": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderValueFieldLabel": "Wert",
+  "reminderWholeNumberError": "Bitte eine ganze Zahl ab 1 eingeben.",
+  "roomsAdd": "Raum",
+  "roomsAddDefect": "Mangel hinzufügen",
+  "roomsAddTitle": "Raum hinzufügen",
+  "roomsConditionDefect": "Mängel",
+  "roomsConditionHeader": "Zustand",
+  "roomsConditionLine": "Zustand: {condition}",
+  "@roomsConditionLine": {
+    "placeholders": {
+      "condition": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsConditionOk": "in Ordnung",
+  "roomsConditionOpen": "offen",
+  "roomsConditionUninspected": "nicht geprüft",
+  "roomsDefectCostHelper": "Für die Kautionsabrechnung beim Auszug; leer = nicht beziffert.",
+  "roomsDefectCostInvalid": "Kein gültiger Betrag (z. B. 120,50)",
+  "roomsDefectCostLabel": "Reparaturkosten (optional)",
+  "roomsDefectDeleteMessage": "Der Mangel „{title}“ wird mit allen Fotos gelöscht.",
+  "@roomsDefectDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsDefectDeleteTitle": "Mangel löschen?",
+  "roomsDefectDeleteTooltip": "Mangel löschen",
+  "roomsDefectDescLabel": "Beschreibung",
+  "roomsDefectEditTitle": "Mangel bearbeiten",
+  "roomsDefectTitleLabel": "Bezeichnung *",
+  "roomsDefectsHeader": "Mängel",
+  "roomsDeleteRoom": "Raum löschen",
+  "roomsDeleteRoomMessage": "Der Raum „{name}“ wird mit allen Mängeln und Fotos gelöscht.",
+  "@roomsDeleteRoomMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsDeleteRoomTitle": "Raum löschen?",
+  "roomsEmpty": "Keine Räume vorhanden.",
+  "roomsNameLabel": "Raumname",
+  "roomsNoDefects": "Keine Mängel in diesem Raum.",
+  "roomsNotFound": "Raum nicht gefunden.",
+  "roomsPhotoImportFailed": "Foto konnte nicht importiert werden",
+  "roomsPhotosLoadFailed": "Fotos konnten nicht geladen werden",
+  "roomsRepairCostLine": "Reparaturkosten: {amount}",
+  "@roomsRepairCostLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "roomsRepairCostUnknown": "Reparaturkosten: nicht beziffert",
+  "roomsRoom": "Raum",
+  "roomsTitle": "Räume & Mängel",
+  "save": "Speichern",
+  "scanBoxNotFound": "Dieser Karton wurde nicht gefunden (Karton {boxNumber}).",
+  "@scanBoxNotFound": {
+    "placeholders": {
+      "boxNumber": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "scanForeignCode": "Fremder QR-Code (wird nicht ausgeführt):\n{code}",
+  "@scanForeignCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanHint": "Etikett eines Kartons in den Rahmen halten — der Karton öffnet sich direkt. Funktioniert komplett offline.",
+  "scanTitle": "QR-Code scannen",
+  "scanTorchTooltip": "Taschenlampe",
+  "search": "Suche",
+  "searchBoxGone": "Karton nicht mehr vorhanden.",
+  "searchBoxItems": "Kartoninhalte",
+  "searchBoxes": "Kartons",
+  "searchChecklist": "Checkliste",
+  "searchDocuments": "Dokumente",
+  "searchEmptyPrompt": "Suchbegriff eingeben, um alle Module zu durchsuchen.",
+  "searchEntryGone": "Eintrag nicht mehr vorhanden.",
+  "searchFieldLabel": "Suchen",
+  "searchHandovers": "Übergaben",
+  "searchHintExample": "z. B. Küchenmaschine, Mietvertrag, Ummeldung …",
+  "searchLedger": "Buchungen",
+  "searchLocalNote": "Die Suche läuft vollständig auf diesem Gerät (FTS5-Index). Es werden keine Daten gesendet.",
+  "searchNoDetailPage": "Für diesen Treffer gibt es keine Detailseite.",
+  "searchNoResults": "Keine Treffer für „{query}“.",
+  "@searchNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchOther": "Sonstige",
+  "searchSubscriptions": "Abos & Verträge",
+  "searchTaskGone": "Aufgabe nicht mehr vorhanden.",
+  "searchTemplateDrafts": "Vorlagen-Entwürfe",
+  "seedItemBroadcastFee": "Rundfunkbeitrag ummelden",
+  "seedItemCarInsurance": "Kfz ummelden (falls vorhanden), Versicherungen Adresse ändern",
+  "seedItemDefrostFridge": "Kühlschrank abtauen, Gefriergut verbrauchen",
+  "seedItemDepositReturn": "Kautionsrückzahlung alte Wohnung verfolgen",
+  "seedItemDepositReturnDesc": "Im Kautions-Ledger der Übergabe dokumentieren.",
+  "seedItemHandoverProtocol": "Übergabeprotokoll alte und neue Wohnung mit Fotos + Signatur",
+  "seedItemInternet": "Internet/Telefon ummelden oder neu abschließen",
+  "seedItemKeyHandoverDates": "Schlüsselübergabe-Termine alt/neu vereinbaren",
+  "seedItemLeaseSigned": "Mietvertrag neue Wohnung unterschrieben, Kaution geklärt",
+  "seedItemMailForwarding": "Nachsendeauftrag bei der Post einrichten",
+  "seedItemMeterPhotos": "Zählerstände alte Wohnung fotografieren",
+  "seedItemMeterPhotosDesc": "Am besten direkt im Übergabe-Modul erfassen.",
+  "seedItemMovers": "Umzugsfirma/Transport buchen oder Helfer organisieren",
+  "seedItemMovingDay": "Umzugstag: Kartons zählen, QR-Scan beim Ein-/Ausladen",
+  "seedItemNamePlates": "Namensschilder Klingel/Briefkasten, Wohnung auf Mängel prüfen",
+  "seedItemNotifyAddress": "Arbeitgeber, Krankenkasse, Bank über neue Adresse informieren",
+  "seedItemPackingSupplies": "Kartons, Verpackung, Etiketten besorgen; ausmisten",
+  "seedItemRegistration": "Ummeldung beim Bürgeramt",
+  "seedItemRegistrationDesc": "Übliche Frist: 14 Tage nach Einzug — bitte örtlich prüfen.",
+  "seedItemStandingOrders": "Daueraufträge und Abos auf neue Adresse/Kosten prüfen",
+  "seedItemTerminateOld": "Alte Wohnung fristgerecht kündigen",
+  "seedItemTerminateOldDesc": "Frist im eigenen Mietvertrag prüfen.",
+  "seedItemUnpackInventory": "Alle Kartons ausgepackt? Inventar für Hausratversicherung exportieren",
+  "seedItemUtilities": "Strom/Gas: Abmeldung alt, Anmeldung neu",
+  "seedItemUtilitiesDesc": "Zählerstände am Übergabetag notieren (Übergabe-Modul).",
+  "seedKeyTypeBasement": "Keller",
+  "seedKeyTypeFlat": "Wohnung",
+  "seedKeyTypeFrontDoor": "Haustür",
+  "seedKeyTypeGarage": "Garage",
+  "seedKeyTypeMailbox": "Briefkasten",
+  "seedKeyTypeOther": "Sonstige",
+  "seedRoomBalcony": "Balkon/Terrasse",
+  "seedRoomBasement": "Keller",
+  "seedRoomBathroom": "Bad",
+  "seedRoomBedroom": "Schlafzimmer",
+  "seedRoomGarage": "Garage/Stellplatz",
+  "seedRoomHallway": "Flur",
+  "seedRoomKidsRoom": "Kinderzimmer",
+  "seedRoomKitchen": "Küche",
+  "seedRoomLivingRoom": "Wohnzimmer",
+  "seedRoomOffice": "Büro",
+  "seedRoomStorage": "Abstellraum",
+  "seedRoomWc": "WC",
+  "settings": "Einstellungen",
+  "settingsBackupReminderSubtitle": "Hinweis, wenn noch nie oder seit über 30 Tagen kein Backup erstellt wurde.",
+  "settingsBackupReminderTitle": "Backup-Erinnerung auf dem Startbildschirm",
+  "settingsBrowserOpenFailed": "Der Browser konnte nicht geöffnet werden — bitte die Adresse oben manuell aufrufen.",
+  "settingsCheckUpdates": "Nach Updates suchen",
+  "settingsCopyDiagnostics": "Diagnoseinfos kopieren",
+  "settingsCopyDiagnosticsSubtitle": "Kopiert App-Version und Geräteinfos in die Zwischenablage. Es wird nichts automatisch gesendet.",
+  "settingsDiagnosticsCopied": "Diagnoseinfos kopiert.",
+  "settingsDiagnosticsInfo": "UmzugTresor {version} (Build {build})\nSchema-Version: {schema}\nPlattform: Android (offline)",
+  "@settingsDiagnosticsInfo": {
+    "placeholders": {
+      "build": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "schema": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsForceOfflineSubtitle": "Blockiert die Update-Prüfung vollständig: Es findet keinerlei Internet-Zugriff statt — auch nicht bei „Nach Updates suchen“.",
+  "settingsForceOfflineTitle": "Offline-Modus erzwingen",
+  "settingsInstalledVersion": "Installierte Version",
+  "settingsLanguage": "Sprache",
+  "settingsLanguageHint": "Sprache der App-Oberfläche. „Systemsprache“ übernimmt die Sprache deines Geräts, wenn sie unterstützt wird, sonst Englisch.",
+  "settingsLanguageSystem": "Systemsprache",
+  "settingsOpenReleasePage": "Release-Seite öffnen",
+  "settingsReminderLeadEmpty": "Bitte mindestens einen gültigen Vorlauf angeben.",
+  "settingsReminderLeadHelper": "Z. B. „14,3“ = 14 und 3 Tage vor der Frist. Es werden ungenaue Alarme verwendet (kein exakter Wecker), Erinnerungen kommen gegen 09:00 Uhr.",
+  "settingsReminderLeadInvalid": "Bitte nur ganze Zahlen, kommagetrennt angeben — nicht gespeichert.",
+  "settingsReminderLeadLabel": "Erinnerungs-Vorlauf (Tage, kommagetrennt)",
+  "settingsReminderLeadSaved": "Vorlauf gespeichert.",
+  "settingsSectionAppearance": "Darstellung",
+  "settingsSectionDiagnostics": "Diagnose",
+  "settingsSectionPhotos": "Fotos",
+  "settingsSectionReminders": "Erinnerungen",
+  "settingsSectionUpdates": "Updates",
+  "settingsStripExifSubtitle": "Entfernt u. a. GPS-Positionen aus importierten Fotos. Pro Foto im Importdialog änderbar.",
+  "settingsStripExifTitle": "EXIF-Daten beim Import entfernen (Standard)",
+  "settingsThemeDark": "Dunkel",
+  "settingsThemeLight": "Hell",
+  "settingsThemeSystem": "Systemstandard",
+  "settingsUpdateAvailable": "Version {version} ist verfügbar",
+  "@settingsUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateAvailableMessage": "Version {version} ist verfügbar.",
+  "@settingsUpdateAvailableMessage": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUpdateBlockedOffline": "Die Update-Prüfung ist durch den erzwungenen Offline-Modus blockiert.",
+  "settingsUpdateCheckFailed": "Prüfung gerade nicht möglich (kein Netz oder Server nicht erreichbar) — die App läuft offline normal weiter.",
+  "settingsUpdateInfoText": "Die App arbeitet vollständig offline. Nur die Update-Prüfung nutzt das Internet: Sie lädt eine kleine Versionsdatei und vergleicht die Version — es werden keine Daten von deinem Gerät gesendet. Updates lädst du selbst über die Release-Seite; die App installiert nichts von selbst.",
+  "settingsUpdateUpToDate": "Du bist auf dem neuesten Stand.",
+  "settingsVersionBuild": "{version} (Build {build})",
+  "@settingsVersionBuild": {
+    "placeholders": {
+      "build": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "signAnyway": "Trotzdem unterschreiben",
+  "signBackToCheck": "Zurück zur Prüfung",
+  "signBothRequired": "Beide Unterschriften werden benötigt (bitte richtig unterschreiben, nicht nur antippen).",
+  "signChooseTitle": "Signatur wählen",
+  "signClearSignature": "Signatur löschen",
+  "signConfirmMessage": "Nach dem Unterschreiben ist das Protokoll gesperrt und kann nicht mehr geändert werden. Die Hashkette wird eingefroren. Korrekturen sind danach nur als neue Version möglich.",
+  "signConfirmTitle": "Übergabe unterschreiben?",
+  "signCreatedOn": "Erstellt am {date}",
+  "@signCreatedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "signDeleteMessage": "Die Signatur „{name}\" wird mit ihren Dateien gelöscht. Bereits erstellte PDFs bleiben unverändert.",
+  "@signDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signDeleteTitle": "Signatur löschen?",
+  "signDeleteTooltip": "Signatur löschen",
+  "signDeleted": "Signatur gelöscht.",
+  "signDisclaimerShort": "Die Unterschriften sind einfache elektronische Signaturen und keine qualifizierte elektronische Signatur nach eIDAS. Die Hashkette macht nachträgliche Änderungen erkennbar.",
+  "signDisclaimerTime": "Hinweis: Zeitangaben stammen von der Geräteuhr und sind nicht fälschungssicher. Die Unterschriften sind keine qualifizierte elektronische Signatur nach eIDAS.",
+  "signDrawNew": "Neu zeichnen",
+  "signDrawNewEllipsis": "Neu zeichnen …",
+  "signDrawTitle": "Signatur zeichnen",
+  "signEmptyOrTooShort": "Die Signatur ist leer oder zu kurz.",
+  "signEmptyText": "Noch keine Signatur gespeichert.\nZeichne eine Signatur und verwende sie beliebig oft zum Einbetten in PDFs.",
+  "signFileMissing": "Datei fehlt!",
+  "signImageNote": "Die Unterschrift wird als Bild eingefügt. Das ist keine digitale (kryptografische) Signatur.",
+  "signIncompleteText": "Diese Punkte fehlen noch. Sie können jetzt zurück zur Prüfung oder bewusst trotzdem unterschreiben.",
+  "signIncompleteTitle": "Protokoll ist noch unvollständig",
+  "signInfoBody": "Einmal zeichnen, beliebig oft auf PDF-Seiten platzieren. Gespeichert wird nur die Strichzeichnung (transparent) — das ist keine qualifizierte elektronische Signatur nach eIDAS.",
+  "signInfoTitle": "Wofür sind gespeicherte Signaturen?",
+  "signIntro": "Beide Parteien unterschreiben direkt auf dem Gerät. Danach wird die Hashkette berechnet und die Übergabe gesperrt.",
+  "signLandlordSignature": "Unterschrift Vermieter/in ({name})",
+  "@signLandlordSignature": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signNameHint": "z. B. Mein Name",
+  "signNameLabel": "Name der Signatur",
+  "signNameRequired": "Bitte einen Namen für die Signatur angeben.",
+  "signNavSubtitleSigned": "Signaturen und Hashkette prüfen",
+  "signNavSubtitleUnsigned": "Mieter/in und Vermieter/in unterschreiben, Hashkette einfrieren",
+  "signNoneYetLong": "Noch keine gespeicherte Signatur — lege zuerst eine unter „Gespeicherte Signaturen\" an.",
+  "signNoneYetShort": "Noch keine Signatur gespeichert — lege zuerst eine an.",
+  "signNowButton": "Jetzt unterschreiben und sperren",
+  "signPadLabel": "Unterschrift",
+  "signPlaceTitle": "Signatur platzieren",
+  "signRenderFailed": "Die Signatur konnte nicht gerendert werden.",
+  "signSaved": "Signatur gespeichert.",
+  "signSavedFile": "Signatur gespeichert (SVG-Datei)",
+  "signSavedTitle": "Gespeicherte Signaturen",
+  "signSignedSubtitle": "Diese Übergabe ist gesperrt.",
+  "signSignedTitle": "Unterschrieben",
+  "signSigningButton": "Wird unterschrieben …",
+  "signSuccess": "Übergabe unterschrieben und gesperrt.",
+  "signTenantSignature": "Unterschrift Mieter/in ({name})",
+  "@signTenantSignature": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signTitle": "Unterschreiben",
+  "signUndoStroke": "Letzten Strich zurücknehmen",
+  "signViewTitle": "Unterschriften ansehen",
+  "statsLine": "{chars, plural, =1{1 Zeichen} other{{chars} Zeichen}} · {words, plural, =1{1 Wort} other{{words} Wörter}} · {lines, plural, =1{1 Zeile} other{{lines} Zeilen}}",
+  "@statsLine": {
+    "placeholders": {
+      "chars": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "lines": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "words": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "statsZeroChars": "0 Zeichen",
+  "storageDeleteExportMessage": "„{name}“ wird endgültig gelöscht.",
+  "@storageDeleteExportMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storageDeleteExportTitle": "Export löschen?",
+  "storageDeleteExportTooltip": "Export löschen",
+  "storageDeleteFileMessage": "„{path}“ wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
+  "@storageDeleteFileMessage": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "storageDeleteFileTitle": "Datei löschen?",
+  "storageDeleteFileTooltip": "Datei löschen",
+  "storageEmptyReport": "Kein Bericht verfügbar.",
+  "storageExportsSection": "Exporte",
+  "storageHealthSubtitle": "Erweiterte Prüfung: Datenbank, Suchindex, Dateien, Hashketten, Berechtigungen, Update- und Offline-Stand. Rein lesend; Reparaturen nur auf ausdrückliche Aktion.",
+  "storageIntegrityError": "Datenbank-Integrität: FEHLER",
+  "storageIntegrityNote": "Geprüft mit PRAGMA integrity_check. Bei Fehlern bitte ein Backup aus einer intakten Datei wiederherstellen.",
+  "storageIntegrityOk": "Datenbank-Integrität: in Ordnung",
+  "storageMediaCount": "{count, plural, =1{1 Mediendatei} other{{count} Mediendateien}}",
+  "@storageMediaCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "storageNoExports": "Keine Exportdateien vorhanden.",
+  "storageNoOrphans": "Keine Waisen gefunden.",
+  "storageOrphanCount": "{count, plural, =1{1 Datei ohne Referenz} other{{count} Dateien ohne Referenz}}",
+  "@storageOrphanCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "storageOrphanNote": "Diese Dateien werden von keinem Eintrag mehr verwendet. Löschen ist endgültig.",
+  "storageOrphansSection": "Mediendateien ohne Referenz (Waisen)",
+  "storageTitle": "Speicher & Integrität",
+  "storageTotalSize": "Gesamtgröße: {size}",
+  "@storageTotalSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "subAddTitle": "Abo hinzufügen",
+  "subAmountLabel": "Betrag",
+  "subApproxPerMonth": "(≈ {amount}/Monat)",
+  "@subApproxPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subBillingLabel": "Abrechnung",
+  "subCancelBySuffix": "\nKündigen bis: {date}",
+  "@subCancelBySuffix": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subCycleHalfyearly": "halbjährlich",
+  "subCycleMonthly": "monatlich",
+  "subCycleQuarterly": "vierteljährlich",
+  "subCycleWeekly": "wöchentlich",
+  "subCycleYearly": "jährlich",
+  "subDeadlinePassedSuffix": " — Frist verstrichen!",
+  "subDeleteMessage": "Das Abo „{title}“ wird gelöscht.",
+  "@subDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "subDeleteTitle": "Abo löschen?",
+  "subEditTitle": "Abo bearbeiten",
+  "subEmpty": "Keine Abos oder Verträge erfasst.\nTrage deine laufenden Verträge ein, um Monats- und Jahreskosten sowie Kündigungsfristen im Blick zu behalten.",
+  "subFab": "Abo",
+  "subMarkCancelledMessage": "Das Abo „{title}“ wird als gekündigt markiert und zählt nicht mehr zur Monatsbelastung.",
+  "@subMarkCancelledMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "subMarkCancelledTitle": "Als gekündigt markieren?",
+  "subMarkCancelledTooltip": "Als gekündigt markieren",
+  "subMonthlyTotalTitle": "Monatsbelastung aller Abos",
+  "subNextRenewalLabel": "Nächste Verlängerung / Vertragsende",
+  "subNotFound": "Abo nicht gefunden.",
+  "subNoticeDeadlineLine": "Kündigung spätestens am: {deadline} (Verlängerung: {renewal})",
+  "@subNoticeDeadlineLine": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      },
+      "renewal": {
+        "type": "String"
+      }
+    }
+  },
+  "subNoticePeriodHelper": "„Kündigen bis“ = Verlängerung minus Frist.",
+  "subPerYear": "pro Jahr: {amount}",
+  "@subPerYear": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "subProjection": "Hochrechnung: {monthly} pro Monat · {yearly} pro Jahr",
+  "@subProjection": {
+    "placeholders": {
+      "monthly": {
+        "type": "String"
+      },
+      "yearly": {
+        "type": "String"
+      }
+    }
+  },
+  "subProviderLabel": "Anbieter",
+  "subRenewalSuffix": "\nVerlängerung: {date}",
+  "@subRenewalSuffix": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subTitle": "Abos & Verträge",
+  "termAidCatAll": "Alle",
+  "termAidCatBehoerde": "Behörden & Nachweise",
+  "termAidCatGeld": "Geld & Kaution",
+  "termAidCatUebergabe": "Übergabe",
+  "termAidCatUmzug": "Umzug & Logistik",
+  "termAidCatVertrag": "Vertrag & Kündigung",
+  "termAidDisclaimer": "Kurze Orientierung im Alltag — keine Rechtsberatung.",
+  "termAidEntrySubtitle": "Deutsche Fachbegriffe übersetzt und kurz erklärt",
+  "termAidExplanationLabel": "Erklärung auf Deutsch",
+  "termAidGermanLabel": "Deutscher Begriff",
+  "termAidIntro": "Deutsche Fachbegriffe rund um Miete und Umzug — übersetzt und kurz erklärt, damit du Briefe, Verträge und Dokumente richtig zuordnen kannst.",
+  "termAidNoResults": "Keinen Begriff gefunden.",
+  "termAidSearchHint": "Begriff suchen …",
+  "termAidTitle": "Begriffshilfe Deutsch",
+  "tplAddEntry": "{label}: Eintrag hinzufügen",
+  "@tplAddEntry": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tplAddItem": "Position hinzufügen",
+  "tplAlignCenter": "Zentriert",
+  "tplAlignLeft": "Links",
+  "tplApply": "Anwenden",
+  "tplChangeDesign": "Design wechseln",
+  "tplChoosePhoto": "Foto auswählen",
+  "tplContinueToForm": "Weiter zum Formular",
+  "tplContinueToText": "Weiter zum Text",
+  "tplCreatePdf": "PDF erstellen",
+  "tplCustomRateHint": "z. B. 8,5",
+  "tplCustomRateLabel": "Eigener Satz (in Prozent)",
+  "tplDesignIntro": "Wähle zuerst ein Design. Du kannst es später mit denselben Daten wechseln.",
+  "tplDocumentGone": "Dieses Dokument existiert nicht mehr.",
+  "tplDocumentNotFound": "Dokument nicht gefunden",
+  "tplDocumentTextLabel": "Dokumenttext (frei editierbar)",
+  "tplEntryNumber": "Eintrag {number}",
+  "@tplEntryNumber": {
+    "placeholders": {
+      "number": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "tplExport": "Exportieren",
+  "tplExportCancelled": "Export abgebrochen.",
+  "tplFillAtLeastOneItem": "Bitte mindestens eine Position ausfüllen.",
+  "tplFillField": "Bitte „{label}“ ausfüllen.",
+  "@tplFillField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tplFullTextNote": "Es wird immer der vollständige Text in das PDF übernommen.",
+  "tplItemDescription": "Beschreibung",
+  "tplItemNumber": "Position {number}",
+  "@tplItemNumber": {
+    "placeholders": {
+      "number": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "tplItemQuantity": "Menge",
+  "tplItemUnitPrice": "Einzelpreis",
+  "tplItems": "Positionen",
+  "tplPdfSaved": "PDF gespeichert.",
+  "tplPdfSavedToVault": "PDF im Tresor gespeichert.",
+  "tplPdfShared": "PDF wurde geteilt.",
+  "tplPhotoTaken": "Foto übernommen.",
+  "tplRemoveEntry": "Eintrag entfernen",
+  "tplRemoveItem": "Position entfernen",
+  "tplRequiredFieldMissing": "Pflichtfeld fehlt: {label}",
+  "@tplRequiredFieldMissing": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "tplReset": "Zurücksetzen",
+  "tplSaveToVault": "Im Tresor speichern",
+  "tplSaveToVaultAgain": "Erneut im Tresor speichern",
+  "tplSavedInVaultBanner": "Dieses PDF ist im Tresor gespeichert.",
+  "tplShare": "Teilen",
+  "tplSmallBusinessNote": "Kleinunternehmer (§ 19 UStG): keine MwSt.",
+  "tplStepDesign": "Design",
+  "tplStepForm": "Formular",
+  "tplStepIndicator": "Schritt {step} von {total}: {name}",
+  "@tplStepIndicator": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "step": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "total": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "tplStepPdf": "PDF",
+  "tplStepText": "Text",
+  "tplTotalsGross": "Gesamt: {gross}",
+  "@tplTotalsGross": {
+    "placeholders": {
+      "gross": {
+        "type": "String"
+      }
+    }
+  },
+  "tplTotalsSummary": "Netto {net} · MwSt. {vat}",
+  "@tplTotalsSummary": {
+    "placeholders": {
+      "net": {
+        "type": "String"
+      },
+      "vat": {
+        "type": "String"
+      }
+    }
+  },
+  "tplTypoAccentColor": "Akzent-/Kopfband-Farbe",
+  "tplTypoBodyText": "Fließtext",
+  "tplTypoBodyWeight": "Gewicht Text",
+  "tplTypoCustomColorLabel": "Eigene Farbe (Hex, z. B. 37474F)",
+  "tplTypoDefault": "Standard",
+  "tplTypoDesignNote": "Design: {name} — Änderungen werden mit dem Entwurf gespeichert.",
+  "@tplTypoDesignNote": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tplTypoFontFamily": "Schriftfamilie",
+  "tplTypoFontSizeTotal": "Schriftgröße gesamt",
+  "tplTypoHeaderAlign": "Kopfausrichtung",
+  "tplTypoHeadingLetterSpacing": "Laufweite Überschriften",
+  "tplTypoHeadingWeight": "Gewicht Überschriften",
+  "tplTypoHeadings": "Überschriften",
+  "tplTypoLineSpacing": "Zeilenabstand",
+  "tplTypoOverflowWarning": "Hinweis: Die gewählte Größe ist sehr groß. Lange Abschnitte können dadurch auf weitere Seiten fließen oder in festen Layouts (Sidebar/Kopfband) überlaufen — die Vorschau zeigt das Ergebnis unverändert.",
+  "tplTypoPtValue": "{value} pt",
+  "@tplTypoPtValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "tplTypoTextColor": "Textfarbe",
+  "tplTypography": "Typografie",
+  "tplWeightBold": "Fett",
+  "tplWeightLight": "Leicht",
+  "tplWeightMedium": "Mittel",
+  "tplWeightRegular": "Normal",
+  "tplWeightThin": "Dünn",
+  "unitDays": "Tage",
+  "unitMonths": "Monate",
+  "unitWeeks": "Wochen",
+  "vaultCategoryContract": "Vertrag",
+  "vaultCategoryIdCopy": "Ausweis/Kopie",
+  "vaultCategoryInsurance": "Versicherung",
+  "vaultCategoryInvoice": "Rechnung",
+  "vaultCategoryOther": "Sonstiges",
+  "vaultCategoryWarranty": "Garantie",
+  "vaultCreateImportFile": "Datei importieren",
+  "vaultCreateImportFileSubtitle": "Bestehende Datei (PDF, Bild, Text …) in den Tresor legen",
+  "vaultCreateNewTextDoc": "Neues Textdokument",
+  "vaultCreateNewTextDocSubtitle": "Im Editor schreiben — mit Formatierung, Tabellen und Bildern, jederzeit wieder bearbeitbar",
+  "vaultDocCancelBySuffix": " · kündigen bis {date}",
+  "@vaultDocCancelBySuffix": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDocEndsSuffix": " · endet {date}",
+  "@vaultDocEndsSuffix": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "vaultDocReminderOnSuffix": " · Erinnerung an",
+  "vaultDocumentFab": "Dokument",
+  "vaultEmergencyTileSubtitle": "Notfalldaten als druckbares PDF",
+  "vaultEmptyCategory": "Keine Dokumente in dieser Kategorie.",
+  "vaultEmptyDocuments": "Noch keine Dokumente im Tresor.\nDokumente werden per Dateiauswahl importiert und bleiben auf dem Gerät.",
+  "vaultFilterAll": "Alle",
+  "vaultNotes": "Notizen",
+  "vaultNotificationsNotAllowed": "Benachrichtigungen sind nicht erlaubt — die Frist bleibt in der App sichtbar, es kommt aber keine Erinnerung.",
+  "vaultPdfToolsTile": "PDF-Werkzeuge",
+  "vaultPdfToolsTileSubtitle": "Zusammenführen, komprimieren, Signatur einbetten, echt schwärzen",
+  "vaultSaving": "Speichern …",
+  "vaultShare": "Teilen",
+  "vaultStatus": "Status",
+  "vaultSubsTileSubtitle": "Monats-/Jahreskosten und Kündigungsfristen",
+  "vaultTitle": "Tresor & Fristen",
+  "vaultTitleRequired": "Bitte Titel eingeben",
+  "vaultUnitLabel": "Einheit"
+}

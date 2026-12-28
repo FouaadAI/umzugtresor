@@ -9,6 +9,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../../app/l10n_ext.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../domain/replacement_homogeneity.dart';
 
 /// Pipette: Liest die Farbe eines Pixels aus einem gerenderten
@@ -41,15 +43,27 @@ Future<Color?> samplePngPixel(Uint8List pngBytes, int x, int y) async {
 }
 
 /// Vorgegebene Farben für Abdecken/Ersetzen und Kompositions-Elemente.
-const List<({String label, Color color})> pdfStudioPresetColors = [
-  (label: 'Weiß', color: Colors.white),
-  (label: 'Schwarz', color: Colors.black),
-  (label: 'Grau', color: Colors.grey),
-  (label: 'Rot', color: Colors.red),
-  (label: 'Blau', color: Colors.blue),
-  (label: 'Grün', color: Colors.green),
-  (label: 'Gelb', color: Colors.yellow),
+const List<Color> pdfStudioPresetColors = [
+  Colors.white,
+  Colors.black,
+  Colors.grey,
+  Colors.red,
+  Colors.blue,
+  Colors.green,
+  Colors.yellow,
 ];
+
+/// Lokalisierte Bezeichnung einer vorgegebenen Farbe.
+String pdfStudioPresetColorLabel(AppLocalizations l10n, Color color) {
+  if (color == Colors.white) return l10n.pdfColorWhite;
+  if (color == Colors.black) return l10n.pdfColorBlack;
+  if (color == Colors.grey) return l10n.pdfColorGrey;
+  if (color == Colors.red) return l10n.pdfColorRed;
+  if (color == Colors.blue) return l10n.pdfColorBlue;
+  if (color == Colors.green) return l10n.pdfColorGreen;
+  if (color == Colors.yellow) return l10n.pdfColorYellow;
+  return '';
+}
 
 /// Zeigt den Farbwähler (Palette + RGB-Regler) und liefert die
 /// gewählte Farbe oder null bei Abbruch.
@@ -82,8 +96,9 @@ Future<Color?> showPdfStudioColorPicker(
           );
         }
 
+        final l10n = context.l10n;
         return AlertDialog(
-          title: const Text('Farbe wählen'),
+          title: Text(l10n.pdfColorChoose),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -94,16 +109,16 @@ Future<Color?> showPdfStudioColorPicker(
                   children: [
                     for (final preset in pdfStudioPresetColors)
                       ChoiceChip(
-                        label: Text(preset.label),
-                        selected: current == preset.color,
+                        label: Text(pdfStudioPresetColorLabel(l10n, preset)),
+                        selected: current == preset,
                         avatar: CircleAvatar(
-                          backgroundColor: preset.color,
+                          backgroundColor: preset,
                           radius: 8,
                         ),
                         onSelected: (_) => setState(() {
-                          red = (preset.color.r * 255).round();
-                          green = (preset.color.g * 255).round();
-                          blue = (preset.color.b * 255).round();
+                          red = (preset.r * 255).round();
+                          green = (preset.g * 255).round();
+                          blue = (preset.b * 255).round();
                         }),
                       ),
                   ],
@@ -119,20 +134,21 @@ Future<Color?> showPdfStudioColorPicker(
                     ),
                   ),
                 ),
-                slider('Rot', red, (v) => setState(() => red = v)),
-                slider('Grün', green, (v) => setState(() => green = v)),
-                slider('Blau', blue, (v) => setState(() => blue = v)),
+                slider(l10n.pdfColorRed, red, (v) => setState(() => red = v)),
+                slider(l10n.pdfColorGreen, green,
+                    (v) => setState(() => green = v)),
+                slider(l10n.pdfColorBlue, blue, (v) => setState(() => blue = v)),
               ],
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Abbrechen'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(current),
-              child: const Text('Übernehmen'),
+              child: Text(l10n.pdfApply),
             ),
           ],
         );
@@ -152,20 +168,18 @@ Future<bool> confirmReplacementHomogeneity(
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Ersatz fällt möglicherweise auf'),
+      title: Text(context.l10n.pdfReplaceNoticeableTitle),
       content: Text(
-        '${check.warningMessages.join('\n')}\n\n'
-        'Der Ersatz bleibt dadurch im Dokument erkennbar. '
-        'Trotzdem ersetzen?',
+        context.l10n.pdfReplaceNoticeableBody(check.warningMessages.join('\n')),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Abbrechen'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Trotzdem ersetzen'),
+          child: Text(context.l10n.pdfReplaceAnyway),
         ),
       ],
     ),

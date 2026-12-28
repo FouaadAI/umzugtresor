@@ -8,6 +8,7 @@ import 'package:syncfusion_flutter_pdf/pdf.dart';
 import 'package:umzugtresor/core/media/media_store.dart';
 import 'package:umzugtresor/core/pdf/pdf_pro_planner.dart';
 import 'package:umzugtresor/features/vault/application/pdf_pro_service.dart';
+import 'package:umzugtresor/core/utils/user_message.dart';
 
 /// Baut ein Test-PDF mit Syncfusion (reines Dart): ein fett gesetztes
 /// Wortpaar an bekannter Position, optional mit Annotation +
@@ -371,7 +372,8 @@ void main() {
           annotations: const [],
           formFields: const [],
         ),
-        throwsArgumentError,
+        throwsA(isA<UserMessageException>()
+            .having((e) => e.key, 'key', 'errSelectObjects')),
       );
     });
 

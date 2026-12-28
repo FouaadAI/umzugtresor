@@ -13,40 +13,67 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/user_error.dart';
+import '../../../l10n/generated/app_localizations.dart';
 
-/// Status-Werte der Spalte `cancellation_packages.status`.
-const List<(String, String)> cancellationPackageStatuses = [
-  ('draft', 'Entwurf'),
-  ('sent', 'Versendet'),
-  ('acknowledged', 'Bestätigt'),
-  ('cancelled', 'Abgebrochen'),
+/// Status-Werte der Spalte `cancellation_packages.status`
+/// (gespeicherte Konstanten; Anzeige über
+/// [cancellationPackageStatusLabel]).
+const List<String> cancellationPackageStatusValues = [
+  'draft',
+  'sent',
+  'acknowledged',
+  'cancelled',
 ];
 
-/// Versandwege der Spalte `cancellation_packages.sent_via`.
-const List<(String, String)> cancellationPackageSentVia = [
-  ('', 'Noch nicht versendet'),
-  ('post', 'Post'),
-  ('email', 'E-Mail'),
-  ('portal', 'Online-Portal'),
-  ('personal', 'Persönlich übergeben'),
+/// Versandwege der Spalte `cancellation_packages.sent_via`
+/// (gespeicherte Konstanten; Anzeige über
+/// [cancellationPackageSentViaLabel]).
+const List<String> cancellationPackageSentViaValues = [
+  '',
+  'post',
+  'email',
+  'portal',
+  'personal',
 ];
 
-String _statusLabel(String status) {
-  for (final (value, label) in cancellationPackageStatuses) {
-    if (value == status) return label;
+/// Lokalisierte Anzeige eines Paket-Status (§10.20).
+String cancellationPackageStatusLabel(AppLocalizations l10n, String status) {
+  switch (status) {
+    case 'draft':
+      return l10n.cancelPkgStatusDraft;
+    case 'sent':
+      return l10n.cancelPkgStatusSent;
+    case 'acknowledged':
+      return l10n.cancelPkgStatusAcknowledged;
+    case 'cancelled':
+      return l10n.cancelPkgStatusCancelled;
+    default:
+      return status;
   }
-  return status;
 }
 
-String _sentViaLabel(String sentVia) {
-  for (final (value, label) in cancellationPackageSentVia) {
-    if (value == sentVia) return label;
+/// Lokalisierte Anzeige eines Versandwegs (§10.20).
+String cancellationPackageSentViaLabel(AppLocalizations l10n, String sentVia) {
+  switch (sentVia) {
+    case '':
+      return l10n.cancelPkgSentViaNone;
+    case 'post':
+      return l10n.cancelPkgSentViaPost;
+    case 'email':
+      return l10n.cancelPkgSentViaEmail;
+    case 'portal':
+      return l10n.cancelPkgSentViaPortal;
+    case 'personal':
+      return l10n.cancelPkgSentViaPersonal;
+    default:
+      return sentVia;
   }
-  return sentVia;
 }
 
 /// Erkennt Kündigung-Entwürfe im Vorlagen-System an ihrer Vorlagen-ID.
@@ -97,7 +124,8 @@ class _CancellationPackageScreenState
       if (mounted) {
         setState(() {
           _error = errorWithDetail(
-              e, 'Kündigungs-Pakete konnten nicht geladen werden');
+              e, context.l10n.cancelPkgLoadFailed,
+              l10n: context.l10n);
           _loading = false;
         });
       }
@@ -118,71 +146,66 @@ class _CancellationPackageScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Kündigungs-Paket anlegen'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (_templates.isEmpty)
-                  const Text(
-                    'Noch kein Kündigung-Entwurf vorhanden. Lege zuerst '
-                    'im Vorlagen-Bereich eine Kündigung an — das Paket '
-                    'kann auch ohne Entwurf angelegt und später '
-                    'verknüpft werden.',
-                  )
-                else
-                  DropdownButtonFormField<String?>(
-                    initialValue: templateId,
-                    decoration: const InputDecoration(
-                      labelText: 'Kündigung (Vorlagen-Entwurf)',
-                    ),
-                    items: [
-                      const DropdownMenuItem<String?>(
-                        value: null,
-                        child: Text('Ohne Entwurf'),
+        builder: (context, setDialogState) {
+          final l10n = context.l10n;
+          return AlertDialog(
+            title: Text(l10n.cancelPkgCreateTitle),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (_templates.isEmpty)
+                    Text(l10n.cancelPkgNoDraft)
+                  else
+                    DropdownButtonFormField<String?>(
+                      initialValue: templateId,
+                      decoration: InputDecoration(
+                        labelText: l10n.cancelPkgTemplateLabel,
                       ),
-                      for (final t in _templates)
+                      items: [
                         DropdownMenuItem<String?>(
-                          value: t.id,
-                          child: Text(
-                            _isCancellationTemplate(t)
-                                ? t.title
-                                : '${t.title} (andere Vorlage)',
-                          ),
+                          value: null,
+                          child: Text(l10n.cancelPkgWithoutDraft),
                         ),
-                    ],
-                    onChanged: (v) =>
-                        setDialogState(() => templateId = v),
-                  ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Die App versendet die Kündigung nicht — das Paket '
-                  'dokumentiert nur deinen eigenen Versand.',
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Abbrechen'),
-            ),
-            if (_templates.isEmpty)
-              TextButton(
-                onPressed: () {
-                  Navigator.of(dialogContext).pop(false);
-                  context.go('/templates');
-                },
-                child: const Text('Zum Vorlagen-Bereich'),
+                        for (final t in _templates)
+                          DropdownMenuItem<String?>(
+                            value: t.id,
+                            child: Text(
+                              _isCancellationTemplate(t)
+                                  ? t.title
+                                  : l10n.cancelPkgOtherTemplateSuffix(t.title),
+                            ),
+                          ),
+                      ],
+                      onChanged: (v) =>
+                          setDialogState(() => templateId = v),
+                    ),
+                  const SizedBox(height: 12),
+                  Text(l10n.cancelPkgNoSendNote),
+                ],
               ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Anlegen'),
             ),
-          ],
-        ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              if (_templates.isEmpty)
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop(false);
+                    context.go('/templates');
+                  },
+                  child: Text(l10n.cancelPkgGoToTemplates),
+                ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.cancelPkgCreateAction),
+              ),
+            ],
+          );
+        },
       ),
     );
     if (confirmed != true || !mounted) return;
@@ -193,7 +216,11 @@ class _CancellationPackageScreenState
           );
     } catch (e) {
       if (mounted) {
-        showMessage(context, operationFailedText(e, 'Anlegen'));
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.cancelPkgCreateAction,
+              l10n: context.l10n),
+        );
       }
     }
   }
@@ -211,107 +238,118 @@ class _CancellationPackageScreenState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Kündigungs-Paket bearbeiten'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String?>(
-                  initialValue: templateId,
-                  decoration: const InputDecoration(
-                    labelText: 'Kündigung (Vorlagen-Entwurf)',
-                  ),
-                  items: [
-                    const DropdownMenuItem<String?>(
-                      value: null,
-                      child: Text('Ohne Entwurf'),
+        builder: (context, setDialogState) {
+          final l10n = context.l10n;
+          return AlertDialog(
+            title: Text(l10n.cancelPkgEditTitle),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String?>(
+                    initialValue: templateId,
+                    decoration: InputDecoration(
+                      labelText: l10n.cancelPkgTemplateLabel,
                     ),
-                    for (final t in _templates)
+                    items: [
                       DropdownMenuItem<String?>(
-                        value: t.id,
-                        child: Text(t.title),
+                        value: null,
+                        child: Text(l10n.cancelPkgWithoutDraft),
                       ),
-                  ],
-                  onChanged: (v) =>
-                      setDialogState(() => templateId = v),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: status,
-                  decoration: const InputDecoration(labelText: 'Status'),
-                  items: [
-                    for (final (value, label)
-                        in cancellationPackageStatuses)
-                      DropdownMenuItem(value: value, child: Text(label)),
-                  ],
-                  onChanged: (v) =>
-                      setDialogState(() => status = v ?? status),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  initialValue: sentVia,
-                  decoration:
-                      const InputDecoration(labelText: 'Versandweg'),
-                  items: [
-                    for (final (value, label)
-                        in cancellationPackageSentVia)
-                      DropdownMenuItem(value: value, child: Text(label)),
-                  ],
-                  onChanged: (v) =>
-                      setDialogState(() => sentVia = v ?? sentVia),
-                ),
-                const SizedBox(height: 12),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Versanddatum'),
-                  subtitle: Text(formatDateLabel(sentDate)),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (sentDate != null)
-                        IconButton(
-                          icon: const Icon(Icons.clear),
-                          onPressed: () =>
-                              setDialogState(() => sentDate = null),
+                      for (final t in _templates)
+                        DropdownMenuItem<String?>(
+                          value: t.id,
+                          child: Text(t.title),
                         ),
-                      const Icon(Icons.calendar_month),
                     ],
+                    onChanged: (v) =>
+                        setDialogState(() => templateId = v),
                   ),
-                  onTap: () async {
-                    final picked =
-                        await pickDate(context, initial: sentDate);
-                    if (picked != null) {
-                      setDialogState(() => sentDate = picked);
-                    }
-                  },
-                ),
-                TextField(
-                  controller: trackingController,
-                  decoration: const InputDecoration(
-                    labelText: 'Sendungsnummer (Freitext, optional)',
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: status,
+                    decoration: InputDecoration(labelText: l10n.vaultStatus),
+                    items: [
+                      for (final value in cancellationPackageStatusValues)
+                        DropdownMenuItem(
+                          value: value,
+                          child: Text(
+                              cancellationPackageStatusLabel(l10n, value)),
+                        ),
+                    ],
+                    onChanged: (v) =>
+                        setDialogState(() => status = v ?? status),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: notesController,
-                  maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Notizen'),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: sentVia,
+                    decoration:
+                        InputDecoration(labelText: l10n.cancelPkgSentViaLabel),
+                    items: [
+                      for (final value in cancellationPackageSentViaValues)
+                        DropdownMenuItem(
+                          value: value,
+                          child: Text(
+                              cancellationPackageSentViaLabel(l10n, value)),
+                        ),
+                    ],
+                    onChanged: (v) =>
+                        setDialogState(() => sentVia = v ?? sentVia),
+                  ),
+                  const SizedBox(height: 12),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.cancelPkgSentDateLabel),
+                    subtitle:
+                        Text(formatDate(sentDate, l10n.localeName)),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (sentDate != null)
+                          IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () =>
+                                setDialogState(() => sentDate = null),
+                          ),
+                        const Icon(Icons.calendar_month),
+                      ],
+                    ),
+                    onTap: () async {
+                      final picked =
+                          await pickDate(context, initial: sentDate);
+                      if (picked != null) {
+                        setDialogState(() => sentDate = picked);
+                      }
+                    },
+                  ),
+                  TextField(
+                    controller: trackingController,
+                    decoration: InputDecoration(
+                      labelText: l10n.cancelPkgTrackingLabel,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: notesController,
+                    maxLines: 3,
+                    decoration:
+                        InputDecoration(labelText: l10n.vaultNotes),
+                  ),
+                ],
+              ),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Abbrechen'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Speichern'),
-            ),
-          ],
-        ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: Text(l10n.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: Text(l10n.save),
+              ),
+            ],
+          );
+        },
       ),
     );
     final tracking = trackingController.text.trim();
@@ -332,51 +370,58 @@ class _CancellationPackageScreenState
           );
     } catch (e) {
       if (mounted) {
-        showMessage(context, operationFailedText(e, 'Speichern'));
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n),
+        );
       }
     }
   }
 
   Future<void> _deletePackage(CancellationPackageRow pkg) async {
+    final l10n = context.l10n;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Kündigungs-Paket löschen?',
-      message: 'Das Paket mit seinem Versandnachweis wird gelöscht. '
-          'Vertrag und Kündigung-Entwurf bleiben erhalten.',
+      title: l10n.cancelPkgDeleteTitle,
+      message: l10n.cancelPkgDeleteMessage,
     );
     if (!confirmed) return;
     try {
       await ref.read(vaultDaoProvider).deleteCancellationPackage(pkg.id);
     } catch (e) {
       if (mounted) {
-        showMessage(context, operationFailedText(e, 'Löschen'));
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.delete, l10n: context.l10n),
+        );
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_error != null || _doc == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Kündigungs-Paket')),
+        appBar: AppBar(title: Text(l10n.cancelPkgTitle)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(_error ?? 'Dokument nicht gefunden.'),
+            child: Text(_error ?? l10n.docNotFound),
           ),
         ),
       );
     }
     final packagesAsync = ref.watch(_packagesProvider(widget.id));
     return Scaffold(
-      appBar: AppBar(title: const Text('Kündigungs-Paket')),
+      appBar: AppBar(title: Text(l10n.cancelPkgTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _createPackage,
         icon: const Icon(Icons.add),
-        label: const Text('Paket'),
+        label: Text(l10n.cancelPkgFab),
       ),
       body: Column(
         children: [
@@ -385,25 +430,20 @@ class _CancellationPackageScreenState
             child: Card(
               child: ListTile(
                 leading: const Icon(Icons.info_outline),
-                title: Text('Zu: ${_doc!.title}'),
-                subtitle: const Text(
-                  'Die App versendet nichts. Das Paket dokumentiert nur '
-                  'deinen eigenen Versand der Kündigung — Entwurf, '
-                  'Versandweg, Datum und Sendungsnummer an einem Ort.',
-                ),
+                title: Text(l10n.cancelPkgForTitle(_doc!.title)),
+                subtitle: Text(l10n.cancelPkgIntro),
               ),
             ),
           ),
           TextButton.icon(
             onPressed: () => context.go('/templates'),
             icon: const Icon(Icons.description_outlined),
-            label: const Text('Neue Kündigung im Vorlagen-Bereich '
-                'erstellen'),
+            label: Text(l10n.cancelPkgNewTemplateAction),
           ),
           Expanded(
             child: AsyncValueView<List<CancellationPackageRow>>(
               value: packagesAsync,
-              emptyText: 'Noch kein Kündigungs-Paket zu diesem Vertrag.',
+              emptyText: l10n.cancelPkgEmpty,
               data: (packages) => ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 children: [
@@ -418,31 +458,32 @@ class _CancellationPackageScreenState
   }
 
   Widget _packageTile(CancellationPackageRow pkg) {
+    final l10n = context.l10n;
     final templateTitle = _templateTitle(pkg.templateDocumentId);
     final lines = <String>[
-      'Status: ${_statusLabel(pkg.status)}',
       if (pkg.templateDocumentId != null)
-        'Kündigung: ${templateTitle ?? 'Entwurf wurde gelöscht'}',
+        l10n.cancelPkgLineCancellation(
+            templateTitle ?? l10n.cancelPkgDraftDeleted),
       if (pkg.sentVia.isNotEmpty)
-        'Versand: ${_sentViaLabel(pkg.sentVia)}'
-            '${pkg.sentDate != null ? ' am ${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(pkg.sentDate!))}' : ''}',
+        '${l10n.cancelPkgLineSent(cancellationPackageSentViaLabel(l10n, pkg.sentVia))}'
+            '${pkg.sentDate != null ? l10n.cancelPkgSentOnSuffix(formatDate(DateTime.fromMillisecondsSinceEpoch(pkg.sentDate!), l10n.localeName)) : ''}',
       if (pkg.trackingNumber.isNotEmpty)
-        'Sendungsnummer: ${pkg.trackingNumber}',
+        l10n.cancelPkgLineTracking(pkg.trackingNumber),
       if (pkg.notes.isNotEmpty) pkg.notes,
     ];
     return Card(
       child: ListTile(
         leading: const Icon(Icons.mark_email_read_outlined),
-        title: Text(_statusLabel(pkg.status)),
-        subtitle: Text(lines.skip(1).join('\n')),
+        title: Text(cancellationPackageStatusLabel(l10n, pkg.status)),
+        subtitle: Text(lines.join('\n')),
         trailing: PopupMenuButton<String>(
           onSelected: (action) {
             if (action == 'edit') _editPackage(pkg);
             if (action == 'delete') _deletePackage(pkg);
           },
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'edit', child: Text('Bearbeiten')),
-            PopupMenuItem(value: 'delete', child: Text('Löschen')),
+          itemBuilder: (context) => [
+            PopupMenuItem(value: 'edit', child: Text(l10n.edit)),
+            PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
           ],
         ),
         onTap: () => _editPackage(pkg),

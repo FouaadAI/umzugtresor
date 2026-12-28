@@ -1,0 +1,16 @@
+{
+ "notifyChannelDescription": "Erinnerungen an Kündigungs- und Ablauffristen (lokal, ohne Server).",
+ "notifyChannelName": "Fristen-Erinnerungen",
+ "notifyDeadlineTitle": "Frist: {title}",
+ "notifyDepositBody": "Die selbst gesetzte Frist für die Kaution-Rückzahlung ist erreicht — Stand prüfen.",
+ "notifyDepositTitle": "Kaution: Rückzahlung fällig",
+ "notifyExpiryBody": "Vertrag/Dokument läuft bald aus — jetzt prüfen.",
+ "notifyGuaranteeBody": "Das von dir eingetragene Gewährleistungsende rückt näher — eigene Angabe, keine Rechtsberatung.",
+ "notifyGuaranteeTitle": "Gewährleistung (eigene Angabe) endet: {title}",
+ "notifyNoticeBody": "Der letzte Kündigungstag rückt näher — jetzt prüfen.",
+ "notifyNoticeTitle": "Kündigung spätestens: {title}",
+ "notifyUtilitiesBody": "Die selbst gesetzte Frist für die Nebenkostenabrechnung ist erreicht — Stand prüfen.",
+ "notifyUtilitiesTitle": "Nebenkostenabrechnung: Frist",
+ "notifyWarrantyBody": "Die eingetragene Garantie endet bald — jetzt prüfen.",
+ "notifyWarrantyTitle": "Garantie läuft aus: {title}"
+}

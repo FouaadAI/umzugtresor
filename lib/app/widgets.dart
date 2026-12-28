@@ -9,6 +9,8 @@ import '../core/utils/dates.dart';
 import '../core/utils/money.dart';
 import '../core/utils/text_stats.dart';
 import '../core/utils/user_error.dart';
+import 'labels.dart';
+import 'l10n_ext.dart';
 
 /// Zeigt einen AsyncValue mit den vier Standardzuständen an.
 class AsyncValueView<T> extends StatelessWidget {
@@ -59,14 +61,14 @@ class AsyncValueView<T> extends StatelessWidget {
               const Icon(Icons.error_outline, size: 40),
               const SizedBox(height: 12),
               Text(
-                'Etwas ist schiefgegangen.\n${userErrorText(error)}',
+                context.l10n.commonSomethingWrong(userErrorText(error, l10n: context.l10n)),
                 textAlign: TextAlign.center,
               ),
               if (onRetry != null) ...[
                 const SizedBox(height: 12),
                 FilledButton(
                   onPressed: onRetry,
-                  child: const Text('Erneut versuchen'),
+                  child: Text(context.l10n.commonRetry),
                 ),
               ],
             ],
@@ -83,7 +85,7 @@ Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Löschen',
+  String? confirmLabel,
 }) async {
   final result = await showDialog<bool>(
     context: context,
@@ -93,7 +95,7 @@ Future<bool> showConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Abbrechen'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
@@ -101,7 +103,7 @@ Future<bool> showConfirmDialog(
             backgroundColor: Theme.of(context).colorScheme.error,
             foregroundColor: Theme.of(context).colorScheme.onError,
           ),
-          child: Text(confirmLabel),
+          child: Text(confirmLabel ?? context.l10n.delete),
         ),
       ],
     ),
@@ -140,10 +142,14 @@ class MoneyField extends StatelessWidget {
       ),
       decoration: InputDecoration(labelText: label, suffixText: '€'),
       validator: (value) {
-        if (value == null || value.trim().isEmpty) return 'Bitte Betrag eingeben';
+        if (value == null || value.trim().isEmpty) {
+          return context.l10n.moneyEnterAmount;
+        }
         final cents = parseGermanAmountToCents(value);
-        if (cents == null) return 'Kein gültiger Betrag (z. B. 12,50)';
-        if (!allowNegative && cents < 0) return 'Betrag darf nicht negativ sein';
+        if (cents == null) return context.l10n.moneyInvalidAmount;
+        if (!allowNegative && cents < 0) {
+          return context.l10n.moneyNegativeNotAllowed;
+        }
         return null;
       },
     );
@@ -181,7 +187,7 @@ class LiveTextStats extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
-            formatTextStats(value.text),
+            textStatsLine(context.l10n, value.text),
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -256,7 +262,7 @@ class _ExpandableTextPreviewState extends State<ExpandableTextPreview> {
             size: 18,
           ),
           label: Text(
-            _expanded ? 'Weniger anzeigen' : 'Volltext anzeigen',
+            _expanded ? context.l10n.commonShowLess : context.l10n.commonShowFullText,
           ),
         ),
       ],
@@ -285,12 +291,6 @@ class SectionHeader extends StatelessWidget {
 }
 
 /// Datumsanzeige TT.MM.JJJJ.
-String formatDateLabel(DateTime? date) {
-  if (date == null) return '—';
-  return '${date.day.toString().padLeft(2, '0')}.'
-      '${date.month.toString().padLeft(2, '0')}.${date.year}';
-}
-
 /// Öffnet einen DatePicker und gibt das gewählte Datum zurück.
 /// Der wählbare Bereich folgt dem [profile] (siehe [DateRangeProfile]);
 /// ohne Profil gilt der weite Standardbereich. [initial] wird immer in

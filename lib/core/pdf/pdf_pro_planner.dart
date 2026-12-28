@@ -9,6 +9,7 @@
 library;
 
 import 'dart:typed_data';
+import '../utils/user_message.dart';
 
 /// Ein Rechteck in PDF-Punkten (Ursprung oben links, wie in der Vorschau).
 class PdfPointRect {
@@ -124,7 +125,7 @@ double relativeHeightForAspect({
   required double pageHeightPt,
 }) {
   if (imageAspect <= 0) {
-    throw ArgumentError('Das Seitenverhältnis des Bildes ist ungültig.');
+    throw const UserMessageException('errImageAspectInvalid');
   }
   final widthPt = relWidth * pageWidthPt;
   final heightPt = widthPt / imageAspect;
@@ -302,7 +303,7 @@ PdfPointRect storedRectToDisplayRect({
   int rotationDegrees = 0,
 }) {
   if (pageWidthPt <= 0 || pageHeightPt <= 0) {
-    throw ArgumentError('Die Seitengröße ist ungültig.');
+    throw const UserMessageException('errPageSizeInvalid');
   }
   final rotation = normalizeRotation(rotationDegrees);
   final l = storedRect.left;
@@ -354,7 +355,7 @@ PdfPointRect storedRectToDisplayRect({
   int rotationDegrees = 0,
 }) {
   if (pageWidthPt <= 0 || pageHeightPt <= 0) {
-    throw ArgumentError('Die Seitengröße ist ungültig.');
+    throw const UserMessageException('errPageSizeInvalid');
   }
   final rotation = normalizeRotation(rotationDegrees);
   switch (rotation) {
@@ -389,7 +390,7 @@ PdfPointRect extractedRectToRelative({
     rotationDegrees: rotationDegrees,
   );
   if (shown.width <= 0 || shown.height <= 0) {
-    throw ArgumentError('Die Seitengröße ist ungültig.');
+    throw const UserMessageException('errPageSizeInvalid');
   }
   return PdfPointRect(
     left: displayRect.left / shown.width,
@@ -429,7 +430,7 @@ PdfPointRect padAndClampRect(
   double padding = 1,
 }) {
   if (pageWidthPt <= 0 || pageHeightPt <= 0) {
-    throw ArgumentError('Die Seitengröße ist ungültig.');
+    throw const UserMessageException('errPageSizeInvalid');
   }
   final left = (rect.left - padding).clamp(0.0, pageWidthPt);
   final top = (rect.top - padding).clamp(0.0, pageHeightPt);

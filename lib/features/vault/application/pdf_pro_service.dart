@@ -12,6 +12,7 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:syncfusion_flutter_pdf/pdf.dart';
+import '../../../core/utils/user_message.dart';
 
 import '../../../core/media/media_store.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
@@ -138,7 +139,7 @@ class PdfProService {
     // Die Editoren lassen bis 200 pt und mehr zu; geprüft wird nur,
     // dass die Größe positiv ist.
     if (fontSize <= 0) {
-      throw ArgumentError('Die Schriftgröße muss größer als 0 sein.');
+      throw const UserMessageException('errFontSizePositive');
     }
     final document = await _load(absolutePath);
     validatePageNumber(pageNumber, document.pages.count);
@@ -517,7 +518,7 @@ class PdfProService {
     required String resultPath,
   }) async {
     if (rects.isEmpty) {
-      throw ArgumentError('Keine Schwärzungsbereiche angegeben.');
+      throw const UserMessageException('errNoRedactAreas');
     }
     final pageData = await extractPageText(
       absolutePath: originalPath,
@@ -614,7 +615,7 @@ class PdfProService {
     );
     final fontSize = hit.fontSize > 0 ? hit.fontSize : hit.bounds.height;
     if (fontSize <= 0) {
-      throw ArgumentError('Die Schriftgröße muss größer als 0 sein.');
+      throw const UserMessageException('errFontSizePositive');
     }
     final styles = <PdfFontStyle>[
       if (hit.bold) PdfFontStyle.bold,
@@ -669,7 +670,7 @@ class PdfProService {
       throw ArgumentError('Bitte einen Ersatztext eingeben.');
     }
     if (fontSize <= 0) {
-      throw ArgumentError('Die Schriftgröße muss größer als 0 sein.');
+      throw const UserMessageException('errFontSizePositive');
     }
     final document = await _load(absolutePath);
     validatePageNumber(pageNumber, document.pages.count);
@@ -840,7 +841,7 @@ class PdfProService {
     required List<PdfFormFieldInfo> formFields,
   }) async {
     if (annotations.isEmpty && formFields.isEmpty) {
-      throw ArgumentError('Bitte mindestens ein Objekt auswählen.');
+      throw const UserMessageException('errSelectObjects');
     }
     final document = await _load(absolutePath);
     final fieldTargets = <PdfField>[];
@@ -984,20 +985,20 @@ class PdfProService {
     for (final element in elements) {
       if (element.hidden) continue;
       if (element.rect.width <= 0 || element.rect.height <= 0) {
-        throw ArgumentError('Ein Element hat keine gültige Größe.');
+        throw const UserMessageException('errElementSizeInvalid');
       }
       if (element.rect.left < 0 ||
           element.rect.top < 0 ||
           element.rect.left + element.rect.width > page.size.width + 0.001 ||
           element.rect.top + element.rect.height > page.size.height + 0.001) {
-        throw ArgumentError('Ein Element liegt außerhalb der Seite.');
+        throw const UserMessageException('errElementOutsidePage');
       }
       if (element.kind == PdfComposeElementKind.text) {
         if (element.text.trim().isEmpty) {
           throw ArgumentError('Ein Text-Element ist leer.');
         }
         if (element.fontSize <= 0) {
-          throw ArgumentError('Die Schriftgröße muss größer als 0 sein.');
+          throw const UserMessageException('errFontSizePositive');
         }
       }
       if ((element.kind == PdfComposeElementKind.image ||

@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import 'handover_detail_screen.dart';
@@ -44,8 +45,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
     if (!_tenantPad.isValid || !_landlordPad.isValid) {
       showMessage(
         context,
-        'Beide Unterschriften werden benötigt (bitte richtig unterschreiben, '
-        'nicht nur antippen).',
+        context.l10n.signBothRequired,
       );
       return;
     }
@@ -59,16 +59,13 @@ class _SignScreenState extends ConsumerState<SignScreen> {
       final proceed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Protokoll ist noch unvollständig'),
+          title: Text(context.l10n.signIncompleteTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Diese Punkte fehlen noch. Sie können jetzt zurück zur '
-                  'Prüfung oder bewusst trotzdem unterschreiben.',
-                ),
+                Text(context.l10n.signIncompleteText),
                 const SizedBox(height: 12),
                 for (final warning in warnings)
                   Padding(
@@ -88,11 +85,11 @@ class _SignScreenState extends ConsumerState<SignScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Zurück zur Prüfung'),
+              child: Text(context.l10n.signBackToCheck),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Trotzdem unterschreiben'),
+              child: Text(context.l10n.signAnyway),
             ),
           ],
         ),
@@ -107,12 +104,9 @@ class _SignScreenState extends ConsumerState<SignScreen> {
     final width = MediaQuery.of(context).size.width - 32;
     final confirmed = await showConfirmDialog(
       context,
-      title: 'Übergabe unterschreiben?',
-      message:
-          'Nach dem Unterschreiben ist das Protokoll gesperrt und kann nicht '
-          'mehr geändert werden. Die Hashkette wird eingefroren. Korrekturen '
-          'sind danach nur als neue Version möglich.',
-      confirmLabel: 'Unterschreiben',
+      title: context.l10n.signConfirmTitle,
+      message: context.l10n.signConfirmMessage,
+      confirmLabel: context.l10n.signTitle,
     );
     if (!confirmed) return;
     setState(() => _signing = true);
@@ -129,11 +123,17 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             landlordSignaturePng: landlordPng,
           );
       if (mounted) {
-        showMessage(context, 'Übergabe unterschrieben und gesperrt.');
+        showMessage(context, context.l10n.signSuccess);
         ref.invalidate(handoverDetailProvider(widget.handoverId));
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Unterschreiben'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.signTitle,
+              l10n: context.l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => _signing = false);
     }
@@ -141,32 +141,33 @@ class _SignScreenState extends ConsumerState<SignScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final handover = ref.watch(handoverDetailProvider(widget.handoverId));
     final mediaStore = ref.watch(mediaStoreProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Unterschreiben')),
+      appBar: AppBar(title: Text(l10n.signTitle)),
       body: handover.when(
         data: (h) {
           if (h == null) {
-            return const Center(child: Text('Übergabe nicht gefunden.'));
+            return Center(child: Text(l10n.handoverNotFound));
           }
           if (h.signedAt != null) {
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const ListTile(
-                  leading: Icon(Icons.lock),
-                  title: Text('Unterschrieben'),
-                  subtitle: Text('Diese Übergabe ist gesperrt.'),
+                ListTile(
+                  leading: const Icon(Icons.lock),
+                  title: Text(l10n.signSignedTitle),
+                  subtitle: Text(l10n.signSignedSubtitle),
                 ),
                 if (h.tenantSigPath != null)
                   _SignatureFilePreview(
-                    title: 'Unterschrift Mieter/in (${h.tenantName})',
+                    title: l10n.signTenantSignature(h.tenantName),
                     path: mediaStore.resolve(h.tenantSigPath!),
                   ),
                 if (h.landlordSigPath != null)
                   _SignatureFilePreview(
-                    title: 'Unterschrift Vermieter/in (${h.landlordName})',
+                    title: l10n.signLandlordSignature(h.landlordName),
                     path: mediaStore.resolve(h.landlordSigPath!),
                   ),
                 const SizedBox(height: 12),
@@ -174,11 +175,7 @@ class _SignScreenState extends ConsumerState<SignScreen> {
                 const SizedBox(height: 8),
                 SelectableText('chain_hash:\n${h.chainHash ?? '—'}'),
                 const SizedBox(height: 16),
-                const Text(
-                  'Hinweis: Zeitangaben stammen von der Geräteuhr und sind '
-                  'nicht fälschungssicher. Die Unterschriften sind keine '
-                  'qualifizierte elektronische Signatur nach eIDAS.',
-                ),
+                Text(l10n.signDisclaimerTime),
               ],
             );
           }
@@ -186,43 +183,40 @@ class _SignScreenState extends ConsumerState<SignScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               Text(
-                'Beide Parteien unterschreiben direkt auf dem Gerät. '
-                'Danach wird die Hashkette berechnet und die Übergabe '
-                'gesperrt.',
+                l10n.signIntro,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 16),
               SignaturePad(
                 key: _tenantPadKey,
                 controller: _tenantPad,
-                label: 'Unterschrift Mieter/in (${h.tenantName})',
+                label: l10n.signTenantSignature(h.tenantName),
               ),
               const SizedBox(height: 20),
               SignaturePad(
                 key: _landlordPadKey,
                 controller: _landlordPad,
-                label: 'Unterschrift Vermieter/in (${h.landlordName})',
+                label: l10n.signLandlordSignature(h.landlordName),
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
                 onPressed: _signing ? null : _sign,
                 icon: const Icon(Icons.draw),
                 label: Text(_signing
-                    ? 'Wird unterschrieben …'
-                    : 'Jetzt unterschreiben und sperren'),
+                    ? l10n.signSigningButton
+                    : l10n.signNowButton),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Die Unterschriften sind einfache elektronische Signaturen '
-                'und keine qualifizierte elektronische Signatur nach eIDAS. '
-                'Die Hashkette macht nachträgliche Änderungen erkennbar.',
-                style: TextStyle(fontSize: 12),
+              Text(
+                l10n.signDisclaimerShort,
+                style: const TextStyle(fontSize: 12),
               ),
             ],
           );
         },
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(errorWithDetail(e, 'Fehler'))),
+        error: (e, _) => Center(
+            child: Text(errorWithDetail(e, l10n.commonError, l10n: l10n))),
       ),
     );
   }
@@ -253,11 +247,11 @@ class _SignatureFilePreview extends StatelessWidget {
           child: file.existsSync()
               ? Center(
                   child: Text(
-                    'Signatur gespeichert (SVG-Datei)',
+                    context.l10n.signSavedFile,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 )
-              : const Center(child: Text('Datei fehlt!')),
+              : Center(child: Text(context.l10n.signFileMissing)),
         ),
         const SizedBox(height: 12),
       ],

@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Registar oficialmente a nova morada no serviço de atendimento ao cidadão — geralmente no prazo de 14 dias após a entrada. Recebe depois um certificado de registo.",
+  "translation": "registo (de morada)"
+ },
+ "betriebskosten": {
+  "context": "Os custos correntes do edifício que o senhorio pode repercutir nos inquilinos — p. ex., água, recolha de lixo, elevador, jardinagem.",
+  "translation": "custos operacionais"
+ },
+ "bonitaetsauskunft": {
+  "context": "Comprovativo de que paga as contas de forma fiável — p. ex., um relatório SCHUFA. Os senhorios pedem-no frequentemente antes de aceitar um inquilino.",
+  "translation": "relatório de solvabilidade"
+ },
+ "buergschaft": {
+  "context": "Uma pessoa (o fiador) compromete-se a responder pelas dívidas de outra — por exemplo, os pais pela renda dos filhos.",
+  "translation": "fiança / garantia"
+ },
+ "fristsetzung": {
+  "context": "Dar a alguém um prazo claro, por escrito, até ao qual algo tem de ser feito — p. ex., ao senhorio para uma reparação.",
+  "translation": "fixação de um prazo"
+ },
+ "gehaltsnachweis": {
+  "context": "Documentos que mostram o seu rendimento, geralmente os últimos três recibos de vencimento. Os senhorios usam-nos para verificar se a renda é comportável para si.",
+  "translation": "comprovativo de rendimentos"
+ },
+ "halteverbot": {
+  "context": "Uma proibição temporária de estacionar em frente ao edifício para que a carrinha de mudanças tenha espaço. Tem de ser pedida atempadamente ao serviço de ordem pública e sinalizada com placas.",
+  "translation": "zona temporária de estacionamento proibido"
+ },
+ "hausordnung": {
+  "context": "As regras de convivência no edifício: horas de silêncio, escadas, lixo, espaços comuns.",
+  "translation": "regulamento interno do prédio"
+ },
+ "indexmiete": {
+  "context": "Um arrendamento em que a renda acompanha o índice oficial de preços no consumidor (inflação). Os aumentos seguem a evolução geral dos preços.",
+  "translation": "renda indexada"
+ },
+ "kaltmiete": {
+  "context": "A renda apenas pelo imóvel, sem despesas adicionais nem aquecimento. É a base, p. ex., para o cálculo da caução.",
+  "translation": "renda líquida (renda «fria»)"
+ },
+ "kaution": {
+  "context": "Dinheiro que o inquilino entrega ao senhorio como garantia — no máximo três rendas líquidas (sem encargos). Após a saída é feito o acerto e o restante tem de ser devolvido.",
+  "translation": "caução"
+ },
+ "kautionskonto": {
+  "context": "Conta onde o senhorio tem de guardar a caução separada do seu próprio património.",
+  "translation": "conta da caução"
+ },
+ "kuendigung": {
+  "context": "A declaração formal de que um contrato deve terminar. Para imóveis, tem de ser feita por escrito, assinada e chegar dentro do prazo de pré-aviso.",
+  "translation": "rescisão (do contrato)"
+ },
+ "kuendigungsfrist": {
+  "context": "O tempo entre a chegada da rescisão e o fim do contrato. Para inquilinos na Alemanha, é geralmente de três meses para imóveis.",
+  "translation": "prazo de pré-aviso"
+ },
+ "maengelanzeige": {
+  "context": "Comunicar um defeito ao senhorio, de preferência por escrito, com data e fotografias. É necessária para que o defeito seja reparado.",
+  "translation": "comunicação de defeito"
+ },
+ "mieterselbstauskunft": {
+  "context": "Um formulário em que os candidatos fornecem informações sobre si próprios (profissão, rendimento, animais de estimação). Só podem ser feitas perguntas admissíveis.",
+  "translation": "formulário de autodeclaração do inquilino"
+ },
+ "mietminderung": {
+  "context": "Se o imóvel tiver um defeito grave (p. ex., aquecimento avariado), a renda pode ser reduzida em certas condições — após comunicar o defeito ao senhorio.",
+  "translation": "redução da renda"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Confirmação do senhorio anterior de que não deve rendas. Os novos senhorios pedem-no frequentemente.",
+  "translation": "certificado de inexistência de dívidas de renda"
+ },
+ "mietvertrag": {
+  "context": "O contrato entre senhorio e inquilino relativo ao imóvel: renda, duração, prazos de pré-aviso e regras.",
+  "translation": "contrato de arrendamento"
+ },
+ "nachsendeauftrag": {
+  "context": "Um pedido aos correios para reexpedir cartas da morada antiga para a nova — útil durante a transição após a mudança.",
+  "translation": "pedido de reexpedição de correio"
+ },
+ "nebenkosten": {
+  "context": "Todos os custos além da renda líquida: aquecimento, água, lixo e outros custos operacionais. Normalmente pagos mensalmente por antecipação e acertados uma vez por ano.",
+  "translation": "despesas adicionais"
+ },
+ "nebenkostenabrechnung": {
+  "context": "O acerto anual do senhorio das despesas adicionais (água, lixo, porteiro, etc.). Mostra se há um pagamento adicional a fazer ou dinheiro a receber de volta.",
+  "translation": "acerto das despesas adicionais"
+ },
+ "schluesseluebergabe": {
+  "context": "A entrega documentada de todas as chaves (número e tipo) entre senhorio e inquilino — na entrada e na saída.",
+  "translation": "entrega das chaves"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Pintura e colocação de papel de parede ao sair. Se o inquilino tem de as fazer depende do contrato e do estado na entrada — muitas cláusulas são inválidas.",
+  "translation": "reparações estéticas"
+ },
+ "sperrmuell": {
+  "context": "Objetos grandes que não cabem no contentor (mobiliário, colchões). A recolha é marcada junto do serviço municipal de resíduos.",
+  "translation": "resíduos volumosos"
+ },
+ "staffelmiete": {
+  "context": "Um arrendamento em que a renda sobe em montantes fixos em datas fixas. Os aumentos estão escritos no contrato desde o início.",
+  "translation": "renda escalonada"
+ },
+ "uebergabeprotokoll": {
+  "context": "Um documento que regista o estado do imóvel na entrada e na saída: divisões, defeitos, leituras dos contadores, chaves — de preferência com fotografias e assinaturas.",
+  "translation": "auto de entrega"
+ },
+ "ummeldung": {
+  "context": "Atualizar a morada registada no serviço de atendimento ao cidadão quando se muda dentro da Alemanha.",
+  "translation": "alteração do registo de morada"
+ },
+ "untermiete": {
+  "context": "O inquilino arrenda o imóvel (ou um quarto) a outra pessoa. Geralmente é necessária a autorização do senhorio.",
+  "translation": "subarrendamento"
+ },
+ "vollmacht": {
+  "context": "Autorização escrita para outra pessoa agir em seu nome — p. ex., na entrega das chaves ou na assinatura de um contrato.",
+  "translation": "procuração"
+ },
+ "warmmiete": {
+  "context": "A renda total incluindo as despesas adicionais (e, geralmente, o aquecimento). É o montante efetivamente pago todos os meses.",
+  "translation": "renda com encargos (renda «quente»)"
+ },
+ "widerruf": {
+  "context": "Em muitos contratos celebrados online ou à porta de casa, pode desistir no prazo de 14 dias sem indicar motivo.",
+  "translation": "desistência / revogação"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Um formulário em que o senhorio confirma que se mudou para o imóvel. É necessário para o registo no serviço de atendimento ao cidadão (Bürgeramt).",
+  "translation": "confirmação de residência do senhorio"
+ },
+ "zaehlerstand": {
+  "context": "O valor mostrado no contador de eletricidade, gás ou água. É anotado na entrada e na saída para que a faturação esteja correta.",
+  "translation": "leitura do contador"
+ }
+}

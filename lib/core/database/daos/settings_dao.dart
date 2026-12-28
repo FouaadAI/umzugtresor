@@ -27,6 +27,10 @@ abstract final class SettingKeys {
   /// Offline-Modus erzwingen: blockiert jede Update-Prüfung (§13) —
   /// bei aktivem Schalter findet keinerlei Netzaufruf statt.
   static const forceOffline = 'force_offline';
+
+  /// Manuell gewählte App-Sprache (§10.20): leer/fehlend = System,
+  /// sonst ein Sprach-Tag aus `app_locales.dart` (z. B. „ar“).
+  static const appLanguage = 'app_language';
 }
 
 class SettingsDao {

@@ -1,8 +1,8 @@
-/// Einstellungen: Theme-Modus, Erinnerungs-Vorlauf, EXIF-Standard,
-/// Backup-Erinnerung, Update-Prüfung (inkl. „Offline-Modus
-/// erzwingen") und ein Diagnose-Bereich zum Kopieren (es wird
-/// nichts gesendet; der einzige Netz-Zugriff der App ist die
-/// Update-Prüfung, Spezifikation §13).
+/// Einstellungen: Theme-Modus, Sprache, Erinnerungs-Vorlauf,
+/// EXIF-Standard, Backup-Erinnerung, Update-Prüfung (inkl.
+/// „Offline-Modus erzwingen") und ein Diagnose-Bereich zum Kopieren
+/// (es wird nichts gesendet; der einzige Netz-Zugriff der App ist
+/// die Update-Prüfung, Spezifikation §13).
 library;
 
 import 'package:flutter/material.dart';
@@ -10,9 +10,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/daos/settings_dao.dart';
+import '../../../core/l10n/app_locales.dart';
 import '../../../core/update/app_version.dart';
 import '../../../core/update/update_service.dart';
 
@@ -25,6 +27,7 @@ class SettingsScreen extends ConsumerStatefulWidget {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _themeMode = 'system';
+  String _language = '';
   String _leadDays = '14,3';
   bool _stripExif = true;
   bool _backupReminder = true;
@@ -37,6 +40,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   /// einem Fund zusätzlich der Hinweis-Bereich befüllt. Fehler sind
   /// kein Problem — die App läuft offline normal weiter.
   Future<void> _checkForUpdates() async {
+    final l10n = context.l10n;
     setState(() {
       _checkingUpdate = true;
       _updateCheckMessage = null;
@@ -48,17 +52,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       switch (result) {
         case UpdateAvailable(:final info):
           ref.read(availableUpdateProvider.notifier).state = info;
-          _updateCheckMessage = 'Version ${info.version} ist verfügbar.';
+          _updateCheckMessage =
+              l10n.settingsUpdateAvailableMessage(info.version.toString());
         case UpdateUpToDate():
-          _updateCheckMessage = 'Du bist auf dem neuesten Stand.';
+          _updateCheckMessage = l10n.settingsUpdateUpToDate;
         case UpdateCheckBlocked():
-          _updateCheckMessage =
-              'Die Update-Prüfung ist durch den erzwungenen '
-              'Offline-Modus blockiert.';
+          _updateCheckMessage = l10n.settingsUpdateBlockedOffline;
         case UpdateCheckFailed():
-          _updateCheckMessage =
-              'Prüfung gerade nicht möglich (kein Netz oder Server '
-              'nicht erreichbar) — die App läuft offline normal weiter.';
+          _updateCheckMessage = l10n.settingsUpdateCheckFailed;
       }
     });
   }
@@ -72,6 +73,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _load() async {
     final dao = ref.read(settingsDaoProvider);
     final theme = await dao.get(SettingKeys.themeMode) ?? 'system';
+    final language = await dao.get(SettingKeys.appLanguage) ?? '';
     final lead = await dao.get(SettingKeys.reminderLeadDays) ?? '14,3';
     final exif = await dao.getBool(SettingKeys.stripExif, defaultValue: true);
     final reminder = await dao.getBool(SettingKeys.backupReminderEnabled,
@@ -81,6 +83,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (mounted) {
       setState(() {
         _themeMode = theme;
+        _language = language;
         _leadDays = lead;
         _stripExif = exif;
         _backupReminder = reminder;
@@ -92,18 +95,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final dao = ref.watch(settingsDaoProvider);
+    // Effektive Sprachwahl: der Setting-Stream (languageSettingProvider)
+    // ist massgeblich, der geladene Startwert nur der Rueckfall, bis der
+    // Stream liefert. Nach dem Schreiben reagiert der appLocaleProvider
+    // auf den Stream und die UI schaltet sofort um.
+    final languageValue =
+        ref.watch(languageSettingProvider).valueOrNull ?? _language;
     if (!_loaded) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Einstellungen')),
+        appBar: AppBar(title: Text(l10n.settings)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Einstellungen')),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: ListView(
         children: [
-          const SectionHeader('Darstellung'),
+          SectionHeader(l10n.settingsSectionAppearance),
           RadioGroup<String>(
             groupValue: _themeMode,
             onChanged: (v) async {
@@ -111,33 +121,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               setState(() => _themeMode = v);
               await dao.set(SettingKeys.themeMode, v);
             },
-            child: const Column(
+            child: Column(
               children: [
                 RadioListTile<String>(
                   value: 'system',
-                  title: Text('Systemstandard'),
+                  title: Text(l10n.settingsThemeSystem),
                 ),
                 RadioListTile<String>(
                   value: 'light',
-                  title: Text('Hell'),
+                  title: Text(l10n.settingsThemeLight),
                 ),
                 RadioListTile<String>(
                   value: 'dark',
-                  title: Text('Dunkel'),
+                  title: Text(l10n.settingsThemeDark),
                 ),
               ],
             ),
           ),
-          const SectionHeader('Erinnerungen'),
+          SectionHeader(l10n.settingsLanguage),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(l10n.settingsLanguageHint),
+          ),
+          RadioGroup<String>(
+            groupValue: languageValue,
+            onChanged: (v) async {
+              if (v == null) return;
+              setState(() => _language = v);
+              await dao.set(SettingKeys.appLanguage, v);
+            },
+            child: Column(
+              children: [
+                RadioListTile<String>(
+                  value: '',
+                  title: Text(l10n.settingsLanguageSystem),
+                ),
+                for (final locale in kSupportedLocales)
+                  RadioListTile<String>(
+                    value: localeToSettingValue(locale),
+                    title: Text(
+                      kLanguageNativeNames[localeToSettingValue(locale)] ??
+                          localeToSettingValue(locale),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          SectionHeader(l10n.settingsSectionReminders),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: TextFormField(
               initialValue: _leadDays,
-              decoration: const InputDecoration(
-                labelText: 'Erinnerungs-Vorlauf (Tage, kommagetrennt)',
-                helperText: 'Z. B. „14,3“ = 14 und 3 Tage vor der Frist. '
-                    'Es werden ungenaue Alarme verwendet (kein exakter '
-                    'Wecker), Erinnerungen kommen gegen 09:00 Uhr.',
+              decoration: InputDecoration(
+                labelText: l10n.settingsReminderLeadLabel,
+                helperText: l10n.settingsReminderLeadHelper,
               ),
               keyboardType: TextInputType.text,
               onChanged: (v) => _leadDays = v,
@@ -164,86 +201,68 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 }
                 if (hasInvalid) {
                   if (context.mounted) {
-                    showMessage(context,
-                        'Bitte nur ganze Zahlen, kommagetrennt angeben — '
-                        'nicht gespeichert.');
+                    showMessage(context, l10n.settingsReminderLeadInvalid);
                   }
                   return;
                 }
                 if (values.isEmpty) {
                   if (context.mounted) {
-                    showMessage(context,
-                        'Bitte mindestens einen gültigen Vorlauf angeben.');
+                    showMessage(context, l10n.settingsReminderLeadEmpty);
                   }
                   return;
                 }
                 await dao.set(
                     SettingKeys.reminderLeadDays, values.join(','));
                 if (context.mounted) {
-                  showMessage(context, 'Vorlauf gespeichert.');
+                  showMessage(context, l10n.settingsReminderLeadSaved);
                 }
               },
             ),
           ),
           SwitchListTile(
             value: _backupReminder,
-            title: const Text('Backup-Erinnerung auf dem Startbildschirm'),
-            subtitle: const Text(
-                'Hinweis, wenn noch nie oder seit über 30 Tagen kein '
-                'Backup erstellt wurde.'),
+            title: Text(l10n.settingsBackupReminderTitle),
+            subtitle: Text(l10n.settingsBackupReminderSubtitle),
             onChanged: (v) async {
               setState(() => _backupReminder = v);
               await dao.setBool(SettingKeys.backupReminderEnabled, v);
             },
           ),
-          const SectionHeader('Fotos'),
+          SectionHeader(l10n.settingsSectionPhotos),
           SwitchListTile(
             value: _stripExif,
-            title: const Text('EXIF-Daten beim Import entfernen (Standard)'),
-            subtitle: const Text(
-                'Entfernt u. a. GPS-Positionen aus importierten Fotos. '
-                'Pro Foto im Importdialog änderbar.'),
+            title: Text(l10n.settingsStripExifTitle),
+            subtitle: Text(l10n.settingsStripExifSubtitle),
             onChanged: (v) async {
               setState(() => _stripExif = v);
               await dao.setBool(SettingKeys.stripExif, v);
             },
           ),
-          const SectionHeader('Updates'),
-          const ListTile(
-            leading: Icon(Icons.info_outline),
-            title: Text('Installierte Version'),
-            subtitle: Text('$appVersionName (Build $appBuildNumber)'),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              'Die App arbeitet vollständig offline. Nur die '
-              'Update-Prüfung nutzt das Internet: Sie lädt eine kleine '
-              'Versionsdatei und vergleicht die Version — es werden '
-              'keine Daten von deinem Gerät gesendet. Updates lädst '
-              'du selbst über die Release-Seite; die App installiert '
-              'nichts von selbst.',
+          SectionHeader(l10n.settingsSectionUpdates),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.settingsInstalledVersion),
+            subtitle: Text(
+              l10n.settingsVersionBuild(appBuildNumber, appVersionName),
             ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(l10n.settingsUpdateInfoText),
           ),
           SwitchListTile(
             value: _forceOffline,
-            title: const Text('Offline-Modus erzwingen'),
-            subtitle: const Text(
-                'Blockiert die Update-Prüfung vollständig: Es findet '
-                'keinerlei Internet-Zugriff statt — auch nicht bei '
-                '„Nach Updates suchen".'),
+            title: Text(l10n.settingsForceOfflineTitle),
+            subtitle: Text(l10n.settingsForceOfflineSubtitle),
             onChanged: (v) async {
               setState(() => _forceOffline = v);
               await dao.setBool(SettingKeys.forceOffline, v);
             },
           ),
           if (_forceOffline)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-              child: Text(
-                'Die Update-Prüfung ist durch den erzwungenen '
-                'Offline-Modus blockiert.',
-              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: Text(l10n.settingsUpdateBlockedOffline),
             ),
           if (ref.watch(availableUpdateProvider) case final updateInfo?)
             ...[
@@ -261,7 +280,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.system_update_outlined),
-              label: const Text('Nach Updates suchen'),
+              label: Text(l10n.settingsCheckUpdates),
             ),
           ),
           if (_updateCheckMessage != null)
@@ -269,22 +288,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text(_updateCheckMessage!),
             ),
-          const SectionHeader('Diagnose'),
+          SectionHeader(l10n.settingsSectionDiagnostics),
           ListTile(
             leading: const Icon(Icons.copy_outlined),
-            title: const Text('Diagnoseinfos kopieren'),
-            subtitle: const Text(
-                'Kopiert App-Version und Geräteinfos in die Zwischenablage. '
-                'Es wird nichts automatisch gesendet.'),
+            title: Text(l10n.settingsCopyDiagnostics),
+            subtitle: Text(l10n.settingsCopyDiagnosticsSubtitle),
             onTap: () async {
-              final info = 'UmzugTresor $appVersionName '
-                  '(Build $appBuildNumber)\n'
-                  'Schema-Version: '
-                  '${ref.read(databaseProvider).schemaVersion}\n'
-                  'Plattform: Android (offline)';
+              final info = l10n.settingsDiagnosticsInfo(
+                appBuildNumber,
+                ref.read(databaseProvider).schemaVersion,
+                appVersionName,
+              );
               await Clipboard.setData(ClipboardData(text: info));
               if (context.mounted) {
-                showMessage(context, 'Diagnoseinfos kopiert.');
+                showMessage(context, l10n.settingsDiagnosticsCopied);
               }
             },
           ),
@@ -304,6 +321,7 @@ class _UpdateAvailableTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       child: Padding(
@@ -312,7 +330,7 @@ class _UpdateAvailableTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Version ${info.version} ist verfügbar',
+              l10n.settingsUpdateAvailable(info.version.toString()),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             if (info.notes.isNotEmpty) ...[
@@ -332,13 +350,11 @@ class _UpdateAvailableTile extends StatelessWidget {
                   mode: LaunchMode.externalApplication,
                 );
                 if (!ok && context.mounted) {
-                  showMessage(context,
-                      'Der Browser konnte nicht geöffnet werden — '
-                      'bitte die Adresse oben manuell aufrufen.');
+                  showMessage(context, l10n.settingsBrowserOpenFailed);
                 }
               },
               icon: const Icon(Icons.open_in_browser),
-              label: const Text('Release-Seite öffnen'),
+              label: Text(l10n.settingsOpenReleasePage),
             ),
           ],
         ),

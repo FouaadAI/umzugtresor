@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -115,7 +116,7 @@ class _PortfolioDialogState extends ConsumerState<_PortfolioDialog> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = userErrorText(e);
+          _error = userErrorText(e, l10n: context.l10n);
           _loading = false;
         });
       }
@@ -125,10 +126,12 @@ class _PortfolioDialogState extends ConsumerState<_PortfolioDialog> {
   /// Rendert einen anderen Engine-Entwurf zu PDF-Bytes (Blöcke aus dem
   /// Snapshot oder frisch aus den Werten; Signaturbilder wie im Editor).
   Future<Uint8List> _renderDraft(HtmlTemplateDraft draft) async {
+    final l10n = context.l10n;
     final service = ref.read(htmlTemplateServiceProvider);
     final package = await service.loadPackage(draft.packageId);
     if (package == null) {
-      throw StateError('Die Vorlage "${draft.packageId}" fehlt.');
+      throw StateError(
+          l10n.htmlPortfolioTemplateMissing(draft.packageId));
     }
     final blocks =
         draft.blocks ?? renderTemplate(package, draft.values).blocks;
@@ -159,6 +162,7 @@ class _PortfolioDialogState extends ConsumerState<_PortfolioDialog> {
   }
 
   Future<void> _build() async {
+    final l10n = context.l10n;
     setState(() => _building = true);
     try {
       HtmlTemplateDraft? byId(List<HtmlTemplateDraft> list, String? id) {
@@ -195,7 +199,7 @@ class _PortfolioDialogState extends ConsumerState<_PortfolioDialog> {
       final relPath = mediaStore.mediaRelativePath(id, 'pdf');
       await mediaStore.writeAtomic(relPath, result.bytes);
       final vaultDoc = await ref.read(vaultDaoProvider).addDocument(
-            title: 'Bewerbungsmappe — ${widget.cvDraft.title}',
+            title: l10n.htmlPortfolioVaultTitle(widget.cvDraft.title),
             category: 'other',
             filePath: relPath,
             fileSha256: sha256.convert(result.bytes).toString(),
@@ -207,31 +211,33 @@ class _PortfolioDialogState extends ConsumerState<_PortfolioDialog> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Bewerbungsmappe erstellt'),
+          title: Text(l10n.htmlPortfolioCreatedTitle),
           content: SingleChildScrollView(
             child: Text(
-              'Die Mappe liegt im Tresor (${result.totalPages} Seiten):\n\n'
-              '${result.parts.map((p) => '• ${p.label} — ${p.pageCount} Seite(n)').join('\n')}'
-              '${result.skipped.isEmpty ? '' : '\n\nNicht übernommen:\n${result.skipped.map((s) => '• ${s.title}: ${s.reason}').join('\n')}'}',
+              '${l10n.htmlPortfolioCreatedText(result.totalPages, result.parts.map((part) => l10n.htmlPortfolioPartLine(part.pageCount, part.label)).join('\n'))}'
+              '${result.skipped.isEmpty ? '' : l10n.htmlPortfolioSkipped(result.skipped.map((skipped) => l10n.htmlPortfolioSkippedLine(skipped.reason, skipped.title)).join('\n'))}',
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Hier bleiben'),
+              child: Text(l10n.htmlStayHere),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.pop(context);
                 context.go('/vault/doc/${vaultDoc.id}/view');
               },
-              child: const Text('Im Tresor ansehen'),
+              child: Text(l10n.htmlViewInVault),
             ),
           ],
         ),
       );
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Erstellen'));
+      if (mounted) {
+        showMessage(context,
+          operationFailedText(e, l10n.htmlCreate, l10n: l10n));
+      }
     } finally {
       if (mounted) setState(() => _building = false);
     }
@@ -240,7 +246,7 @@ class _PortfolioDialogState extends ConsumerState<_PortfolioDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Bewerbungsmappe bauen'),
+      title: Text(context.l10n.htmlPortfolioBuildTitle),
       content: SizedBox(
         width: 420,
         child: _loading
@@ -248,40 +254,32 @@ class _PortfolioDialogState extends ConsumerState<_PortfolioDialog> {
                 height: 120,
                 child: Center(child: CircularProgressIndicator()))
             : _error != null
-                ? Text('Die Auswahl konnte nicht geladen werden.\n$_error')
+                ? Text(context.l10n.htmlPortfolioLoadFailed(_error!))
                 : SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
-                          'Reihenfolge: Deckblatt, Anschreiben, dieser '
-                          'Lebenslauf, dann die Zeugnisse. Zeugnisse '
-                          'werden als PDF-Seiten (Text bleibt erhalten) '
-                          'oder als Bildseiten übernommen — andere '
-                          'Formate (z. B. DOCX) lassen sich nicht '
-                          'einbetten und stehen nicht zur Auswahl.',
-                        ),
+                        Text(context.l10n.htmlPortfolioIntro),
                         const SizedBox(height: 16),
                         _draftDropdown(
-                          label: 'Deckblatt (Entwurf)',
+                          label: context.l10n.htmlPortfolioCoverSheetLabel,
                           drafts: _coverSheets,
                           value: _coverSheetId,
                           onChanged: (v) => setState(() => _coverSheetId = v),
                         ),
                         _draftDropdown(
-                          label: 'Anschreiben (Entwurf)',
+                          label: context.l10n.htmlPortfolioCoverLetterLabel,
                           drafts: _coverLetters,
                           value: _coverLetterId,
                           onChanged: (v) =>
                               setState(() => _coverLetterId = v),
                         ),
                         const SizedBox(height: 8),
-                        Text('Zeugnisse aus dem Tresor',
+                        Text(context.l10n.htmlPortfolioCertificates,
                             style: Theme.of(context).textTheme.titleSmall),
                         if (_vaultDocs.isEmpty)
-                          const Text(
-                              'Keine PDF- oder Bild-Dokumente im Tresor.')
+                          Text(context.l10n.htmlPortfolioNoDocs)
                         else
                           for (final doc in _vaultDocs)
                             CheckboxListTile(
@@ -289,8 +287,8 @@ class _PortfolioDialogState extends ConsumerState<_PortfolioDialog> {
                               contentPadding: EdgeInsets.zero,
                               title: Text(doc.title),
                               subtitle: Text(doc.mimeType == 'application/pdf'
-                                  ? 'PDF'
-                                  : 'Bild'),
+                                  ? context.l10n.htmlPortfolioPdf
+                                  : context.l10n.htmlPortfolioImage),
                               value: _selectedDocs.contains(doc.id),
                               onChanged: (v) => setState(() {
                                 if (v == true) {
@@ -307,11 +305,13 @@ class _PortfolioDialogState extends ConsumerState<_PortfolioDialog> {
       actions: [
         TextButton(
           onPressed: _building ? null : () => Navigator.pop(context),
-          child: const Text('Abbrechen'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _building || _loading || _error != null ? null : _build,
-          child: Text(_building ? 'Wird erstellt …' : 'Mappe erstellen'),
+          child: Text(_building
+              ? context.l10n.htmlPortfolioBuilding
+              : context.l10n.htmlPortfolioCreate),
         ),
       ],
     );
@@ -332,8 +332,8 @@ class _PortfolioDialogState extends ConsumerState<_PortfolioDialog> {
           border: const OutlineInputBorder(),
         ),
         items: [
-          const DropdownMenuItem<String?>(
-              value: null, child: Text('— keins —')),
+          DropdownMenuItem<String?>(
+              value: null, child: Text(context.l10n.htmlPortfolioNone)),
           for (final d in drafts)
             DropdownMenuItem<String?>(value: d.docId, child: Text(d.title)),
         ],

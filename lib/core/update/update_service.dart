@@ -224,13 +224,13 @@ class UpdateChecker {
     try {
       body = await fetchJson(endpoint).timeout(timeout);
     } on TimeoutException {
-      return const UpdateCheckFailed('Zeitüberschreitung');
+      return const UpdateCheckFailed('timeout');
     } catch (e) {
-      return UpdateCheckFailed('Abruf fehlgeschlagen: $e');
+      return UpdateCheckFailed('fetch failed: $e');
     }
     final info = UpdateInfo.tryParseJson(body);
     if (info == null) {
-      return const UpdateCheckFailed('Versionsdatei ungültig');
+      return const UpdateCheckFailed('invalid version file');
     }
     if (info.version > currentVersion) {
       return UpdateAvailable(info);

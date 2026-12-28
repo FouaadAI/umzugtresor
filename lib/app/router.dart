@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'l10n_ext.dart';
+
 import '../features/dashboard/presentation/dashboard_screen.dart';
 import '../features/handover/presentation/defect_timeline_screen.dart';
 import '../features/handover/presentation/deposit_screen.dart';
@@ -40,6 +42,7 @@ import '../features/move/presentation/scan_screen.dart';
 import '../features/search/presentation/search_screen.dart';
 import '../features/settings/presentation/backup_screen.dart';
 import '../features/settings/presentation/legal_screen.dart';
+import '../features/settings/presentation/term_aid_screen.dart';
 import '../features/settings/presentation/more_screen.dart';
 import '../features/settings/presentation/onboarding_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
@@ -426,6 +429,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'legal',
                 builder: (context, state) => const LegalScreen(),
               ),
+              GoRoute(
+                path: 'term-aid',
+                builder: (context, state) => const TermAidScreen(),
+              ),
             ],
           ),
         ],
@@ -472,31 +479,31 @@ class AppShell extends StatelessWidget {
               context.go('/more');
           }
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Start',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: context.l10n.navStart,
           ),
           NavigationDestination(
-            icon: Icon(Icons.key_outlined),
-            selectedIcon: Icon(Icons.key),
-            label: 'Übergabe',
+            icon: const Icon(Icons.key_outlined),
+            selectedIcon: const Icon(Icons.key),
+            label: context.l10n.navHandover,
           ),
           NavigationDestination(
-            icon: Icon(Icons.inventory_2_outlined),
-            selectedIcon: Icon(Icons.inventory_2),
-            label: 'Umzug',
+            icon: const Icon(Icons.inventory_2_outlined),
+            selectedIcon: const Icon(Icons.inventory_2),
+            label: context.l10n.navMove,
           ),
           NavigationDestination(
-            icon: Icon(Icons.lock_outlined),
-            selectedIcon: Icon(Icons.lock),
-            label: 'Tresor',
+            icon: const Icon(Icons.lock_outlined),
+            selectedIcon: const Icon(Icons.lock),
+            label: context.l10n.navVault,
           ),
           NavigationDestination(
-            icon: Icon(Icons.more_horiz),
-            selectedIcon: Icon(Icons.more_horiz),
-            label: 'Mehr',
+            icon: const Icon(Icons.more_horiz),
+            selectedIcon: const Icon(Icons.more_horiz),
+            label: context.l10n.navMore,
           ),
         ],
       ),

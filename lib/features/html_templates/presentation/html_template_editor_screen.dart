@@ -18,20 +18,32 @@ import 'package:printing/printing.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../app/providers.dart';
+import '../../../app/labels.dart';
+import '../../../app/l10n_ext.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/templates/block_model.dart';
 import '../../../core/templates/template_css.dart';
 import '../../../core/templates/template_engine.dart';
 import '../../../core/templates/template_pdf.dart';
 import '../../../core/templates/template_schema.dart';
-import '../../../core/utils/text_stats.dart';
 import '../application/draft_diff.dart';
 import '../application/html_template_service.dart';
 import 'block_preview.dart';
 import 'portfolio_dialog.dart';
 import '../../../core/utils/user_error.dart';
+
+/// Lokalisierte Anzeige der Änderungsart aus draft_diff.dart (§10.20);
+/// die internen Werte dort („Geändert"/„Neu"/„Entfernt") bleiben.
+String _changeKindLabel(AppLocalizations l10n, String kind) =>
+    switch (kind) {
+      'Neu' => l10n.htmlChangeKindNew,
+      'Entfernt' => l10n.htmlChangeKindRemoved,
+      _ => l10n.htmlChangeKindChanged,
+    };
 
 /// Vorbelegung aus einem Modul (Übergabe/Umzug), per go_router-`extra`
 /// an den Editor übergeben.
@@ -96,6 +108,7 @@ class _HtmlTemplateEditorScreenState
   }
 
   Future<void> _load() async {
+    final l10n = context.l10n;
     try {
       final service = ref.read(htmlTemplateServiceProvider);
       HtmlTemplateDraft draft;
@@ -105,18 +118,18 @@ class _HtmlTemplateEditorScreenState
             await ref.read(templateDaoProvider).getDocument(widget.draftId!);
         final parsed = row == null ? null : HtmlTemplateDraft.fromRow(row);
         if (parsed == null) {
-          throw StateError('Dieser Entwurf wurde nicht gefunden.');
+          throw StateError(l10n.htmlDraftNotFound);
         }
         draft = parsed;
         package = await service.loadPackage(draft.packageId);
         if (package == null) {
           throw StateError(
-              'Die Vorlage "${draft.packageId}" ist nicht mehr verfügbar.');
+              l10n.htmlTemplateUnavailable(draft.packageId));
         }
       } else {
         package = await service.loadPackage(widget.packageId!);
         if (package == null) {
-          throw StateError('Die Vorlage wurde nicht gefunden.');
+          throw StateError(l10n.htmlTemplateNotFound);
         }
         draft = HtmlTemplateDraft(
           packageId: package.id,
@@ -136,7 +149,9 @@ class _HtmlTemplateEditorScreenState
         _initControllers();
       });
     } catch (e) {
-      if (mounted) setState(() => _loadError = userErrorText(e));
+      if (mounted) {
+        setState(() => _loadError = userErrorText(e, l10n: l10n));
+      }
     }
   }
 
@@ -162,7 +177,7 @@ class _HtmlTemplateEditorScreenState
   String _displayDate(String raw) {
     final iso = DateTime.tryParse(raw);
     if (iso != null && raw.contains('-')) {
-      return formatDateLabel(iso);
+      return formatDate(iso, context.l10n.localeName);
     }
     return raw;
   }
@@ -200,11 +215,11 @@ class _HtmlTemplateEditorScreenState
   Widget build(BuildContext context) {
     if (_loadError != null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Vorlage')),
+        appBar: AppBar(title: Text(context.l10n.htmlTemplateTitle)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('Die Vorlage konnte nicht geladen werden.\n$_loadError'),
+            child: Text(context.l10n.htmlLoadFailed(_loadError!)),
           ),
         ),
       );
@@ -221,21 +236,24 @@ class _HtmlTemplateEditorScreenState
         actions: [
           IconButton(
             icon: const Icon(Icons.save_outlined),
-            tooltip: 'Entwurf speichern',
+            tooltip: context.l10n.htmlSaveDraftTooltip,
             onPressed: _busy ? null : _saveDraft,
           ),
           PopupMenuButton<String>(
             onSelected: _onMenuAction,
             itemBuilder: (context) => [
-              const PopupMenuItem(value: 'preview', child: Text('PDF-Vorschau')),
-              const PopupMenuItem(value: 'share', child: Text('PDF teilen')),
-              const PopupMenuItem(
-                  value: 'export', child: Text('PDF exportieren (SAF)')),
-              const PopupMenuItem(
-                  value: 'vault', child: Text('PDF im Tresor speichern')),
+              PopupMenuItem(
+                  value: 'preview', child: Text(context.l10n.htmlMenuPreview)),
+              PopupMenuItem(
+                  value: 'share', child: Text(context.l10n.htmlMenuShare)),
+              PopupMenuItem(
+                  value: 'export', child: Text(context.l10n.htmlMenuExport)),
+              PopupMenuItem(
+                  value: 'vault', child: Text(context.l10n.htmlMenuVault)),
               if (_package!.id.startsWith('lebenslauf'))
-                const PopupMenuItem(
-                    value: 'mappe', child: Text('Bewerbungsmappe bauen')),
+                PopupMenuItem(
+                    value: 'mappe',
+                    child: Text(context.l10n.htmlMenuPortfolio)),
             ],
           ),
         ],
@@ -243,22 +261,18 @@ class _HtmlTemplateEditorScreenState
       body: Column(
         children: [
           if (legalHintPackageIds.contains(package.id))
-            const MaterialBanner(
-              content: Text(
-                'Formulierungshilfe dieser App — keine Rechtsberatung. '
-                'Fristen und Formvorgaben ergeben sich aus Vertrag und Gesetz.',
-              ),
-              leading: Icon(Icons.info_outline),
-              actions: [SizedBox.shrink()],
+            MaterialBanner(
+              content: Text(context.l10n.htmlLegalHint),
+              leading: const Icon(Icons.info_outline),
+              actions: const [SizedBox.shrink()],
             ),
           if (draftPackageChanged(_draft!, package))
             MaterialBanner(
               content: Text(
-                'Diese Vorlage wurde seit dem letzten Speichern dieses '
-                'Entwurfs geändert${_draft!.packageVersion != null ? ' (Entwurf: Version ${_draft!.packageVersion}, Vorlage: Version ${package.schema.version})' : ''}. '
-                'Dein Entwurf bleibt unverändert — neue oder geänderte '
-                'Felder der Vorlage sind hier möglicherweise nicht '
-                'sichtbar. Speichern setzt diesen Hinweis zurück.',
+                context.l10n.htmlPackageChanged(_draft!.packageVersion != null
+                    ? context.l10n.htmlPackageChangedVersions(
+                        '${_draft!.packageVersion}', '${package.schema.version}')
+                    : ''),
               ),
               leading: const Icon(Icons.update_outlined),
               actions: const [SizedBox.shrink()],
@@ -266,19 +280,19 @@ class _HtmlTemplateEditorScreenState
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: SegmentedButton<_EditorMode>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                     value: _EditorMode.form,
-                    icon: Icon(Icons.edit_note_outlined),
-                    label: Text('Formular')),
+                    icon: const Icon(Icons.edit_note_outlined),
+                    label: Text(context.l10n.htmlModeForm)),
                 ButtonSegment(
                     value: _EditorMode.direct,
-                    icon: Icon(Icons.text_fields_outlined),
-                    label: Text('Direkt')),
+                    icon: const Icon(Icons.text_fields_outlined),
+                    label: Text(context.l10n.htmlModeDirect)),
                 ButtonSegment(
                     value: _EditorMode.design,
-                    icon: Icon(Icons.contrast_outlined),
-                    label: Text('Design & S/W')),
+                    icon: const Icon(Icons.contrast_outlined),
+                    label: Text(context.l10n.htmlModeDesign)),
               ],
               selected: {_mode},
               onSelectionChanged: (selection) {
@@ -293,7 +307,7 @@ class _HtmlTemplateEditorScreenState
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: Text(
-                'Hinweise zur Vorlage: ${package.warnings.join(' ')}',
+                context.l10n.htmlTemplateWarnings(package.warnings.join(' ')),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
@@ -329,34 +343,34 @@ class _HtmlTemplateEditorScreenState
   /// Dialog weiter; sonst entscheidet der Nutzer.
   Future<bool> _confirmExportDiff() async {
     final values = _collectValues();
-    final fieldChanges = draftFieldChanges(_package!, values);
+    final fieldChanges = draftFieldChanges(_package!, values, l10n: context.l10n);
     final blockChanges = _draft!.blocks == null
         ? const <DraftBlockChange>[]
         : draftBlockChanges(_package!, values, _ensureBlocks());
     if (fieldChanges.isEmpty && blockChanges.isEmpty) return true;
+    final l10n = context.l10n;
     final lines = <String>[
-      for (final c in fieldChanges) '• ${c.label}: ${c.before} → ${c.after}',
+      for (final c in fieldChanges)
+        l10n.htmlDiffFieldLine(c.after, c.before, c.label),
       for (final c in blockChanges)
-        '• Textblock ${c.kind.toLowerCase()}: ${c.after.isEmpty ? c.before : c.after}',
+        l10n.htmlDiffBlockLine(_changeKindLabel(l10n, c.kind),
+            c.after.isEmpty ? c.before : c.after),
     ];
     final proceed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Änderungen gegenüber der Vorlage'),
+        title: Text(context.l10n.htmlDiffTitle),
         content: SingleChildScrollView(
-          child: Text(
-            'Dieser Entwurf weicht von der leeren Vorlage ab:\n\n'
-            '${lines.join('\n')}',
-          ),
+          child: Text(context.l10n.htmlDiffIntro(lines.join('\n'))),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Zurück'),
+            child: Text(context.l10n.htmlBack),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Trotzdem exportieren'),
+            child: Text(context.l10n.htmlExportAnyway),
           ),
         ],
       ),
@@ -386,9 +400,9 @@ class _HtmlTemplateEditorScreenState
       children: [
         TextField(
           controller: _titleController,
-          decoration: const InputDecoration(
-            labelText: 'Titel des Dokuments',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: context.l10n.htmlDocumentTitleLabel,
+            border: const OutlineInputBorder(),
           ),
           onChanged: (v) => _draft!.title = v,
         ),
@@ -448,12 +462,12 @@ class _HtmlTemplateEditorScreenState
               labelText: field.label,
               border: const OutlineInputBorder(),
               helperText: _signatures.isEmpty
-                  ? 'Keine gespeicherte Signatur — es wird eine Linie gedruckt. Signaturen verwaltest du im Tresor.'
-                  : 'Gespeicherte Signatur wählen oder Linie drucken.',
+                  ? context.l10n.htmlNoSignatureHint
+                  : context.l10n.htmlSignatureHint,
             ),
             items: [
-              const DropdownMenuItem(
-                  value: '', child: Text('Linie (ohne Signaturbild)')),
+              DropdownMenuItem(
+                  value: '', child: Text(context.l10n.htmlSignatureLineOption)),
               for (final s in _signatures)
                 DropdownMenuItem(value: s.id, child: Text(s.name)),
             ],
@@ -475,7 +489,7 @@ class _HtmlTemplateEditorScreenState
                   decoration: InputDecoration(
                     labelText: field.label,
                     border: const OutlineInputBorder(),
-                    hintText: 'TT.MM.JJJJ',
+                    hintText: context.l10n.htmlDateFormatHint,
                     helperText: field.hint,
                     suffixText: field.unit,
                   ),
@@ -484,14 +498,15 @@ class _HtmlTemplateEditorScreenState
               ),
               IconButton(
                 icon: const Icon(Icons.calendar_month_outlined),
-                tooltip: 'Datum wählen',
+                tooltip: context.l10n.htmlPickDateTooltip,
                 onPressed: () async {
+                  final l10n = context.l10n;
                   final parsed = DateTime.tryParse(
                       controller.text.split('.').reversed.join('-'));
                   final picked = await pickDate(context,
                       initial: parsed ?? DateTime.now());
                   if (picked == null) return;
-                  controller.text = formatDateLabel(picked);
+                  controller.text = formatDate(picked, l10n.localeName);
                   _onFormChanged();
                   setState(() {});
                 },
@@ -593,7 +608,7 @@ class _HtmlTemplateEditorScreenState
               ),
               TextButton.icon(
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Zeile'),
+                label: Text(context.l10n.htmlRow),
                 onPressed: () => setState(() {
                   rows.add({
                     for (final c in field.columns) c.key: '',
@@ -636,7 +651,7 @@ class _HtmlTemplateEditorScreenState
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
                         icon: const Icon(Icons.delete_outline, size: 18),
-                        label: const Text('Zeile löschen'),
+                        label: Text(context.l10n.htmlDeleteRow),
                         onPressed: () => setState(() {
                           rows.removeAt(r);
                           _draft!.values[field.key] = rows;
@@ -649,7 +664,7 @@ class _HtmlTemplateEditorScreenState
               ),
             ),
           if (rows.isEmpty)
-            const Text('Noch keine Zeilen.'),
+            Text(context.l10n.htmlNoRows),
         ],
       ),
     );
@@ -683,10 +698,7 @@ class _HtmlTemplateEditorScreenState
       children: [
         if (_blocksStale)
           MaterialBanner(
-            content: const Text(
-              'Das Formular wurde geändert. Die Blöcke unten sind noch '
-              'der alte Stand.',
-            ),
+            content: Text(context.l10n.htmlBlocksStale),
             leading: const Icon(Icons.info_outline),
             actions: [
               TextButton(
@@ -694,7 +706,7 @@ class _HtmlTemplateEditorScreenState
                   _draft!.blocks = null;
                   _ensureBlocks();
                 }),
-                child: const Text('Neu erzeugen'),
+                child: Text(context.l10n.htmlRegenerate),
               ),
             ],
           ),
@@ -702,21 +714,17 @@ class _HtmlTemplateEditorScreenState
           child: ListView(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
             children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                child: Text(
-                  'Tippe auf einen Block, um seinen Text zu ändern. '
-                  'Überschriften lassen sich in Absätze umwandeln und '
-                  'umgekehrt; Blöcke können verschoben, gelöscht und '
-                  'neu eingefügt werden.',
-                ),
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                child: Text(context.l10n.htmlDirectHint),
               ),
               for (var i = 0; i < blocks.length; i++)
                 _blockCard(blocks, i),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 icon: const Icon(Icons.add),
-                label: const Text('Block einfügen'),
+                label: Text(context.l10n.htmlInsertBlock),
                 onPressed: () => _insertBlock(blocks.length),
               ),
             ],
@@ -728,14 +736,16 @@ class _HtmlTemplateEditorScreenState
 
   Widget _blockCard(List<TemplateBlock> blocks, int index) {
     final block = blocks[index];
+    final l10n = context.l10n;
     final (icon, typeLabel) = switch (block) {
-      HeadingBlock b => (Icons.title, 'Überschrift ${b.level}'),
-      ParagraphBlock _ => (Icons.subject, 'Absatz'),
-      TableBlock _ => (Icons.table_chart_outlined, 'Tabelle'),
-      ListBlock _ => (Icons.list, 'Liste'),
-      SignatureBlock _ => (Icons.draw_outlined, 'Unterschrift'),
-      DividerBlock _ => (Icons.horizontal_rule, 'Trennlinie'),
-      PageBreakBlock _ => (Icons.insert_page_break_outlined, 'Seitenumbruch'),
+      HeadingBlock b => (Icons.title, l10n.htmlBlockHeading(b.level)),
+      ParagraphBlock _ => (Icons.subject, l10n.htmlBlockParagraph),
+      TableBlock _ => (Icons.table_chart_outlined, l10n.htmlBlockTable),
+      ListBlock _ => (Icons.list, l10n.htmlBlockList),
+      SignatureBlock _ => (Icons.draw_outlined, l10n.htmlBlockSignature),
+      DividerBlock _ => (Icons.horizontal_rule, l10n.htmlBlockDivider),
+      PageBreakBlock _ =>
+        (Icons.insert_page_break_outlined, l10n.htmlBlockPageBreak),
     };
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -755,7 +765,7 @@ class _HtmlTemplateEditorScreenState
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    formatTextStats(block.plainText),
+                    textStatsLine(context.l10n, block.plainText),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color:
                               Theme.of(context).colorScheme.onSurfaceVariant,
@@ -768,21 +778,21 @@ class _HtmlTemplateEditorScreenState
           children: [
             IconButton(
               icon: const Icon(Icons.arrow_upward, size: 20),
-              tooltip: 'Nach oben',
+              tooltip: context.l10n.htmlMoveUp,
               onPressed: index == 0
                   ? null
                   : () => _applyBlocks(moveBlock(blocks, block.id, -1)),
             ),
             IconButton(
               icon: const Icon(Icons.arrow_downward, size: 20),
-              tooltip: 'Nach unten',
+              tooltip: context.l10n.htmlMoveDown,
               onPressed: index >= blocks.length - 1
                   ? null
                   : () => _applyBlocks(moveBlock(blocks, block.id, 1)),
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline, size: 20),
-              tooltip: 'Block löschen',
+              tooltip: context.l10n.htmlDeleteBlock,
               onPressed: () => _applyBlocks(removeBlock(blocks, block.id)),
             ),
           ],
@@ -813,7 +823,7 @@ class _HtmlTemplateEditorScreenState
         final result = await showDialog<String>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Liste bearbeiten'),
+            title: Text(context.l10n.htmlEditListTitle),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -821,9 +831,9 @@ class _HtmlTemplateEditorScreenState
                 TextField(
                   controller: controller,
                   maxLines: 10,
-                  decoration: const InputDecoration(
-                    hintText: 'Ein Punkt pro Zeile',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    hintText: context.l10n.htmlListHint,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 LiveTextStats(controller: controller),
@@ -832,11 +842,11 @@ class _HtmlTemplateEditorScreenState
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Abbrechen'),
+                child: Text(context.l10n.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(context, controller.text),
-                child: const Text('Übernehmen'),
+                child: Text(context.l10n.tplApply),
               ),
             ],
           ),
@@ -850,8 +860,7 @@ class _HtmlTemplateEditorScreenState
           return x.id == b.id ? b.copyWith(items: items) : x;
         }).toList());
       default:
-        showMessage(context,
-            'Dieser Blocktyp wird im Formular gepflegt und kann hier nur verschoben oder gelöscht werden.');
+        showMessage(context, context.l10n.htmlBlockNotEditable);
     }
   }
 
@@ -867,21 +876,25 @@ class _HtmlTemplateEditorScreenState
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Text bearbeiten'),
+          title: Text(context.l10n.htmlEditTextTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<int>(
                 initialValue: level,
-                decoration: const InputDecoration(
-                  labelText: 'Art',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.l10n.htmlKindLabel,
+                  border: const OutlineInputBorder(),
                 ),
-                items: const [
-                  DropdownMenuItem(value: 0, child: Text('Absatz')),
-                  DropdownMenuItem(value: 1, child: Text('Überschrift 1')),
-                  DropdownMenuItem(value: 2, child: Text('Überschrift 2')),
-                  DropdownMenuItem(value: 3, child: Text('Überschrift 3')),
+                items: [
+                  DropdownMenuItem(
+                      value: 0, child: Text(context.l10n.htmlBlockParagraph)),
+                  DropdownMenuItem(
+                      value: 1, child: Text(context.l10n.htmlBlockHeading(1))),
+                  DropdownMenuItem(
+                      value: 2, child: Text(context.l10n.htmlBlockHeading(2))),
+                  DropdownMenuItem(
+                      value: 3, child: Text(context.l10n.htmlBlockHeading(3))),
                 ],
                 onChanged: (v) =>
                     setDialogState(() => level = v ?? level),
@@ -890,9 +903,9 @@ class _HtmlTemplateEditorScreenState
               TextField(
                 controller: controller,
                 maxLines: 8,
-                decoration: const InputDecoration(
-                  labelText: 'Text',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: context.l10n.htmlTextLabel,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               // Transparenz (§10.18): Umfang live zeigen.
@@ -905,11 +918,11 @@ class _HtmlTemplateEditorScreenState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Übernehmen'),
+              child: Text(context.l10n.tplApply),
             ),
           ],
         ),
@@ -926,7 +939,7 @@ class _HtmlTemplateEditorScreenState
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Tabelle bearbeiten'),
+        title: Text(context.l10n.htmlEditTableTitle),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView(
@@ -936,7 +949,8 @@ class _HtmlTemplateEditorScreenState
                 ListTile(
                   dense: true,
                   title: Text(
-                    'Kopf: ${block.header.map((c) => c.plainText).join(' | ')}',
+                    context.l10n.htmlTableHeaderLine(
+                        block.header.map((c) => c.plainText).join(' | ')),
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -957,7 +971,7 @@ class _HtmlTemplateEditorScreenState
         actions: [
           TextButton.icon(
             icon: const Icon(Icons.add, size: 18),
-            label: const Text('Zeile hinzufügen'),
+            label: Text(context.l10n.htmlAddRow),
             onPressed: () {
               Navigator.pop(context);
               _applyBlocks(addTableRow(blocks, block.id));
@@ -965,7 +979,7 @@ class _HtmlTemplateEditorScreenState
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Schließen'),
+            child: Text(context.l10n.htmlClose),
           ),
         ],
       ),
@@ -981,7 +995,7 @@ class _HtmlTemplateEditorScreenState
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Zeile ${rowIndex + 1} bearbeiten'),
+        title: Text(context.l10n.htmlEditRowTitle(rowIndex + 1)),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -995,7 +1009,7 @@ class _HtmlTemplateEditorScreenState
                       labelText: block.header.isNotEmpty &&
                               c < block.header.length
                           ? block.header[c].plainText
-                          : 'Spalte ${c + 1}',
+                          : context.l10n.htmlColumnLabel(c + 1),
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -1006,15 +1020,15 @@ class _HtmlTemplateEditorScreenState
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, 'delete'),
-            child: const Text('Zeile löschen'),
+            child: Text(context.l10n.htmlDeleteRow),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, 'save'),
-            child: const Text('Übernehmen'),
+            child: Text(context.l10n.tplApply),
           ),
         ],
       ),
@@ -1035,16 +1049,17 @@ class _HtmlTemplateEditorScreenState
   }
 
   Future<void> _insertBlock(int index) async {
+    final l10n = context.l10n;
     final kind = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Block einfügen'),
+        title: Text(l10n.htmlInsertBlock),
         children: [
           for (final (value, label) in [
-            ('paragraph', 'Absatz'),
-            ('heading', 'Überschrift'),
-            ('divider', 'Trennlinie'),
-            ('pagebreak', 'Seitenumbruch'),
+            ('paragraph', l10n.htmlBlockParagraph),
+            ('heading', l10n.htmlBlockHeading(2)),
+            ('divider', l10n.htmlBlockDivider),
+            ('pagebreak', l10n.htmlBlockPageBreak),
           ])
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context, value),
@@ -1059,11 +1074,11 @@ class _HtmlTemplateEditorScreenState
     const style = ResolvedStyle();
     final TemplateBlock block = switch (kind) {
       'heading' => HeadingBlock(
-          id: id, level: 2, runs: const [TextRun('Neue Überschrift')], style: style),
+          id: id, level: 2, runs: [TextRun(l10n.htmlNewHeading)], style: style),
       'divider' => DividerBlock(id: id, style: style),
       'pagebreak' => PageBreakBlock(id: id, style: style),
       _ => ParagraphBlock(
-          id: id, runs: const [TextRun('Neuer Absatz')], style: style),
+          id: id, runs: [TextRun(l10n.htmlNewParagraph)], style: style),
     };
     _applyBlocks(insertBlock(blocks, index, block));
   }
@@ -1078,15 +1093,15 @@ class _HtmlTemplateEditorScreenState
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: SegmentedButton<bool>(
-            segments: const [
+            segments: [
               ButtonSegment(
                   value: false,
-                  icon: Icon(Icons.palette_outlined),
-                  label: Text('Farbe')),
+                  icon: const Icon(Icons.palette_outlined),
+                  label: Text(context.l10n.htmlColorMode)),
               ButtonSegment(
                   value: true,
-                  icon: Icon(Icons.print_outlined),
-                  label: Text('Schwarz-Weiß (Druck)')),
+                  icon: const Icon(Icons.print_outlined),
+                  label: Text(context.l10n.htmlBwMode)),
             ],
             selected: {draft.blackAndWhite},
             onSelectionChanged: (selection) =>
@@ -1097,11 +1112,8 @@ class _HtmlTemplateEditorScreenState
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Text(
             draft.blackAndWhite
-                ? 'Striktes Schwarz-Weiß: Text reines Schwarz, Flächen '
-                    'weiß (Tabellenköpfe hellgrau), Linien schwarz — für '
-                    'sauberen Ausdruck und handschriftliches Ausfüllen.'
-                : 'Farbvorschau wie im Design der Vorlage. Für Ausdrucke '
-                    'auf S/W-Druckern lohnt der Schwarz-Weiß-Modus.',
+                ? context.l10n.htmlBwDescription
+                : context.l10n.htmlColorDescription,
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
@@ -1132,9 +1144,12 @@ class _HtmlTemplateEditorScreenState
             _package!,
             draft,
           );
-      if (mounted) showMessage(context, 'Entwurf gespeichert.');
+      if (mounted) showMessage(context, context.l10n.htmlDraftSaved);
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1148,14 +1163,14 @@ class _HtmlTemplateEditorScreenState
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Bitte noch vervollständigen'),
+        title: Text(context.l10n.htmlCompleteTitle),
         content: SingleChildScrollView(
           child: Text(errors.map((e) => '• $e').join('\n')),
         ),
         actions: [
           FilledButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Verstanden'),
+            child: Text(context.l10n.htmlUnderstood),
           ),
         ],
       ),
@@ -1246,9 +1261,9 @@ class _HtmlTemplateEditorScreenState
     showMessage(
       context,
       switch (outcome) {
-        ExportOutcome.saved => 'PDF gespeichert.',
-        ExportOutcome.shared => 'PDF wurde geteilt.',
-        ExportOutcome.cancelled => 'Export abgebrochen.',
+        ExportOutcome.saved => context.l10n.tplPdfSaved,
+        ExportOutcome.shared => context.l10n.tplPdfShared,
+        ExportOutcome.cancelled => context.l10n.tplExportCancelled,
       },
     );
   }
@@ -1280,20 +1295,16 @@ class _HtmlTemplateEditorScreenState
       final openVault = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Im Tresor gespeichert'),
-          content: const Text(
-            'Das PDF liegt jetzt im Tresor und kann dort mit den '
-            'PDF-Werkzeugen weiterbearbeitet werden (zusammenführen, '
-            'signieren, Seiten verwalten, schwärzen).',
-          ),
+          title: Text(context.l10n.htmlVaultSavedTitle),
+          content: Text(context.l10n.htmlVaultSavedText),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Hier bleiben'),
+              child: Text(context.l10n.htmlStayHere),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Im Tresor ansehen'),
+              child: Text(context.l10n.htmlViewInVault),
             ),
           ],
         ),
@@ -1302,7 +1313,10 @@ class _HtmlTemplateEditorScreenState
         context.go('/vault/doc/${vaultDoc.id}/view');
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

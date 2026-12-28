@@ -16,6 +16,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart' hide RelativeRect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
@@ -111,7 +112,8 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
       setState(() => _pageCount = count);
       await _render(1);
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
+      setState(() => _status =
+          errorWithDetail(e, context.l10n.pdfLoadFailed, l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -128,7 +130,11 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
         _rendered = rendered;
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Seite konnte nicht gerendert werden'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfPageLoadFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -168,6 +174,7 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
   }
 
   Future<void> _apply() async {
+    final l10n = context.l10n;
     final rendered = _rendered;
     if (rendered == null) return;
     setState(() {
@@ -231,7 +238,7 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
             color: element.color,
           );
         } else {
-          throw StateError('Unbekanntes Element.');
+          throw StateError(l10n.pdfPlacementUnknownElement);
         }
         exportName = 'pdf-pro.pdf';
       }
@@ -243,14 +250,18 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
       );
       setState(() {
         _status = switch (outcome) {
-          ExportOutcome.saved => 'Neues PDF gespeichert.',
-          ExportOutcome.shared => 'Neues PDF wurde geteilt.',
+          ExportOutcome.saved => l10n.pdfExportNewPdfSaved,
+          ExportOutcome.shared => l10n.pdfExportNewPdfShared,
           ExportOutcome.cancelled =>
-            'Ergebnis liegt im App-Ordner (Export abgebrochen).',
+            l10n.pdfExportResultInAppFolder,
         };
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Platzieren fehlgeschlagen'));
+      setState(() => _status = errorWithDetail(
+            e,
+            l10n.pdfPlacementFailed,
+            l10n: l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -264,16 +275,12 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Element mit dem Finger ziehen, am Eckgriff unten rechts '
-            'skalieren. Das Original bleibt unverändert — das Ergebnis '
-            'ist eine neue Datei.',
-          ),
+          Text(context.l10n.pdfPlacementHint),
           if (_pageCount > 0) ...[
             const SizedBox(height: 12),
             Row(
               children: [
-                const Text('Seite:'),
+                Text(context.l10n.pdfPageColon),
                 const SizedBox(width: 12),
                 DropdownButton<int>(
                   value: _page,
@@ -365,7 +372,7 @@ class _PlacementScreenState extends ConsumerState<PlacementScreen> {
             FilledButton.icon(
               onPressed: _busy ? null : _apply,
               icon: const Icon(Icons.check),
-              label: const Text('Platzieren und als neues PDF exportieren'),
+              label: Text(context.l10n.pdfPlacementApply),
             ),
           ],
           if (_busy) ...[

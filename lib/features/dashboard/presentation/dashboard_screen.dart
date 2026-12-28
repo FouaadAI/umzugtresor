@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/labels.dart';
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/daos/settings_dao.dart';
@@ -18,10 +20,14 @@ import '../../move/presentation/move_list_screen.dart';
 import '../../../core/utils/user_error.dart';
 
 class _Deadline {
-  const _Deadline(this.title, this.date, this.route);
+  const _Deadline(this.title, this.date, this.route, {this.cancelOf = false});
   final String title;
   final DateTime date;
   final String route;
+
+  /// true = Kündigungsfrist zu einem Dokument/Abo (Titel wird in der
+  /// UI mit dem lokalisierten Präfix „Kündigen:" versehen, §10.20).
+  final bool cancelOf;
 }
 
 /// Die nächsten Fristen aus Checkliste, Dokumenten und Abos.
@@ -51,9 +57,10 @@ final upcomingDeadlinesProvider =
     final end =
         DateTime.fromMillisecondsSinceEpoch(doc.contractEndDate!);
     result.add(_Deadline(
-      'Kündigen: ${doc.title}',
+      doc.title,
       noticeDeadline(contractEnd: end, noticePeriodDays: doc.noticePeriodDays!),
       '/vault/doc/${doc.id}',
+      cancelOf: true,
     ));
   }
 
@@ -63,9 +70,10 @@ final upcomingDeadlinesProvider =
     final end =
         DateTime.fromMillisecondsSinceEpoch(sub.nextRenewalDate!);
     result.add(_Deadline(
-      'Kündigen: ${sub.title}',
+      sub.title,
       noticeDeadline(contractEnd: end, noticePeriodDays: sub.noticePeriodDays!),
       '/vault/subs/${sub.id}',
+      cancelOf: true,
     ));
   }
 
@@ -90,11 +98,11 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('UmzugTresor'),
+        title: Text(context.l10n.appTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
-            tooltip: 'Suche',
+            tooltip: context.l10n.search,
             onPressed: () => context.go('/search'),
           ),
         ],
@@ -103,7 +111,7 @@ class DashboardScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            'Alles auf diesem Gerät — ohne Konto, ohne Netz.',
+            context.l10n.dashboardTagline,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: 16),
@@ -117,17 +125,14 @@ class DashboardScreen extends ConsumerWidget {
               child: ListTile(
                 leading: const Icon(Icons.backup_outlined),
                 title: Text(lastBackup.valueOrNull == null
-                    ? 'Noch kein Backup erstellt'
-                    : 'Letztes Backup ist über 30 Tage alt'),
-                subtitle: const Text(
-                  'Ohne Backup sind deine Daten bei Geräteverlust weg. '
-                  'Erstelle ein verschlüsseltes .utvault-Backup.',
-                ),
+                    ? context.l10n.dashboardNoBackupYet
+                    : context.l10n.dashboardBackupOld),
+                subtitle: Text(context.l10n.dashboardBackupWarning),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/settings/backup'),
               ),
             ),
-          const SectionHeader('Aktiver Umzug'),
+          SectionHeader(context.l10n.dashboardActiveMove),
           moves.when(
             data: (list) {
               final active = list
@@ -136,9 +141,8 @@ class DashboardScreen extends ConsumerWidget {
               if (active.isEmpty) {
                 return ListTile(
                   leading: const Icon(Icons.inventory_2_outlined),
-                  title: const Text('Kein aktiver Umzug'),
-                  subtitle: const Text('Lege einen Umzug an, um Kartons und '
-                      'die Checkliste zu nutzen.'),
+                  title: Text(context.l10n.dashboardNoActiveMove),
+                  subtitle: Text(context.l10n.dashboardNoActiveMoveHint),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.go('/move'),
                 );
@@ -147,15 +151,17 @@ class DashboardScreen extends ConsumerWidget {
               return _ActiveMoveCard(move: move);
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => ListTile(title: Text(errorWithDetail(e, 'Fehler'))),
+            error: (e, _) => ListTile(
+                title: Text(errorWithDetail(e, context.l10n.commonError,
+                    l10n: context.l10n))),
           ),
-          const SectionHeader('Nächste Fristen'),
+          SectionHeader(context.l10n.dashboardNextDeadlines),
           deadlines.when(
             data: (list) {
               final next = list.take(3).toList();
               if (next.isEmpty) {
-                return const ListTile(
-                  title: Text('Keine Fristen vorhanden.'),
+                return ListTile(
+                  title: Text(context.l10n.dashboardNoDeadlines),
                 );
               }
               return Column(
@@ -170,9 +176,11 @@ class DashboardScreen extends ConsumerWidget {
                             ? Theme.of(context).colorScheme.error
                             : null,
                       ),
-                      title: Text(d.title),
+                      title: Text(d.cancelOf
+                          ? context.l10n.dashboardCancelDeadline(d.title)
+                          : d.title),
                       subtitle: Text(
-                          '${formatDateLabel(d.date)} · ${deadlineLabel(now, d.date)}'),
+                          '${formatDate(d.date, context.l10n.localeName)} · ${deadlineLabel(context.l10n, now, d.date)}'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.go(d.route),
                     ),
@@ -180,15 +188,17 @@ class DashboardScreen extends ConsumerWidget {
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => ListTile(title: Text(errorWithDetail(e, 'Fehler'))),
+            error: (e, _) => ListTile(
+                title: Text(errorWithDetail(e, context.l10n.commonError,
+                    l10n: context.l10n))),
           ),
-          const SectionHeader('Letzte Übergabe'),
+          SectionHeader(context.l10n.dashboardLastHandover),
           handovers.when(
             data: (list) {
               if (list.isEmpty) {
                 return ListTile(
                   leading: const Icon(Icons.key_outlined),
-                  title: const Text('Noch keine Übergabe'),
+                  title: Text(context.l10n.dashboardNoHandover),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.go('/handover'),
                 );
@@ -199,24 +209,24 @@ class DashboardScreen extends ConsumerWidget {
               return ListTile(
                 leading: const Icon(Icons.key_outlined),
                 title: Text(
-                    '${h.type == 'move_in' ? 'Einzug' : 'Auszug'} · ${h.propertyAddress}'),
+                    '${h.type == 'move_in' ? context.l10n.handoverMoveIn : context.l10n.handoverMoveOut} · ${h.propertyAddress}'),
                 subtitle: Text(
-                    '${formatDateLabel(date)}${h.signedAt != null ? ' · unterschrieben' : ''}'),
+                    '${formatDate(date, context.l10n.localeName)}${h.signedAt != null ? context.l10n.dashboardSignedSuffix : ''}'),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.go('/handover/${h.id}'),
               );
             },
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => ListTile(title: Text(errorWithDetail(e, 'Fehler'))),
+            error: (e, _) => ListTile(
+                title: Text(errorWithDetail(e, context.l10n.commonError,
+                    l10n: context.l10n))),
           ),
           const SizedBox(height: 8),
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.lock_outlined),
-              title: Text('Tresor & Fristen'),
-              subtitle: Text(
-                  'Dokumente, Abos mit Kosten-Hochrechnung und die Notfallkarte '
-                  'findest du im Tresor-Tab.'),
+              leading: const Icon(Icons.lock_outlined),
+              title: Text(context.l10n.vaultTitle),
+              subtitle: Text(context.l10n.dashboardVaultCardText),
             ),
           ),
         ],
@@ -245,8 +255,8 @@ class _ActiveMoveCard extends ConsumerWidget {
             leading: const Icon(Icons.inventory_2_outlined),
             title: Text(move.title),
             subtitle: Text(
-              '${target != null ? 'Umzugstag: ${formatDateLabel(target)}\n' : ''}'
-              'Checkliste: $done von ${items.length} erledigt',
+              '${target != null ? '${context.l10n.dashboardMovingDay(formatDate(target, context.l10n.localeName))}\n' : ''}'
+              '${context.l10n.dashboardChecklistProgress(done, items.length)}',
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.go('/move/${move.id}'),

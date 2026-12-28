@@ -5,9 +5,11 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/money.dart';
 import 'handover_detail_screen.dart';
 
@@ -41,6 +43,7 @@ class HandoverLedgerScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final deposit = ref.watch(handoverDepositProvider(handoverId));
     final rent = ref.watch(handoverRentProvider(handoverId));
     final AsyncValue<List<LedgerEntryRow>> entries =
@@ -50,34 +53,30 @@ class HandoverLedgerScreen extends ConsumerWidget {
             : deposit.isLoading || rent.isLoading
                 ? const AsyncValue.loading()
                 : AsyncValue.error(
-                    deposit.error ?? rent.error ?? 'Unbekannter Fehler',
+                    deposit.error ?? rent.error ?? l10n.commonError,
                     StackTrace.current,
                   );
     final handover = ref.watch(handoverDetailProvider(handoverId));
     final locked = handover.valueOrNull?.signedAt != null;
     return Scaffold(
-      appBar: AppBar(title: const Text('Kaution & Miete')),
+      appBar: AppBar(title: Text(l10n.handoverLedgerTitle)),
       floatingActionButton: locked
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _showEntryDialog(context, ref),
               icon: const Icon(Icons.add),
-              label: const Text('Eintrag'),
+              label: Text(l10n.ledgerAdd),
             ),
       body: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Text(
-              'Rein lokales Kassenbuch für Kaution und Miete. Es findet '
-              'keine Zahlung statt und es wird keine IBAN benötigt.',
-            ),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(l10n.ledgerLocalNote),
           ),
           Expanded(
             child: AsyncValueView<List<LedgerEntryRow>>(
               value: entries,
-              emptyText: 'Keine Einträge. Kaution und Mietzahlungen hier '
-                  'festhalten — sie erscheinen im Übergabeprotokoll.',
+              emptyText: l10n.ledgerEmpty,
               onRetry: () {
                 ref.invalidate(handoverDepositProvider(handoverId));
                 ref.invalidate(handoverRentProvider(handoverId));
@@ -88,9 +87,9 @@ class HandoverLedgerScreen extends ConsumerWidget {
                 return Column(
                   children: [
                     ListTile(
-                      title: const Text('Saldo'),
+                      title: Text(l10n.ledgerBalance),
                       trailing: Text(
-                        formatCentsDeWithCurrency(sum),
+                        formatMoneyCents(sum, l10n.localeName),
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
@@ -108,12 +107,12 @@ class HandoverLedgerScreen extends ConsumerWidget {
                             ),
                             title: Text(e.title),
                             subtitle: Text(
-                              '${e.scope == 'deposit' ? 'Kaution' : 'Miete'} · '
-                              '${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(e.entryDate))}'
+                              '${e.scope == 'deposit' ? l10n.ledgerDeposit : l10n.ledgerRent} · '
+                              '${formatDate(DateTime.fromMillisecondsSinceEpoch(e.entryDate), l10n.localeName)}'
                               '${e.notes.isNotEmpty ? '\n${e.notes}' : ''}',
                             ),
                             trailing: Text(
-                              formatCentsDeWithCurrency(e.amountCents),
+                              formatMoneyCents(e.amountCents, l10n.localeName),
                             ),
                             onLongPress: locked
                                 ? null
@@ -121,9 +120,9 @@ class HandoverLedgerScreen extends ConsumerWidget {
                                     final confirmed =
                                         await showConfirmDialog(
                                       context,
-                                      title: 'Eintrag löschen?',
+                                      title: l10n.ledgerDeleteTitle,
                                       message:
-                                          'Der Eintrag „${e.title}“ wird gelöscht.',
+                                          l10n.ledgerDeleteMessage(e.title),
                                     );
                                     if (confirmed) {
                                       await ref
@@ -156,15 +155,18 @@ class HandoverLedgerScreen extends ConsumerWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('Ledger-Eintrag'),
+          title: Text(context.l10n.ledgerEntryTitle),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'deposit', label: Text('Kaution')),
-                    ButtonSegment(value: 'rent', label: Text('Miete')),
+                  segments: [
+                    ButtonSegment(
+                        value: 'deposit',
+                        label: Text(context.l10n.ledgerDeposit)),
+                    ButtonSegment(
+                        value: 'rent', label: Text(context.l10n.ledgerRent)),
                   ],
                   selected: {scope},
                   onSelectionChanged: (s) => setState(() => scope = s.first),
@@ -174,23 +176,25 @@ class HandoverLedgerScreen extends ConsumerWidget {
                   controller: titleController,
                   autofocus: true,
                   decoration:
-                      const InputDecoration(labelText: 'Bezeichnung *'),
+                      InputDecoration(labelText: context.l10n.ledgerTitleLabel),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: amountController,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Betrag',
+                  decoration: InputDecoration(
+                    labelText: context.l10n.ledgerAmountLabel,
                     suffixText: '€',
                   ),
                 ),
                 const SizedBox(height: 12),
                 SegmentedButton<bool>(
-                  segments: const [
-                    ButtonSegment(value: false, label: Text('Eingang')),
-                    ButtonSegment(value: true, label: Text('Ausgabe')),
+                  segments: [
+                    ButtonSegment(
+                        value: false, label: Text(context.l10n.ledgerIncoming)),
+                    ButtonSegment(
+                        value: true, label: Text(context.l10n.ledgerExpense)),
                   ],
                   selected: {isExpense},
                   onSelectionChanged: (s) =>
@@ -199,8 +203,9 @@ class HandoverLedgerScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Datum'),
-                  subtitle: Text(formatDateLabel(date)),
+                  title: Text(context.l10n.ledgerDateLabel),
+                  subtitle: Text(
+                      formatDate(date, context.l10n.localeName)),
                   trailing: const Icon(Icons.calendar_month),
                   onTap: () async {
                     final picked = await pickDate(
@@ -212,7 +217,8 @@ class HandoverLedgerScreen extends ConsumerWidget {
                 ),
                 TextField(
                   controller: notesController,
-                  decoration: const InputDecoration(labelText: 'Notiz'),
+                  decoration:
+                      InputDecoration(labelText: context.l10n.ledgerNoteLabel),
                 ),
               ],
             ),
@@ -220,11 +226,11 @@ class HandoverLedgerScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Abbrechen'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Speichern'),
+              child: Text(context.l10n.save),
             ),
           ],
         ),
@@ -233,7 +239,9 @@ class HandoverLedgerScreen extends ConsumerWidget {
     if (saved != true || titleController.text.trim().isEmpty) return;
     final cents = parseGermanAmountToCents(amountController.text);
     if (cents == null) {
-      if (context.mounted) showMessage(context, 'Bitte gültigen Betrag eingeben.');
+      if (context.mounted) {
+        showMessage(context, context.l10n.ledgerInvalidAmount);
+      }
       return;
     }
     await ref.read(ledgerDaoProvider).addEntry(

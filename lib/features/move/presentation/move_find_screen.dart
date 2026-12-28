@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../core/database/daos/move_dao.dart';
 import 'box_detail_screen.dart';
@@ -42,8 +43,9 @@ class _MoveFindScreenState extends ConsumerState<MoveFindScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Wo ist …?')),
+      appBar: AppBar(title: Text(l10n.moveFindTitle)),
       body: Column(
         children: [
           Padding(
@@ -52,8 +54,8 @@ class _MoveFindScreenState extends ConsumerState<MoveFindScreen> {
               controller: _controller,
               autofocus: true,
               decoration: InputDecoration(
-                labelText: 'Gegenstand, Raum oder Notiz suchen',
-                hintText: 'z. B. Bohrmaschine, Küche, Treppenhaus',
+                labelText: l10n.moveFindFieldLabel,
+                hintText: l10n.moveFindHintExample,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _controller.text.isEmpty
                     ? null
@@ -71,13 +73,11 @@ class _MoveFindScreenState extends ConsumerState<MoveFindScreen> {
           ),
           Expanded(
             child: _results == null
-                ? const Center(
+                ? Center(
                     child: Padding(
-                      padding: EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(24),
                       child: Text(
-                        'Suchbegriff eingeben — gesucht wird in Kartons, '
-                        'Gegenständen und ihren Notizen (auch Türbreite, '
-                        'Treppenhaus und Demontage). Alles offline.',
+                        l10n.moveFindEmptyPrompt,
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -89,11 +89,7 @@ class _MoveFindScreenState extends ConsumerState<MoveFindScreen> {
                         return const Center(child: CircularProgressIndicator());
                       }
                       if (snapshot.hasError) {
-                        return const Center(
-                          child: Text(
-                            'Die Suche konnte nicht ausgeführt werden.',
-                          ),
-                        );
+                        return Center(child: Text(l10n.moveFindSearchFailed));
                       }
                       final hits = snapshot.data ?? const <MoveFindHit>[];
                       if (hits.isEmpty) {
@@ -101,7 +97,7 @@ class _MoveFindScreenState extends ConsumerState<MoveFindScreen> {
                           child: Padding(
                             padding: const EdgeInsets.all(24),
                             child: Text(
-                              'Nichts gefunden für „$_query".',
+                              l10n.moveFindNotFound(_query),
                               textAlign: TextAlign.center,
                             ),
                           ),
@@ -125,14 +121,14 @@ class _MoveFindScreenState extends ConsumerState<MoveFindScreen> {
                                     Icons.inventory_2_outlined,
                                   ),
                                   title: Text(
-                                    'Karton ${box.boxNumber}'
+                                    '${l10n.boxNumberTitle(box.boxNumber)}'
                                     '${box.label.isNotEmpty ? ' — ${box.label}' : ''}'
-                                    '${box.openFirst ? ' · Sofort öffnen' : ''}',
+                                    '${box.openFirst ? ' · ${l10n.boxOpenFirst}' : ''}',
                                   ),
                                   subtitle: Text(
-                                    'Standort: '
-                                    '${box.room.isNotEmpty ? 'Zielraum ${box.room}' : 'kein Zielraum'}'
-                                    ' · Karton ${boxStatusLabel(box.status)}',
+                                    '${l10n.moveFindLocationLabel}'
+                                    '${box.room.isNotEmpty ? l10n.moveFindRoom(box.room) : l10n.moveFindNoRoom}'
+                                    '${l10n.moveFindBoxStatus(boxStatusLabel(l10n, box.status))}',
                                   ),
                                   trailing: const Icon(Icons.chevron_right),
                                   onTap: () => context.go(
@@ -151,13 +147,16 @@ class _MoveFindScreenState extends ConsumerState<MoveFindScreen> {
                                       size: 20,
                                     ),
                                     title: Text(
-                                      '${item.name} (×${item.quantity})',
+                                      l10n.moveFindItemLine(
+                                        item.name,
+                                        item.quantity,
+                                      ),
                                     ),
                                     subtitle: Text(
-                                      'Status: ${itemStatusLabel(item.status)}'
-                                      '${item.doorWidthCm != null ? ' · Türbreite ${item.doorWidthCm} cm' : ''}'
-                                      '${item.stairsNote.isNotEmpty ? '\nTreppenhaus/Zugang: ${item.stairsNote}' : ''}'
-                                      '${item.disassemblyNote.isNotEmpty ? '\nDemontage: ${item.disassemblyNote}' : ''}'
+                                      '${l10n.moveFindStatusLine(itemStatusLabel(l10n, item.status))}'
+                                      '${item.doorWidthCm != null ? l10n.moveFindDoorWidth(item.doorWidthCm!) : ''}'
+                                      '${item.stairsNote.isNotEmpty ? l10n.moveFindStairs(item.stairsNote) : ''}'
+                                      '${item.disassemblyNote.isNotEmpty ? l10n.moveFindDisassembly(item.disassemblyNote) : ''}'
                                       '${item.notes.isNotEmpty ? '\n${item.notes}' : ''}',
                                     ),
                                     onTap: () => context.go(

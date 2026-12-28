@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
@@ -87,6 +88,7 @@ class _EmergencyCardScreenState extends ConsumerState<EmergencyCardScreen> {
   /// Export „Nur Notkontakte": schlanke Karte mit ausschließlich
   /// Name + Notkontakten — keine Gesundheits-/Versicherungsdaten.
   Future<void> _shareContactsOnly() async {
+    final l10n = context.l10n;
     await _save();
     final bytes = await buildEmergencyContactsPdf(_data());
     final mediaStore = ref.read(mediaStoreProvider);
@@ -94,7 +96,8 @@ class _EmergencyCardScreenState extends ConsumerState<EmergencyCardScreen> {
       'exports/notfallkarte-nur-kontakte.pdf',
       bytes,
     );
-    await shareFile(file.path, subject: 'Notfallkarte — Nur Notkontakte');
+    await shareFile(file.path,
+        subject: l10n.emergencyContactsOnlySubject);
   }
 
   Future<void> _save() async {
@@ -110,21 +113,22 @@ class _EmergencyCardScreenState extends ConsumerState<EmergencyCardScreen> {
           policyNumber: d.policyNumber,
           notes: d.notes,
         );
-    if (mounted) showMessage(context, 'Notfallkarte gespeichert.');
+    if (mounted) showMessage(context, context.l10n.emergencySaved);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (!_loaded) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notfallkarte'),
+        title: Text(l10n.emergencyTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.share_outlined),
-            tooltip: 'PDF teilen',
+            tooltip: l10n.emergencySharePdfTooltip,
             onPressed: () async {
               await _save();
               final bytes = await buildEmergencyCardPdf(_data());
@@ -133,7 +137,7 @@ class _EmergencyCardScreenState extends ConsumerState<EmergencyCardScreen> {
                 'exports/notfallkarte.pdf',
                 bytes,
               );
-              await shareFile(file.path, subject: 'Notfallkarte');
+              await shareFile(file.path, subject: l10n.emergencyTitle);
             },
           ),
         ],
@@ -141,9 +145,9 @@ class _EmergencyCardScreenState extends ConsumerState<EmergencyCardScreen> {
       body: Column(
         children: [
           SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('Bearbeiten')),
-              ButtonSegment(value: true, label: Text('PDF-Vorschau')),
+            segments: [
+              ButtonSegment(value: false, label: Text(l10n.edit)),
+              ButtonSegment(value: true, label: Text(l10n.emergencyPdfPreviewTab)),
             ],
             selected: {_showPdf},
             onSelectionChanged: (s) => setState(() => _showPdf = s.first),
@@ -160,52 +164,40 @@ class _EmergencyCardScreenState extends ConsumerState<EmergencyCardScreen> {
                 : ListView(
                     padding: const EdgeInsets.all(16),
                     children: [
-                      const Card(
+                      Card(
                         child: ListTile(
-                          leading: Icon(Icons.warning_amber_outlined),
-                          title: Text('Sensible Daten'),
-                          subtitle: Text(
-                            'Die Notfallkarte enthält Gesundheitsdaten. '
-                            'Sie bleibt auf dem Gerät — teile das PDF nur '
-                            'bewusst mit vertrauenswürdigen Personen.',
-                          ),
+                          leading: const Icon(Icons.warning_amber_outlined),
+                          title: Text(l10n.emergencySensitiveTitle),
+                          subtitle: Text(l10n.emergencySensitiveText),
                         ),
                       ),
-                      _field(_fullName, 'Name'),
-                      _field(_bloodType, 'Blutgruppe'),
-                      _field(_allergies, 'Allergien / Unverträglichkeiten'),
-                      _field(_medications, 'Medikamente'),
-                      _field(_contact1, 'Notfallkontakt 1 (Name, Telefon)'),
-                      _field(_contact2, 'Notfallkontakt 2 (Name, Telefon)'),
-                      _field(_insurance, 'Krankenversicherung'),
-                      _field(_policyNumber, 'Versichertennummer'),
-                      _field(_notes, 'Weitere Hinweise'),
+                      _field(_fullName, l10n.emergencyNameLabel),
+                      _field(_bloodType, l10n.emergencyBloodTypeLabel),
+                      _field(_allergies, l10n.emergencyAllergiesLabel),
+                      _field(_medications, l10n.emergencyMedicationsLabel),
+                      _field(_contact1, l10n.emergencyContact1Label),
+                      _field(_contact2, l10n.emergencyContact2Label),
+                      _field(_insurance, l10n.emergencyInsuranceLabel),
+                      _field(_policyNumber, l10n.emergencyPolicyNumberLabel),
+                      _field(_notes, l10n.emergencyNotesLabel),
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: _save,
-                        child: const Text('Speichern'),
+                        child: Text(l10n.save),
                       ),
                       const SizedBox(height: 24),
-                      const Card(
+                      Card(
                         child: ListTile(
-                          leading: Icon(Icons.contacts_outlined),
-                          title: Text('Export: Nur Notkontakte'),
-                          subtitle: Text(
-                            'Erzeugt eine reduzierte Karte zum Teilen, '
-                            'die ausschließlich Name und die beiden '
-                            'Notkontakte enthält — keine Blutgruppe, '
-                            'keine Medikamente, keine '
-                            'Versicherungsdaten.',
-                          ),
+                          leading: const Icon(Icons.contacts_outlined),
+                          title: Text(l10n.emergencyContactsOnlyTitle),
+                          subtitle: Text(l10n.emergencyContactsOnlyText),
                         ),
                       ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         onPressed: _shareContactsOnly,
                         icon: const Icon(Icons.share_outlined),
-                        label: const Text(
-                          'Nur Notkontakte als PDF teilen',
-                        ),
+                        label: Text(l10n.emergencyShareContactsOnly),
                       ),
                     ],
                   ),

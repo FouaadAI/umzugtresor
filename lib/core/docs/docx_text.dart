@@ -24,8 +24,12 @@ const String docxDocumentEntry = 'word/document.xml';
 
 /// Fehler beim Lesen oder Schreiben einer DOCX-Datei.
 class DocxTextException implements Exception {
-  DocxTextException(this.message);
+  DocxTextException(this.message, {this.messageKey, this.messageArgs = const {}});
   final String message;
+
+  /// Optionaler l10n-Meldungsschlüssel (§10.20).
+  final String? messageKey;
+  final Map<String, Object> messageArgs;
   @override
   String toString() => 'DocxTextException: $message';
 }
@@ -56,7 +60,10 @@ XmlDocument _parseDocumentXml(List<int> docxBytes) {
   try {
     archive = ZipDecoder().decodeBytes(docxBytes, verify: true);
   } catch (_) {
-    throw DocxTextException('Die Datei ist kein gültiges DOCX (ZIP defekt).');
+    throw DocxTextException(
+      'Die Datei ist kein gültiges DOCX (ZIP defekt).',
+      messageKey: 'errDocxInvalidZip',
+    );
   }
   ArchiveFile? entry;
   for (final file in archive) {
@@ -68,12 +75,17 @@ XmlDocument _parseDocumentXml(List<int> docxBytes) {
   if (entry == null) {
     throw DocxTextException(
       'Die Datei ist kein gültiges DOCX ($docxDocumentEntry fehlt).',
+      messageKey: 'errDocxMissingEntry',
+      messageArgs: {'entry': docxDocumentEntry},
     );
   }
   try {
     return XmlDocument.parse(utf8.decode(entry.content as List<int>));
   } catch (_) {
-    throw DocxTextException('Das DOCX-Dokument konnte nicht gelesen werden.');
+    throw DocxTextException(
+      'Das DOCX-Dokument konnte nicht gelesen werden.',
+      messageKey: 'errDocxUnreadable',
+    );
   }
 }
 
@@ -120,7 +132,10 @@ Uint8List replaceDocxParagraphs(
   try {
     sourceArchive = ZipDecoder().decodeBytes(docxBytes, verify: true);
   } catch (_) {
-    throw DocxTextException('Die Datei ist kein gültiges DOCX (ZIP defekt).');
+    throw DocxTextException(
+      'Die Datei ist kein gültiges DOCX (ZIP defekt).',
+      messageKey: 'errDocxInvalidZip',
+    );
   }
   final document = _parseDocumentXml(docxBytes);
   final paragraphs = _paragraphs(document);
@@ -128,6 +143,8 @@ Uint8List replaceDocxParagraphs(
     if (index < 0 || index >= paragraphs.length) {
       throw DocxTextException(
         'Absatz ${index + 1} existiert nicht (${paragraphs.length} Absätze).',
+        messageKey: 'errDocxParagraphMissing',
+        messageArgs: {'index': index + 1, 'total': paragraphs.length},
       );
     }
   }
@@ -170,6 +187,8 @@ Uint8List replaceDocxParagraphs(
   if (!replacedEntry) {
     throw DocxTextException(
       'Die Datei ist kein gültiges DOCX ($docxDocumentEntry fehlt).',
+      messageKey: 'errDocxMissingEntry',
+      messageArgs: {'entry': docxDocumentEntry},
     );
   }
   final encoded = ZipEncoder().encode(outArchive);
@@ -184,6 +203,7 @@ Uint8List replaceDocxParagraphs(
   if (after.length != before.length) {
     throw DocxTextException(
       'Validierung fehlgeschlagen: Absatzanzahl hat sich geändert.',
+      messageKey: 'errDocxValidationCountChanged',
     );
   }
   for (var i = 0; i < after.length; i++) {
@@ -191,6 +211,8 @@ Uint8List replaceDocxParagraphs(
     if (after[i] != expected) {
       throw DocxTextException(
         'Validierung fehlgeschlagen: Absatz ${i + 1} wurde nicht korrekt geschrieben.',
+        messageKey: 'errDocxValidationParagraph',
+        messageArgs: {'index': i + 1},
       );
     }
   }

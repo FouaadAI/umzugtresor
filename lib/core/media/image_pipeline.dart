@@ -64,8 +64,12 @@ class ProcessedImage {
 
 /// Fehler bei der Bildverarbeitung (defekte Datei, unbekanntes Format).
 class ImageProcessingException implements Exception {
-  ImageProcessingException(this.message);
+  ImageProcessingException(this.message, {this.messageKey});
   final String message;
+
+  /// Optionaler l10n-Meldungsschlüssel (§10.20).
+  final String? messageKey;
+  final Map<String, Object> messageArgs = const {};
   @override
   String toString() => 'ImageProcessingException: $message';
 }
@@ -131,11 +135,15 @@ img.Image _decodeOrThrow(Uint8List bytes) {
     decoded = img.decodeImage(bytes);
   } catch (_) {
     throw ImageProcessingException(
-        'Das Bild konnte nicht gelesen werden (unbekanntes oder defektes Format).');
+      'Das Bild konnte nicht gelesen werden (unbekanntes oder defektes Format).',
+      messageKey: 'errImageUnreadable',
+    );
   }
   if (decoded == null) {
     throw ImageProcessingException(
-        'Das Bild konnte nicht gelesen werden (unbekanntes oder defektes Format).');
+      'Das Bild konnte nicht gelesen werden (unbekanntes oder defektes Format).',
+      messageKey: 'errImageUnreadable',
+    );
   }
   return decoded;
 }

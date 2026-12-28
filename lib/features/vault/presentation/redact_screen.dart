@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/material.dart' hide RelativeRect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/daos/pdf_studio_dao.dart';
@@ -72,8 +73,11 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
       if (mounted) setState(() => _profiles = profiles);
     } catch (e) {
       if (mounted) {
-        setState(() => _status =
-            errorWithDetail(e, 'Profile konnten nicht geladen werden'));
+        setState(() => _status = errorWithDetail(
+              e,
+              context.l10n.redactProfilesLoadFailed,
+              l10n: context.l10n,
+            ));
       }
     }
   }
@@ -89,7 +93,8 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
   void _addRect(RelativeRect rect) {
     _rects.add(rect);
     _labelControllers.add(
-      TextEditingController(text: 'Bereich ${_rects.length}'),
+      TextEditingController(
+          text: context.l10n.redactRegionDefault(_rects.length)),
     );
   }
 
@@ -115,23 +120,23 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Profil speichern'),
+        title: Text(context.l10n.redactProfileSaveTitle),
         content: TextField(
           controller: nameController,
-          decoration: const InputDecoration(
-            labelText: 'Profilname (z. B. Ausweiskopie)',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: context.l10n.redactProfileNameLabel,
+            border: const OutlineInputBorder(),
           ),
           autofocus: true,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Speichern'),
+            child: Text(context.l10n.save),
           ),
         ],
       ),
@@ -146,11 +151,15 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
           );
       await _loadProfiles();
       if (mounted) {
-        setState(() => _status = 'Profil „$name" gespeichert.');
+        setState(
+            () => _status = context.l10n.redactProfileSaved(name));
       }
     } catch (e) {
-      setState(() =>
-          _status = errorWithDetail(e, 'Profil konnte nicht gespeichert werden'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.redactProfileSaveFailed,
+            l10n: context.l10n,
+          ));
     }
   }
 
@@ -159,24 +168,24 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
     try {
       regions = ref.read(pdfStudioDaoProvider).regionsOf(profile);
     } catch (e) {
-      setState(() => _status =
-          errorWithDetail(e, 'Profil „${profile.name}" ist beschädigt'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.redactProfileCorrupt(profile.name),
+            l10n: context.l10n,
+          ));
       return;
     }
     if (regions.isEmpty) {
-      setState(() => _status = 'Profil „${profile.name}" hat keine Bereiche.');
+      setState(() =>
+          _status = context.l10n.redactProfileEmpty(profile.name));
       return;
     }
     final ok = await showConfirmDialog(
       context,
-      title: 'Profil „${profile.name}" anwenden?',
-      message: 'Die aktuellen Bereiche auf dieser Seite werden durch '
-          'die ${regions.length} Bereich(e) des Profils ersetzt. '
-          'Profile sind seitenunabhängig (relative Koordinaten): Auf '
-          'Seiten mit anderem Format liegen die Bereiche relativ '
-          'gleich, decken aber möglicherweise andere Inhalte ab — '
-          'prüfe die Markierungen vor dem Schwärzen.',
-      confirmLabel: 'Anwenden',
+      title: context.l10n.redactProfileApplyTitle(profile.name),
+      message:
+          context.l10n.redactProfileApplyMessage(regions.length),
+      confirmLabel: context.l10n.redactApply,
     );
     if (!ok || !mounted) return;
     setState(() {
@@ -199,9 +208,9 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
   Future<void> _deleteProfile(RedactionProfileRow profile) async {
     final ok = await showConfirmDialog(
       context,
-      title: 'Profil löschen?',
-      message: 'Profil „${profile.name}" wirklich löschen?',
-      confirmLabel: 'Löschen',
+      title: context.l10n.redactProfileDeleteTitle,
+      message: context.l10n.redactProfileDeleteMessage(profile.name),
+      confirmLabel: context.l10n.delete,
     );
     if (!ok) return;
     try {
@@ -209,8 +218,11 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
       await _loadProfiles();
     } catch (e) {
       if (mounted) {
-        setState(() => _status =
-            errorWithDetail(e, 'Profil konnte nicht gelöscht werden'));
+        setState(() => _status = errorWithDetail(
+              e,
+              context.l10n.redactProfileDeleteFailed,
+              l10n: context.l10n,
+            ));
       }
     }
   }
@@ -231,7 +243,11 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
           );
       setState(() => _verification = result);
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Prüfcheck fehlgeschlagen'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.redactVerifyFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -257,7 +273,8 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
       });
       await _render(1);
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
+      setState(() => _status =
+          errorWithDetail(e, context.l10n.pdfLoadFailed, l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -279,7 +296,11 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
         _rendered = rendered;
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Seite konnte nicht gerendert werden'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfPageLoadFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -304,12 +325,9 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
     if (path == null || _rects.isEmpty) return;
     final ok = await showConfirmDialog(
       context,
-      title: 'Wirklich schwärzen?',
-      message: 'Die markierten Bereiche werden auf einer Rasterkopie der '
-          'Seite dauerhaft als Pixel geschwärzt. Das Ergebnis ist ein neues '
-          'PDF ohne Textlayer; das Original bleibt unverändert. '
-          'Prüfe das Ergebnis vor dem Weitergeben.',
-      confirmLabel: 'Schwärzen',
+      title: context.l10n.redactConfirmTitle,
+      message: context.l10n.redactConfirmMessage,
+      confirmLabel: context.l10n.redactConfirmLabel,
     );
     if (!ok) return;
     setState(() {
@@ -337,14 +355,18 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
       );
       setState(() {
         _status = switch (outcome) {
-          ExportOutcome.saved => 'Geschwärztes PDF gespeichert.',
-          ExportOutcome.shared => 'Geschwärztes PDF wurde geteilt.',
+          ExportOutcome.saved => context.l10n.pdfExportRedactedSaved,
+          ExportOutcome.shared => context.l10n.pdfExportRedactedShared,
           ExportOutcome.cancelled =>
-            'Ergebnis liegt im App-Ordner (Export abgebrochen).',
+            context.l10n.pdfExportResultInAppFolder,
         };
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Schwärzung fehlgeschlagen'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.redactFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -354,21 +376,15 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
   Widget build(BuildContext context) {
     final rendered = _rendered;
     return Scaffold(
-      appBar: AppBar(title: const Text('Echt schwärzen')),
+      appBar: AppBar(title: Text(context.l10n.redactTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.info_outline),
-              title: Text('Warum Raster-Schwärzung?'),
-              subtitle: Text(
-                'Einfaches Übermalen lässt den Text im PDF zurück — er '
-                'bleibt kopierbar. Hier wird die Seite als Bild gerendert '
-                'und die Bereiche werden als Pixel ersetzt. Preis: Das '
-                'Ergebnis ist ein Bild-PDF ohne Textlayer und nicht '
-                'durchsuchbar. Das Original bleibt immer unverändert.',
-              ),
+              leading: const Icon(Icons.info_outline),
+              title: Text(context.l10n.redactWhyTitle),
+              subtitle: Text(context.l10n.redactWhyBody),
             ),
           ),
           const SizedBox(height: 12),
@@ -376,14 +392,14 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
             onPressed: _busy ? null : _pickPdf,
             icon: const Icon(Icons.picture_as_pdf_outlined),
             label: Text(_path == null
-                ? 'PDF auswählen'
-                : 'Andere PDF auswählen (${_path!.split('/').last})'),
+                ? context.l10n.pdfPick
+                : context.l10n.pdfPickOther(_path!.split('/').last)),
           ),
           if (_path != null && _pageCount > 0) ...[
             const SizedBox(height: 12),
             Row(
               children: [
-                const Text('Seite:'),
+                Text(context.l10n.pdfPageColon),
                 const SizedBox(width: 12),
                 DropdownButton<int>(
                   value: _page,
@@ -398,15 +414,13 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
                         },
                 ),
                 const Spacer(),
-                Text('${_rects.length} Bereich(e)'),
+                Text(context.l10n.redactRectCount(_rects.length)),
               ],
             ),
           ],
           if (rendered != null) ...[
             const SizedBox(height: 8),
-            const Text(
-              'Bereiche mit dem Finger oder der Maus aufziehen:',
-            ),
+            Text(context.l10n.redactDragHint),
             const SizedBox(height: 8),
             LayoutBuilder(
               builder: (context, constraints) {
@@ -487,16 +501,19 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
                           TextField(
                             controller: _labelControllers[i],
                             decoration: InputDecoration(
-                              labelText: 'Bezeichnung Bereich ${i + 1}',
+                              labelText:
+                                  context.l10n.redactRegionLabel(i + 1),
                               isDense: true,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'x ${(_rects[i].left * 100).toStringAsFixed(0)} %, '
-                            'y ${(_rects[i].top * 100).toStringAsFixed(0)} %, '
-                            '${(_rects[i].width * 100).toStringAsFixed(0)} % × '
-                            '${(_rects[i].height * 100).toStringAsFixed(0)} %',
+                            context.l10n.redactRegionCoords(
+                              (_rects[i].height * 100).toStringAsFixed(0),
+                              (_rects[i].width * 100).toStringAsFixed(0),
+                              (_rects[i].left * 100).toStringAsFixed(0),
+                              (_rects[i].top * 100).toStringAsFixed(0),
+                            ),
                             style: const TextStyle(fontSize: 12),
                           ),
                         ],
@@ -504,7 +521,7 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Bereich entfernen',
+                      tooltip: context.l10n.redactRemoveRegion,
                       onPressed: () => setState(() => _removeRectAt(i)),
                     ),
                   ],
@@ -513,26 +530,24 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
             FilledButton.icon(
               onPressed: _busy || _rects.isEmpty ? null : _apply,
               icon: const Icon(Icons.format_color_fill),
-              label: const Text('Schwärzen und als neues PDF exportieren'),
+              label: Text(context.l10n.redactApplyExport),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _busy || _rects.isEmpty ? null : _saveProfile,
               icon: const Icon(Icons.bookmark_add_outlined),
-              label: const Text('Bereiche als Profil speichern'),
+              label: Text(context.l10n.redactSaveRegionsAsProfile),
             ),
           ],
           if (_profiles.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text(
-              'Gespeicherte Profile',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              context.l10n.redactSavedProfiles,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
-            const Text(
-              'Profile sind seitenunabhängig (relative Koordinaten). '
-              'Anwenden ersetzt die Bereiche der aktuell gewählten '
-              'Seite — immer erst nach Bestätigung.',
-              style: TextStyle(fontSize: 12),
+            Text(
+              context.l10n.redactProfilesNote,
+              style: const TextStyle(fontSize: 12),
             ),
             for (final profile in _profiles)
               ListTile(
@@ -546,11 +561,11 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
                       onPressed: _busy || _path == null
                           ? null
                           : () => _applyProfile(profile),
-                      child: const Text('Anwenden'),
+                      child: Text(context.l10n.redactApply),
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Profil löschen',
+                      tooltip: context.l10n.redactDeleteProfileTooltip,
                       onPressed: _busy ? null : () => _deleteProfile(profile),
                     ),
                   ],
@@ -562,7 +577,7 @@ class _RedactScreenState extends ConsumerState<RedactScreen> {
             OutlinedButton.icon(
               onPressed: _busy ? null : _runVerification,
               icon: const Icon(Icons.verified_outlined),
-              label: const Text('Schwärzung prüfen (Prüfcheck)'),
+              label: Text(context.l10n.redactVerifyButton),
             ),
             if (_verification != null) ...[
               const SizedBox(height: 8),
@@ -613,61 +628,46 @@ class _VerificationCard extends StatelessWidget {
                       : Icons.warning_amber_outlined,
                 ),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Prüfcheck der Schwärzung',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                    context.l10n.redactVerifyTitle,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             if (v.coveredTerms.isEmpty)
-              const Text(
-                'Unter den geschwärzten Bereichen lag kein lesbarer '
-                'Text (z. B. Scan ohne Textlayer) — der Text-Check '
-                'konnte keine Begriffe prüfen. Kontrolliere das '
-                'Ergebnisbild selbst.',
-              )
+              Text(context.l10n.redactVerifyNoText)
             else if (v.passed)
-              const Text(
-                'Alle abgedeckten Begriffe sind im Ergebnis nicht '
-                'mehr auffindbar.',
-              )
+              Text(context.l10n.redactVerifyPassed)
             else
               Text(
-                'Warnung: Diese Begriffe wurden im Ergebnis noch '
-                'gefunden: ${v.stillFoundTerms.join(', ')}',
+                context.l10n.redactVerifyWarning(v.stillFoundTerms.join(', ')),
               ),
             if (!v.resultHasTextLayer && v.coveredTerms.isNotEmpty) ...[
               const SizedBox(height: 4),
-              const Text(
-                'Das Ergebnis ist ein Rasterbild ohne Textlayer — '
-                'Begriffe sind dort nicht durchsuchbar oder kopierbar.',
-              ),
+              Text(context.l10n.redactVerifyRasterNote),
             ],
             if (v.coveredTerms.isNotEmpty) ...[
               const SizedBox(height: 8),
-              const Text(
-                'Im Original abgedeckte Begriffe:',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              Text(
+                context.l10n.redactVerifyCoveredTitle,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(v.coveredTerms.join(', ')),
             ],
             if (v.partiallyCoveredTerms.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
-                'Nur teilweise abgedeckt — bitte im Ergebnisbild '
-                'kontrollieren: ${v.partiallyCoveredTerms.join(', ')}',
+                context.l10n.redactVerifyPartial(
+                    v.partiallyCoveredTerms.join(', ')),
               ),
             ],
             const SizedBox(height: 8),
-            const Text(
-              'Wichtig: Der Check prüft die Textebene. Was auf dem '
-              'Bild selbst lesbar bliebe, kann er nicht sehen — '
-              'gleiche die Begriffsliste oben mit dem Ergebnisbild '
-              'ab, bevor du es weitergibst.',
-              style: TextStyle(fontSize: 12),
+            Text(
+              context.l10n.redactVerifyImportant,
+              style: const TextStyle(fontSize: 12),
             ),
           ],
         ),

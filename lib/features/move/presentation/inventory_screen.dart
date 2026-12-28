@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -57,7 +58,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
             itemsByBoxId: itemsByBoxId,
             checklist: checklist,
           ),
-          title: 'Inventar & Checkliste – ${move.title}',
+          title: context.l10n.inventoryTemplateTitle(move.title),
         ),
       ),
     );
@@ -96,21 +97,21 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final boxes = ref.watch(boxesProvider(widget.moveId));
     final move = ref.watch(moveDetailProvider(widget.moveId));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Versicherungsinventar'),
+        title: Text(l10n.inventoryTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.code_outlined),
-            tooltip:
-                'Als HTML-Vorlage öffnen (Inventar & Checkliste, S/W-Druck)',
+            tooltip: l10n.inventoryHtmlTooltip,
             onPressed: _openAsHtmlTemplate,
           ),
           IconButton(
             icon: const Icon(Icons.table_view_outlined),
-            tooltip: 'Als CSV exportieren',
+            tooltip: l10n.inventoryCsvTooltip,
             onPressed: () async {
               final data = await _loadData();
               final rows = <List<String>>[
@@ -158,8 +159,8 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                 showMessage(
                   context,
                   outcome == ExportOutcome.cancelled
-                      ? 'Export abgebrochen.'
-                      : 'CSV exportiert.',
+                      ? context.l10n.inventoryExportCancelled
+                      : context.l10n.inventoryCsvExported,
                 );
               }
             },
@@ -171,15 +172,13 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
-              'Inventar von „${move.valueOrNull?.title ?? ''}“ mit '
-              'Schätzwerten — für die Hausrat- oder Umzugsversicherung. '
-              'Die Werte sind deine Schätzungen, keine Bewertung.',
+              l10n.inventoryIntro(move.valueOrNull?.title ?? ''),
             ),
           ),
           SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('Übersicht')),
-              ButtonSegment(value: true, label: Text('PDF-Vorschau')),
+            segments: [
+              ButtonSegment(value: false, label: Text(l10n.inventoryOverview)),
+              ButtonSegment(value: true, label: Text(l10n.inventoryPdfPreview)),
             ],
             selected: {_showPdf},
             onSelectionChanged: (s) => setState(() => _showPdf = s.first),
@@ -196,7 +195,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                   )
                 : AsyncValueView<List<BoxRow>>(
                     value: boxes,
-                    emptyText: 'Keine Kartons vorhanden.',
+                    emptyText: l10n.inventoryNoBoxes,
                     data: (items) => ListView.builder(
                       itemCount: items.length,
                       itemBuilder: (context, index) {
@@ -206,7 +205,7 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                         );
                         return ListTile(
                           title: Text(
-                            'Karton ${box.boxNumber}'
+                            '${l10n.boxNumberTitle(box.boxNumber)}'
                             '${box.label.isNotEmpty ? ' — ${box.label}' : ''}',
                           ),
                           subtitle: Text(
@@ -218,11 +217,11 @@ class _InventoryScreenState extends ConsumerState<InventoryScreen> {
                                       s +
                                       (i.estimatedValueCents ?? 0) * i.quantity,
                                 );
-                                return '${list.length} Gegenstände · '
-                                    '${formatCentsDeWithCurrency(total)}';
+                                return '${l10n.inventoryItemCount(list.length)} · '
+                                    '${formatMoneyCents(total, l10n.localeName)}';
                               },
-                              loading: () => 'lädt …',
-                              error: (_, __) => 'Fehler',
+                              loading: () => l10n.inventoryLoading,
+                              error: (_, __) => l10n.commonError,
                             ),
                           ),
                         );

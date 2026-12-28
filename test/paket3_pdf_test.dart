@@ -15,6 +15,7 @@ import 'package:umzugtresor/features/vault/domain/redaction_profile.dart';
 import 'package:umzugtresor/features/vault/domain/redaction_verification.dart';
 import 'package:umzugtresor/features/vault/domain/replacement_homogeneity.dart';
 import 'package:umzugtresor/features/vault/domain/stamp_favorite.dart';
+import 'package:umzugtresor/core/utils/user_message.dart';
 
 PdfWordData word(String text, double left, double top, double w, double h) =>
     PdfWordData(
@@ -453,7 +454,8 @@ void main() {
           rects: const [],
           resultPath: rasterResultPath,
         ),
-        throwsArgumentError,
+        throwsA(isA<UserMessageException>()
+            .having((e) => e.key, 'key', 'errNoRedactAreas')),
       );
     });
   });

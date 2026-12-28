@@ -7,7 +7,9 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
+import '../../../core/utils/dates.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../handover/presentation/signature_pad.dart';
@@ -24,30 +26,23 @@ class SavedSignaturesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final signatures = ref.watch(savedSignaturesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Gespeicherte Signaturen')),
+      appBar: AppBar(title: Text(context.l10n.signSavedTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showCreateSignatureDialog(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('Neu zeichnen'),
+        label: Text(context.l10n.signDrawNew),
       ),
       body: AsyncValueView<List<SavedSignatureRow>>(
         value: signatures,
-        emptyText: 'Noch keine Signatur gespeichert.\n'
-            'Zeichne eine Signatur und verwende sie beliebig oft zum '
-            'Einbetten in PDFs.',
+        emptyText: context.l10n.signEmptyText,
         data: (rows) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            const Card(
+            Card(
               child: ListTile(
-                leading: Icon(Icons.info_outline),
-                title: Text('Wofür sind gespeicherte Signaturen?'),
-                subtitle: Text(
-                  'Einmal zeichnen, beliebig oft auf PDF-Seiten platzieren. '
-                  'Gespeichert wird nur die Strichzeichnung (transparent) — '
-                  'das ist keine qualifizierte elektronische Signatur '
-                  'nach eIDAS.',
-                ),
+                leading: const Icon(Icons.info_outline),
+                title: Text(context.l10n.signInfoTitle),
+                subtitle: Text(context.l10n.signInfoBody),
               ),
             ),
             const SizedBox(height: 8),
@@ -57,12 +52,16 @@ class SavedSignaturesScreen extends ConsumerWidget {
                   leading: const Icon(Icons.draw_outlined),
                   title: Text(row.name),
                   subtitle: Text(
-                    'Erstellt am '
-                    '${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(row.createdAt))}',
+                    context.l10n.signCreatedOn(
+                      formatDate(
+                        DateTime.fromMillisecondsSinceEpoch(row.createdAt),
+                        context.l10n.localeName,
+                      ),
+                    ),
                   ),
                   trailing: IconButton(
                     icon: const Icon(Icons.delete_outline),
-                    tooltip: 'Signatur löschen',
+                    tooltip: context.l10n.signDeleteTooltip,
                     onPressed: () => _delete(context, ref, row),
                   ),
                 ),
@@ -81,14 +80,15 @@ class SavedSignaturesScreen extends ConsumerWidget {
   ) async {
     final ok = await showConfirmDialog(
       context,
-      title: 'Signatur löschen?',
-      message: 'Die Signatur „${row.name}" wird mit ihren Dateien '
-          'gelöscht. Bereits erstellte PDFs bleiben unverändert.',
-      confirmLabel: 'Löschen',
+      title: context.l10n.signDeleteTitle,
+      message: context.l10n.signDeleteMessage(row.name),
+      confirmLabel: context.l10n.delete,
     );
     if (!ok) return;
     await ref.read(signatureServiceProvider).deleteSignature(row);
-    if (context.mounted) showMessage(context, 'Signatur gelöscht.');
+    if (context.mounted) {
+      showMessage(context, context.l10n.signDeleted);
+    }
   }
 }
 
@@ -113,11 +113,12 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
       final media = MediaQuery.of(context);
       final landscape = media.orientation == Orientation.landscape;
       final availW = media.size.width - 80; // Dialog-Außenabstände
+      final l10n = context.l10n;
       final nameField = TextField(
         controller: nameController,
-        decoration: const InputDecoration(
-          labelText: 'Name der Signatur',
-          hintText: 'z. B. Mein Name',
+        decoration: InputDecoration(
+          labelText: l10n.signNameLabel,
+          hintText: l10n.signNameHint,
         ),
       );
       // Die Konstanten sind an echten Dialog-Maßen kalibriert
@@ -136,7 +137,7 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
                 child: SignaturePad(
                   key: padKey,
                   controller: controller,
-                  label: 'Unterschrift',
+                  label: l10n.signPadLabel,
                   height: fieldHeight,
                 ),
               ),
@@ -155,7 +156,7 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
               SignaturePad(
                 key: padKey,
                 controller: controller,
-                label: 'Unterschrift',
+                label: l10n.signPadLabel,
                 height: fieldHeight,
               ),
               const SizedBox(height: 12),
@@ -165,16 +166,16 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
         );
       }
       return AlertDialog(
-        title: const Text('Signatur zeichnen'),
+        title: Text(l10n.signDrawTitle),
         content: content,
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Abbrechen'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Speichern'),
+            child: Text(l10n.save),
           ),
         ],
       );
@@ -189,7 +190,7 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
     controller.dispose();
     nameController.dispose();
     if (context.mounted) {
-      showMessage(context, 'Die Signatur ist leer oder zu kurz.');
+      showMessage(context, context.l10n.signEmptyOrTooShort);
     }
     return null;
   }
@@ -198,7 +199,7 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
     controller.dispose();
     nameController.dispose();
     if (context.mounted) {
-      showMessage(context, 'Bitte einen Namen für die Signatur angeben.');
+      showMessage(context, context.l10n.signNameRequired);
     }
     return null;
   }
@@ -213,7 +214,7 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
   nameController.dispose();
   if (png == null) {
     if (context.mounted) {
-      showMessage(context, 'Die Signatur konnte nicht gerendert werden.');
+      showMessage(context, context.l10n.signRenderFailed);
     }
     return null;
   }
@@ -222,6 +223,8 @@ Future<SavedSignatureRow?> showCreateSignatureDialog(
         svg: svg,
         transparentPng: png,
       );
-  if (context.mounted) showMessage(context, 'Signatur gespeichert.');
+  if (context.mounted) {
+    showMessage(context, context.l10n.signSaved);
+  }
   return row;
 }

@@ -12,6 +12,7 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'test_wrap.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:umzugtresor/app/providers.dart';
 import 'package:umzugtresor/core/database/database.dart';
@@ -78,7 +79,12 @@ void main() {
           mediaStoreProvider.overrideWithValue(mediaStore),
           backupServiceProvider.overrideWithValue(fake),
         ],
-        child: const MaterialApp(home: BackupScreen()),
+        child: MaterialApp(
+          locale: const Locale('de'),
+          supportedLocales: kTestSupportedLocales,
+          localizationsDelegates: kTestLocalizationDelegates,
+          home: const BackupScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();

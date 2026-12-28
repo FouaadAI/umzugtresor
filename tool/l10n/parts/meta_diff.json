@@ -1,0 +1,10 @@
+{
+ "diffValueRows": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ }
+}

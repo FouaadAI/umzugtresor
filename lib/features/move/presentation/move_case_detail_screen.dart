@@ -9,6 +9,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -61,24 +62,23 @@ class _MoveCaseDetailScreenState extends ConsumerState<MoveCaseDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final moveCase = _moveCase;
     final photos = ref.watch(moveCasePhotosProvider(widget.caseId));
     final mediaStore = ref.watch(mediaStoreProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(moveCase?.title ?? 'Vorgang'),
+        title: Text(moveCase?.title ?? l10n.moveCaseFallbackTitle),
         actions: [
           if (moveCase != null)
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Vorgang löschen',
+              tooltip: l10n.moveCaseDeleteTooltip,
               onPressed: () async {
                 final confirmed = await showConfirmDialog(
                   context,
-                  title: 'Vorgang löschen?',
-                  message:
-                      'Der Vorgang „${moveCase.title}“ wird mit '
-                      'seinen Foto-Einträgen endgültig gelöscht.',
+                  title: l10n.moveCaseDeleteTitle,
+                  message: l10n.moveCaseDeleteMessage(moveCase.title),
                 );
                 if (!confirmed) return;
                 await ref.read(moveDaoProvider).deleteCase(moveCase.id);
@@ -90,7 +90,7 @@ class _MoveCaseDetailScreenState extends ConsumerState<MoveCaseDetailScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : moveCase == null
-          ? const Center(child: Text('Vorgang nicht gefunden.'))
+          ? Center(child: Text(l10n.moveCaseNotFound))
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -102,21 +102,21 @@ class _MoveCaseDetailScreenState extends ConsumerState<MoveCaseDetailScreen> {
                         : Icons.assignment_return_outlined,
                   ),
                   title: Text(
-                    '${moveCaseTypeLabel(moveCase.type)} · '
-                    '${moveCaseStatusLabel(moveCase.status)}',
+                    '${moveCaseTypeLabel(l10n, moveCase.type)} · '
+                    '${moveCaseStatusLabel(l10n, moveCase.status)}',
                   ),
                   subtitle: Text(
                     '${moveCase.description}'
-                    '${moveCase.amountCents != null ? '\nBetrag: ${formatCentsDeWithCurrency(moveCase.amountCents!)}' : ''}',
+                    '${moveCase.amountCents != null ? l10n.moveCaseAmountLine(formatMoneyCents(moveCase.amountCents!, l10n.localeName)) : ''}',
                   ),
                 ),
-                const SectionHeader('Status'),
+                SectionHeader(l10n.moveSectionStatus),
                 SegmentedButton<String>(
                   segments: [
                     for (final s in moveCaseStatusValues)
                       ButtonSegment(
                         value: s,
-                        label: Text(moveCaseStatusLabel(s)),
+                        label: Text(moveCaseStatusLabel(l10n, s)),
                       ),
                   ],
                   selected: {moveCase.status},
@@ -127,9 +127,9 @@ class _MoveCaseDetailScreenState extends ConsumerState<MoveCaseDetailScreen> {
                     await _reload();
                   },
                 ),
-                const SectionHeader('Kaufbeleg aus dem Tresor'),
+                SectionHeader(l10n.moveCaseSectionReceipt),
                 _LinkedDocumentTile(moveCase: moveCase, onChanged: _reload),
-                const SectionHeader('Fotos'),
+                SectionHeader(l10n.moveCaseSectionPhotos),
                 photos.when(
                   data: (list) => Wrap(
                     spacing: 8,
@@ -169,7 +169,7 @@ class _MoveCaseDetailScreenState extends ConsumerState<MoveCaseDetailScreen> {
                               top: 0,
                               child: IconButton(
                                 icon: const Icon(Icons.close, size: 18),
-                                tooltip: 'Foto entfernen',
+                                tooltip: l10n.moveCasePhotoRemoveTooltip,
                                 onPressed: () async {
                                   await ref
                                       .read(moveDaoProvider)
@@ -197,7 +197,11 @@ class _MoveCaseDetailScreenState extends ConsumerState<MoveCaseDetailScreen> {
                   ),
                   loading: () => const CircularProgressIndicator(),
                   error: (e, _) => Text(
-                    errorWithDetail(e, 'Fotos konnten nicht geladen werden'),
+                    errorWithDetail(
+                      e,
+                      l10n.moveCasePhotosLoadFailed,
+                      l10n: l10n,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -224,7 +228,11 @@ class _MoveCaseDetailScreenState extends ConsumerState<MoveCaseDetailScreen> {
       if (context.mounted) {
         showMessage(
           context,
-          errorWithDetail(e, 'Foto konnte nicht importiert werden'),
+          errorWithDetail(
+            e,
+            context.l10n.moveCasePhotoImportFailed,
+            l10n: context.l10n,
+          ),
         );
       }
     }
@@ -239,6 +247,7 @@ class _LinkedDocumentTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final docs = ref.watch(vaultDocumentsProvider);
     return docs.when(
       data: (list) {
@@ -248,22 +257,22 @@ class _LinkedDocumentTile extends ConsumerWidget {
         return ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.receipt_long_outlined),
-          title: Text(linked?.title ?? 'Kein Beleg verknüpft'),
+          title: Text(linked?.title ?? l10n.moveCaseNoReceiptLinked),
           subtitle: Text(
             linked != null
-                ? 'Kaufbeleg aus dem Tresor'
-                : 'Optional: Rechnung/Kaufbeleg verknüpfen',
+                ? l10n.moveCaseSectionReceipt
+                : l10n.moveCaseLinkReceiptHint,
           ),
           trailing: TextButton(
             onPressed: () async {
               final picked = await showDialog<String?>(
                 context: context,
                 builder: (context) => SimpleDialog(
-                  title: const Text('Beleg wählen'),
+                  title: Text(l10n.moveCasePickReceiptTitle),
                   children: [
                     SimpleDialogOption(
                       onPressed: () => Navigator.of(context).pop(''),
-                      child: const Text('Keine Verknüpfung'),
+                      child: Text(l10n.moveCaseNoLink),
                     ),
                     for (final d in list)
                       SimpleDialogOption(
@@ -282,13 +291,12 @@ class _LinkedDocumentTile extends ConsumerWidget {
                   );
               await onChanged();
             },
-            child: const Text('Ändern'),
+            child: Text(l10n.moveCaseChangeButton),
           ),
         );
       },
-      loading: () => const ListTile(title: Text('Tresor wird geladen …')),
-      error: (e, _) =>
-          const ListTile(title: Text('Tresor konnte nicht geladen werden.')),
+      loading: () => ListTile(title: Text(l10n.moveCaseVaultLoading)),
+      error: (e, _) => ListTile(title: Text(l10n.moveCaseVaultError)),
     );
   }
 }

@@ -7,9 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import '../../../core/utils/user_error.dart';
 import '../application/handover_service.dart';
 import '../domain/deposit_deadline.dart';
@@ -30,29 +32,27 @@ class HandoverDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final async = ref.watch(handoverDetailProvider(id));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Übergabe'),
+        title: Text(l10n.handoverTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
-            tooltip: 'Bearbeiten',
+            tooltip: l10n.edit,
             onPressed: () => context.go('/handover/$id/edit'),
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Löschen',
+            tooltip: l10n.delete,
             onPressed: () async {
               final h = async.valueOrNull;
               if (h == null) return;
               final confirmed = await showConfirmDialog(
                 context,
-                title: 'Übergabe löschen?',
-                message:
-                    'Die Übergabe „${h.propertyAddress}“ wird mit allen Räumen, '
-                    'Mängeln, Fotos, Zählerständen und Schlüsseln endgültig '
-                    'gelöscht. Das kann nicht rückgängig gemacht werden.',
+                title: l10n.handoverDeleteTitle,
+                message: l10n.handoverDeleteMessage(h.propertyAddress),
               );
               if (!confirmed) return;
               await ref.read(handoverDaoProvider).deleteHandover(id);
@@ -63,10 +63,10 @@ class HandoverDetailScreen extends ConsumerWidget {
       ),
       body: AsyncValueView<HandoverRow?>(
         value: async,
-        emptyText: 'Übergabe nicht gefunden.',
+        emptyText: l10n.handoverNotFound,
         data: (h) {
           if (h == null) {
-            return const Center(child: Text('Übergabe nicht gefunden.'));
+            return Center(child: Text(l10n.handoverNotFound));
           }
           final signed = h.signedAt != null;
           return ListView(
@@ -74,14 +74,15 @@ class HandoverDetailScreen extends ConsumerWidget {
               ListTile(
                 leading: Icon(h.type == 'move_in' ? Icons.login : Icons.logout),
                 title: Text(
-                  h.propertyAddress.isEmpty ? '(ohne Adresse)' : h.propertyAddress,
+                  h.propertyAddress.isEmpty
+                      ? l10n.handoverNoAddress
+                      : h.propertyAddress,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 subtitle: Text(
-                  '${h.type == 'move_in' ? 'Einzug' : 'Auszug'} · '
-                  '${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(h.handoverDate))}\n'
-                  'Mieter/in: ${h.tenantName.isEmpty ? '—' : h.tenantName} · '
-                  'Vermieter/in: ${h.landlordName.isEmpty ? '—' : h.landlordName}',
+                  '${h.type == 'move_in' ? l10n.handoverMoveIn : l10n.handoverMoveOut} · '
+                  '${formatDate(DateTime.fromMillisecondsSinceEpoch(h.handoverDate), l10n.localeName)}\n'
+                  '${l10n.handoverTenantLine(h.landlordName.isEmpty ? '—' : h.landlordName, h.tenantName.isEmpty ? '—' : h.tenantName)}',
                 ),
                 isThreeLine: true,
               ),
@@ -89,10 +90,9 @@ class HandoverDetailScreen extends ConsumerWidget {
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.lock),
-                    title: const Text('Unterschrieben und gesperrt'),
+                    title: Text(l10n.handoverSignedLocked),
                     subtitle: Text(
-                      'Hash: ${h.chainHash}\n'
-                      'Änderungen sind nur als neue Version möglich.',
+                      l10n.handoverHashChanges(h.chainHash ?? ''),
                     ),
                     isThreeLine: true,
                   ),
@@ -100,83 +100,73 @@ class HandoverDetailScreen extends ConsumerWidget {
               const Divider(),
               _NavTile(
                 icon: Icons.meeting_room_outlined,
-                title: 'Räume & Mängel',
-                subtitle: 'Raum für Raum prüfen, Mängel mit Fotos erfassen',
+                title: l10n.roomsTitle,
+                subtitle: l10n.handoverRoomsSubtitle,
                 onTap: () => context.go('/handover/$id/rooms'),
               ),
               _NavTile(
                 icon: Icons.speed_outlined,
-                title: 'Zählerstände',
-                subtitle: 'Strom, Gas, Wasser, Heizung — mit Plausibilitätsprüfung',
+                title: l10n.metersTitle,
+                subtitle: l10n.handoverMetersSubtitle,
                 onTap: () => context.go('/handover/$id/meters'),
               ),
               _NavTile(
                 icon: Icons.key_outlined,
-                title: 'Schlüsselverzeichnis',
-                subtitle: 'Typ, Anzahl, Beschriftung, übergeben ja/nein',
+                title: l10n.keysTitle,
+                subtitle: l10n.handoverKeysSubtitle,
                 onTap: () => context.go('/handover/$id/keys'),
               ),
               _NavTile(
                 icon: Icons.account_balance_wallet_outlined,
-                title: 'Kaution & Miete',
-                subtitle: 'Lokales Ledger — kein Konto, keine IBAN nötig',
+                title: l10n.handoverLedgerTitle,
+                subtitle: l10n.handoverLedgerSubtitle,
                 onTap: () => context.go('/handover/$id/ledger'),
               ),
               _NavTile(
                 icon: Icons.savings_outlined,
-                title: 'Kautions-Safe',
-                subtitle:
-                    'Betrag, Zahlungs-/Rückzahlungsstand, eigene Fristen '
-                    'und verknüpfte Dokumente',
+                title: l10n.depositTitle,
+                subtitle: l10n.handoverDepositSubtitle,
                 onTap: () => context.go('/handover/$id/deposit'),
               ),
               _DepositDeadlineTile(handoverId: id),
               _NavTile(
                 icon: Icons.timeline_outlined,
-                title: 'Mängel-Timeline',
-                subtitle:
-                    'Beweis-Verlauf aller Mängel dieser Wohnung über '
-                    'Einzug und Auszug hinweg',
+                title: l10n.defectsTimelineTitle,
+                subtitle: l10n.handoverTimelineSubtitle,
                 onTap: () => context.go('/handover/$id/defects-timeline'),
               ),
               _NavTile(
                 icon: Icons.show_chart_outlined,
-                title: 'Zähler-Verlauf',
-                subtitle:
-                    'Ablesungen je Zähler über alle Übergaben, mit '
-                    'Verbrauchsdifferenzen und Kurve',
+                title: l10n.metersCourseTitle,
+                subtitle: l10n.handoverMeterCourseSubtitle,
                 onTap: () => context.go('/handover/$id/meter-course'),
               ),
               _NavTile(
                 icon: Icons.draw_outlined,
-                title: signed ? 'Unterschriften ansehen' : 'Unterschreiben',
+                title: signed ? l10n.signViewTitle : l10n.signTitle,
                 subtitle: signed
-                    ? 'Signaturen und Hashkette prüfen'
-                    : 'Mieter/in und Vermieter/in unterschreiben, Hashkette einfrieren',
+                    ? l10n.signNavSubtitleSigned
+                    : l10n.signNavSubtitleUnsigned,
                 onTap: () => context.go('/handover/$id/sign'),
               ),
               _NavTile(
                 icon: Icons.picture_as_pdf_outlined,
-                title: 'Protokoll-PDF',
-                subtitle: 'Erstellen, prüfen und teilen (mit Hashkette)',
+                title: l10n.handoverPdfTitle,
+                subtitle: l10n.handoverPdfSubtitle,
                 onTap: () => context.go('/handover/$id/pdf'),
               ),
               if (h.type == 'move_out')
                 _NavTile(
                   icon: Icons.compare_arrows_outlined,
-                  title: 'Vergleich + Kaution',
-                  subtitle:
-                      'Einzug gegen Auszug vergleichen, Reparaturkosten '
-                      'gegen die Kaution abrechnen (PDF)',
+                  title: l10n.handoverCompareTitle,
+                  subtitle: l10n.handoverCompareSubtitle,
                   onTap: () => context.go('/handover/$id/compare'),
                 ),
               if (h.type == 'move_in')
                 _NavTile(
                   icon: Icons.badge_outlined,
-                  title: 'Wohnungsgeberbestätigung',
-                  subtitle:
-                      'Einseitige Bestätigung für die Anmeldung beim '
-                      'Bürgeramt, aus den Protokolldaten vorbefüllt (PDF)',
+                  title: l10n.handoverLandlordTitle,
+                  subtitle: l10n.handoverLandlordSubtitle,
                   onTap: () =>
                       context.go('/handover/$id/landlord-confirmation'),
                 ),
@@ -184,10 +174,8 @@ class HandoverDetailScreen extends ConsumerWidget {
                 const Divider(),
                 ListTile(
                   leading: const Icon(Icons.fact_check_outlined),
-                  title: const Text('Protokoll prüfen'),
-                  subtitle: const Text(
-                    'Hashkette und Foto-Hashes neu berechnen und vergleichen',
-                  ),
+                  title: Text(l10n.handoverVerifyTitle),
+                  subtitle: Text(l10n.handoverVerifySubtitle),
                   onTap: () async {
                     final service = ref.read(handoverServiceProvider);
                     try {
@@ -196,7 +184,7 @@ class HandoverDetailScreen extends ConsumerWidget {
                       if (result.matches) {
                         showMessage(
                           context,
-                          'Prüfung erfolgreich: Die Hashkette stimmt überein.',
+                          l10n.handoverVerifySuccess,
                         );
                         return;
                       }
@@ -205,29 +193,29 @@ class HandoverDetailScreen extends ConsumerWidget {
                         // nur das Gesamtergebnis, keine Lokalisierung.
                         showMessage(
                           context,
-                          'Abweichung gefunden: Die gespeicherten Daten '
-                          'stimmen nicht mehr mit dem Protokoll-Hash '
-                          'überein. Für diese Übergabe liegen keine '
-                          'Komponenten-Hashes vor (Altbestand), daher '
-                          'kann die Stelle nicht genauer bestimmt werden.',
+                          l10n.handoverVerifyMismatchLegacy,
                         );
                         return;
                       }
                       await _showDeviations(context, h.id, result);
                     } catch (e) {
                       if (context.mounted) {
-                        showMessage(context, operationFailedText(e, 'Prüfung'));
+                        showMessage(
+                          context,
+                          operationFailedText(
+                            e,
+                            l10n.handoverVerifyOperation,
+                            l10n: l10n,
+                          ),
+                        );
                       }
                     }
                   },
                 ),
                 ListTile(
                   leading: const Icon(Icons.copy_outlined),
-                  title: const Text('Neue Version erstellen'),
-                  subtitle: const Text(
-                    'Kopiert alle Inhalte in eine neue, bearbeitbare Übergabe; '
-                    'die alte Version bleibt unverändert erhalten.',
-                  ),
+                  title: Text(l10n.handoverNewVersionTitle),
+                  subtitle: Text(l10n.handoverNewVersionSubtitle),
                   onTap: () async {
                     final dao = ref.read(handoverDaoProvider);
                     final created = await dao.createNewVersion(h);
@@ -255,17 +243,13 @@ Future<void> _showDeviations(
   final picked = await showDialog<DeviatingComponent>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Abweichung gefunden'),
+      title: Text(context.l10n.handoverDeviationsTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Diese Komponenten stimmen nicht mehr mit dem Stand bei '
-              'der Unterschrift überein. Tippe auf eine Komponente, um '
-              'zur Stelle zu springen:',
-            ),
+            Text(context.l10n.handoverDeviationsText),
             const SizedBox(height: 8),
             for (final component in result.deviatingComponents)
               ListTile(
@@ -281,7 +265,7 @@ Future<void> _showDeviations(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Schließen'),
+          child: Text(context.l10n.handoverClose),
         ),
       ],
     ),
@@ -310,6 +294,7 @@ class _DepositDeadlineTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final deposits = ref.watch(depositsProvider(handoverId));
     final info = deposits.valueOrNull == null
         ? null
@@ -320,8 +305,8 @@ class _DepositDeadlineTile extends ConsumerWidget {
         info.isOverdue ? Icons.warning_amber_outlined : Icons.alarm_outlined,
         color: info.isOverdue ? Theme.of(context).colorScheme.error : null,
       ),
-      title: const Text('Merkposten Kaution'),
-      subtitle: Text(depositDeadlineLabel(info)),
+      title: Text(l10n.depositMemoTitle),
+      subtitle: Text(depositDeadlineLabelLocalized(l10n, info)),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => context.go('/handover/$handoverId/deposit'),
     );

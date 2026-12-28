@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Yeni adresin Bürgeramt'ta resmi kaydıdır — genelde taşındıktan sonra 14 gün içinde yapılır. Ardından kayıt belgesi alınır.",
+  "translation": "adres kaydı"
+ },
+ "betriebskosten": {
+  "context": "Ev sahibinin kiracılara yansıtabileceği, binanın devam eden giderleridir — örn. su, çöp toplama, asansör, bahçe bakımı.",
+  "translation": "işletme giderleri"
+ },
+ "bonitaetsauskunft": {
+  "context": "Faturaların güvenilir şekilde ödendiğinin kanıtıdır — örn. bir SCHUFA belgesi. Ev sahipleri onaydan önce sıkça ister.",
+  "translation": "kredi güvenilirliği belgesi"
+ },
+ "buergschaft": {
+  "context": "Bir kişi (kefil), başka birinin borçlarını üstlenmeyi taahhüt eder — örneğin ebeveynlerin çocuklarının kirası için kefil olması.",
+  "translation": "kefalet"
+ },
+ "fristsetzung": {
+  "context": "Birine, bir işin yapılması gereken açık bir son tarihi yazılı olarak bildirmektir — örn. bir onarım için ev sahibine.",
+  "translation": "süre belirleme"
+ },
+ "gehaltsnachweis": {
+  "context": "Geliri gösteren belgelerdir, genelde son üç maaş bordrosu. Ev sahipleri bunlarla kiranın karşılanabilir olup olmadığını kontrol eder.",
+  "translation": "gelir belgesi"
+ },
+ "halteverbot": {
+  "context": "Taşıma aracına yer açmak için bina önünde geçici bir park yasağıdır. Zamanında Ordnungsamt'a başvurulmalı ve tabelalarla işaretlenmelidir.",
+  "translation": "geçici park yasağı"
+ },
+ "hausordnung": {
+  "context": "Binada birlikte yaşamaya dair kurallar: sessizlik saatleri, merdiven boşluğu, çöp, ortak alanlar.",
+  "translation": "bina kuralları"
+ },
+ "indexmiete": {
+  "context": "Kiranın resmi fiyat endeksine (enflasyona) göre belirlendiği bir kira sözleşmesidir. Artışlar genel fiyat gelişimini izler.",
+  "translation": "endekse bağlı kira"
+ },
+ "kaltmiete": {
+  "context": "Yan giderler ve ısıtma olmadan, yalnızca daire için ödenen kiradır. Örneğin depozitonun hesaplanmasında esas alınır.",
+  "translation": "soğuk kira (net kira)"
+ },
+ "kaution": {
+  "context": "Kiracının ev sahibine güvence olarak bıraktığı paradır — en fazla üç aylık net soğuk kira tutarındadır. Taşındıktan sonra hesaplaşılır ve kalan tutar iade edilmelidir.",
+  "translation": "depozito"
+ },
+ "kautionskonto": {
+  "context": "Ev sahibinin depozitoyu kendi parasından ayrı olarak saklamak zorunda olduğu bir hesaptır.",
+  "translation": "depozito hesabı"
+ },
+ "kuendigung": {
+  "context": "Bir sözleşmenin sona ermesi gerektiğine dair resmi bildirimdir. Daireler için yazılı ve imzalı olmalı ve süresinde ulaşmalıdır.",
+  "translation": "fesih"
+ },
+ "kuendigungsfrist": {
+  "context": "Feshin ulaşması ile sözleşmenin sona ermesi arasındaki süredir. Dairelerde kiracılar için genelde üç aydır.",
+  "translation": "fesih süresi"
+ },
+ "maengelanzeige": {
+  "context": "Bir kusurun ev sahibine bildirilmesidir; en iyisi tarih ve fotoğraflarla yazılı olarak yapılır. Kusurun giderilmesi için ön koşuldur.",
+  "translation": "kusur bildirimi"
+ },
+ "mieterselbstauskunft": {
+  "context": "Kiracı adaylarının kendileri hakkında bilgi verdiği bir formdur (meslek, gelir, evcil hayvan). Yalnızca izin verilen sorular sorulabilir.",
+  "translation": "kiracı öz beyan formu"
+ },
+ "mietminderung": {
+  "context": "Dairede ciddi bir kusur varsa (örn. bozuk ısıtma), kusur ev sahibine bildirildikten sonra kira belirli koşullarda indirilebilir.",
+  "translation": "kira indirimi"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Önceki ev sahibinin, kira borcu olmadığını onayladığı belgedir. Yeni ev sahipleri sıkça ister.",
+  "translation": "kira borcu yoktur belgesi"
+ },
+ "mietvertrag": {
+  "context": "Ev sahibi ile kiracı arasında daireye ilişkin sözleşmedir: kira, süre, fesih süreleri ve kurallar içinde yer alır.",
+  "translation": "kira sözleşmesi"
+ },
+ "nachsendeauftrag": {
+  "context": "Postaneye, mektupları eski adresten yeni adrese yönlendirme talimatıdır — taşındıktan sonraki geçiş dönemi için yararlıdır.",
+  "translation": "posta yönlendirme talebi"
+ },
+ "nebenkosten": {
+  "context": "Soğuk kiraya eklenen tüm giderler: ısıtma, su, çöp ve diğer işletme giderleri. Genelde aylık avans olarak ödenir ve yılda bir hesaplaşılır.",
+  "translation": "yan giderler"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Ev sahibinin yan giderlere (örn. su, çöp, kapıcı) ilişkin yıllık hesaplaşmasıdır. Ek ödeme mi çıkacağını yoksa iade mi olacağını gösterir.",
+  "translation": "yan giderler hesaplaşması"
+ },
+ "schluesseluebergabe": {
+  "context": "Tüm anahtarların (sayı ve tür) ev sahibi ile kiracı arasında belgelenmiş teslimidir — giriş ve çıkışta.",
+  "translation": "anahtar teslimi"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Taşınırken boyama ve duvar kağıdı yapma işleridir. Kiracının bunu yapmak zorunda olup olmadığı sözleşmeye ve taşınma anındaki duruma bağlıdır — birçok madde geçersizdir.",
+  "translation": "kozmetik onarımlar"
+ },
+ "sperrmuell": {
+  "context": "Çöp kutusuna sığmayan büyük eşyalardır (mobilya, yataklar). Toplatma, belediyenin temizlik hizmetine bildirilir.",
+  "translation": "hacimli atık"
+ },
+ "staffelmiete": {
+  "context": "Kiranın belirli tarihlerde sabit tutarlarla arttığı bir kira sözleşmesidir. Artışlar baştan sözleşmede yazılıdır.",
+  "translation": "kademeli kira"
+ },
+ "uebergabeprotokoll": {
+  "context": "Giriş ve çıkışta dairenin durumunu kaydeden bir belgedir: odalar, kusurlar, sayaç okuma değerleri, anahtarlar — en iyisi fotoğraflar ve imzalarla.",
+  "translation": "teslim tutanağı"
+ },
+ "ummeldung": {
+  "context": "Almanya içinde taşınıldığında kayıtlı adresin Bürgeramt'ta güncellenmesidir.",
+  "translation": "adres değişikliği kaydı"
+ },
+ "untermiete": {
+  "context": "Kiracının daireyi (veya bir odayı) başka bir kişiye kiralamasıdır. Bunun için genelde ev sahibinin izni gerekir.",
+  "translation": "alt kira"
+ },
+ "vollmacht": {
+  "context": "Başka bir kişinin senin adına işlem yapmasına izin veren yazılı yetkidir — örn. anahtar tesliminde veya sözleşme imzasında.",
+  "translation": "vekaletname"
+ },
+ "warmmiete": {
+  "context": "Yan giderler (ve genelde ısıtma) dahil toplam kiradır. Her ay fiilen ödenecek tutar budur.",
+  "translation": "sıcak kira (giderler dahil kira)"
+ },
+ "widerruf": {
+  "context": "İnternetten veya kapıda imzalanan birçok sözleşmede, 14 gün içinde gerekçe göstermeden cayılabilir.",
+  "translation": "cayma"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Ev sahibinin (kiraya verenin) taşındığını onayladığı bir formdur. Bürgeramt'ta adres kaydı için gereklidir.",
+  "translation": "ev sahibinin ikamet onayı"
+ },
+ "zaehlerstand": {
+  "context": "Elektrik, gaz veya su sayacında okunan değerdir. Doğru hesaplaşma için giriş ve çıkışta not edilir.",
+  "translation": "sayaç okuma değeri"
+ }
+}

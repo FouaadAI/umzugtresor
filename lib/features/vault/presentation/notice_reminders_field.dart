@@ -8,33 +8,31 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../../app/widgets.dart';
+import '../../../app/l10n_ext.dart';
 import '../../../core/utils/dates.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../application/reminder_sync.dart';
 
-/// Deutsche Bezeichnung eines Erinnerungs-Bezugspunkts.
-String reminderAnchorLabel(String anchor) {
+/// Bezeichnung eines Erinnerungs-Bezugspunkts.
+String reminderAnchorLabel(AppLocalizations l10n, String anchor) {
   switch (anchor) {
     case reminderAnchorContractEnd:
-      return 'Vertragsende';
+      return l10n.reminderAnchorContractEnd;
     default:
-      return 'Kündigungstag';
+      return l10n.reminderAnchorNoticeDay;
   }
 }
 
 /// Lesbarer Offset, z. B. „1 Monat“, „3 Monate“, „14 Tage“.
-String reminderOffsetLabel(int value, String unit) {
-  if (value == 1) {
-    switch (unit) {
-      case noticeUnitWeeks:
-        return '1 Woche';
-      case noticeUnitMonths:
-        return '1 Monat';
-      default:
-        return '1 Tag';
-    }
+String reminderOffsetLabel(AppLocalizations l10n, int value, String unit) {
+  switch (unit) {
+    case noticeUnitWeeks:
+      return l10n.offsetWeeks(value);
+    case noticeUnitMonths:
+      return l10n.offsetMonths(value);
+    default:
+      return l10n.offsetDays(value);
   }
-  return '$value ${noticePeriodUnitLabel(unit)}';
 }
 
 class NoticeRemindersField extends StatelessWidget {
@@ -63,16 +61,23 @@ class NoticeRemindersField extends StatelessWidget {
           ? contractEndDate
           : noticeDeadlineDate;
 
-  String _chipLabel(CustomReminderDraft draft) {
-    final offset = reminderOffsetLabel(draft.offsetValue, draft.offsetUnit);
+  String _chipLabel(BuildContext context, CustomReminderDraft draft) {
+    final l10n = context.l10n;
+    final offset =
+        reminderOffsetLabel(l10n, draft.offsetValue, draft.offsetUnit);
     final anchorDate = _anchorDate(draft.anchor);
     if (anchorDate == null) {
-      return '$offset vor dem ${reminderAnchorLabel(draft.anchor)} '
-          '→ Ankerdatum fehlt';
+      return l10n.reminderBeforeAnchorMissingDate(
+        reminderAnchorLabel(l10n, draft.anchor),
+        offset,
+      );
     }
     final date =
         reminderDate(anchorDate, draft.offsetValue, draft.offsetUnit);
-    return '$offset vorher → Erinnerung am ${formatDateLabel(date)}';
+    return l10n.reminderChipText(
+      formatDate(date, l10n.localeName),
+      offset,
+    );
   }
 
   Future<void> _add(BuildContext context) async {
@@ -97,18 +102,15 @@ class NoticeRemindersField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Eigene Erinnerungen',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        Text(
+          context.l10n.customRemindersTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Lokale Benachrichtigungen vor dem Kündigungstag oder dem '
-          'Vertragsende. Leer = keine eigenen Erinnerungen.',
-        ),
+        Text(context.l10n.customRemindersBody),
         const SizedBox(height: 8),
         if (reminders.isEmpty)
-          const Text('Keine eigenen Erinnerungen.')
+          Text(context.l10n.customRemindersEmpty)
         else
           Wrap(
             spacing: 8,
@@ -116,7 +118,7 @@ class NoticeRemindersField extends StatelessWidget {
             children: [
               for (var i = 0; i < reminders.length; i++)
                 Chip(
-                  label: Text(_chipLabel(reminders[i])),
+                  label: Text(_chipLabel(context, reminders[i])),
                   deleteIcon: const Icon(Icons.close, size: 18),
                   onDeleted: () {
                     final next = [...reminders]..removeAt(i);
@@ -129,7 +131,7 @@ class NoticeRemindersField extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: () => _add(context),
           icon: const Icon(Icons.add),
-          label: const Text('Erinnerung hinzufügen'),
+          label: Text(context.l10n.reminderAddButton),
         ),
       ],
     );
@@ -159,7 +161,7 @@ class _AddReminderDialogState extends State<_AddReminderDialog> {
   void _submit() {
     final parsed = int.tryParse(_value.text.trim());
     if (parsed == null || parsed < 1) {
-      setState(() => _error = 'Bitte eine ganze Zahl ab 1 eingeben.');
+      setState(() => _error = context.l10n.reminderWholeNumberError);
       return;
     }
     Navigator.of(context).pop<CustomReminderDraft>(
@@ -170,7 +172,7 @@ class _AddReminderDialogState extends State<_AddReminderDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Erinnerung hinzufügen'),
+      title: Text(context.l10n.reminderAddButton),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -182,7 +184,7 @@ class _AddReminderDialogState extends State<_AddReminderDialog> {
                   controller: _value,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: 'Wert',
+                    labelText: context.l10n.reminderValueFieldLabel,
                     errorText: _error,
                   ),
                   onChanged: (_) {
@@ -195,11 +197,15 @@ class _AddReminderDialogState extends State<_AddReminderDialog> {
                 width: 130,
                 child: DropdownButtonFormField<String>(
                   initialValue: _unit,
-                  decoration: const InputDecoration(labelText: 'Einheit'),
-                  items: const [
-                    DropdownMenuItem(value: 'days', child: Text('Tage')),
-                    DropdownMenuItem(value: 'weeks', child: Text('Wochen')),
-                    DropdownMenuItem(value: 'months', child: Text('Monate')),
+                  decoration:
+                      InputDecoration(labelText: context.l10n.metersUnitLabel),
+                  items: [
+                    DropdownMenuItem(
+                        value: 'days', child: Text(context.l10n.unitDays)),
+                    DropdownMenuItem(
+                        value: 'weeks', child: Text(context.l10n.unitWeeks)),
+                    DropdownMenuItem(
+                        value: 'months', child: Text(context.l10n.unitMonths)),
                   ],
                   onChanged: (v) => setState(() => _unit = v ?? _unit),
                 ),
@@ -209,15 +215,16 @@ class _AddReminderDialogState extends State<_AddReminderDialog> {
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _anchor,
-            decoration: const InputDecoration(labelText: 'Bezugspunkt'),
-            items: const [
+            decoration:
+                InputDecoration(labelText: context.l10n.reminderAnchorFieldLabel),
+            items: [
               DropdownMenuItem(
                 value: reminderAnchorNoticeDeadline,
-                child: Text('Kündigungstag'),
+                child: Text(context.l10n.reminderAnchorNoticeDay),
               ),
               DropdownMenuItem(
                 value: reminderAnchorContractEnd,
-                child: Text('Vertragsende'),
+                child: Text(context.l10n.reminderAnchorContractEnd),
               ),
             ],
             onChanged: (v) => setState(() => _anchor = v ?? _anchor),
@@ -227,11 +234,11 @@ class _AddReminderDialogState extends State<_AddReminderDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Abbrechen'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _submit,
-          child: const Text('Hinzufügen'),
+          child: Text(context.l10n.add),
         ),
       ],
     );

@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Înregistrarea oficială a noii adrese la biroul de evidență a populației — de regulă în termen de 14 zile după mutare. După aceea primiți certificatul de domiciliu.",
+  "translation": "înregistrarea domiciliului"
+ },
+ "betriebskosten": {
+  "context": "Costurile curente ale clădirii pe care proprietarul le poate repartiza chiriașilor — de ex. apă, colectarea gunoiului, lift, întreținerea grădinii.",
+  "translation": "costuri de funcționare"
+ },
+ "bonitaetsauskunft": {
+  "context": "O dovadă că vă plătiți facturile în mod fiabil — de ex. un extras SCHUFA. Proprietarii îl cer adesea înainte de acceptare.",
+  "translation": "certificat de bonitate"
+ },
+ "buergschaft": {
+  "context": "O persoană (garantul) se obligă să răspundă pentru datoriile altcuiva — de ex. părinții pentru chiria copiilor lor.",
+  "translation": "garanție personală (fideiusiune)"
+ },
+ "fristsetzung": {
+  "context": "A stabili cuiva, în scris, un termen clar până la care ceva trebuie realizat — de ex. proprietarului pentru o reparație.",
+  "translation": "stabilirea unui termen limită"
+ },
+ "gehaltsnachweis": {
+  "context": "Documente privind venitul, de obicei ultimele trei fluturași de salariu. Proprietarii verifică astfel dacă chiria este suportabilă.",
+  "translation": "dovada veniturilor salariale"
+ },
+ "halteverbot": {
+  "context": "O interdicție temporară de parcare în fața casei, pentru ca vehiculul de mutare să aibă loc. Trebuie solicitată din timp la biroul de ordine publică și amenajată cu indicatoare.",
+  "translation": "interdicție temporară de staționare"
+ },
+ "hausordnung": {
+  "context": "Regulile pentru conviețuirea în casă: ore de liniște, casa scării, gunoi, spații comune.",
+  "translation": "regulamentul casei"
+ },
+ "indexmiete": {
+  "context": "Un contract de închiriere în care chiria se orientează după indicele oficial al prețurilor (inflație). Majorările urmează evoluția generală a prețurilor.",
+  "translation": "chirie indexată"
+ },
+ "kaltmiete": {
+  "context": "Chiria pură pentru locuință, fără costuri suplimentare și încălzire. Servește, de ex., ca bază pentru calculul garanției.",
+  "translation": "chirie de bază (fără costuri suplimentare)"
+ },
+ "kaution": {
+  "context": "Banii pe care chiriașul îi lasă proprietarului ca garanție — cel mult trei chirii nete fără costuri suplimentare. După părăsirea locuinței se face decontul, iar restul trebuie returnat.",
+  "translation": "garanție"
+ },
+ "kautionskonto": {
+  "context": "Un cont în care proprietarul trebuie să păstreze garanția separat de propriul patrimoniu.",
+  "translation": "cont de garanție"
+ },
+ "kuendigung": {
+  "context": "Declarația formală că un contract trebuie să se încheie. Pentru locuințe, aceasta trebuie făcută în scris și semnată și trebuie să ajungă la timp.",
+  "translation": "reziliere"
+ },
+ "kuendigungsfrist": {
+  "context": "Perioada dintre primirea rezilierii și sfârșitul contractului. Pentru chiriași, în cazul locuințelor este, de regulă, de trei luni.",
+  "translation": "termen de preaviz"
+ },
+ "maengelanzeige": {
+  "context": "Anunțarea unui defect către proprietar, cel mai bine în scris, cu dată și fotografii. Este condiția pentru ca defectul să fie remediat.",
+  "translation": "notificare a defectelor"
+ },
+ "mieterselbstauskunft": {
+  "context": "Un formular în care persoanele interesate de închiriere fac declarații despre ele (profesie, venit, animale de companie). Pot fi întrebate doar lucruri permise.",
+  "translation": "declarație pe propria răspundere a chiriașului"
+ },
+ "mietminderung": {
+  "context": "Dacă locuința are un defect considerabil (de ex. încălzire defectă), chiria poate fi redusă în anumite condiții — după anunțarea defectului către proprietar.",
+  "translation": "reducerea chiriei"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "O confirmare din partea proprietarului anterior că nu există datorii la chirie. Proprietarii noi întreabă adesea despre aceasta.",
+  "translation": "certificat de lipsă a datoriilor la chirie"
+ },
+ "mietvertrag": {
+  "context": "Contractul dintre proprietar și chiriaș pentru locuință: în el sunt stabilite chiria, durata, termenele de preaviz și regulile.",
+  "translation": "contract de închiriere"
+ },
+ "nachsendeauftrag": {
+  "context": "O cerere la poștă pentru a redirecționa scrisorile de la adresa veche la cea nouă — utilă pentru perioada de tranziție după mutare.",
+  "translation": "cerere de redirecționare a corespondenței"
+ },
+ "nebenkosten": {
+  "context": "Toate costurile care se adaugă la chiria de bază: încălzire, apă, gunoi și alte costuri de funcționare. De obicei se plătesc lunar ca avans și se decontează anual.",
+  "translation": "costuri suplimentare"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Decontul anual al proprietarului pentru costurile suplimentare (de ex. apă, gunoi, administrator). Acesta arată dacă există o plată suplimentară sau un credit.",
+  "translation": "decontul costurilor suplimentare"
+ },
+ "schluesseluebergabe": {
+  "context": "Predarea documentată a tuturor cheilor (număr și tip) între proprietar și chiriaș — la mutarea în și din locuință.",
+  "translation": "predarea cheilor"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Vopsitul și tapetatul la părăsirea locuinței. Dacă chiriașul trebuie să le facă depinde de contract și de starea de la mutare — multe clauze sunt ineficiente.",
+  "translation": "reparații cosmetice"
+ },
+ "sperrmuell": {
+  "context": "Obiecte mari care nu încap în pubelă (mobilă, saltele). Colectarea se programează la serviciul de salubritate al orașului.",
+  "translation": "deșeuri voluminoase"
+ },
+ "staffelmiete": {
+  "context": "Un contract de închiriere în care chiria crește la date fixe cu sume fixe. Majorările sunt stabilite în contract de la început.",
+  "translation": "chirie eșalonată"
+ },
+ "uebergabeprotokoll": {
+  "context": "Un document care consemnează starea locuinței la mutarea în și din locuință: camere, defecte, indici ai contoarelor, chei — cel mai bine cu fotografii și semnături.",
+  "translation": "proces-verbal de predare-primire"
+ },
+ "ummeldung": {
+  "context": "Modificarea adresei înregistrate la biroul de evidență a populației, atunci când vă mutați în interiorul Germaniei.",
+  "translation": "schimbarea domiciliului înregistrat"
+ },
+ "untermiete": {
+  "context": "Chiriașul închiriază mai departe locuința (sau o cameră) unei alte persoane. Pentru aceasta este, de regulă, necesară permisiunea proprietarului.",
+  "translation": "subînchiriere"
+ },
+ "vollmacht": {
+  "context": "O permisiune scrisă ca o altă persoană să poată acționa în numele cuiva — de ex. la predarea cheilor sau la semnarea unui contract.",
+  "translation": "împuternicire"
+ },
+ "warmmiete": {
+  "context": "Chiria totală, inclusiv costurile suplimentare (și, de obicei, încălzirea). Acesta este suma care trebuie plătită efectiv lunar.",
+  "translation": "chirie totală (cu costuri suplimentare)"
+ },
+ "widerruf": {
+  "context": "La multe contracte încheiate online sau la ușă, vă puteți retrage în termen de 14 zile, fără motiv.",
+  "translation": "retragere (revocare)"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Un formular prin care proprietarul (cel care oferă locuința) confirmă că v-ați mutat. Este necesar pentru înregistrarea domiciliului la biroul de evidență a populației.",
+  "translation": "confirmare de domiciliu de la proprietar"
+ },
+ "zaehlerstand": {
+  "context": "Valoarea citită la contorul de electricitate, gaz sau apă. Se notează la mutarea în și din locuință, pentru o facturare corectă.",
+  "translation": "index contor"
+ }
+}

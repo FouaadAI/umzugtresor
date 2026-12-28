@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter/material.dart' hide TableCell;
 
+import '../../../app/l10n_ext.dart';
 import '../../../core/templates/block_model.dart';
 import '../../../core/templates/template_css.dart';
 
@@ -134,16 +135,17 @@ class _BlockWidget extends StatelessWidget {
           thickness: s.borderWidthPt > 0 ? s.borderWidthPt : 0.75,
         );
       case PageBreakBlock _:
-        child = const Padding(
-          padding: EdgeInsets.symmetric(vertical: 6),
+        child = Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(children: [
-            Expanded(child: Divider(color: Colors.blueGrey)),
+            const Expanded(child: Divider(color: Colors.blueGrey)),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Text('Seitenumbruch',
-                  style: TextStyle(color: Colors.blueGrey, fontSize: 11)),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(context.l10n.htmlBlockPageBreak,
+                  style:
+                      const TextStyle(color: Colors.blueGrey, fontSize: 11)),
             ),
-            Expanded(child: Divider(color: Colors.blueGrey)),
+            const Expanded(child: Divider(color: Colors.blueGrey)),
           ]),
         );
     }

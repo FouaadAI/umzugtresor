@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'test_wrap.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart' as sf;
 import 'package:umzugtresor/core/crypto/vault_packer.dart';
@@ -183,6 +184,9 @@ void main() {
         (tester) async {
       final controller = SignaturePadController();
       await tester.pumpWidget(MaterialApp(
+        locale: const Locale('de'),
+        supportedLocales: kTestSupportedLocales,
+        localizationsDelegates: kTestLocalizationDelegates,
         home: Scaffold(
           body: SignaturePad(
             controller: controller,
@@ -227,6 +231,9 @@ void main() {
         addTearDown(tester.view.reset);
         await tester.pumpWidget(ProviderScope(
           child: MaterialApp(
+            locale: const Locale('de'),
+            supportedLocales: kTestSupportedLocales,
+            localizationsDelegates: kTestLocalizationDelegates,
             home: Consumer(
               builder: (context, ref, _) => Scaffold(
                 body: Center(

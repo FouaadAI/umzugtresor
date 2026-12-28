@@ -1,0 +1,226 @@
+{
+ "auditChainComponentNote": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditChainDeviating": {
+  "placeholders": {
+   "list": {
+    "type": "String"
+   }
+  }
+ },
+ "auditChainFailureEntry": {
+  "placeholders": {
+   "id": {
+    "type": "String"
+   },
+   "label": {
+    "type": "String"
+   }
+  }
+ },
+ "auditChainOk": {
+  "placeholders": {
+   "total": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditChainPartial": {
+  "placeholders": {
+   "failures": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "list": {
+    "type": "String"
+   },
+   "ok": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "total": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditChainUnavailable": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditChainVerifyFailed": {
+  "placeholders": {
+   "error": {
+    "type": "String"
+   },
+   "id": {
+    "type": "String"
+   }
+  }
+ },
+ "auditDbFailed": {
+  "placeholders": {
+   "error": {
+    "type": "String"
+   }
+  }
+ },
+ "auditDbFkNote": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditDbOk": {
+  "placeholders": {
+   "version": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditDbViolations": {
+  "placeholders": {
+   "violations": {
+    "type": "String"
+   }
+  }
+ },
+ "auditFilesMissing": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "list": {
+    "type": "String"
+   }
+  }
+ },
+ "auditFilesOrphans": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditFilesSummary": {
+  "placeholders": {
+   "onDisk": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "referenced": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "thumbnails": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditFtsDangling": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditFtsRows": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditHashesAllChecked": {
+  "placeholders": {
+   "total": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditHashesMismatch": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "list": {
+    "type": "String"
+   }
+  }
+ },
+ "auditHashesSampleNote": {
+  "placeholders": {
+   "checked": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "limit": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "rest": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "total": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditMismatchEntry": {
+  "placeholders": {
+   "label": {
+    "type": "String"
+   },
+   "path": {
+    "type": "String"
+   },
+   "reason": {
+    "type": "String"
+   }
+  }
+ },
+ "auditPermDetailHead": {
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "auditPermLine": {
+  "placeholders": {
+   "name": {
+    "type": "String"
+   },
+   "purpose": {
+    "type": "String"
+   },
+   "runtime": {
+    "type": "String"
+   }
+  }
+ }
+}

@@ -17,6 +17,7 @@ import 'dart:io';
 import 'package:flutter/material.dart' hide RelativeRect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
@@ -86,7 +87,8 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
       setState(() => _pageCount = count);
       await _render(1);
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'PDF konnte nicht gelesen werden'));
+      setState(() => _status =
+          errorWithDetail(e, context.l10n.pdfLoadFailed, l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -107,7 +109,11 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
         _selected = null;
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Seite konnte nicht gerendert werden'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfPageLoadFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -116,7 +122,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
   Future<void> _search() async {
     final query = _searchController.text.trim();
     if (query.isEmpty) {
-      setState(() => _status = 'Bitte einen Suchtext eingeben.');
+      setState(() => _status = context.l10n.pdfReplaceEnterQuery);
       return;
     }
     setState(() {
@@ -133,11 +139,11 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
       setState(() => _hits = hits);
       if (hits.isEmpty) {
         setState(() => _status = result.pagesWithoutTextLayer.isEmpty
-            ? 'Kein Treffer für „$query".'
-            : 'Kein Treffer für „$query". Hinweis: Seite(n) '
-                '${result.pagesWithoutTextLayer.join(', ')} haben '
-                'keinen Textlayer (Scan) — dort kann nicht gesucht '
-                'werden.');
+            ? context.l10n.pdfReplaceNoHit(query)
+            : context.l10n.pdfReplaceNoHitScan(
+                result.pagesWithoutTextLayer.join(', '),
+                query,
+              ));
         return;
       }
       final onPage = hits.where((h) => h.pageNumber == _page).toList();
@@ -148,14 +154,18 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
       } else {
         _selectHit(onPage.first);
       }
-      setState(() =>
-          _status = '${hits.length} Treffer gefunden. Tippe auf einen '
-              'markierten Treffer, um ihn zu ersetzen.'
-              '${result.pagesWithoutTextLayer.isEmpty ? '' : ' Seite(n) '
-                  '${result.pagesWithoutTextLayer.join(', ')} haben '
-                  'keinen Textlayer (Scan) und wurden nicht durchsucht.'}');
+      setState(() => _status =
+          context.l10n.pdfReplaceFound(hits.length) +
+              (result.pagesWithoutTextLayer.isEmpty
+                  ? ''
+                  : context.l10n.pdfReplaceNotSearchedSuffix(
+                      result.pagesWithoutTextLayer.join(', '))));
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Suche fehlgeschlagen'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfSearchFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -232,7 +242,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
       setState(() {
         _coverColor = color;
         _eyedropper = false;
-        _status = 'Hintergrundfarbe aus der Seite übernommen.';
+        _status = context.l10n.pdfReplaceBgSampled;
       });
     }
   }
@@ -249,18 +259,18 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
     final hit = _selected;
     final replacement = _replacementController.text.trim();
     if (hit == null) {
-      setState(() => _status = 'Bitte zuerst einen Treffer auswählen.');
+      setState(() => _status = context.l10n.pdfReplaceSelectHitFirst);
       return;
     }
     if (replacement.isEmpty) {
-      setState(() => _status = 'Bitte einen Ersatztext eingeben.');
+      setState(() => _status = context.l10n.pdfReplaceEnterReplacement);
       return;
     }
     final fontSize = double.tryParse(
             _fontSizeController.text.replaceAll(',', '.')) ??
         (hit.fontSize > 0 ? hit.fontSize : hit.bounds.height);
     if (fontSize <= 0) {
-      setState(() => _status = 'Die Schriftgröße muss größer als 0 sein.');
+      setState(() => _status = context.l10n.pdfReplaceFontSizePositive);
       return;
     }
     // Homogenitäts-Warnung (Paket 3): Weicht der Ersatz stark vom
@@ -317,14 +327,18 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
       );
       setState(() {
         _status = switch (outcome) {
-          ExportOutcome.saved => 'Neues PDF gespeichert.',
-          ExportOutcome.shared => 'Neues PDF wurde geteilt.',
+          ExportOutcome.saved => context.l10n.pdfExportNewPdfSaved,
+          ExportOutcome.shared => context.l10n.pdfExportNewPdfShared,
           ExportOutcome.cancelled =>
-            'Ergebnis liegt im App-Ordner (Export abgebrochen).',
+            context.l10n.pdfExportResultInAppFolder,
         };
       });
     } catch (e) {
-      setState(() => _status = errorWithDetail(e, 'Ersetzen fehlgeschlagen'));
+      setState(() => _status = errorWithDetail(
+            e,
+            context.l10n.pdfReplaceFailed,
+            l10n: context.l10n,
+          ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -335,21 +349,15 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
     final rendered = _rendered;
     final info = _pageInfo;
     return Scaffold(
-      appBar: AppBar(title: const Text('Text ersetzen (visuell)')),
+      appBar: AppBar(title: Text(context.l10n.pdfReplaceTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Card(
+          Card(
             child: ListTile(
-              leading: Icon(Icons.warning_amber_outlined),
-              title: Text('Visuelles Ersetzen'),
-              subtitle: Text(
-                'Der neue Text wird über die abgedeckte Stelle '
-                'geschrieben. Der ursprüngliche Text bleibt in der '
-                'Datei enthalten und kann weiterhin gefunden und '
-                'kopiert werden. Um Text endgültig zu entfernen, '
-                'nutze „Schwärzen".',
-              ),
+              leading: const Icon(Icons.warning_amber_outlined),
+              title: Text(context.l10n.pdfReplaceInfoTitle),
+              subtitle: Text(context.l10n.pdfReplaceInfoBody),
             ),
           ),
           const SizedBox(height: 12),
@@ -358,9 +366,9 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
               Expanded(
                 child: TextField(
                   controller: _searchController,
-                  decoration: const InputDecoration(
-                    labelText: 'Suchtext',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.pdfReplaceSearchLabel,
+                    border: const OutlineInputBorder(),
                   ),
                   onSubmitted: (_) => _search(),
                 ),
@@ -368,7 +376,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: _busy ? null : _search,
-                child: const Text('Suchen'),
+                child: Text(context.l10n.pdfSearchButton),
               ),
             ],
           ),
@@ -377,7 +385,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
             onChanged: _busy
                 ? null
                 : (v) => setState(() => _caseSensitive = v ?? false),
-            title: const Text('Groß-/Kleinschreibung beachten'),
+            title: Text(context.l10n.pdfReplaceCaseSensitive),
             dense: true,
             contentPadding: EdgeInsets.zero,
           ),
@@ -385,7 +393,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Text('Seite:'),
+                Text(context.l10n.pdfPageColon),
                 const SizedBox(width: 12),
                 DropdownButton<int>(
                   value: _page,
@@ -400,7 +408,8 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                         },
                 ),
                 const SizedBox(width: 16),
-                Text('${_hitsOnPage.length} Treffer auf dieser Seite'),
+                Text(context.l10n
+                    .pdfReplaceHitsOnPage(_hitsOnPage.length)),
               ],
             ),
           ],
@@ -487,27 +496,28 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
           if (_selected != null) ...[
             const SizedBox(height: 12),
             Text(
-              'Ausgewählt: „${_selected!.text}" '
-              '(Seite ${_selected!.pageNumber}'
-              '${_selected!.fontSize > 0 ? ', ${_selected!.fontSize.toStringAsFixed(1)} pt' : ''}'
-              '${_selected!.fontName.isNotEmpty ? ', ${_selected!.fontName}' : ''})',
+              '${context.l10n.pdfReplaceSelectedBase(
+                    _selected!.pageNumber,
+                    _selected!.text,
+                  )}${_selected!.fontSize > 0
+                      ? context.l10n.pdfReplaceSelectedSize(
+                          _selected!.fontSize.toStringAsFixed(1))
+                      : ''}${_selected!.fontName.isNotEmpty
+                      ? context.l10n
+                          .pdfReplaceSelectedFont(_selected!.fontName)
+                      : ''})',
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Die Schrift wird so ähnlich wie möglich nachgebildet. '
-              'Die Originalschrift ist in der Datei nur teilweise '
-              'enthalten und kann nicht exakt wiederverwendet werden. '
-              'Längerer Ersatztext wird nicht automatisch umgebrochen '
-              'wie in Word — prüfe nach dem Ersetzen, ob alles auf die '
-              'Seite passt.',
-              style: TextStyle(fontSize: 12),
+            Text(
+              context.l10n.pdfReplaceFontNote,
+              style: const TextStyle(fontSize: 12),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _replacementController,
-              decoration: const InputDecoration(
-                labelText: 'Ersatztext',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.pdfReplaceReplacementLabel,
+                border: const OutlineInputBorder(),
               ),
               minLines: 1,
               maxLines: 4,
@@ -522,9 +532,9 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                   width: 110,
                   child: TextField(
                     controller: _fontSizeController,
-                    decoration: const InputDecoration(
-                      labelText: 'Größe (pt)',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.pdfSizePtLabel,
+                      border: const OutlineInputBorder(),
                     ),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
@@ -532,7 +542,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                 ),
                 const SizedBox(width: 12),
                 FilterChip(
-                  label: const Text('Fett'),
+                  label: Text(context.l10n.pdfBold),
                   selected: _bold,
                   onSelected: _busy
                       ? null
@@ -540,7 +550,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                 ),
                 const SizedBox(width: 8),
                 FilterChip(
-                  label: const Text('Kursiv'),
+                  label: Text(context.l10n.pdfItalic),
                   selected: _italic,
                   onSelected: _busy
                       ? null
@@ -551,7 +561,7 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Text('Textfarbe:'),
+                Text(context.l10n.pdfTextColorLabel),
                 const SizedBox(width: 12),
                 PdfStudioColorSwatch(color: _textColor),
                 const SizedBox(width: 12),
@@ -567,20 +577,20 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                             setState(() => _textColor = color);
                           }
                         },
-                  child: const Text('Farbwähler'),
+                  child: Text(context.l10n.pdfColorPicker),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Text('Hintergrund:'),
+                Text(context.l10n.pdfBackgroundLabel),
                 const SizedBox(width: 12),
                 PdfStudioColorSwatch(color: _coverColor),
                 const SizedBox(width: 12),
                 OutlinedButton(
                   onPressed: _busy ? null : _pickColor,
-                  child: const Text('Farbwähler'),
+                  child: Text(context.l10n.pdfColorPicker),
                 ),
                 const SizedBox(width: 8),
                 OutlinedButton.icon(
@@ -588,24 +598,24 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
                       ? null
                       : () => setState(() => _eyedropper = !_eyedropper),
                   icon: const Icon(Icons.colorize_outlined),
-                  label: Text(_eyedropper ? 'Tippe die Seite an …' : 'Pipette'),
+                  label: Text(_eyedropper
+                      ? context.l10n.pdfTapPageHint
+                      : context.l10n.pdfEyedropper),
                 ),
               ],
             ),
             if (!_backgroundUniform) ...[
               const SizedBox(height: 8),
-              const Text(
-                'Hinweis: Über Fotos oder Mustern kann die Abdeckung '
-                'sichtbar sein. Für solche Stellen ist „Schwärzen" die '
-                'sauberere Wahl.',
-                style: TextStyle(fontSize: 12),
+              Text(
+                context.l10n.pdfCoverPhotoHint,
+                style: const TextStyle(fontSize: 12),
               ),
             ],
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: _busy ? null : _apply,
               icon: const Icon(Icons.find_replace_outlined),
-              label: const Text('Ersetzen und als neues PDF exportieren'),
+              label: Text(context.l10n.pdfReplaceApplyExport),
             ),
           ],
           if (_busy) ...[

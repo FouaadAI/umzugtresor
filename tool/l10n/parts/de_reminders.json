@@ -1,0 +1,9 @@
+{
+ "customRemindersTitle": "Eigene Erinnerungen",
+ "customRemindersBody": "Lokale Benachrichtigungen vor dem Kündigungstag oder dem Vertragsende. Leer = keine eigenen Erinnerungen.",
+ "customRemindersEmpty": "Keine eigenen Erinnerungen.",
+ "reminderAddButton": "Erinnerung hinzufügen",
+ "reminderWholeNumberError": "Bitte eine ganze Zahl ab 1 eingeben.",
+ "reminderValueFieldLabel": "Wert",
+ "reminderAnchorFieldLabel": "Bezugspunkt"
+}

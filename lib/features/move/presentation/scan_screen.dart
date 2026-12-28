@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/utils/qr_payload.dart';
@@ -56,10 +57,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     final box = await dao.getBoxByQrPayload(raw.trim());
     if (!mounted) return;
     if (box == null) {
-      showMessage(
-        context,
-        'Dieser Karton wurde nicht gefunden (Karton ${parsed.boxNumber}).',
-      );
+      showMessage(context, context.l10n.scanBoxNotFound(parsed.boxNumber));
       _handling = false;
       return;
     }
@@ -71,13 +69,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('QR-Code scannen'),
+        title: Text(l10n.scanTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.flashlight_on_outlined),
-            tooltip: 'Taschenlampe',
+            tooltip: l10n.scanTorchTooltip,
             onPressed: () => _controller.toggleTorch(),
           ),
         ],
@@ -94,10 +93,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                   padding: const EdgeInsets.all(16),
                   child: Text(
                     _foreignCode == null
-                        ? 'Etikett eines Kartons in den Rahmen halten — '
-                            'der Karton öffnet sich direkt. Funktioniert '
-                            'komplett offline.'
-                        : 'Fremder QR-Code (wird nicht ausgeführt):\n$_foreignCode',
+                        ? l10n.scanHint
+                        : l10n.scanForeignCode(_foreignCode!),
                     textAlign: TextAlign.center,
                   ),
                 ),

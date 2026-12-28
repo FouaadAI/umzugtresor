@@ -1,0 +1,145 @@
+{
+ "commonBaseWithDetail": {
+  "placeholders": {
+   "base": {
+    "type": "String"
+   },
+   "detail": {
+    "type": "String"
+   }
+  }
+ },
+ "commonOperationFailed": {
+  "placeholders": {
+   "operation": {
+    "type": "String"
+   }
+  }
+ },
+ "commonOperationFailedDetail": {
+  "placeholders": {
+   "detail": {
+    "type": "String"
+   },
+   "operation": {
+    "type": "String"
+   }
+  }
+ },
+ "commonSomethingWrong": {
+  "placeholders": {
+   "error": {
+    "type": "String"
+   }
+  }
+ },
+ "dashboardCancelDeadline": {
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "dashboardChecklistProgress": {
+  "placeholders": {
+   "done": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "total": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "dashboardMovingDay": {
+  "placeholders": {
+   "date": {
+    "type": "String"
+   }
+  }
+ },
+ "deadlineInDays": {
+  "placeholders": {
+   "days": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "deadlineOverdue": {
+  "placeholders": {
+   "days": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "offsetDays": {
+  "placeholders": {
+   "value": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "offsetMonths": {
+  "placeholders": {
+   "value": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "offsetWeeks": {
+  "placeholders": {
+   "value": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "reminderBeforeAnchorMissingDate": {
+  "placeholders": {
+   "anchor": {
+    "type": "String"
+   },
+   "offset": {
+    "type": "String"
+   }
+  }
+ },
+ "reminderChipText": {
+  "placeholders": {
+   "date": {
+    "type": "String"
+   },
+   "offset": {
+    "type": "String"
+   }
+  }
+ },
+ "searchNoResults": {
+  "placeholders": {
+   "query": {
+    "type": "String"
+   }
+  }
+ },
+ "statsLine": {
+  "placeholders": {
+   "chars": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "lines": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "words": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ }
+}

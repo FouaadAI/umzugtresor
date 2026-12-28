@@ -18,6 +18,7 @@ import 'dart:math' as math;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'test_wrap.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:umzugtresor/app/providers.dart';
 import 'package:umzugtresor/core/database/database.dart';
@@ -82,7 +83,12 @@ Future<void> _pumpGallery(
   await tester.pumpWidget(
     ProviderScope(
       overrides: _overrides(db, docs),
-      child: const MaterialApp(home: TemplatesHomeScreen()),
+      child: MaterialApp(
+          locale: const Locale('de'),
+          supportedLocales: kTestSupportedLocales,
+          localizationsDelegates: kTestLocalizationDelegates,
+          home: const TemplatesHomeScreen(),
+        ),
     ),
   );
   docs.add(const []);

@@ -13,6 +13,8 @@ library;
 import 'package:flutter/foundation.dart' show debugPrint;
 
 import '../../../core/database/daos/settings_dao.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/generated/app_localizations_de.dart';
 import '../../../core/database/daos/vault_dao.dart';
 import '../../../core/database/database.dart';
 import '../../../core/notifications/reminder_scheduler.dart';
@@ -81,6 +83,23 @@ class ReminderSync {
   final ReminderScheduler scheduler;
   final VaultDao vaultDao;
   final SettingsDao settingsDao;
+
+  /// Sprache der Benachrichtigungstexte (§10.20). Standard ist die
+  /// Quellsprache Deutsch; App-Start und Provider setzen die jeweils
+  /// aufgelöste UI-Sprache über [setLocalizations]. Bereits geplante
+  /// Benachrichtigungen werden beim nächsten Abgleich (oder über
+  /// [rescheduleAll] nach einem Sprachwechsel) neu geschrieben.
+  AppLocalizations _l10n = AppLocalizationsDe();
+
+  /// Setzt die Sprache der Benachrichtigungstexte und des
+  /// Benachrichtigungskanals.
+  void setLocalizations(AppLocalizations l10n) {
+    _l10n = l10n;
+    scheduler.setChannelTexts(
+      name: l10n.notifyChannelName,
+      description: l10n.notifyChannelDescription,
+    );
+  }
 
   /// Scheduler-/Plugin-Fehler dürfen nie in die Aufrufer durchschlagen
   /// (v1.5.1, Fehler 1/§10.14): Erinnerungen sind eine Komfort-Funktion,
@@ -183,8 +202,8 @@ class ReminderSync {
         request: ReminderRequest(
           entityType: customNoticeEntityType(entityType),
           entityId: entityId,
-          title: 'Kündigung spätestens: $title',
-          body: 'Der letzte Kündigungstag rückt näher — jetzt prüfen.',
+          title: _l10n.notifyNoticeTitle(title),
+          body: _l10n.notifyNoticeBody,
           deadline: noticeDeadlineDate!,
           payload: payload,
         ),
@@ -196,8 +215,8 @@ class ReminderSync {
         request: ReminderRequest(
           entityType: customEndEntityType(entityType),
           entityId: entityId,
-          title: 'Frist: $title',
-          body: 'Vertrag/Dokument läuft bald aus — jetzt prüfen.',
+          title: _l10n.notifyDeadlineTitle(title),
+          body: _l10n.notifyExpiryBody,
           deadline: contractEnd!,
           payload: payload,
         ),
@@ -271,8 +290,8 @@ class ReminderSync {
         request: ReminderRequest(
           entityType: reminderEntityDocumentWarranty,
           entityId: doc.id,
-          title: 'Garantie läuft aus: ${doc.title}',
-          body: 'Die eingetragene Garantie endet bald — jetzt prüfen.',
+          title: _l10n.notifyWarrantyTitle(doc.title),
+          body: _l10n.notifyWarrantyBody,
           deadline: DateTime.fromMillisecondsSinceEpoch(doc.warrantyUntil!),
           payload: payload,
         ),
@@ -284,9 +303,8 @@ class ReminderSync {
         request: ReminderRequest(
           entityType: reminderEntityDocumentGuarantee,
           entityId: doc.id,
-          title: 'Gewährleistung (eigene Angabe) endet: ${doc.title}',
-          body: 'Das von dir eingetragene Gewährleistungsende rückt '
-              'näher — eigene Angabe, keine Rechtsberatung.',
+          title: _l10n.notifyGuaranteeTitle(doc.title),
+          body: _l10n.notifyGuaranteeBody,
           deadline:
               DateTime.fromMillisecondsSinceEpoch(doc.guaranteeUntil!),
           payload: payload,
@@ -301,8 +319,8 @@ class ReminderSync {
       request: ReminderRequest(
         entityType: reminderEntityDocument,
         entityId: doc.id,
-        title: 'Frist: ${doc.title}',
-        body: 'Vertrag/Dokument läuft bald aus — jetzt prüfen.',
+        title: _l10n.notifyDeadlineTitle(doc.title),
+        body: _l10n.notifyExpiryBody,
         deadline: end,
         payload: payload,
       ),
@@ -417,9 +435,8 @@ class ReminderSync {
         request: ReminderRequest(
           entityType: reminderEntityDeposit,
           entityId: deposit.id,
-          title: 'Kaution: Rückzahlung fällig',
-          body: 'Die selbst gesetzte Frist für die Kaution-Rückzahlung '
-              'ist erreicht — Stand prüfen.',
+          title: _l10n.notifyDepositTitle,
+          body: _l10n.notifyDepositBody,
           deadline:
               DateTime.fromMillisecondsSinceEpoch(deposit.returnDueDate!),
           payload: payload,
@@ -432,9 +449,8 @@ class ReminderSync {
         request: ReminderRequest(
           entityType: reminderEntityDepositUtilities,
           entityId: deposit.id,
-          title: 'Nebenkostenabrechnung: Frist',
-          body: 'Die selbst gesetzte Frist für die Nebenkostenabrechnung '
-              'ist erreicht — Stand prüfen.',
+          title: _l10n.notifyUtilitiesTitle,
+          body: _l10n.notifyUtilitiesBody,
           deadline:
               DateTime.fromMillisecondsSinceEpoch(deposit.utilitiesDueDate!),
           payload: payload,

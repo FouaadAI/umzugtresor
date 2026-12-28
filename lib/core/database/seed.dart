@@ -1,7 +1,11 @@
-/// Seed-Daten (Spezifikation Anhang A/B): DE-Umzugscheckliste mit Offsets
+/// Seed-Daten (Spezifikation Anhang A/B): Umzugscheckliste mit Offsets
 /// relativ zum Umzugstag und Standardräume. Der Seed ist Code, wird einmal
 /// je Umzug/Übergabe eingefügt und gehört danach dem Nutzer (änder- und
 /// löschbar, kein Re-Seed bei App-Updates, Spezifikation §6.5).
+///
+/// Seit v2.0.0 (§10.20) führen die Tabellen nur noch l10n-Schlüssel; der
+/// Text wird beim Einfügen über [seedText] in der aktuell gewählten
+/// Sprache aufgelöst. Bereits eingefügte Einträge bleiben unverändert.
 library;
 
 /// Ein Checklisten-Vorlageneintrag.
@@ -9,162 +13,176 @@ class ChecklistTemplateItem {
   const ChecklistTemplateItem({
     required this.daysOffset,
     required this.category,
-    required this.title,
-    this.description = '',
+    required this.titleKey,
+    this.descriptionKey,
   });
 
   final int daysOffset;
 
   /// admin | contracts | home | finance | other
   final String category;
-  final String title;
-  final String description;
+
+  /// l10n-Schlüssel des Titels (siehe tool/l10n, Präfix seedItem).
+  final String titleKey;
+
+  /// l10n-Schlüssel der Beschreibung, falls vorhanden.
+  final String? descriptionKey;
 }
 
-/// DE-Umzugscheckliste (Anhang A). Fristen sind Orientierung und örtlich
+/// Umzugscheckliste (Anhang A). Fristen sind Orientierung und örtlich
 /// zu prüfen — die App gibt keine Rechtsgarantie (Spezifikation §18.3).
 const List<ChecklistTemplateItem> checklistTemplate = [
   ChecklistTemplateItem(
     daysOffset: -90,
     category: 'contracts',
-    title: 'Mietvertrag neue Wohnung unterschrieben, Kaution geklärt',
+    titleKey: 'seedItemLeaseSigned',
   ),
   ChecklistTemplateItem(
     daysOffset: -90,
     category: 'admin',
-    title: 'Alte Wohnung fristgerecht kündigen',
-    description: 'Frist im eigenen Mietvertrag prüfen.',
+    titleKey: 'seedItemTerminateOld',
+    descriptionKey: 'seedItemTerminateOldDesc',
   ),
   ChecklistTemplateItem(
     daysOffset: -60,
     category: 'contracts',
-    title: 'Umzugsfirma/Transport buchen oder Helfer organisieren',
+    titleKey: 'seedItemMovers',
   ),
   ChecklistTemplateItem(
     daysOffset: -30,
     category: 'contracts',
-    title: 'Strom/Gas: Abmeldung alt, Anmeldung neu',
-    description: 'Zählerstände am Übergabetag notieren (Übergabe-Modul).',
+    titleKey: 'seedItemUtilities',
+    descriptionKey: 'seedItemUtilitiesDesc',
   ),
   ChecklistTemplateItem(
     daysOffset: -30,
     category: 'contracts',
-    title: 'Internet/Telefon ummelden oder neu abschließen',
+    titleKey: 'seedItemInternet',
   ),
   ChecklistTemplateItem(
     daysOffset: -30,
     category: 'admin',
-    title: 'Nachsendeauftrag bei der Post einrichten',
+    titleKey: 'seedItemMailForwarding',
   ),
   ChecklistTemplateItem(
     daysOffset: -21,
     category: 'home',
-    title: 'Kartons, Verpackung, Etiketten besorgen; ausmisten',
+    titleKey: 'seedItemPackingSupplies',
   ),
   ChecklistTemplateItem(
     daysOffset: -14,
     category: 'admin',
-    title: 'Arbeitgeber, Krankenkasse, Bank über neue Adresse informieren',
+    titleKey: 'seedItemNotifyAddress',
   ),
   ChecklistTemplateItem(
     daysOffset: -14,
     category: 'finance',
-    title: 'Daueraufträge und Abos auf neue Adresse/Kosten prüfen',
+    titleKey: 'seedItemStandingOrders',
   ),
   ChecklistTemplateItem(
     daysOffset: -7,
     category: 'home',
-    title: 'Schlüsselübergabe-Termine alt/neu vereinbaren',
+    titleKey: 'seedItemKeyHandoverDates',
   ),
   ChecklistTemplateItem(
     daysOffset: -7,
     category: 'home',
-    title: 'Kühlschrank abtauen, Gefriergut verbrauchen',
+    titleKey: 'seedItemDefrostFridge',
   ),
   ChecklistTemplateItem(
     daysOffset: -1,
     category: 'home',
-    title: 'Zählerstände alte Wohnung fotografieren',
-    description: 'Am besten direkt im Übergabe-Modul erfassen.',
+    titleKey: 'seedItemMeterPhotos',
+    descriptionKey: 'seedItemMeterPhotosDesc',
   ),
   ChecklistTemplateItem(
     daysOffset: 0,
     category: 'home',
-    title: 'Umzugstag: Kartons zählen, QR-Scan beim Ein-/Ausladen',
+    titleKey: 'seedItemMovingDay',
   ),
   ChecklistTemplateItem(
     daysOffset: 0,
     category: 'home',
-    title: 'Übergabeprotokoll alte und neue Wohnung mit Fotos + Signatur',
+    titleKey: 'seedItemHandoverProtocol',
   ),
   ChecklistTemplateItem(
     daysOffset: 3,
     category: 'home',
-    title: 'Namensschilder Klingel/Briefkasten, Wohnung auf Mängel prüfen',
+    titleKey: 'seedItemNamePlates',
   ),
   ChecklistTemplateItem(
     daysOffset: 7,
     category: 'admin',
-    title: 'Ummeldung beim Bürgeramt',
-    description: 'Übliche Frist: 14 Tage nach Einzug — bitte örtlich prüfen.',
+    titleKey: 'seedItemRegistration',
+    descriptionKey: 'seedItemRegistrationDesc',
   ),
   ChecklistTemplateItem(
     daysOffset: 7,
     category: 'admin',
-    title: 'Rundfunkbeitrag ummelden',
+    titleKey: 'seedItemBroadcastFee',
   ),
   ChecklistTemplateItem(
     daysOffset: 14,
     category: 'admin',
-    title: 'Kfz ummelden (falls vorhanden), Versicherungen Adresse ändern',
+    titleKey: 'seedItemCarInsurance',
   ),
   ChecklistTemplateItem(
     daysOffset: 30,
     category: 'finance',
-    title: 'Kautionsrückzahlung alte Wohnung verfolgen',
-    description: 'Im Kautions-Ledger der Übergabe dokumentieren.',
+    titleKey: 'seedItemDepositReturn',
+    descriptionKey: 'seedItemDepositReturnDesc',
   ),
   ChecklistTemplateItem(
     daysOffset: 30,
     category: 'home',
-    title: 'Alle Kartons ausgepackt? Inventar für Hausratversicherung exportieren',
+    titleKey: 'seedItemUnpackInventory',
   ),
 ];
 
-/// Standardräume für Übergaben (Anhang B) — Vorschläge, Freitext möglich.
-const List<String> standardRooms = [
-  'Flur',
-  'Wohnzimmer',
-  'Schlafzimmer',
-  'Kinderzimmer',
-  'Küche',
-  'Bad',
-  'WC',
-  'Balkon/Terrasse',
-  'Keller',
-  'Abstellraum',
-  'Garage/Stellplatz',
+/// Standardräume für Übergaben (Anhang B) als l10n-Schlüssel —
+/// Vorschläge, Freitext möglich.
+const List<String> standardRoomKeys = [
+  'seedRoomHallway',
+  'seedRoomLivingRoom',
+  'seedRoomBedroom',
+  'seedRoomKidsRoom',
+  'seedRoomKitchen',
+  'seedRoomBathroom',
+  'seedRoomWc',
+  'seedRoomBalcony',
+  'seedRoomBasement',
+  'seedRoomStorage',
+  'seedRoomGarage',
 ];
 
-/// Vorschläge für Schlüsseltypen (Anhang B).
-const List<String> keyTypeSuggestions = [
-  'Wohnung',
-  'Haustür',
-  'Briefkasten',
-  'Keller',
-  'Garage',
-  'Sonstige',
+/// Vorschläge für Schlüsseltypen (Anhang B) als l10n-Schlüssel.
+const List<String> keyTypeSuggestionKeys = [
+  'seedKeyTypeFlat',
+  'seedKeyTypeFrontDoor',
+  'seedKeyTypeMailbox',
+  'seedKeyTypeBasement',
+  'seedKeyTypeGarage',
+  'seedKeyTypeOther',
 ];
 
-/// Vorschläge für Zielräume von Kartons.
-const List<String> targetRoomSuggestions = [
-  'Wohnzimmer',
-  'Schlafzimmer',
-  'Kinderzimmer',
-  'Küche',
-  'Bad',
-  'Flur',
-  'Keller',
-  'Büro',
-  'Abstellraum',
+/// Vorschläge für Zielräume von Kartons als l10n-Schlüssel.
+const List<String> targetRoomSuggestionKeys = [
+  'seedRoomLivingRoom',
+  'seedRoomBedroom',
+  'seedRoomKidsRoom',
+  'seedRoomKitchen',
+  'seedRoomBathroom',
+  'seedRoomHallway',
+  'seedRoomBasement',
+  'seedRoomOffice',
+  'seedRoomStorage',
 ];
+
+/// Alter Name für [standardRoomKeys] (bis v1.9.0 Klartextliste).
+const List<String> standardRooms = standardRoomKeys;
+
+/// Alter Name für [keyTypeSuggestionKeys] (bis v1.9.0 Klartextliste).
+const List<String> keyTypeSuggestions = keyTypeSuggestionKeys;
+
+/// Alter Name für [targetRoomSuggestionKeys] (bis v1.9.0 Klartextliste).
+const List<String> targetRoomSuggestions = targetRoomSuggestionKeys;

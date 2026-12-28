@@ -6,9 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
+import '../../../core/utils/dates.dart';
 import 'move_list_screen.dart';
 
 class MoveDetailScreen extends ConsumerWidget {
@@ -18,29 +20,27 @@ class MoveDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final async = ref.watch(moveDetailProvider(id));
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Umzug'),
+        title: Text(l10n.moveDetailTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
-            tooltip: 'Bearbeiten',
+            tooltip: l10n.edit,
             onPressed: () => context.go('/move/$id/edit'),
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Löschen',
+            tooltip: l10n.delete,
             onPressed: () async {
               final m = async.valueOrNull;
               if (m == null) return;
               final confirmed = await showConfirmDialog(
                 context,
-                title: 'Umzug löschen?',
-                message:
-                    'Der Umzug „${m.title}“ wird mit allen Kartons, '
-                    'Gegenständen, Checklistenpunkten und Kosten endgültig '
-                    'gelöscht.',
+                title: l10n.moveDetailDeleteTitle,
+                message: l10n.moveDetailDeleteMessage(m.title),
               );
               if (!confirmed) return;
               await ref.read(moveDaoProvider).deleteMove(id);
@@ -51,10 +51,10 @@ class MoveDetailScreen extends ConsumerWidget {
       ),
       body: AsyncValueView<MoveRow?>(
         value: async,
-        emptyText: 'Umzug nicht gefunden.',
+        emptyText: l10n.moveNotFound,
         data: (m) {
           if (m == null) {
-            return const Center(child: Text('Umzug nicht gefunden.'));
+            return Center(child: Text(l10n.moveNotFound));
           }
           return ListView(
             children: [
@@ -65,64 +65,59 @@ class MoveDetailScreen extends ConsumerWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 subtitle: Text(
-                  '${m.targetDate != null ? 'Umzugstag: ${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(m.targetDate!))}' : 'Umzugstag offen'}'
-                  '${m.oldAddress.isNotEmpty ? '\nVon: ${m.oldAddress}' : ''}'
-                  '${m.newAddress.isNotEmpty ? '\nNach: ${m.newAddress}' : ''}',
+                  '${m.targetDate != null ? l10n.moveMovingDay(formatDate(DateTime.fromMillisecondsSinceEpoch(m.targetDate!), l10n.localeName)) : l10n.moveDetailMovingDayOpen}'
+                  '${m.oldAddress.isNotEmpty ? '\n${l10n.moveDetailFromAddress(m.oldAddress)}' : ''}'
+                  '${m.newAddress.isNotEmpty ? '\n${l10n.moveListToAddress(m.newAddress)}' : ''}',
                 ),
                 isThreeLine: true,
               ),
               const Divider(),
               _Tile(
                 icon: Icons.inventory_2_outlined,
-                title: 'Kartons',
-                subtitle:
-                    'Kartons anlegen, Gegenstände erfassen, Status pflegen',
+                title: l10n.moveDetailBoxesTitle,
+                subtitle: l10n.moveDetailBoxesSubtitle,
                 onTap: () => context.go('/move/$id/boxes'),
               ),
               _Tile(
                 icon: Icons.search,
-                title: 'Wo ist …?',
-                subtitle:
-                    'Gegenstand suchen — Standort, Zielraum und Status auf einen Blick',
+                title: l10n.moveDetailFindTitle,
+                subtitle: l10n.moveDetailFindSubtitle,
                 onTap: () => context.go('/move/$id/find'),
               ),
               _Tile(
                 icon: Icons.assignment_return_outlined,
-                title: 'Retouren & Schäden',
-                subtitle:
-                    'Vorgänge mit Fotos, Status und Kaufbeleg aus dem Tresor',
+                title: l10n.moveCasesTitle,
+                subtitle: l10n.moveDetailCasesSubtitle,
                 onTap: () => context.go('/move/$id/cases'),
               ),
               _Tile(
                 icon: Icons.qr_code_scanner,
-                title: 'QR-Code scannen',
-                subtitle:
-                    'Etikett scannen — der Karton öffnet sich direkt (offline)',
+                title: l10n.scanTitle,
+                subtitle: l10n.moveDetailScanSubtitle,
                 onTap: () => context.go('/move/$id/scan'),
               ),
               _Tile(
                 icon: Icons.checklist,
-                title: 'Checkliste',
-                subtitle: 'Deutsche Umzugscheckliste mit Fristen zum Umzugstag',
+                title: l10n.checklistTitle,
+                subtitle: l10n.moveDetailChecklistSubtitle,
                 onTap: () => context.go('/move/$id/checklist'),
               ),
               _Tile(
                 icon: Icons.payments_outlined,
-                title: 'Kosten & Budget',
-                subtitle:
-                    'Umzugskosten mit Budget-Fortschrittsbalken und Belegen',
+                title: l10n.costsTitle,
+                subtitle: l10n.moveDetailCostsSubtitle,
                 onTap: () => context.go('/move/$id/costs'),
               ),
               _Tile(
                 icon: Icons.print_outlined,
-                title: 'QR-Etikettenbogen',
-                subtitle: 'A4-Bogen mit Schneidemarkierungen als PDF',
+                title: l10n.labelsTitle,
+                subtitle: l10n.moveDetailLabelsSubtitle,
                 onTap: () => context.go('/move/$id/labels'),
               ),
               _Tile(
                 icon: Icons.shield_outlined,
-                title: 'Versicherungsinventar',
-                subtitle: 'Inventar mit Schätzwerten als PDF exportieren',
+                title: l10n.inventoryTitle,
+                subtitle: l10n.moveDetailInventorySubtitle,
                 onTap: () => context.go('/move/$id/inventory'),
               ),
             ],

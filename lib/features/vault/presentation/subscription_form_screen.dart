@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
+import '../../../app/labels.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -14,6 +16,7 @@ import '../../../core/utils/money.dart';
 import '../application/reminder_sync.dart';
 import '../domain/subscription_projection.dart';
 import 'notice_reminders_field.dart';
+import 'subscriptions_screen.dart';
 import '../../../core/utils/user_error.dart';
 
 class SubscriptionFormScreen extends ConsumerStatefulWidget {
@@ -57,7 +60,7 @@ class _SubscriptionFormScreenState
         await ref.read(vaultDaoProvider).getSubscription(widget.id!);
     if (!mounted) return;
     if (existing == null) {
-      showMessage(context, 'Abo nicht gefunden.');
+      showMessage(context, context.l10n.subNotFound);
       context.go('/vault/subs');
       return;
     }
@@ -144,15 +147,16 @@ class _SubscriptionFormScreenState
       final granted =
           await ref.read(reminderSyncProvider).syncSubscription(saved);
       if (!granted && mounted) {
-        showMessage(
-          context,
-          'Benachrichtigungen sind nicht erlaubt — die Frist bleibt in '
-          'der App sichtbar, es kommt aber keine Erinnerung.',
-        );
+        showMessage(context, context.l10n.vaultNotificationsNotAllowed);
       }
       if (mounted) context.go('/vault/subs');
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -160,26 +164,25 @@ class _SubscriptionFormScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (!_loaded) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final cents = parseGermanAmountToCents(_amount.text);
     return Scaffold(
       appBar: AppBar(
-        title: Text(_existing == null ? 'Abo hinzufügen' : 'Abo bearbeiten'),
+        title: Text(_existing == null ? l10n.subAddTitle : l10n.subEditTitle),
         actions: [
           if (_existing != null && !_existing!.isCancelled)
             IconButton(
               icon: const Icon(Icons.cancel_outlined),
-              tooltip: 'Als gekündigt markieren',
+              tooltip: l10n.subMarkCancelledTooltip,
               onPressed: () async {
                 final confirmed = await showConfirmDialog(
                   context,
-                  title: 'Als gekündigt markieren?',
-                  message:
-                      'Das Abo „${_existing!.title}“ wird als gekündigt '
-                      'markiert und zählt nicht mehr zur Monatsbelastung.',
-                  confirmLabel: 'Gekündigt',
+                  title: l10n.subMarkCancelledTitle,
+                  message: l10n.subMarkCancelledMessage(_existing!.title),
+                  confirmLabel: l10n.docStatusCancelled,
                 );
                 if (!confirmed) return;
                 final dao = ref.read(vaultDaoProvider);
@@ -198,12 +201,12 @@ class _SubscriptionFormScreenState
           if (_existing != null)
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Löschen',
+              tooltip: l10n.delete,
               onPressed: () async {
                 final confirmed = await showConfirmDialog(
                   context,
-                  title: 'Abo löschen?',
-                  message: 'Das Abo „${_existing!.title}“ wird gelöscht.',
+                  title: l10n.subDeleteTitle,
+                  message: l10n.subDeleteMessage(_existing!.title),
                 );
                 if (!confirmed) return;
                 final dao = ref.read(vaultDaoProvider);
@@ -231,21 +234,21 @@ class _SubscriptionFormScreenState
           children: [
             TextFormField(
               controller: _title,
-              decoration: const InputDecoration(labelText: 'Titel *'),
+              decoration: InputDecoration(labelText: l10n.docTitleLabel),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Bitte Titel eingeben' : null,
+                  (v == null || v.trim().isEmpty) ? l10n.vaultTitleRequired : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _provider,
-              decoration: const InputDecoration(labelText: 'Anbieter'),
+              decoration: InputDecoration(labelText: l10n.subProviderLabel),
             ),
             const SizedBox(height: 12),
-            MoneyField(label: 'Betrag', controller: _amount),
+            MoneyField(label: l10n.subAmountLabel, controller: _amount),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _cycle,
-              decoration: const InputDecoration(labelText: 'Abrechnung'),
+              decoration: InputDecoration(labelText: l10n.subBillingLabel),
               items: [
                 for (final c in [
                   'weekly',
@@ -256,7 +259,7 @@ class _SubscriptionFormScreenState
                 ])
                   DropdownMenuItem(
                     value: c,
-                    child: Text(billingCycleLabel(c)),
+                    child: Text(billingCycleLabelLocalized(l10n, c)),
                   ),
               ],
               onChanged: (v) => setState(() => _cycle = v ?? _cycle),
@@ -265,15 +268,21 @@ class _SubscriptionFormScreenState
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Hochrechnung: ${formatCentsDeWithCurrency(monthlyCostCents(amountCents: cents, billingCycle: _cycle))} pro Monat · '
-                  '${formatCentsDeWithCurrency(yearlyCostCents(amountCents: cents, billingCycle: _cycle))} pro Jahr',
+                  l10n.subProjection(
+                    formatMoneyCents(
+                        monthlyCostCents(amountCents: cents, billingCycle: _cycle),
+                        l10n.localeName),
+                    formatMoneyCents(
+                        yearlyCostCents(amountCents: cents, billingCycle: _cycle),
+                        l10n.localeName),
+                  ),
                 ),
               ),
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Nächste Verlängerung / Vertragsende'),
-              subtitle: Text(formatDateLabel(_nextRenewal)),
+              title: Text(l10n.subNextRenewalLabel),
+              subtitle: Text(formatDate(_nextRenewal, l10n.localeName)),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -302,10 +311,9 @@ class _SubscriptionFormScreenState
                   child: TextFormField(
                     controller: _noticeDays,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Kündigungsfrist',
-                      helperText:
-                          '„Kündigen bis“ = Verlängerung minus Frist.',
+                    decoration: InputDecoration(
+                      labelText: l10n.docNoticePeriodLabel,
+                      helperText: l10n.subNoticePeriodHelper,
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -315,13 +323,17 @@ class _SubscriptionFormScreenState
                   width: 130,
                   child: DropdownButtonFormField<String>(
                     initialValue: _noticeUnit,
-                    decoration: const InputDecoration(labelText: 'Einheit'),
-                    items: const [
-                      DropdownMenuItem(value: 'days', child: Text('Tage')),
+                    decoration: InputDecoration(labelText: l10n.vaultUnitLabel),
+                    items: [
                       DropdownMenuItem(
-                          value: 'weeks', child: Text('Wochen')),
+                          value: 'days',
+                          child: Text(noticePeriodUnitLabel(l10n, 'days'))),
                       DropdownMenuItem(
-                          value: 'months', child: Text('Monate')),
+                          value: 'weeks',
+                          child: Text(noticePeriodUnitLabel(l10n, 'weeks'))),
+                      DropdownMenuItem(
+                          value: 'months',
+                          child: Text(noticePeriodUnitLabel(l10n, 'months'))),
                     ],
                     onChanged: (v) =>
                         setState(() => _noticeUnit = v ?? _noticeUnit),
@@ -334,9 +346,17 @@ class _SubscriptionFormScreenState
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
-                  'Kündigung spätestens am: '
-                  '${formatDateLabel(noticeDeadline(contractEnd: _nextRenewal!, noticePeriodDays: int.parse(_noticeDays.text.trim()), noticePeriodUnit: _noticeUnit))} '
-                  '(Verlängerung: ${formatDateLabel(_nextRenewal)})',
+                  l10n.subNoticeDeadlineLine(
+                    formatDate(
+                      noticeDeadline(
+                          contractEnd: _nextRenewal!,
+                          noticePeriodDays:
+                              int.parse(_noticeDays.text.trim()),
+                          noticePeriodUnit: _noticeUnit),
+                      l10n.localeName,
+                    ),
+                    formatDate(_nextRenewal, l10n.localeName),
+                  ),
                 ),
               ),
             const SizedBox(height: 12),
@@ -357,12 +377,12 @@ class _SubscriptionFormScreenState
             TextFormField(
               controller: _notes,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Notizen'),
+              decoration: InputDecoration(labelText: l10n.vaultNotes),
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Speichern …' : 'Speichern'),
+              child: Text(_saving ? l10n.vaultSaving : l10n.save),
             ),
           ],
         ),

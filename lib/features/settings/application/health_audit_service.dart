@@ -18,6 +18,8 @@ import 'package:drift/drift.dart' show Variable;
 import '../../../core/database/daos/settings_dao.dart';
 import '../../../core/database/database.dart';
 import '../../../core/media/media_store.dart';
+import '../../../l10n/generated/app_localizations.dart';
+import '../../../l10n/generated/app_localizations_de.dart';
 import '../../handover/application/handover_service.dart';
 
 /// Status eines Prüfpunkts.
@@ -179,34 +181,32 @@ AuditCheckResult evaluateFileHashSample({
   required int checked,
   required int total,
   required List<String> mismatches,
+  AppLocalizations? l10n,
 }) {
+  final texts = l10n ?? AppLocalizationsDe();
   final sampleNote = total > checked
-      ? 'Stichprobe von $checked Dateien (von $total Dateien mit '
-            'gespeichertem Hash; Begrenzung auf $hashSampleLimit aus '
-            'Performance-Gründen, Auswahl in Pfad-Reihenfolge — die '
-            'übrigen ${total - checked} Dateien waren nicht Teil der '
-            'Stichprobe).'
-      : 'Alle $total Dateien mit gespeichertem Hash wurden geprüft '
-            '(keine Stichproben-Kürzung nötig).';
+      ? texts.auditHashesSampleNote(
+          checked,
+          hashSampleLimit,
+          total - checked,
+          total,
+        )
+      : texts.auditHashesAllChecked(total);
   if (total == 0) {
-    return const AuditCheckResult(
+    return AuditCheckResult(
       id: 'fileHashes',
       status: AuditStatus.ok,
-      title: 'Datei-Hashes (SHA-256)',
-      detail:
-          'Keine Dateien mit gespeichertem SHA-256 vorhanden — '
-          'nichts zu prüfen.',
+      title: texts.auditTitleFileHashes,
+      detail: texts.auditHashesNone,
     );
   }
   if (mismatches.isNotEmpty) {
     return AuditCheckResult(
       id: 'fileHashes',
       status: AuditStatus.error,
-      title: 'Datei-Hashes (SHA-256)',
+      title: texts.auditTitleFileHashes,
       detail:
-          '$sampleNote ${mismatches.length} Datei(en) stimmen '
-          'NICHT mit dem gespeicherten Hash überein oder fehlen: '
-          '${mismatches.take(AuditCheckResult.maxExamples).join(', ')}'
+          '$sampleNote ${texts.auditHashesMismatch(mismatches.length, mismatches.take(AuditCheckResult.maxExamples).join(', '))}'
           '${mismatches.length > AuditCheckResult.maxExamples ? ' …' : ''}',
       examples: mismatches.take(AuditCheckResult.maxExamples).toList(),
     );
@@ -214,8 +214,8 @@ AuditCheckResult evaluateFileHashSample({
   return AuditCheckResult(
     id: 'fileHashes',
     status: AuditStatus.ok,
-    title: 'Datei-Hashes (SHA-256)',
-    detail: '$sampleNote Alle geprüften Hashes stimmen überein.',
+    title: texts.auditTitleFileHashes,
+    detail: '$sampleNote ${texts.auditHashesOkSuffix}',
   );
 }
 
@@ -226,32 +226,28 @@ AuditCheckResult evaluateFtsConsistency({
   required int danglingRows,
   required bool integrityCheckRan,
   required bool integrityCheckOk,
+  AppLocalizations? l10n,
 }) {
+  final texts = l10n ?? AppLocalizationsDe();
   if (!tableExists) {
-    return const AuditCheckResult(
+    return AuditCheckResult(
       id: 'fts',
       status: AuditStatus.error,
-      title: 'Suchindex (FTS5)',
-      detail:
-          'Die FTS5-Tabelle „search_index" existiert nicht — die '
-          'Volltextsuche fällt auf die langsamere LIKE-Suche zurück.',
+      title: texts.auditTitleFts,
+      detail: texts.auditFtsMissing,
     );
   }
   final parts = <String>[
-    'Index-Zeilen: $indexRows.',
+    texts.auditFtsRows(indexRows),
     if (integrityCheckRan)
       integrityCheckOk
-          ? 'Das FTS5-Kommando „integrity-check" lief erfolgreich '
-                '(interne Index-Struktur in Ordnung).'
-          : 'Das FTS5-Kommando „integrity-check" meldete einen Fehler.'
+          ? texts.auditFtsIntegrityOk
+          : texts.auditFtsIntegrityError
     else
-      'Das FTS5-Kommando „integrity-check" wird von der gebündelten '
-          'SQLite-Version nicht unterstützt — geprüft wurde stattdessen '
-          'der Verweis-Abgleich unten.',
+      texts.auditFtsIntegrityUnsupported,
     danglingRows == 0
-        ? 'Keine Index-Zeilen verweisen auf gelöschte Datensätze.'
-        : '$danglingRows Index-Zeile(n) verweisen auf Datensätze, die '
-              'es nicht mehr gibt (veraltete Suchtreffer möglich).',
+        ? texts.auditFtsNoDangling
+        : texts.auditFtsDangling(danglingRows),
   ];
   final status = (integrityCheckRan && !integrityCheckOk)
       ? AuditStatus.error
@@ -259,7 +255,7 @@ AuditCheckResult evaluateFtsConsistency({
   return AuditCheckResult(
     id: 'fts',
     status: status,
-    title: 'Suchindex (FTS5)',
+    title: texts.auditTitleFts,
     detail: parts.join(' '),
   );
 }
@@ -269,12 +265,14 @@ AuditCheckResult evaluateFtsConsistency({
 class DeclaredPermission {
   const DeclaredPermission({
     required this.name,
-    required this.purpose,
+    required this.purposeKey,
     required this.runtimeCheckable,
   });
 
   final String name;
-  final String purpose;
+
+  /// l10n-Schlüssel des Zwecktexts (Anzeige im Audit, §10.20).
+  final String purposeKey;
 
   /// Ob ein vorhandener Mechanismus den Laufzeit-Status ehrlich
   /// liefern kann (nur POST_NOTIFICATIONS über
@@ -288,30 +286,49 @@ class DeclaredPermission {
 const List<DeclaredPermission> declaredPermissions = [
   DeclaredPermission(
     name: 'INTERNET',
-    purpose: 'Nur für die Update-Prüfung (kleine Versionsdatei).',
+    purposeKey: 'auditPermInternetPurpose',
     runtimeCheckable: false,
   ),
   DeclaredPermission(
     name: 'CAMERA',
-    purpose: 'QR-Scan und Fotos in der App.',
+    purposeKey: 'auditPermCameraPurpose',
     runtimeCheckable: false,
   ),
   DeclaredPermission(
     name: 'POST_NOTIFICATIONS',
-    purpose: 'Lokale Erinnerungen an Fristen.',
+    purposeKey: 'auditPermNotificationsPurpose',
     runtimeCheckable: true,
   ),
   DeclaredPermission(
     name: 'RECEIVE_BOOT_COMPLETED',
-    purpose: 'Erinnerungen nach Geräteneustart neu planen.',
+    purposeKey: 'auditPermBootPurpose',
     runtimeCheckable: false,
   ),
   DeclaredPermission(
     name: 'VIBRATE',
-    purpose: 'Vibration bei Benachrichtigungen.',
+    purposeKey: 'auditPermVibratePurpose',
     runtimeCheckable: false,
   ),
 ];
+
+/// Löst den Zwecktext einer deklarierten Berechtigung in der
+/// Audit-Sprache auf.
+String auditPermissionPurpose(AppLocalizations l10n, String purposeKey) {
+  switch (purposeKey) {
+    case 'auditPermInternetPurpose':
+      return l10n.auditPermInternetPurpose;
+    case 'auditPermCameraPurpose':
+      return l10n.auditPermCameraPurpose;
+    case 'auditPermNotificationsPurpose':
+      return l10n.auditPermNotificationsPurpose;
+    case 'auditPermBootPurpose':
+      return l10n.auditPermBootPurpose;
+    case 'auditPermVibratePurpose':
+      return l10n.auditPermVibratePurpose;
+    default:
+      return purposeKey;
+  }
+}
 
 /// Führt den vollständigen, rein lesenden Audit aus.
 class HealthAuditService {
@@ -321,7 +338,12 @@ class HealthAuditService {
     required this.settingsDao,
     this.handoverService,
     this.notificationPermissionChecker,
-  });
+    AppLocalizations? l10n,
+  }) : _l10n = l10n ?? AppLocalizationsDe();
+
+  /// Sprache aller Audit-Texte (§10.20); Standard Quellsprache Deutsch,
+  /// der Screen übergibt die aktive UI-Sprache.
+  final AppLocalizations _l10n;
 
   final AppDatabase db;
   final MediaStore mediaStore;
@@ -358,46 +380,37 @@ class HealthAuditService {
       final violations = integrityViolations(texts);
       final fkRows = await db.customSelect('PRAGMA foreign_key_check').get();
       if (texts.isEmpty) {
-        return const AuditCheckResult(
+        return AuditCheckResult(
           id: 'dbIntegrity',
           status: AuditStatus.error,
-          title: 'Datenbank-Integrität',
-          detail: 'PRAGMA integrity_check lieferte kein Ergebnis.',
+          title: _l10n.auditTitleDbIntegrity,
+          detail: _l10n.auditDbNoResult,
         );
       }
       if (violations.isNotEmpty || fkRows.isNotEmpty) {
         return AuditCheckResult(
           id: 'dbIntegrity',
           status: AuditStatus.error,
-          title: 'Datenbank-Integrität',
+          title: _l10n.auditTitleDbIntegrity,
           detail:
-              'PRAGMA integrity_check meldete: '
-              '${violations.join(' | ')}'
-              '${fkRows.isNotEmpty ? ' Zusätzlich ${fkRows.length} '
-                        'Fremdschlüssel-Verletzung(en) '
-                        '(PRAGMA foreign_key_check).' : ''} '
-              'Bitte ein Backup aus einer intakten Datei '
-              'wiederherstellen.',
+              '${_l10n.auditDbViolations(violations.join(' | '))}'
+              '${fkRows.isNotEmpty ? _l10n.auditDbFkNote(fkRows.length) : ''}'
+              '${_l10n.auditDbRestoreHint}',
           examples: violations.take(AuditCheckResult.maxExamples).toList(),
         );
       }
       return AuditCheckResult(
         id: 'dbIntegrity',
         status: AuditStatus.ok,
-        title: 'Datenbank-Integrität',
-        detail:
-            'PRAGMA integrity_check: „ok" (wörtlich). '
-            'PRAGMA foreign_key_check: keine Verletzungen. '
-            'Schema-Version ${db.schemaVersion}.',
+        title: _l10n.auditTitleDbIntegrity,
+        detail: _l10n.auditDbOk(db.schemaVersion),
       );
     } catch (e) {
       return AuditCheckResult(
         id: 'dbIntegrity',
         status: AuditStatus.error,
-        title: 'Datenbank-Integrität',
-        detail:
-            'Die Integritätsprüfung konnte nicht ausgeführt '
-            'werden ($e).',
+        title: _l10n.auditTitleDbIntegrity,
+        detail: _l10n.auditDbFailed('$e'),
       );
     }
   }
@@ -417,6 +430,7 @@ class HealthAuditService {
     }
     if (!tableExists) {
       return evaluateFtsConsistency(
+        l10n: _l10n,
         tableExists: false,
         indexRows: 0,
         danglingRows: 0,
@@ -477,6 +491,7 @@ class HealthAuditService {
       integrityOk = false;
     }
     return evaluateFtsConsistency(
+      l10n: _l10n,
       tableExists: true,
       indexRows: indexRows,
       danglingRows: dangling,
@@ -525,25 +540,25 @@ class HealthAuditService {
 
     await collectHashed(
       'SELECT photo_path AS path, photo_sha256 AS hash FROM defect_photos',
-      'Mangelfoto',
+      _l10n.auditSourceDefectPhoto,
     );
     await collectHashed(
       'SELECT photo_path AS path, photo_sha256 AS hash FROM move_case_photos',
-      'Retouren-/Schadensfoto',
+      _l10n.auditSourceMoveCasePhoto,
     );
     await collectHashed(
       'SELECT file_path AS path, file_sha256 AS hash FROM vault_documents '
           'WHERE file_path IS NOT NULL',
-      'Tresor-Dokument',
+      _l10n.auditSourceVaultDocument,
     );
     await collectHashed(
       'SELECT photo_path AS path, photo_sha256 AS hash FROM meter_readings '
           'WHERE photo_path IS NOT NULL AND photo_sha256 IS NOT NULL',
-      'Zählerfoto',
+      _l10n.auditSourceMeterPhoto,
     );
     await collectHashed(
       'SELECT svg_path AS path, sha256 AS hash FROM saved_signatures',
-      'Gespeicherte Signatur (SVG)',
+      _l10n.auditSourceSignature,
     );
     await collectPaths('SELECT png_path FROM saved_signatures');
     await collectPaths(
@@ -566,25 +581,21 @@ class HealthAuditService {
     final rec = reconcileFiles(onDisk: onDisk, referenced: referenced);
     final detail = StringBuffer()
       ..write(
-        '${rec.onDiskCount} Datei(en) im Medienordner, '
-        '${rec.referencedCount} referenzierte Pfade, '
-        '${rec.thumbnailCount} Thumbnail(s) (abgeleitet, ohne eigene '
-        'Referenz). ',
+        _l10n.auditFilesSummary(
+          rec.onDiskCount,
+          rec.referencedCount,
+          rec.thumbnailCount,
+        ),
       );
     if (rec.isClean) {
-      detail.write('Keine verwaisten und keine fehlenden Dateien.');
+      detail.write(_l10n.auditFilesClean);
     } else {
       if (rec.orphans.isNotEmpty) {
-        detail.write(
-          '${rec.orphans.length} verwaiste Datei(en) ohne '
-          'DB-Eintrag. ',
-        );
+        detail.write(_l10n.auditFilesOrphans(rec.orphans.length));
       }
       if (rec.missing.isNotEmpty) {
         detail.write(
-          '${rec.missing.length} DB-Eintrag/-Einträge ohne '
-          'Datei (fehlend): '
-          '${rec.missing.take(AuditCheckResult.maxExamples).join(', ')}'
+          '${_l10n.auditFilesMissing(rec.missing.length, rec.missing.take(AuditCheckResult.maxExamples).join(', '))}'
           '${rec.missing.length > AuditCheckResult.maxExamples ? ' …' : ''}',
         );
       }
@@ -597,7 +608,7 @@ class HealthAuditService {
             : (rec.missing.isNotEmpty
                   ? AuditStatus.error
                   : AuditStatus.warning),
-        title: 'Dateien-Abgleich',
+        title: _l10n.auditTitleFiles,
         detail: detail.toString(),
         examples: [
           ...rec.orphans.take(AuditCheckResult.maxExamples),
@@ -618,23 +629,19 @@ class HealthAuditService {
         .get();
     final signedCount = (rows.first.data['c'] as num?)?.toInt() ?? 0;
     if (signedCount == 0) {
-      return const AuditCheckResult(
+      return AuditCheckResult(
         id: 'hashChain',
         status: AuditStatus.ok,
-        title: 'Hashkette signierter Übergaben',
-        detail:
-            'Keine signierten Übergaben vorhanden — nichts zu '
-            'prüfen.',
+        title: _l10n.auditTitleHashChain,
+        detail: _l10n.auditChainNone,
       );
     }
     if (service == null) {
       return AuditCheckResult(
         id: 'hashChain',
         status: AuditStatus.warning,
-        title: 'Hashkette signierter Übergaben',
-        detail:
-            '$signedCount signierte Übergabe(n) vorhanden, aber '
-            'die Verifikation war in diesem Kontext nicht verfügbar.',
+        title: _l10n.auditTitleHashChain,
+        detail: _l10n.auditChainUnavailable(signedCount),
       );
     }
     final signed = await (db.select(
@@ -651,32 +658,28 @@ class HealthAuditService {
           okCount++;
         } else {
           final deviating = result.deviatingComponents.isNotEmpty
-              ? ' Abweichende Komponente(n): '
-                    '${result.deviatingComponents.map((d) => d.label).join(', ')}.'
+              ? _l10n.auditChainDeviating(
+                  result.deviatingComponents.map((d) => d.label).join(', '),
+                )
               : '';
           failures.add(
-            'Übergabe ${h.propertyAddress.isEmpty ? h.id : h.propertyAddress} '
-            '(${h.id}): Kette stimmt NICHT überein.$deviating',
+            '${_l10n.auditChainFailureEntry(h.id, h.propertyAddress.isEmpty ? h.id : h.propertyAddress)}$deviating',
           );
         }
       } catch (e) {
-        failures.add('Übergabe ${h.id}: Verifikation fehlgeschlagen ($e).');
+        failures.add(_l10n.auditChainVerifyFailed('$e', h.id));
       }
     }
     final componentNote = withoutComponents > 0
-        ? ' Bei $withoutComponents Übergabe(n) liegen keine '
-              'Komponenten-Hashes vor (Altbestand) — dort gilt nur das '
-              'Gesamtergebnis der Kette.'
+        ? _l10n.auditChainComponentNote(withoutComponents)
         : '';
     if (failures.isNotEmpty) {
       return AuditCheckResult(
         id: 'hashChain',
         status: AuditStatus.error,
-        title: 'Hashkette signierter Übergaben',
+        title: _l10n.auditTitleHashChain,
         detail:
-            '$okCount von ${signed.length} signierten Übergabe(n) '
-            'verifiziert, ${failures.length} mit Abweichung/Fehler. '
-            '${failures.take(AuditCheckResult.maxExamples).join(' ')}'
+            '${_l10n.auditChainPartial(failures.length, failures.take(AuditCheckResult.maxExamples).join(' '), okCount, signed.length)}'
             '$componentNote',
         examples: failures.take(AuditCheckResult.maxExamples).toList(),
       );
@@ -684,11 +687,8 @@ class HealthAuditService {
     return AuditCheckResult(
       id: 'hashChain',
       status: AuditStatus.ok,
-      title: 'Hashkette signierter Übergaben',
-      detail:
-          'Alle ${signed.length} signierten Übergabe(n) '
-          'verifiziert (Ketten-Hash und, wo vorhanden, '
-          'Komponenten-Hashes stimmen überein).$componentNote',
+      title: _l10n.auditTitleHashChain,
+      detail: '${_l10n.auditChainOk(signed.length)}$componentNote',
     );
   }
 
@@ -701,22 +701,31 @@ class HealthAuditService {
       try {
         if (!await mediaStore.exists(entry.relativePath)) {
           mismatches.add(
-            '${entry.relativePath} (${entry.sourceLabel}: '
-            'Datei fehlt)',
+            _l10n.auditMismatchEntry(
+              entry.sourceLabel,
+              entry.relativePath,
+              _l10n.auditReasonMissing,
+            ),
           );
           continue;
         }
         final actual = await mediaStore.sha256OfFile(entry.relativePath);
         if (actual.toLowerCase() != entry.expectedSha256.trim().toLowerCase()) {
           mismatches.add(
-            '${entry.relativePath} (${entry.sourceLabel}: '
-            'Hash weicht ab)',
+            _l10n.auditMismatchEntry(
+              entry.sourceLabel,
+              entry.relativePath,
+              _l10n.auditReasonHashDiffers,
+            ),
           );
         }
       } catch (e) {
         mismatches.add(
-          '${entry.relativePath} (${entry.sourceLabel}: '
-          'nicht lesbar)',
+          _l10n.auditMismatchEntry(
+            entry.sourceLabel,
+            entry.relativePath,
+            _l10n.auditReasonUnreadable,
+          ),
         );
       }
     }
@@ -724,6 +733,7 @@ class HealthAuditService {
       checked: sample.length,
       total: entries.length,
       mismatches: mismatches,
+      l10n: _l10n,
     );
   }
 
@@ -743,22 +753,26 @@ class HealthAuditService {
       final runtime = perm.runtimeCheckable
           ? (checkerRan
                 ? (notifications == null
-                      ? 'Laufzeit-Status nicht ermittelbar.'
-                      : 'Laufzeit-Status: '
-                            '${notifications ? 'erteilt' : 'NICHT erteilt'}.')
-                : 'Laufzeit-Status hier nicht abfragbar.')
-          : 'Zur Laufzeit nicht einzeln prüfbar (kein vorhandener '
-                'Mechanismus) — nur deklariert.';
-      return '${perm.name}: ${perm.purpose} $runtime';
+                      ? _l10n.auditPermRuntimeUnknown
+                      : (notifications
+                            ? _l10n.auditPermRuntimeGranted
+                            : _l10n.auditPermRuntimeDenied))
+                : _l10n.auditPermRuntimeNotQueryable)
+          : _l10n.auditPermNotCheckable;
+      return _l10n.auditPermLine(
+        perm.name,
+        auditPermissionPurpose(_l10n, perm.purposeKey),
+        runtime,
+      );
     }).toList();
     final warn = checkerRan && notifications == false;
     return AuditCheckResult(
       id: 'permissions',
       status: warn ? AuditStatus.warning : AuditStatus.ok,
-      title: 'Berechtigungen',
+      title: _l10n.auditTitlePermissions,
       detail:
-          '${declaredPermissions.length} Berechtigungen sind im '
-          'Manifest deklariert. ${lines.join(' ')}',
+          '${_l10n.auditPermDetailHead(declaredPermissions.length)}'
+          '${lines.join(' ')}',
       examples: lines,
     );
   }
@@ -769,17 +783,11 @@ class HealthAuditService {
     // gespeichert — settings_screen.dart hält das Ergebnis nur
     // sitzungsintern im Widget-State. Der Audit erfindet daher
     // keinen Zeitpunkt, sondern weist die Lücke aus.
-    return const AuditCheckResult(
+    return AuditCheckResult(
       id: 'updateCheck',
       status: AuditStatus.warning,
-      title: 'Letzter Update-Check',
-      detail:
-          'Nicht gespeichert: Die App speichert Zeitpunkt und '
-          'Ergebnis der Update-Prüfung derzeit nicht dauerhaft — '
-          'das Ergebnis ist nur während der laufenden Sitzung in '
-          'den Einstellungen („Nach Updates suchen") sichtbar. Ein '
-          'älterer Zeitpunkt kann daher ehrlich nicht angezeigt '
-          'werden.',
+      title: _l10n.auditTitleUpdateCheck,
+      detail: _l10n.auditUpdateNotStored,
     );
   }
 
@@ -791,14 +799,8 @@ class HealthAuditService {
     return AuditCheckResult(
       id: 'offlineMode',
       status: AuditStatus.ok,
-      title: 'Offline-Modus',
-      detail: forced
-          ? '„Offline-Modus erzwingen" ist AN: Die Update-Prüfung '
-                'ist vollständig blockiert, es findet keinerlei '
-                'Internet-Zugriff statt.'
-          : '„Offline-Modus erzwingen" ist AUS: Die einzige '
-                'Netz-Nutzung der App bleibt die optionale '
-                'Update-Prüfung; alle Funktionen arbeiten offline.',
+      title: _l10n.auditTitleOfflineMode,
+      detail: forced ? _l10n.auditOfflineForced : _l10n.auditOfflineNotForced,
     );
   }
 }

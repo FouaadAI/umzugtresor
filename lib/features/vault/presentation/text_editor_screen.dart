@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -58,12 +59,12 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen> {
       });
     } on FormatException {
       setState(
-        () => _error =
-            'Die Datei ist keine gültige UTF-8-Textdatei und kann nicht '
-            'bearbeitet werden.',
+        () => _error = context.l10n.docInvalidUtf8Edit,
       );
     } catch (e) {
-      setState(() => _error = errorWithDetail(e, 'Datei konnte nicht geladen werden'));
+      setState(() => _error = errorWithDetail(
+          e, context.l10n.docFileLoadFailed,
+          l10n: context.l10n));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -73,7 +74,7 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen> {
     final doc = _doc;
     if (doc == null) return;
     if (_controller.text == _original) {
-      showMessage(context, 'Keine Änderungen.');
+      showMessage(context, context.l10n.docNoChanges);
       return;
     }
     setState(() => _saving = true);
@@ -81,11 +82,16 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen> {
       final bytes = utf8.encode(_controller.text);
       await ref.read(documentFileServiceProvider).replaceBytes(doc, bytes);
       if (mounted) {
-        showMessage(context, 'Datei gespeichert.');
+        showMessage(context, context.l10n.docFileSaved);
         context.go('/vault/doc/${doc.id}/view');
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -93,13 +99,14 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_doc?.title ?? 'Text bearbeiten'),
+        title: Text(_doc?.title ?? l10n.docEditText),
         actions: [
           IconButton(
             icon: const Icon(Icons.save_outlined),
-            tooltip: 'Speichern',
+            tooltip: l10n.save,
             onPressed: _saving || _doc == null ? null : _save,
           ),
         ],
@@ -109,6 +116,7 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen> {
   }
 
   Widget _buildBody() {
+    final l10n = context.l10n;
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -132,9 +140,9 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen> {
               minLines: null,
               textAlignVertical: TextAlignVertical.top,
               style: const TextStyle(fontFamily: 'monospace'),
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                hintText: 'Text des Dokuments',
+              decoration: InputDecoration(
+                border: const OutlineInputBorder(),
+                hintText: l10n.docTextHint,
               ),
             ),
           ),
@@ -153,7 +161,7 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen> {
             child: FilledButton.icon(
               onPressed: _saving ? null : _save,
               icon: const Icon(Icons.save_outlined),
-              label: Text(_saving ? 'Speichern …' : 'Speichern'),
+              label: Text(_saving ? l10n.vaultSaving : l10n.save),
             ),
           ),
         ),

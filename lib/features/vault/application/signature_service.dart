@@ -10,6 +10,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:uuid/uuid.dart';
+import '../../../core/utils/user_message.dart';
 
 import '../../../core/database/daos/signature_dao.dart';
 import '../../../core/database/database.dart';
@@ -31,7 +32,7 @@ class SignatureService {
   }) async {
     final trimmed = name.trim();
     if (trimmed.isEmpty) {
-      throw ArgumentError('Bitte einen Namen für die Signatur angeben.');
+      throw const UserMessageException('errSignatureNameRequired');
     }
     if (transparentPng.isEmpty) {
       throw ArgumentError('Die Signatur ist leer.');

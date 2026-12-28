@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "L'enregistrement officiel de la nouvelle adresse au bureau des citoyens — en règle générale dans les 14 jours suivant l'emménagement. Vous recevez ensuite le certificat de déclaration.",
+  "translation": "déclaration d'adresse"
+ },
+ "betriebskosten": {
+  "context": "Les coûts courants de l'immeuble que le bailleur peut répercuter sur les locataires — p. ex. eau, enlèvement des ordures, ascenseur, entretien du jardin.",
+  "translation": "frais de fonctionnement"
+ },
+ "bonitaetsauskunft": {
+  "context": "Une preuve que vous payez vos factures de manière fiable — p. ex. un relevé SCHUFA. Les bailleurs la demandent souvent avant de donner leur accord.",
+  "translation": "attestation de solvabilité"
+ },
+ "buergschaft": {
+  "context": "Une personne (le garant) s'engage à répondre des dettes d'une autre — p. ex. les parents pour le loyer de leurs enfants.",
+  "translation": "cautionnement / garantie"
+ },
+ "fristsetzung": {
+  "context": "Fixer par écrit à quelqu'un une échéance claire d'ici laquelle quelque chose doit être fait — p. ex. au bailleur pour une réparation.",
+  "translation": "fixation d'une échéance"
+ },
+ "gehaltsnachweis": {
+  "context": "Des documents attestant vos revenus, généralement les trois derniers bulletins de salaire. Les bailleurs vérifient ainsi si le loyer est supportable pour vous.",
+  "translation": "justificatif de revenus"
+ },
+ "halteverbot": {
+  "context": "Une interdiction temporaire de stationner devant l'immeuble afin que le camion de déménagement ait de la place. Elle doit être demandée à temps au service de l'ordre public et signalée par des panneaux.",
+  "translation": "zone d'interdiction temporaire de stationnement"
+ },
+ "hausordnung": {
+  "context": "Les règles de vie commune dans l'immeuble : heures de tranquillité, cage d'escalier, ordures, locaux communs.",
+  "translation": "règlement intérieur de l'immeuble"
+ },
+ "indexmiete": {
+  "context": "Un contrat de location où le loyer suit l'indice officiel des prix à la consommation (inflation). Les augmentations suivent l'évolution générale des prix.",
+  "translation": "loyer indexé"
+ },
+ "kaltmiete": {
+  "context": "Le loyer pur pour le logement, sans charges ni chauffage. Il sert de base, p. ex. pour le calcul du dépôt de garantie.",
+  "translation": "loyer hors charges"
+ },
+ "kaution": {
+  "context": "Argent que le locataire confie au bailleur à titre de garantie — au maximum trois mois de loyer net hors charges. Il est décompté après le départ et le solde doit être remboursé.",
+  "translation": "dépôt de garantie"
+ },
+ "kautionskonto": {
+  "context": "Un compte sur lequel le bailleur doit conserver le dépôt de garantie séparément de son propre patrimoine.",
+  "translation": "compte de dépôt de garantie"
+ },
+ "kuendigung": {
+  "context": "La déclaration formelle qu'un contrat doit prendre fin. Pour les logements, elle doit être écrite, signée et parvenir dans le délai de préavis.",
+  "translation": "résiliation (du contrat)"
+ },
+ "kuendigungsfrist": {
+  "context": "La période entre la réception de la résiliation et la fin du contrat. Pour les locataires en Allemagne, elle est généralement de trois mois pour les logements.",
+  "translation": "délai de préavis"
+ },
+ "maengelanzeige": {
+  "context": "Le signalement d'un défaut au bailleur, de préférence par écrit avec date et photos. Il est nécessaire pour que le défaut soit réparé.",
+  "translation": "signalement de défaut"
+ },
+ "mieterselbstauskunft": {
+  "context": "Un formulaire dans lequel les candidats locataires fournissent des informations sur eux-mêmes (profession, revenus, animaux). Seules les questions admissibles peuvent être posées.",
+  "translation": "formulaire de renseignements du locataire"
+ },
+ "mietminderung": {
+  "context": "Si le logement présente un défaut important (p. ex. chauffage défectueux), le loyer peut, dans certaines conditions, être réduit — après signalement du défaut au bailleur.",
+  "translation": "réduction de loyer"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Une attestation de votre précédent bailleur confirmant que vous n'avez aucune dette de loyer. Les nouveaux bailleurs la demandent souvent.",
+  "translation": "attestation d'absence de dettes de loyer"
+ },
+ "mietvertrag": {
+  "context": "Le contrat entre le bailleur et le locataire concernant le logement : loyer, durée, délais de préavis et règles y figurent.",
+  "translation": "contrat de location / bail"
+ },
+ "nachsendeauftrag": {
+  "context": "Une demande auprès de la poste pour faire suivre les lettres de l'ancienne à la nouvelle adresse — utile pendant la période de transition après le déménagement.",
+  "translation": "demande de réexpédition du courrier"
+ },
+ "nebenkosten": {
+  "context": "Tous les coûts qui s'ajoutent au loyer hors charges : chauffage, eau, ordures et autres frais de fonctionnement. Ils sont généralement payés mensuellement à titre d'avance et décomptés une fois par an.",
+  "translation": "charges (locatives)"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Le décompte annuel du bailleur sur les charges locatives (p. ex. eau, ordures, gardien). Il montre s'il y a un complément à payer ou un avoir.",
+  "translation": "décompte des charges"
+ },
+ "schluesseluebergabe": {
+  "context": "La remise documentée de toutes les clés (nombre et type) entre le bailleur et le locataire — à l'emménagement et au départ.",
+  "translation": "remise des clés"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Peinture et pose de papier peint lors du départ. Le fait que le locataire doive les effectuer dépend du contrat et de l'état à l'emménagement — de nombreuses clauses sont invalides.",
+  "translation": "réparations cosmétiques"
+ },
+ "sperrmuell": {
+  "context": "De grands objets qui ne tiennent pas dans la poubelle (meubles, matelas). L'enlèvement se déclare auprès du service municipal de propreté.",
+  "translation": "encombrants"
+ },
+ "staffelmiete": {
+  "context": "Un contrat de location où le loyer augmente de montants fixes à des dates fixes. Les augmentations figurent dans le contrat dès le départ.",
+  "translation": "loyer échelonné"
+ },
+ "uebergabeprotokoll": {
+  "context": "Un document qui consigne l'état du logement à l'emménagement et au départ : pièces, défauts, relevés de compteur, clés — de préférence avec photos et signatures.",
+  "translation": "procès-verbal de remise (état des lieux)"
+ },
+ "ummeldung": {
+  "context": "La modification de l'adresse déclarée au bureau des citoyens lorsque vous déménagez en Allemagne.",
+  "translation": "changement d'adresse déclaré"
+ },
+ "untermiete": {
+  "context": "Le locataire loue le logement (ou une pièce) à une autre personne. L'autorisation du bailleur est en règle générale nécessaire.",
+  "translation": "sous-location"
+ },
+ "vollmacht": {
+  "context": "Une autorisation écrite permettant à une autre personne d'agir en votre nom — p. ex. lors de la remise des clés ou de la signature d'un contrat.",
+  "translation": "procuration"
+ },
+ "warmmiete": {
+  "context": "Le loyer total incluant les charges (et généralement le chauffage). C'est le montant effectivement payé chaque mois.",
+  "translation": "loyer charges comprises"
+ },
+ "widerruf": {
+  "context": "Pour de nombreux contrats conclus en ligne ou à domicile, vous pouvez vous rétracter dans les 14 jours sans donner de raison.",
+  "translation": "rétractation / révocation"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Un formulaire par lequel le bailleur (fournisseur du logement) confirme que vous avez emménagé. Il est nécessaire pour la déclaration au bureau des citoyens (Bürgeramt).",
+  "translation": "attestation de logement du bailleur"
+ },
+ "zaehlerstand": {
+  "context": "La valeur lue sur le compteur d'électricité, de gaz ou d'eau. Elle est notée à l'emménagement et au départ afin que la facturation soit correcte.",
+  "translation": "relevé de compteur"
+ }
+}

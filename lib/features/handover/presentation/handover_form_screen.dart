@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
@@ -51,7 +52,7 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
     final existing = await dao.getHandover(widget.id!);
     if (!mounted) return;
     if (existing == null) {
-      showMessage(context, 'Übergabe nicht gefunden.');
+      showMessage(context, context.l10n.handoverNotFound);
       context.go('/handover');
       return;
     }
@@ -87,6 +88,7 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
           landlordName: _landlord.text.trim(),
           tenantName: _tenant.text.trim(),
           notes: _notes.text.trim(),
+          seedL10n: context.l10n,
         );
         // Gewähltes Wohnungs-Preset (Paket 3): Räume + Zähler der neuen
         // Übergabe vorbefüllen (ersetzt die Standardräume).
@@ -112,7 +114,12 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
         if (mounted) context.go('/handover/${_existing!.id}');
       }
     } catch (e) {
-      if (mounted) showMessage(context, operationFailedText(e, 'Speichern'));
+      if (mounted) {
+        showMessage(
+          context,
+          operationFailedText(e, context.l10n.save, l10n: context.l10n),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -120,13 +127,15 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (!_loaded) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     final locked = _existing?.signedAt != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_existing == null ? 'Neue Übergabe' : 'Übergabe bearbeiten'),
+        title: Text(
+            _existing == null ? l10n.handoverNewTitle : l10n.handoverEditTitle),
       ),
       body: Form(
         key: _formKey,
@@ -134,20 +143,18 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             if (locked)
-              const Card(
+              Card(
                 child: ListTile(
-                  leading: Icon(Icons.lock),
-                  title: Text('Unterschrieben und gesperrt'),
-                  subtitle: Text(
-                    'Diese Übergabe kann nicht mehr geändert werden. '
-                    'Für Korrekturen bitte eine neue Version erstellen.',
-                  ),
+                  leading: const Icon(Icons.lock),
+                  title: Text(l10n.handoverSignedLocked),
+                  subtitle: Text(l10n.handoverLockedText),
                 ),
               ),
             SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'move_in', label: Text('Einzug')),
-                ButtonSegment(value: 'move_out', label: Text('Auszug')),
+              segments: [
+                ButtonSegment(value: 'move_in', label: Text(l10n.handoverMoveIn)),
+                ButtonSegment(
+                    value: 'move_out', label: Text(l10n.handoverMoveOut)),
               ],
               selected: {_type},
               onSelectionChanged: locked
@@ -165,15 +172,14 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: DropdownButtonFormField<String?>(
                       initialValue: _presetId,
-                      decoration: const InputDecoration(
-                        labelText: 'Wohnungs-Preset (optional)',
-                        helperText:
-                            'Füllt Räume und Zähler der neuen Übergabe vor',
+                      decoration: InputDecoration(
+                        labelText: context.l10n.handoverPresetLabel,
+                        helperText: context.l10n.handoverPresetHelper,
                       ),
                       items: [
-                        const DropdownMenuItem<String?>(
+                        DropdownMenuItem<String?>(
                           value: null,
-                          child: Text('Kein Preset — Standardräume'),
+                          child: Text(context.l10n.handoverNoPreset),
                         ),
                         for (final p in items)
                           DropdownMenuItem<String?>(
@@ -190,29 +196,32 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
             TextFormField(
               controller: _address,
               enabled: !locked,
-              decoration: const InputDecoration(
-                labelText: 'Adresse der Wohnung *',
+              decoration: InputDecoration(
+                labelText: l10n.handoverAddressLabel,
               ),
               validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Bitte Adresse eingeben' : null,
+                  (v == null || v.trim().isEmpty)
+                      ? l10n.handoverAddressRequired
+                      : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _tenant,
               enabled: !locked,
-              decoration: const InputDecoration(labelText: 'Mieter/in'),
+              decoration: InputDecoration(labelText: l10n.handoverTenantLabel),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _landlord,
               enabled: !locked,
-              decoration: const InputDecoration(labelText: 'Vermieter/in'),
+              decoration:
+                  InputDecoration(labelText: l10n.handoverLandlordLabel),
             ),
             const SizedBox(height: 12),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Datum der Übergabe'),
-              subtitle: Text(formatDateLabel(_date)),
+              title: Text(l10n.handoverDateLabel),
+              subtitle: Text(formatDate(_date, l10n.localeName)),
               trailing: const Icon(Icons.calendar_month),
               onTap: locked
                   ? null
@@ -230,12 +239,12 @@ class _HandoverFormScreenState extends ConsumerState<HandoverFormScreen> {
               controller: _notes,
               enabled: !locked,
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Anmerkungen'),
+              decoration: InputDecoration(labelText: l10n.handoverNotesLabel),
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: (locked || _saving) ? null : _save,
-              child: Text(_saving ? 'Speichern …' : 'Speichern'),
+              child: Text(_saving ? l10n.handoverSaving : l10n.save),
             ),
           ],
         ),

@@ -11,7 +11,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:umzugtresor/core/templates/template_schema.dart';
+import 'package:umzugtresor/app/labels.dart';
 import 'package:umzugtresor/core/utils/text_stats.dart';
+import 'package:umzugtresor/l10n/generated/app_localizations_de.dart';
 import 'package:umzugtresor/features/templates/domain/gallery_categories.dart';
 import 'package:umzugtresor/features/templates/domain/template_definitions.dart';
 
@@ -47,15 +49,15 @@ void main() {
     });
 
     test('Kennzahlen-Zeile mit Singular/Plural', () {
-      expect(formatTextStats(''), '0 Zeichen');
-      expect(formatTextStats('Wort'), '4 Zeichen · 1 Wort · 1 Zeile');
+      expect(textStatsLine(AppLocalizationsDe(), ''), '0 Zeichen');
+      expect(textStatsLine(AppLocalizationsDe(), 'Wort'), '4 Zeichen · 1 Wort · 1 Zeile');
       expect(
-        formatTextStats('eins zwei\ndrei'),
+        textStatsLine(AppLocalizationsDe(), 'eins zwei\ndrei'),
         '14 Zeichen · 3 Wörter · 2 Zeilen',
       );
       final long = 'Wort ' * 300; // 1500 Zeichen, 300 Wörter
-      expect(formatTextStats(long), contains('1.500 Zeichen'));
-      expect(formatTextStats(long), contains('300 Wörter'));
+      expect(textStatsLine(AppLocalizationsDe(), long), contains('1.500 Zeichen'));
+      expect(textStatsLine(AppLocalizationsDe(), long), contains('300 Wörter'));
     });
 
     test('Seiten-Schätzung rundet auf und kennt die Ränder', () {

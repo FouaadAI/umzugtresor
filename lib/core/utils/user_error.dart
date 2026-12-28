@@ -20,6 +20,12 @@ library;
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 
+import '../../l10n/generated/app_localizations.dart';
+import '../../l10n/generated/app_localizations_de.dart';
+import 'user_message.dart';
+
+export 'user_message.dart'
+    show UserMessageException, keyedOrRawMessage, resolveUserMessage;
 import '../crypto/vault_packer.dart';
 import '../docs/docx_text.dart';
 import '../media/image_edit.dart';
@@ -35,13 +41,35 @@ const String kGenericErrorText =
 ///
 /// [fallback] ersetzt den generischen Text, wenn die Aufrufstelle einen
 /// passenderen kurzen Hinweis hat (z. B. „Speichern fehlgeschlagen.").
-String userErrorText(Object error, {String fallback = kGenericErrorText}) {
+/// Ohne [fallback] gilt der generische Text — lokalisiert, wenn
+/// [l10n] übergeben wird (§10.20), sonst der deutsche Standardtext.
+String userErrorText(
+  Object error, {
+  String? fallback,
+  AppLocalizations? l10n,
+}) {
+  fallback ??= l10n?.commonGenericError ?? kGenericErrorText;
   // Technischer Fehler nur intern (Debug-Log), nie in der UI.
   if (kDebugMode) debugPrint('userErrorText: $error');
-  if (error is VaultException) return error.message;
-  if (error is DocxTextException) return error.message;
-  if (error is ImageProcessingException) return error.message;
-  if (error is ImageEditException) return error.message;
+  if (error is UserMessageException) {
+    return resolveUserMessage(
+      l10n ?? AppLocalizationsDe(),
+      error.key,
+      error.args,
+    );
+  }
+  if (error is VaultException) {
+    return keyedOrRawMessage(l10n, error.messageKey, error.messageArgs, error.message);
+  }
+  if (error is DocxTextException) {
+    return keyedOrRawMessage(l10n, error.messageKey, error.messageArgs, error.message);
+  }
+  if (error is ImageProcessingException) {
+    return keyedOrRawMessage(l10n, error.messageKey, error.messageArgs, error.message);
+  }
+  if (error is ImageEditException) {
+    return keyedOrRawMessage(l10n, error.messageKey, error.messageArgs, error.message);
+  }
   if (error is TemplateSchemaException) {
     return error.errors.isEmpty ? fallback : error.errors.join(' ');
   }
@@ -79,15 +107,29 @@ bool _looksTechnical(String message) {
 
 /// Bequemlichkeits-Wrapper für die häufigste Form in Formularen:
 /// Vorgang + „fehlgeschlagen." plus ggf. kuratierter Grund.
-String operationFailedText(Object error, String operation) {
+String operationFailedText(
+  Object error,
+  String operation, {
+  AppLocalizations? l10n,
+}) {
   final detail = userErrorText(error, fallback: '');
+  if (l10n != null) {
+    if (detail.isEmpty) return l10n.commonOperationFailed(operation);
+    return l10n.commonOperationFailedDetail(detail, operation);
+  }
   if (detail.isEmpty) return '$operation fehlgeschlagen.';
   return '$operation fehlgeschlagen: $detail';
 }
 
 /// Basis-Meldung plus kuratierter Grund, falls vorhanden:
 /// „Basis: Grund" — sonst nur die Basis-Meldung.
-String errorWithDetail(Object error, String base) {
+String errorWithDetail(
+  Object error,
+  String base, {
+  AppLocalizations? l10n,
+}) {
   final detail = userErrorText(error, fallback: '');
-  return detail.isEmpty ? base : '$base: $detail';
+  if (detail.isEmpty) return base;
+  if (l10n != null) return l10n.commonBaseWithDetail(base, detail);
+  return '$base: $detail';
 }

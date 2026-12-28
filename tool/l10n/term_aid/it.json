@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "La registrazione ufficiale del nuovo indirizzo all'ufficio anagrafe — di regola entro 14 giorni dall'ingresso. Successivamente si riceve il certificato di residenza.",
+  "translation": "registrazione della residenza"
+ },
+ "betriebskosten": {
+  "context": "I costi correnti dell'edificio che il locatore può ripartire tra gli inquilini — ad es. acqua, raccolta dei rifiuti, ascensore, manutenzione del giardino.",
+  "translation": "costi di gestione"
+ },
+ "bonitaetsauskunft": {
+  "context": "Una prova che si pagano le fatture in modo affidabile — ad es. un'informativa SCHUFA. I locatori la richiedono spesso prima di accettare un inquilino.",
+  "translation": "informazioni sulla solvibilità"
+ },
+ "buergschaft": {
+  "context": "Una persona (il garante) si impegna a rispondere dei debiti di un'altra — ad es. i genitori per l'affitto dei figli.",
+  "translation": "fideiussione / garanzia"
+ },
+ "fristsetzung": {
+  "context": "Assegnare a qualcuno per iscritto una scadenza chiara entro cui qualcosa deve essere fatto — ad es. al locatore per una riparazione.",
+  "translation": "fissazione di un termine"
+ },
+ "gehaltsnachweis": {
+  "context": "Documenti sul reddito, di solito le ultime tre buste paga. I locatori verificano così se l'affitto è sostenibile.",
+  "translation": "prova del reddito"
+ },
+ "halteverbot": {
+  "context": "Un divieto di parcheggio temporaneo davanti all'edificio, affinché il furgone del trasloco abbia spazio. Deve essere richiesto per tempo all'ufficio d'ordine pubblico e segnalato con cartelli.",
+  "translation": "divieto di sosta temporaneo"
+ },
+ "hausordnung": {
+  "context": "Le regole per la convivenza nell'edificio: orari di silenzio, vano scale, rifiuti, locali comuni.",
+  "translation": "regolamento condominiale"
+ },
+ "indexmiete": {
+  "context": "Un contratto di affitto in cui il canone si basa sull'indice ufficiale dei prezzi (inflazione). Gli aumenti seguono l'andamento generale dei prezzi.",
+  "translation": "affitto indicizzato"
+ },
+ "kaltmiete": {
+  "context": "Il puro affitto dell'appartamento senza spese accessorie e riscaldamento. Serve ad es. come base per il calcolo della cauzione.",
+  "translation": "affitto netto (canone base)"
+ },
+ "kaution": {
+  "context": "Denaro che l'inquilino lascia al locatore come garanzia — al massimo tre mensilità di affitto netto (senza spese). Dopo l'uscita viene fatto il conteggio e il resto deve essere restituito.",
+  "translation": "cauzione"
+ },
+ "kautionskonto": {
+  "context": "Un conto su cui il locatore deve conservare la cauzione separatamente dal proprio patrimonio.",
+  "translation": "conto cauzionale"
+ },
+ "kuendigung": {
+  "context": "La dichiarazione formale che un contratto deve terminare. Per gli appartamenti deve avvenire per iscritto, con firma, e arrivare entro il termine di preavviso.",
+  "translation": "disdetta"
+ },
+ "kuendigungsfrist": {
+  "context": "L'intervallo di tempo tra l'arrivo della disdetta e la fine del contratto. Per gli inquilini in Germania è di regola di tre mesi per gli appartamenti.",
+  "translation": "termine di preavviso"
+ },
+ "maengelanzeige": {
+  "context": "La segnalazione di un difetto al locatore, preferibilmente per iscritto con data e foto. È il presupposto affinché il difetto venga eliminato.",
+  "translation": "segnalazione di difetto"
+ },
+ "mieterselbstauskunft": {
+  "context": "Un modulo in cui gli aspiranti inquilini forniscono informazioni su di sé (professione, reddito, animali domestici). Possono essere poste solo domande ammissibili.",
+  "translation": "modulo di autocertificazione dell'inquilino"
+ },
+ "mietminderung": {
+  "context": "Se l'appartamento presenta un difetto rilevante (ad es. riscaldamento guasto), l'affitto può in determinate circostanze essere ridotto — dopo aver segnalato il difetto al locatore.",
+  "translation": "riduzione dell'affitto"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Una conferma del precedente locatore che non esistono debiti d'affitto. I nuovi locatori la chiedono spesso.",
+  "translation": "certificato di assenza di debiti d'affitto"
+ },
+ "mietvertrag": {
+  "context": "Il contratto tra locatore e inquilino sull'appartamento: vi sono indicati canone, durata, termini di preavviso e regole.",
+  "translation": "contratto di affitto"
+ },
+ "nachsendeauftrag": {
+  "context": "Un incarico alle poste per inoltrare le lettere dal vecchio al nuovo indirizzo — utile per il periodo di transizione dopo il trasloco.",
+  "translation": "richiesta di inoltro della posta"
+ },
+ "nebenkosten": {
+  "context": "Tutti i costi che si aggiungono all'affitto netto: riscaldamento, acqua, rifiuti e altri costi di gestione. Di solito si pagano mensilmente come acconto e si conteggiano una volta all'anno.",
+  "translation": "spese accessorie"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Il conteggio annuale del locatore sulle spese accessorie (ad es. acqua, rifiuti, custode). Mostra se risulta un importo da pagare o un credito.",
+  "translation": "conteggio delle spese accessorie"
+ },
+ "schluesseluebergabe": {
+  "context": "La consegna documentata di tutte le chiavi (quantità e tipo) tra locatore e inquilino — all'ingresso e all'uscita.",
+  "translation": "consegna delle chiavi"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Tinteggiatura e tappezzeria al momento dell'uscita. Se l'inquilino debba farle dipende dal contratto e dallo stato al momento dell'ingresso — molte clausole sono inefficaci.",
+  "translation": "riparazioni estetiche"
+ },
+ "sperrmuell": {
+  "context": "Oggetti grandi che non entrano nel bidone (mobili, materassi). Il ritiro si prenota presso il servizio comunale di nettezza urbana.",
+  "translation": "rifiuti ingombranti"
+ },
+ "staffelmiete": {
+  "context": "Un contratto di affitto in cui il canone aumenta a date fisse di importi fissi. Gli aumenti sono indicati nel contratto fin dall'inizio.",
+  "translation": "affitto a scaglioni"
+ },
+ "uebergabeprotokoll": {
+  "context": "Un documento che all'ingresso e all'uscita registra lo stato dell'appartamento: stanze, difetti, letture dei contatori, chiavi — preferibilmente con foto e firme.",
+  "translation": "verbale di consegna"
+ },
+ "ummeldung": {
+  "context": "L'aggiornamento dell'indirizzo registrato all'ufficio anagrafe quando ci si trasferisce all'interno della Germania.",
+  "translation": "cambio di residenza"
+ },
+ "untermiete": {
+  "context": "L'inquilino affitta a sua volta l'appartamento (o una stanza) a un'altra persona. Di regola è necessaria l'autorizzazione del locatore.",
+  "translation": "subaffitto"
+ },
+ "vollmacht": {
+  "context": "Un'autorizzazione scritta affinché un'altra persona possa agire per proprio conto — ad es. alla consegna delle chiavi o alla firma di un contratto.",
+  "translation": "procura"
+ },
+ "warmmiete": {
+  "context": "L'affitto complessivo comprensivo di spese accessorie (e di solito riscaldamento). È l'importo effettivamente da pagare ogni mese.",
+  "translation": "affitto lordo (incl. spese)"
+ },
+ "widerruf": {
+  "context": "Per molti contratti conclusi online o a domicilio è possibile recedere entro 14 giorni senza indicare un motivo.",
+  "translation": "recesso / revoca"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Un modulo con cui il locatore (fornitore dell'alloggio) conferma che ci si è trasferiti. Serve per la registrazione all'ufficio anagrafe (Bürgeramt).",
+  "translation": "conferma di residenza del locatore"
+ },
+ "zaehlerstand": {
+  "context": "Il valore letto sul contatore di elettricità, gas o acqua. Viene annotato all'ingresso e all'uscita, in modo che il conteggio sia corretto.",
+  "translation": "lettura del contatore"
+ }
+}

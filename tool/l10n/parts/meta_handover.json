@@ -1,0 +1,370 @@
+{
+ "defectsOccurrences": {
+  "description": "Timeline: Anzahl der Erfassungen eines Mangels und erstes Datum",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "date": {
+    "type": "String"
+   }
+  }
+ },
+ "defectsPhotoLine": {
+  "description": "Timeline: Foto-Zeile mit Aufnahmedatum und Hash-Auszug",
+  "placeholders": {
+   "date": {
+    "type": "String"
+   },
+   "hash": {
+    "type": "String"
+   }
+  }
+ },
+ "defectsRoomConditionLine": {
+  "description": "Timeline: Raumzustand und Schwere eines Mangels",
+  "placeholders": {
+   "condition": {
+    "type": "String"
+   },
+   "severity": {
+    "type": "String"
+   }
+  }
+ },
+ "depositDeadlineLine": {
+  "description": "Kautions-Merkposten: Art, Datum und Fälligkeitsstatus",
+  "placeholders": {
+   "date": {
+    "type": "String"
+   },
+   "kind": {
+    "type": "String"
+   },
+   "when": {
+    "type": "String"
+   }
+  }
+ },
+ "depositDeleteMessage": {
+  "description": "Bestätigung: Kaution mit Betrag löschen",
+  "placeholders": {
+   "amount": {
+    "type": "String"
+   }
+  }
+ },
+ "depositHandoverLine": {
+  "description": "Kautions-Formular: zugehörige Übergabe (Adresse)",
+  "placeholders": {
+   "address": {
+    "type": "String"
+   }
+  }
+ },
+ "depositLinkedDocs": {
+  "description": "Kaution: Anzahl verknüpfter Dokumente",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "depositOverdueDays": {
+  "description": "Kautions-Frist überfällig seit X Tagen (Plural)",
+  "placeholders": {
+   "days": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "depositPaymentLine": {
+  "description": "Kaution: Zahlungsstatus-Zeile",
+  "placeholders": {
+   "status": {
+    "type": "String"
+   }
+  }
+ },
+ "depositReturnDueLine": {
+  "description": "Kaution: Rückzahlungsfrist",
+  "placeholders": {
+   "date": {
+    "type": "String"
+   }
+  }
+ },
+ "depositReturnLine": {
+  "description": "Kaution: Rückzahlungsstatus-Zeile",
+  "placeholders": {
+   "status": {
+    "type": "String"
+   }
+  }
+ },
+ "depositTileTitle": {
+  "description": "Kaution: Titel mit Betrag",
+  "placeholders": {
+   "amount": {
+    "type": "String"
+   }
+  }
+ },
+ "depositUtilitiesDueLine": {
+  "description": "Kaution: Frist der Nebenkostenabrechnung",
+  "placeholders": {
+   "date": {
+    "type": "String"
+   }
+  }
+ },
+ "handoverDeleteMessage": {
+  "description": "Bestätigung: Übergabe mit Adresse endgültig löschen",
+  "placeholders": {
+   "address": {
+    "type": "String"
+   }
+  }
+ },
+ "handoverHashChanges": {
+  "description": "Gesperrte Übergabe: Hash und Hinweis auf neue Version",
+  "placeholders": {
+   "hash": {
+    "type": "String"
+   }
+  }
+ },
+ "handoverPdfIntegrityWarning": {
+  "description": "PDF-Vorschau: Warnung bei abweichenden Foto-Hashes (Plural)",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "handoverPdfTemplateTitle": {
+  "description": "Titel des aus der Übergabe erzeugten Vorlagen-Dokuments",
+  "placeholders": {
+   "address": {
+    "type": "String"
+   }
+  }
+ },
+ "handoverPresetCreated": {
+  "description": "Rückmeldung: Preset wurde erstellt",
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "handoverPresetDeleteMessage": {
+  "description": "Bestätigung: Preset mit Name löschen",
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "handoverPresetMetersLine": {
+  "description": "Preset: Anzahl und Typen der Zähler (Plural)",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "meters": {
+    "type": "String"
+   }
+  }
+ },
+ "handoverPresetNameFrom": {
+  "description": "Vorgeschlagener Preset-Name aus der Adresse",
+  "placeholders": {
+   "address": {
+    "type": "String"
+   }
+  }
+ },
+ "handoverPresetRoomsLine": {
+  "description": "Preset: Anzahl und Namen der Räume (Plural)",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "rooms": {
+    "type": "String"
+   }
+  }
+ },
+ "handoverTenantLine": {
+  "description": "Übergabe-Detail: Mieter- und Vermieter-Zeile",
+  "placeholders": {
+   "landlord": {
+    "type": "String"
+   },
+   "tenant": {
+    "type": "String"
+   }
+  }
+ },
+ "keysDeleteMessage": {
+  "description": "Bestätigung: Schlüsseleintrag löschen",
+  "placeholders": {
+   "type": {
+    "type": "String"
+   }
+  }
+ },
+ "keysDeliveryDocTitle": {
+  "description": "Titel des Nachlieferungs-Dokuments (Adresse)",
+  "placeholders": {
+   "address": {
+    "type": "String"
+   }
+  }
+ },
+ "keysReceiptDocTitle": {
+  "description": "Titel des Quittungs-Dokuments (Adresse)",
+  "placeholders": {
+   "address": {
+    "type": "String"
+   }
+  }
+ },
+ "landlordDocTitle": {
+  "description": "Titel des im Tresor abgelegten Bestätigungs-PDFs",
+  "placeholders": {
+   "address": {
+    "type": "String"
+   }
+  }
+ },
+ "ledgerDeleteMessage": {
+  "description": "Bestätigung: Ledger-Eintrag löschen",
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "metersCourseMinMax": {
+  "description": "Zähler-Verlauf: Min-/Max-Zeile",
+  "placeholders": {
+   "max": {
+    "type": "String"
+   },
+   "min": {
+    "type": "String"
+   },
+   "unit": {
+    "type": "String"
+   }
+  }
+ },
+ "metersCourseTotal": {
+  "description": "Zähler-Verlauf: Gesamtverbrauch",
+  "placeholders": {
+   "delta": {
+    "type": "String"
+   },
+   "unit": {
+    "type": "String"
+   }
+  }
+ },
+ "metersDecreasedMessage": {
+  "description": "Warnung: neuer Zählerstand niedriger als alter",
+  "placeholders": {
+   "current": {
+    "type": "String"
+   },
+   "previous": {
+    "type": "String"
+   }
+  }
+ },
+ "metersDeleteMessage": {
+  "description": "Bestätigung: Zählerstand eines Typs löschen",
+  "placeholders": {
+   "type": {
+    "type": "String"
+   }
+  }
+ },
+ "metersNumberSuffix": {
+  "description": "Zählernummer-Zusatz",
+  "placeholders": {
+   "number": {
+    "type": "String"
+   }
+  }
+ },
+ "metersOldNewLine": {
+  "description": "Zählerstand: alter und neuer Stand mit Einheit",
+  "placeholders": {
+   "current": {
+    "type": "String"
+   },
+   "old": {
+    "type": "String"
+   },
+   "unit": {
+    "type": "String"
+   }
+  }
+ },
+ "roomsConditionLine": {
+  "description": "Raum: Zustandszeile",
+  "placeholders": {
+   "condition": {
+    "type": "String"
+   }
+  }
+ },
+ "roomsDefectDeleteMessage": {
+  "description": "Bestätigung: Mangel mit Titel löschen",
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "roomsDeleteRoomMessage": {
+  "description": "Bestätigung: Raum mit Name löschen",
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "roomsRepairCostLine": {
+  "description": "Mangel: Reparaturkosten mit Betrag",
+  "placeholders": {
+   "amount": {
+    "type": "String"
+   }
+  }
+ },
+ "signLandlordSignature": {
+  "description": "Unterschriftsfeld/-anzeige Vermieter/in mit Name",
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "signTenantSignature": {
+  "description": "Unterschriftsfeld/-anzeige Mieter/in mit Name",
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ }
+}

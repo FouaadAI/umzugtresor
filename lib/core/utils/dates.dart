@@ -2,6 +2,8 @@
 /// alle Berechnungen auf Tagesebene in lokaler Zeit).
 library;
 
+import 'package:intl/intl.dart';
+
 /// Normalisiert auf den Tagesanfang (lokale Zeit).
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -23,18 +25,6 @@ DateTime checklistDueDate(DateTime movingDay, int daysOffset) {
 const String noticeUnitDays = 'days';
 const String noticeUnitWeeks = 'weeks';
 const String noticeUnitMonths = 'months';
-
-/// Deutsche Bezeichnung einer Fristen-Einheit.
-String noticePeriodUnitLabel(String unit) {
-  switch (unit) {
-    case noticeUnitWeeks:
-      return 'Wochen';
-    case noticeUnitMonths:
-      return 'Monate';
-    default:
-      return 'Tage';
-  }
-}
 
 /// Gestaffelte Erinnerungsreihe für den Kündigungstag (Spezifikation §12):
 /// 90/60/30/14/7/1 Tage vorher — zusätzlich zur einstellbaren Reihe für
@@ -154,12 +144,18 @@ DateTime clampToDateRange(
 /// Ob ein Datum (Tagesebene) bereits verstrichen ist.
 bool isOverdue(DateTime from, DateTime date) => daysUntil(from, date) < 0;
 
-/// Menschenlesbarer Fristenstatus ohne negative Tagesanzeige:
-/// "fällig", "heute", "morgen" oder "in X Tagen" / "vor X Tagen fällig".
-String deadlineLabel(DateTime from, DateTime date) {
-  final d = daysUntil(from, date);
-  if (d < 0) return 'Frist verstrichen (vor ${-d} Tagen)';
-  if (d == 0) return 'heute fällig';
-  if (d == 1) return 'morgen fällig';
-  return 'in $d Tagen fällig';
+
+/// Datumsanzeige in den Konventionen der übergebenen Locale
+/// (intl-Muster yMd, z. B. de: 28.12.2026, en: 12/28/2026).
+/// `null` ergibt den Gedankenstrich. Die Dokument-Schicht (PDF)
+/// ruft dies fest mit 'de' auf — Dokumente bleiben deutsch (§10.20).
+String formatDate(DateTime? date, String localeTag) {
+  if (date == null) return '—';
+  return DateFormat.yMd(localeTag).format(date);
+}
+
+/// Lange Datumsanzeige mit Monatsname (yMMMMd der Locale).
+String formatDateLong(DateTime? date, String localeTag) {
+  if (date == null) return '—';
+  return DateFormat.yMMMMd(localeTag).format(date);
 }

@@ -10,11 +10,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/daos/handover_dao.dart';
 import '../../../core/database/daos/ledger_dao.dart';
 import '../../../core/utils/user_error.dart';
+import '../../../l10n/generated/app_localizations.dart';
 import '../../handover/application/handover_service.dart';
 import '../application/health_audit_service.dart';
 
@@ -45,6 +47,8 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
       db: ref.read(databaseProvider),
       mediaStore: ref.read(mediaStoreProvider),
       settingsDao: ref.read(settingsDaoProvider),
+      // Audit-Texte in der aktiven UI-Sprache (§10.20).
+      l10n: context.l10n,
       // HandoverService wird hier aus den vorhandenen DAOs gebaut,
       // statt providers.dart anzufassen (Paket-4-Vorgabe).
       handoverService: HandoverService(
@@ -85,6 +89,7 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
   }
 
   Future<void> _rescheduleReminders() async {
+    final l10n = context.l10n;
     setState(() {
       _rescheduling = true;
       _rescheduleMessage = null;
@@ -94,12 +99,7 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
       if (!mounted) return;
       setState(() {
         _rescheduling = false;
-        _rescheduleMessage =
-            'Erinnerungen wurden neu geplant. Hinweis: Fehler des '
-            'Benachrichtigungs-Plugins werden von der Erinnerungs-'
-            'Synchronisation intern protokolliert und nicht als '
-            'Ausnahme weitergereicht — ein stiller Plugin-Fehler '
-            'kann hier daher nicht einzeln ausgewiesen werden.';
+        _rescheduleMessage = l10n.healthRescheduleSuccess;
       });
     } catch (e) {
       if (!mounted) return;
@@ -107,29 +107,27 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
         _rescheduling = false;
         _rescheduleMessage = userErrorText(
           e,
-          fallback:
-              'Erinnerungen konnten nicht neu geplant werden. '
-              'Bitte versuche es erneut.',
+          fallback: l10n.healthRescheduleFailedFallback,
+          l10n: l10n,
         );
       });
     }
   }
 
   Future<void> _deleteOrphans() async {
+    final l10n = context.l10n;
     final report = _report;
     if (report == null || report.orphanFiles.isEmpty) return;
     final orphans = report.orphanFiles;
     final listed = orphans.take(AuditCheckResult.maxExamples).join('\n');
     final ok = await showConfirmDialog(
       context,
-      title: 'Verwaiste Dateien löschen?',
+      title: l10n.healthDeleteOrphansTitle,
       message:
-          '${orphans.length} Datei(en) ohne Datenbank-Eintrag '
-          'werden endgültig gelöscht:\n\n$listed'
-          '${orphans.length > AuditCheckResult.maxExamples ? '\n… und '
-                    '${orphans.length - AuditCheckResult.maxExamples} weitere' : ''}'
-          '\n\nDas kann nicht rückgängig gemacht werden.',
-      confirmLabel: 'Endgültig löschen',
+          '${l10n.healthDeleteOrphansIntro(orphans.length, listed)}'
+          '${orphans.length > AuditCheckResult.maxExamples ? l10n.healthDeleteOrphansMore(orphans.length - AuditCheckResult.maxExamples) : ''}'
+          '${l10n.healthDeleteOrphansIrreversible}',
+      confirmLabel: l10n.healthDeletePermanently,
     );
     if (!ok || !mounted) return;
     setState(() => _deletingOrphans = true);
@@ -142,9 +140,11 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
     showMessage(
       context,
       result.failed.isEmpty
-          ? '${result.deleted.length} verwaiste Datei(en) gelöscht.'
-          : '${result.deleted.length} gelöscht, ${result.failed.length} '
-                'konnten nicht gelöscht werden.',
+          ? l10n.healthDeletedMessage(result.deleted.length)
+          : l10n.healthDeletedPartialMessage(
+              result.deleted.length,
+              result.failed.length,
+            ),
     );
     await _runAudit();
   }
@@ -162,21 +162,23 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
         AuditStatus.error => Theme.of(context).colorScheme.error,
       };
 
-  String _labelFor(AuditStatus status) => switch (status) {
-    AuditStatus.ok => 'OK',
-    AuditStatus.warning => 'Warnung',
-    AuditStatus.error => 'Fehler',
-  };
+  String _labelFor(AppLocalizations l10n, AuditStatus status) =>
+      switch (status) {
+        AuditStatus.ok => l10n.healthStatusOk,
+        AuditStatus.warning => l10n.healthStatusWarning,
+        AuditStatus.error => l10n.commonError,
+      };
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gesundheits- & Schutz-Audit'),
+        title: Text(l10n.healthTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Audit erneut ausführen',
+            tooltip: l10n.healthRerunTooltip,
             onPressed: _running ? null : _runAudit,
           ),
         ],
@@ -186,6 +188,7 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
+    final l10n = context.l10n;
     if (_running && _report == null) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -201,14 +204,15 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
               Text(
                 userErrorText(
                   _loadError!,
-                  fallback: 'Der Audit konnte nicht ausgeführt werden.',
+                  fallback: l10n.healthAuditFailedFallback,
+                  l10n: l10n,
                 ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: _runAudit,
-                child: const Text('Erneut versuchen'),
+                child: Text(l10n.commonRetry),
               ),
             ],
           ),
@@ -217,7 +221,7 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
     }
     final report = _report;
     if (report == null) {
-      return const Center(child: Text('Kein Audit-Ergebnis verfügbar.'));
+      return Center(child: Text(l10n.healthNoResult));
     }
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -227,12 +231,15 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
             _iconFor(report.overall),
             color: _colorFor(context, report.overall),
           ),
-          title: Text('Gesamtergebnis: ${_labelFor(report.overall)}'),
+          title: Text(
+            l10n.healthOverallTitle(_labelFor(l10n, report.overall)),
+          ),
           subtitle: Text(
-            '${report.countOf(AuditStatus.ok)} OK · '
-            '${report.countOf(AuditStatus.warning)} Warnung(en) · '
-            '${report.countOf(AuditStatus.error)} Fehler. '
-            'Der Audit ist rein lesend und verändert nichts.',
+            l10n.healthOverallSummary(
+              report.countOf(AuditStatus.error),
+              report.countOf(AuditStatus.ok),
+              report.countOf(AuditStatus.warning),
+            ),
           ),
         ),
         if (_running) const LinearProgressIndicator(),
@@ -243,25 +250,20 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
                 _iconFor(check.status),
                 color: _colorFor(context, check.status),
               ),
-              title: Text('${check.title} — ${_labelFor(check.status)}'),
+              title: Text('${check.title} — ${_labelFor(l10n, check.status)}'),
               subtitle: Text(check.detail),
               isThreeLine: false,
             ),
           ),
-        const SectionHeader('Reparatur-Aktionen'),
-        const ListTile(
-          title: Text(
-            'Nur auf deine ausdrückliche Aktion — der Audit '
-            'selbst repariert und löscht nichts.',
-          ),
+        SectionHeader(l10n.healthRepairSection),
+        ListTile(
+          title: Text(l10n.healthRepairNote),
         ),
         ListTile(
           leading: const Icon(Icons.notifications_active_outlined),
-          title: const Text('Erinnerungen neu planen'),
+          title: Text(l10n.healthRescheduleTitle),
           subtitle: Text(
-            _rescheduleMessage ??
-                'Plant alle Erinnerungen aus dem aktuellen Datenbestand '
-                    'neu (ReminderSync.rescheduleAll).',
+            _rescheduleMessage ?? l10n.healthRescheduleSubtitle,
           ),
           trailing: _rescheduling
               ? const SizedBox(
@@ -271,18 +273,15 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
                 )
               : FilledButton(
                   onPressed: _rescheduleReminders,
-                  child: const Text('Neu planen'),
+                  child: Text(l10n.healthRescheduleAction),
                 ),
         ),
         ListTile(
           leading: const Icon(Icons.delete_sweep_outlined),
           title: Text(
-            'Verwaiste Dateien löschen (${report.orphanFiles.length})',
+            l10n.healthDeleteOrphansTitleCount(report.orphanFiles.length),
           ),
-          subtitle: const Text(
-            'Listet die Dateien vorher auf und löscht erst nach '
-            'deiner ausdrücklichen Bestätigung im Dialog.',
-          ),
+          subtitle: Text(l10n.healthDeleteOrphansSubtitle),
           trailing: _deletingOrphans
               ? const SizedBox(
                   width: 20,
@@ -291,7 +290,7 @@ class _HealthAuditScreenState extends ConsumerState<HealthAuditScreen> {
                 )
               : FilledButton(
                   onPressed: report.orphanFiles.isEmpty ? null : _deleteOrphans,
-                  child: const Text('Löschen …'),
+                  child: Text(l10n.healthDeleteAction),
                 ),
         ),
       ],

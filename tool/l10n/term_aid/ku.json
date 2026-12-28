@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Qeydkirina fermî ya navnîşana nû li daîreya welatiyan — bi gelemperî di nava 14 rojan de piştî çûyîna hundir. Piştî wê belgeya qeydkirinê distînî.",
+  "translation": "qeydkirina navnîşanê"
+ },
+ "betriebskosten": {
+  "context": "Mesrefên berdewam ên avahiyê ne ku xwediyê xanî dikare li ser kirêdaran parve bike — wek mînak av, berhevkirina çopê, asansor, lênêrîna baxçeyê.",
+  "translation": "mesrefên xebitandinê"
+ },
+ "bonitaetsauskunft": {
+  "context": "Belgeyek e ku nîşan dide tu fatûreyên xwe bi pêbawerî didî — wek mînak rapora SCHUFA. Xwediyên xanî berî pejirandinê gelek caran wê dixwazin.",
+  "translation": "rapora şiyana dayînê"
+ },
+ "buergschaft": {
+  "context": "Kesek (kefîl) soz dide ku dê deynên kesekî din bide — wek mînak dêûbav ji bo kirêya zarokên xwe kefîl dibin.",
+  "translation": "kefalet"
+ },
+ "fristsetzung": {
+  "context": "Dayîna maweyeke dawî ya zelal a nivîskî ji kesekî re ku tiştek heta wê demê were kirin — wek mînak ji xwediyê xanî re ji bo tamîrekê.",
+  "translation": "diyarkirina maweya dawî"
+ },
+ "gehaltsnachweis": {
+  "context": "Belgeyên ku dahata te nîşan didin, bi gelemperî sê pelên meaşê yên dawî. Xwediyên xanî pê kontrol dikin ka kirê ji bo te guncaw e.",
+  "translation": "belgeya dahatê"
+ },
+ "halteverbot": {
+  "context": "Qedexeyeke parkkirinê ya demkî ye li ber avahiyê da ku cih ji bo erebeya barkirinê hebe. Divê di wextê xwe de li daîreya nîzamê (Ordnungsamt) were xwestin û bi tabelayan were nîşankirin.",
+  "translation": "qedexeya parkkirinê ya demkî"
+ },
+ "hausordnung": {
+  "context": "Qaîdeyên ji bo jiyana hevbeş a li avahiyê ne: demên bêdengiyê, derence, çop, odeyên hevbeş.",
+  "translation": "qaîdeyên malê"
+ },
+ "indexmiete": {
+  "context": "Peymaneke kirê ye ku tê de kirê li gorî endeksa fermî ya bihayan (enflasyonê) diguhere. Bilindbûn li gorî pêşveçûna giştî ya bihayan diçin.",
+  "translation": "kirêya li gorî endeksê"
+ },
+ "kaltmiete": {
+  "context": "Kirêya xwerû ya xanî bêyî mesrefên zêde û germkirinê. Wek mînak ji bo hesabkirina depozîtoyê bingeh e.",
+  "translation": "kirêya sar"
+ },
+ "kaution": {
+  "context": "Pereyê ku kirêdar wekî ewlehî dide xwediyê xanî — herî zêde sê kirêyên sar ên net. Piştî derketinê hesab tê kirin û ya mayî divê were vegerandin.",
+  "translation": "depozîto"
+ },
+ "kautionskonto": {
+  "context": "Hesabek e ku xwediyê xanî divê depozîtoyê tê de ji pereyê xwe cuda bihêle.",
+  "translation": "hesabê depozîtoyê"
+ },
+ "kuendigung": {
+  "context": "Daxuyaniya fermî ye ku peymanek bi dawî bibe. Ji bo xaniyan divê bi nivîskî û îmzekirî be û di wextê xwe de bigihîje.",
+  "translation": "betalkirina peymanê"
+ },
+ "kuendigungsfrist": {
+  "context": "Dema di navbera gihiştina betalkirinê û dawiya peymanê de ye. Ji bo kirêdaran li Almanyayê ji bo xaniyan bi gelemperî sê meh e.",
+  "translation": "maweya betalkirinê"
+ },
+ "maengelanzeige": {
+  "context": "Ragihandina kêmasîyekê ji xwediyê xanî re ye, çêtirîn bi nivîskî bi dîrok û wêneyan. Ji bo ku kêmasî were çareserkirin pêwîst e.",
+  "translation": "ragihandina kêmasî"
+ },
+ "mieterselbstauskunft": {
+  "context": "Formek e ku kesên ku dixwazin xanî kirê bikin, agahiyan derbarê xwe didin (kar, dahat, heywanên malê). Tenê pirsên destûrdar dikarin werin pirsîn.",
+  "translation": "forma agahiyên kirêdar"
+ },
+ "mietminderung": {
+  "context": "Eger xanî kêmasiyeke mezin hebe (wek mînak germkirin xerabûyî be), di hin şertan de kirê dikare were kêmkirin — piştî ku kêmasî ji xwediyê xanî re were ragihandin.",
+  "translation": "kêmkirina kirê"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Piştrastkirina xwediyê xaniyê berê ye ku tu deyndarê kirê nînî. Xwediyên xanî yên nû gelek caran wê dipirsin.",
+  "translation": "belgeya bêdeyniya kirê"
+ },
+ "mietvertrag": {
+  "context": "Peymana di navbera xwediyê xanî û kirêdar de ya derbarê xanî: kirê, dem, maweyên betalkirinê û qaîde tê de ne.",
+  "translation": "peymana kirê"
+ },
+ "nachsendeauftrag": {
+  "context": "Daxwazek e li postexaneyê ku name ji navnîşana kevin bişîne navnîşana nû — ji bo dema veguhêzê ya piştî barkirinê kêrhatî ye.",
+  "translation": "daxwaza şandina nameyan a navnîşana nû"
+ },
+ "nebenkosten": {
+  "context": "Hemû mesrefên ku li ser kirêya sar tên: germkirin, av, çop û mesrefên xebitandinê yên din. Bi gelemperî her meh pêşwext tên dayîn û salê carekê tên hesabkirin.",
+  "translation": "mesrefên zêde"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Hesabkirina salane ya xwediyê xanî ya mesrefên zêde ye (wek mînak av, çop, berpirsê avahiyê). Ew nîşan dide ka divê tu pereyekî zêde bidî an pere ji te re vedigere.",
+  "translation": "hesabkirina mesrefên zêde"
+ },
+ "schluesseluebergabe": {
+  "context": "Radestkirina belgekirî ya hemû mifteyan (hejmar û cûre) di navbera xwediyê xanî û kirêdar de ye — di çûyîn û derketinê de.",
+  "translation": "radestkirina mifteyan"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Boyaxkirin û dîwarkaxezkirin di dema derketinê de. Ka kirêdar divê vê bike, girêdayî peymanê û rewşa di dema çûyîna hundir de ye — gelek xalên peymanê ne derbasdar in.",
+  "translation": "tamîrên bedewkirinê"
+ },
+ "sperrmuell": {
+  "context": "Tiştên mezin in ku nakevin qutiya çopê (mobîlya, doşek). Berhevkirina wan li xizmeta paqijiya bajêr tê qeydkirin.",
+  "translation": "çopa mezin"
+ },
+ "staffelmiete": {
+  "context": "Peymaneke kirê ye ku tê de kirê di demên diyarkirî de bi mîqdarên diyarkirî bilind dibe. Bilindbûn ji destpêkê ve di peymanê de nivîsandî ne.",
+  "translation": "kirêya pilebilind"
+ },
+ "uebergabeprotokoll": {
+  "context": "Belgeyek e ku di çûyîn û derketinê de rewşa xanî tomar dike: ode, kêmasî, nirxên jimêran, mifte — çêtirîn bi wêne û îmzeyan.",
+  "translation": "protokola radestkirinê"
+ },
+ "ummeldung": {
+  "context": "Nûkirina navnîşana qeydkirî li daîreya welatiyan dema ku tu di nava Almanyayê de bar dikî.",
+  "translation": "guhertina navnîşanê"
+ },
+ "untermiete": {
+  "context": "Kirêdar xanî (an odeyekê) dide kesekî din. Ji bo vê bi gelemperî destûra xwediyê xanî pêwîst e.",
+  "translation": "binkirê"
+ },
+ "vollmacht": {
+  "context": "Destûra nivîskî ye ku kesekî din dikare li şûna te tevbigere — wek mînak di radestkirina mifteyan de an di îmzekirina peymanekê de.",
+  "translation": "wekaletname"
+ },
+ "warmmiete": {
+  "context": "Kirêya giştî tevî mesrefên zêde (û bi gelemperî germkirinê). Ev ew mîqdar e ku bi rastî her meh tê dayîn.",
+  "translation": "kirêya germ"
+ },
+ "widerruf": {
+  "context": "Ji bo gelek peymanên ku serhêl an li ber derî hatine girêdan, tu dikarî di nava 14 rojan de bêyî sedem paşve bikşî.",
+  "translation": "paşvekişîn"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Formek e ku xwediyê xanî pê piştrast dike ku tu çûyî wî xanî. Ji bo qeydkirina li daîreya welatiyan (Bürgeramt) pêwîst e.",
+  "translation": "piştrastkirina rûniştinê ji xwediyê xanî"
+ },
+ "zaehlerstand": {
+  "context": "Nirxa ku li jimêra elektrîk, gaz an avê tê xwendin e. Di çûyîn û derketinê de tê nivîsandin da ku hesab rast were kirin.",
+  "translation": "nirxa jimêrê"
+ }
+}

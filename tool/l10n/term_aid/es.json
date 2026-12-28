@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "El registro oficial de la nueva dirección en el ayuntamiento (Bürgeramt), normalmente en los 14 días siguientes a la entrada. Después se recibe el certificado de empadronamiento.",
+  "translation": "empadronamiento"
+ },
+ "betriebskosten": {
+  "context": "Los costes corrientes del edificio que el arrendador puede repercutir en los inquilinos: p. ej., agua, recogida de basuras, ascensor, jardinería.",
+  "translation": "costes operativos"
+ },
+ "bonitaetsauskunft": {
+  "context": "Una prueba de que pagas las facturas con fiabilidad: p. ej., un informe de SCHUFA. Los arrendadores suelen pedirlo antes de aceptar a un inquilino.",
+  "translation": "informe de solvencia"
+ },
+ "buergschaft": {
+  "context": "Una persona (el avalista) se compromete a responder de las deudas de otra: p. ej., los padres avalan el alquiler de sus hijos.",
+  "translation": "aval / fianza personal"
+ },
+ "fristsetzung": {
+  "context": "Poner a alguien por escrito una fecha límite clara hasta la cual algo debe estar hecho: p. ej., al arrendador para una reparación.",
+  "translation": "fijación de un plazo"
+ },
+ "gehaltsnachweis": {
+  "context": "Documentos sobre los ingresos, normalmente las tres últimas nóminas. Los arrendadores comprueban así si el alquiler es asumible.",
+  "translation": "justificante de ingresos"
+ },
+ "halteverbot": {
+  "context": "Una prohibición temporal de aparcar delante del edificio para que el camión de mudanzas tenga sitio. Debe solicitarse con tiempo en la oficina de orden público y señalizarse.",
+  "translation": "prohibición temporal de aparcamiento"
+ },
+ "hausordnung": {
+  "context": "Las normas de convivencia en el edificio: horarios de silencio, escalera, basuras, espacios comunes.",
+  "translation": "normas de la casa"
+ },
+ "indexmiete": {
+  "context": "Un contrato de alquiler en el que el alquiler se rige por el índice oficial de precios (inflación). Las subidas siguen la evolución general de los precios.",
+  "translation": "alquiler indexado"
+ },
+ "kaltmiete": {
+  "context": "El alquiler puro de la vivienda, sin gastos adicionales ni calefacción. Sirve de base, p. ej., para calcular la fianza.",
+  "translation": "alquiler neto (sin gastos)"
+ },
+ "kaution": {
+  "context": "Dinero que el inquilino entrega al arrendador como garantía: como máximo tres mensualidades de alquiler neto sin gastos. Tras la salida se liquida y el resto debe devolverse.",
+  "translation": "fianza"
+ },
+ "kautionskonto": {
+  "context": "Una cuenta en la que el arrendador debe guardar la fianza separada de su propio patrimonio.",
+  "translation": "cuenta de la fianza"
+ },
+ "kuendigung": {
+  "context": "La declaración formal de que un contrato debe terminar. En las viviendas debe hacerse por escrito y firmada, y llegar dentro del plazo.",
+  "translation": "rescisión"
+ },
+ "kuendigungsfrist": {
+  "context": "El periodo entre la llegada de la rescisión y el fin del contrato. Para los inquilinos de viviendas en Alemania suele ser de tres meses.",
+  "translation": "plazo de preaviso"
+ },
+ "maengelanzeige": {
+  "context": "La comunicación de un desperfecto al arrendador, preferiblemente por escrito con fecha y fotos. Es requisito para que el desperfecto se repare.",
+  "translation": "notificación de desperfectos"
+ },
+ "mieterselbstauskunft": {
+  "context": "Un formulario en el que los aspirantes a inquilinos dan datos sobre sí mismos (profesión, ingresos, mascotas). Solo pueden hacerse preguntas permitidas.",
+  "translation": "formulario de autoinformación del inquilino"
+ },
+ "mietminderung": {
+  "context": "Si la vivienda tiene un desperfecto considerable (p. ej., calefacción averiada), el alquiler puede reducirse en determinadas circunstancias, tras comunicar el desperfecto al arrendador.",
+  "translation": "reducción del alquiler"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Una confirmación del arrendador anterior de que no existen deudas de alquiler. Los nuevos arrendadores suelen pedirla.",
+  "translation": "certificado de estar libre de deudas de alquiler"
+ },
+ "mietvertrag": {
+  "context": "El contrato entre el arrendador y el inquilino sobre la vivienda: en él constan el alquiler, la duración, los plazos de preaviso y las normas.",
+  "translation": "contrato de alquiler"
+ },
+ "nachsendeauftrag": {
+  "context": "Un encargo a Correos para reenviar las cartas de la dirección antigua a la nueva: útil para el periodo de transición tras la mudanza.",
+  "translation": "solicitud de reenvío de correo"
+ },
+ "nebenkosten": {
+  "context": "Todos los costes que se suman al alquiler neto: calefacción, agua, basuras y otros costes operativos. Suelen pagarse mensualmente por adelantado y liquidarse una vez al año.",
+  "translation": "gastos adicionales"
+ },
+ "nebenkostenabrechnung": {
+  "context": "La liquidación anual del arrendador de los gastos adicionales (p. ej., agua, basuras, conserje). Muestra si hay un pago adicional o un saldo a favor.",
+  "translation": "liquidación de gastos adicionales"
+ },
+ "schluesseluebergabe": {
+  "context": "La entrega documentada de todas las llaves (cantidad y tipo) entre el arrendador y el inquilino, en la entrada y la salida.",
+  "translation": "entrega de llaves"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Pintar y empapelar al salir. Si el inquilino debe hacerlo depende del contrato y del estado en la entrada: muchas cláusulas son inválidas.",
+  "translation": "reparaciones estéticas"
+ },
+ "sperrmuell": {
+  "context": "Objetos grandes que no caben en el contenedor (muebles, colchones). La recogida se solicita al servicio municipal de limpieza.",
+  "translation": "residuos voluminosos"
+ },
+ "staffelmiete": {
+  "context": "Un contrato de alquiler en el que el alquiler sube en fechas fijas por importes fijos. Las subidas están en el contrato desde el principio.",
+  "translation": "alquiler escalonado"
+ },
+ "uebergabeprotokoll": {
+  "context": "Un documento que registra el estado de la vivienda en la entrada y la salida: habitaciones, desperfectos, lecturas de contadores, llaves, preferiblemente con fotos y firmas.",
+  "translation": "acta de entrega"
+ },
+ "ummeldung": {
+  "context": "La modificación de la dirección registrada en el ayuntamiento (Bürgeramt) cuando te mudas dentro de Alemania.",
+  "translation": "cambio de domicilio (empadronamiento)"
+ },
+ "untermiete": {
+  "context": "El inquilino alquila la vivienda (o una habitación) a otra persona. Para ello suele necesitarse el permiso del arrendador.",
+  "translation": "subarriendo"
+ },
+ "vollmacht": {
+  "context": "Un permiso escrito para que otra persona pueda actuar en nombre de uno: p. ej., en la entrega de llaves o en la firma de un contrato.",
+  "translation": "poder / autorización"
+ },
+ "warmmiete": {
+  "context": "El alquiler total incluidos los gastos adicionales (y normalmente la calefacción). Es el importe que se paga realmente cada mes.",
+  "translation": "alquiler con gastos incluidos"
+ },
+ "widerruf": {
+  "context": "En muchos contratos celebrados en línea o a domicilio se puede desistir en un plazo de 14 días sin dar motivos.",
+  "translation": "desistimiento"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Un formulario con el que el arrendador confirma que te has mudado a la vivienda. Se necesita para empadronarse en el ayuntamiento (Bürgeramt).",
+  "translation": "confirmación de residencia del arrendador"
+ },
+ "zaehlerstand": {
+  "context": "El valor leído en el contador de electricidad, gas o agua. Se anota en la entrada y la salida para que la facturación sea correcta.",
+  "translation": "lectura del contador"
+ }
+}

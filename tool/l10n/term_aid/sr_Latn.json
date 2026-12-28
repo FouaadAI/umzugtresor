@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Zvanična registracija nove adrese kod matične službe — obično u roku od 14 dana nakon useljenja. Nakon toga se dobija potvrda o prijavi.",
+  "translation": "prijava adrese"
+ },
+ "betriebskosten": {
+  "context": "Tekući troškovi zgrade koje stanodavac sme da rasporedi na stanare — npr. voda, odvoz smeća, lift, održavanje vrta.",
+  "translation": "operativni troškovi"
+ },
+ "bonitaetsauskunft": {
+  "context": "Dokaz da neko pouzdano plaća račune — npr. SCHUFA izveštaj. Stanodavci ga često traže pre davanja pristanka.",
+  "translation": "izveštaj o kreditnoj sposobnosti"
+ },
+ "buergschaft": {
+  "context": "Osoba (jemac) se obavezuje da će odgovarati za dugove drugog — npr. roditelji za zakupninu svoje dece.",
+  "translation": "jemstvo"
+ },
+ "fristsetzung": {
+  "context": "Nekome u pisanoj formi postaviti jasan rok do kog nešto mora biti urađeno — npr. stanodavcu za popravku.",
+  "translation": "određivanje roka"
+ },
+ "gehaltsnachweis": {
+  "context": "Dokumenti o prihodima, obično poslednje tri platne liste. Stanodavci njima proveravaju da li je zakupnina podnošljiva.",
+  "translation": "dokaz o prihodima"
+ },
+ "halteverbot": {
+  "context": "Privremena zabrana parkiranja ispred zgrade da bi kamion za selidbu imao mesta. Mora se blagovremeno zatražiti kod službe za red i postaviti znacima.",
+  "translation": "privremena zabrana parkiranja"
+ },
+ "hausordnung": {
+  "context": "Pravila za zajednički život u zgradi: vreme odmora, stepenište, smeće, zajedničke prostorije.",
+  "translation": "kućni red"
+ },
+ "indexmiete": {
+  "context": "Ugovor o zakupu kod kog se zakupnina ravna prema zvaničnom indeksu cena (inflacija). Povećanja prate opšti razvoj cena.",
+  "translation": "indeksna zakupnina"
+ },
+ "kaltmiete": {
+  "context": "Čista zakupnina za stan bez dodatnih troškova i grejanja. Osnova npr. za izračunavanje kaucije.",
+  "translation": "hladna zakupnina (osnovna zakupnina)"
+ },
+ "kaution": {
+  "context": "Novac koji stanar ostavlja stanodavcu kao obezbeđenje — najviše tri neto hladne zakupnine. Nakon iseljenja se vrši obračun, a ostatak mora da se vrati.",
+  "translation": "kaucija (depozit)"
+ },
+ "kautionskonto": {
+  "context": "Račun na kom stanodavac mora da drži kauciju odvojeno od svoje sopstvene imovine.",
+  "translation": "račun za kauciju"
+ },
+ "kuendigung": {
+  "context": "Formalna izjava da ugovor treba da se završi. Za stanove mora biti u pisanoj formi, potpisana i mora stići u roku.",
+  "translation": "otkaz (ugovora)"
+ },
+ "kuendigungsfrist": {
+  "context": "Vremenski period između prijema otkaza i kraja ugovora. Za stanare u Nemačkoj za stanove obično iznosi tri meseca.",
+  "translation": "otkazni rok"
+ },
+ "maengelanzeige": {
+  "context": "Prijava nedostatka stanodavcu, najbolje u pisanoj formi sa datumom i fotografijama. Ona je preduslov da se nedostatak otkloni.",
+  "translation": "prijava nedostatka"
+ },
+ "mieterselbstauskunft": {
+  "context": "Formular u kom zainteresovani stanari daju podatke o sebi (zanimanje, prihod, kućni ljubimci). Smeju se postaviti samo dozvoljena pitanja.",
+  "translation": "obrazac ličnih podataka stanara"
+ },
+ "mietminderung": {
+  "context": "Ako stan ima značajan nedostatak (npr. pokvareno grejanje), zakupnina se pod određenim okolnostima sme smanjiti — nakon prijave nedostatka stanodavcu.",
+  "translation": "smanjenje zakupnine"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Potvrda dosadašnjeg stanodavca da ne postoje dugovi za zakupninu. Novi stanodavci je često traže.",
+  "translation": "potvrda o nepostojanju dugova za zakupninu"
+ },
+ "mietvertrag": {
+  "context": "Ugovor između stanodavca i stanara o stanu: u njemu su zakupnina, trajanje, otkazni rokovi i pravila.",
+  "translation": "ugovor o zakupu"
+ },
+ "nachsendeauftrag": {
+  "context": "Nalog kod pošte da pisma prosleđuje sa stare na novu adresu — korisno za prelazni period nakon selidbe.",
+  "translation": "zahtev za prosleđivanje pošte"
+ },
+ "nebenkosten": {
+  "context": "Svi troškovi koji se dodaju na hladnu zakupninu: grejanje, voda, smeće i drugi operativni troškovi. Obično se plaćaju mesečno unapred i obračunavaju godišnje.",
+  "translation": "dodatni troškovi"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Godišnji obračun stanodavca o dodatnim troškovima (npr. voda, odvoz smeća, domar). Pokazuje da li postoji doplata ili potraživanje.",
+  "translation": "obračun dodatnih troškova"
+ },
+ "schluesseluebergabe": {
+  "context": "Dokumentovana predaja svih ključeva (broj i vrsta) između stanodavca i stanara — pri useljenju i iseljenju.",
+  "translation": "primopredaja ključeva"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Krečenje i lepljenje tapeta pri iseljenju. Da li stanar to mora da uradi zavisi od ugovora i stanja pri useljenju — mnoge klauzule su nevažeće.",
+  "translation": "kozmetičke popravke"
+ },
+ "sperrmuell": {
+  "context": "Veliki predmeti koji ne staju u kantu za smeće (nameštaj, dušeci). Odvoz se prijavljuje kod gradske čistoće.",
+  "translation": "krupni otpad"
+ },
+ "staffelmiete": {
+  "context": "Ugovor o zakupu kod kog zakupnina u fiksnim terminima raste za fiksne iznose. Povećanja su od početka navedena u ugovoru.",
+  "translation": "stepenovana zakupnina"
+ },
+ "uebergabeprotokoll": {
+  "context": "Dokument koji pri useljenju i iseljenju beleži stanje stana: prostorije, nedostaci, stanja brojila, ključevi — najbolje sa fotografijama i potpisima.",
+  "translation": "zapisnik o primopredaji"
+ },
+ "ummeldung": {
+  "context": "Promena prijavljene adrese kod matične službe kada se neko seli unutar Nemačke.",
+  "translation": "promena prijave adrese"
+ },
+ "untermiete": {
+  "context": "Stanar izdaje stan (ili sobu) drugoj osobi. Za to je obično potrebna dozvola stanodavca.",
+  "translation": "podzakup"
+ },
+ "vollmacht": {
+  "context": "Pisana dozvola da druga osoba sme da postupa u tuđe ime — npr. pri primopredaji ključeva ili potpisivanju ugovora.",
+  "translation": "punomoćje"
+ },
+ "warmmiete": {
+  "context": "Ukupna zakupnina uključujući dodatne troškove (i uglavnom grejanje). To je iznos koji se mesečno stvarno plaća.",
+  "translation": "topla zakupnina (zakupnina sa troškovima)"
+ },
+ "widerruf": {
+  "context": "Kod mnogih ugovora sklopljenih onlajn ili na vratima može se u roku od 14 dana odustati bez navođenja razloga.",
+  "translation": "opoziv / odustanak"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Formular kojim stanodavac (davalac stana) potvrđuje da se neko uselio. Potrebna je za prijavu adrese kod matične službe.",
+  "translation": "potvrda stanodavca o prebivalištu"
+ },
+ "zaehlerstand": {
+  "context": "Očitana vrednost na brojilu struje, gasa ili vode. Beleži se pri useljenju i iseljenju da bi obračun bio ispravan.",
+  "translation": "stanje brojila"
+ }
+}

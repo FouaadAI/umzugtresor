@@ -1,0 +1,398 @@
+{
+ "boxDeleteMessage": {
+  "description": "Bestätigungstext beim Löschen eines Kartons",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "boxDeleteTitle": {
+  "description": "Titel des Löschdialogs für einen Karton",
+  "placeholders": {
+   "number": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "boxItemDeleteMessage": {
+  "description": "Bestätigungstext beim Löschen eines Gegenstands",
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "boxItemDisassembly": {
+  "description": "Demontage-Notiz in der Gegenstands-Unterzeile",
+  "placeholders": {
+   "note": {
+    "type": "String"
+   }
+  }
+ },
+ "boxItemDoorWidth": {
+  "description": "Türbreite in der Gegenstands-Unterzeile",
+  "placeholders": {
+   "width": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "boxItemEstimatedValue": {
+  "description": "Schätzwert in der Gegenstands-Unterzeile",
+  "placeholders": {
+   "value": {
+    "type": "String"
+   }
+  }
+ },
+ "boxItemQuantityStatus": {
+  "description": "Menge und Status eines Gegenstands",
+  "placeholders": {
+   "quantity": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "status": {
+    "type": "String"
+   }
+  }
+ },
+ "boxItemStairs": {
+  "description": "Treppenhaus-Notiz in der Gegenstands-Unterzeile",
+  "placeholders": {
+   "note": {
+    "type": "String"
+   }
+  }
+ },
+ "boxNumberTitle": {
+  "description": "Kartonnummer als Titel, z. B. Karton 3",
+  "placeholders": {
+   "number": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "boxTargetPrefix": {
+  "description": "Zielraum-Präfix in der Kartonliste",
+  "placeholders": {
+   "room": {
+    "type": "String"
+   }
+  }
+ },
+ "boxesOpenFirstCount": {
+  "description": "Zähler der Sofort-öffnen-Kartons",
+  "placeholders": {
+   "shown": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "total": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "boxesPackingProgressSubtitle": {
+  "description": "Zusammenfassung der Packquote",
+  "placeholders": {
+   "packed": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "total": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "checklistDue": {
+  "description": "Fälligkeit eines Checklistenpunkts",
+  "placeholders": {
+   "date": {
+    "type": "String"
+   },
+   "deadline": {
+    "type": "String"
+   }
+  }
+ },
+ "checklistOffset": {
+  "description": "Offset eines Checklistenpunkts ohne Umzugstag",
+  "placeholders": {
+   "days": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "checklistProgress": {
+  "description": "Fortschrittsanzeige der Checkliste",
+  "placeholders": {
+   "done": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "total": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "costsBudget": {
+  "description": "Budget-Zeile auf dem Kostenbildschirm",
+  "placeholders": {
+   "amount": {
+    "type": "String"
+   }
+  }
+ },
+ "costsBudgetExceeded": {
+  "description": "Hinweis bei Budgetüberschreitung",
+  "placeholders": {
+   "amount": {
+    "type": "String"
+   }
+  }
+ },
+ "costsCompareHeader": {
+  "description": "Überschrift des Szenario-Vergleichs",
+  "placeholders": {
+   "nameA": {
+    "type": "String"
+   },
+   "nameB": {
+    "type": "String"
+   }
+  }
+ },
+ "costsDeleteEntryMessage": {
+  "description": "Bestätigungstext beim Löschen eines Kosteneintrags",
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "costsDeleteScenarioMessage": {
+  "description": "Bestätigungstext beim Löschen eines Szenarios",
+  "placeholders": {
+   "name": {
+    "type": "String"
+   }
+  }
+ },
+ "costsIncome": {
+  "description": "Eingänge-Zeile auf dem Kostenbildschirm",
+  "placeholders": {
+   "amount": {
+    "type": "String"
+   }
+  }
+ },
+ "costsScenariosCount": {
+  "description": "Anzahl der Kosten-Szenarien",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "costsTotalExpenses": {
+  "description": "Gesamtausgaben auf dem Kostenbildschirm",
+  "placeholders": {
+   "amount": {
+    "type": "String"
+   }
+  }
+ },
+ "inventoryIntro": {
+  "description": "Einleitungstext des Versicherungsinventars",
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "inventoryItemCount": {
+  "description": "Anzahl der Gegenstände eines Kartons",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "inventoryTemplateTitle": {
+  "description": "Titel des aus dem Inventar erzeugten Vorlagen-Entwurfs",
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "labelsLeftoverNote": {
+  "description": "Hinweis zu freien Etiketten am Bogenanfang",
+  "placeholders": {
+   "count": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "labelsOnSheet": {
+  "description": "Anzahl der Kartons auf dem Etikettenbogen",
+  "placeholders": {
+   "included": {
+    "format": "decimalPattern",
+    "type": "int"
+   },
+   "total": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "moveCaseAmountLine": {
+  "description": "Betragszeile in der Vorgangs-Detailansicht",
+  "placeholders": {
+   "amount": {
+    "type": "String"
+   }
+  }
+ },
+ "moveCaseDeleteMessage": {
+  "description": "Bestätigungstext beim Löschen eines Vorgangs",
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "moveDetailDeleteMessage": {
+  "description": "Bestätigungstext beim Löschen eines Umzugs",
+  "placeholders": {
+   "title": {
+    "type": "String"
+   }
+  }
+ },
+ "moveDetailFromAddress": {
+  "description": "Alte Adresse in der Umzug-Detailansicht",
+  "placeholders": {
+   "address": {
+    "type": "String"
+   }
+  }
+ },
+ "moveFindBoxStatus": {
+  "description": "Kartonstatus in der Fundsuche",
+  "placeholders": {
+   "status": {
+    "type": "String"
+   }
+  }
+ },
+ "moveFindDisassembly": {
+  "description": "Demontage-Notiz in der Fundsuche",
+  "placeholders": {
+   "note": {
+    "type": "String"
+   }
+  }
+ },
+ "moveFindDoorWidth": {
+  "description": "Türbreite in der Fundsuche",
+  "placeholders": {
+   "width": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "moveFindItemLine": {
+  "description": "Gegenstandszeile in der Fundsuche",
+  "placeholders": {
+   "name": {
+    "type": "String"
+   },
+   "quantity": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "moveFindNotFound": {
+  "description": "Leerer Zustand der Fundsuche",
+  "placeholders": {
+   "query": {
+    "type": "String"
+   }
+  }
+ },
+ "moveFindRoom": {
+  "description": "Zielraum in der Fundsuche",
+  "placeholders": {
+   "room": {
+    "type": "String"
+   }
+  }
+ },
+ "moveFindStairs": {
+  "description": "Treppenhaus-Notiz in der Fundsuche",
+  "placeholders": {
+   "note": {
+    "type": "String"
+   }
+  }
+ },
+ "moveFindStatusLine": {
+  "description": "Statuszeile in der Fundsuche",
+  "placeholders": {
+   "status": {
+    "type": "String"
+   }
+  }
+ },
+ "moveListToAddress": {
+  "description": "Neue Adresse in der Umzugliste",
+  "placeholders": {
+   "address": {
+    "type": "String"
+   }
+  }
+ },
+ "moveMovingDay": {
+  "description": "Umzugstag mit Datum",
+  "placeholders": {
+   "date": {
+    "type": "String"
+   }
+  }
+ },
+ "scanBoxNotFound": {
+  "description": "Hinweis nach Scan eines unbekannten Kartons",
+  "placeholders": {
+   "boxNumber": {
+    "format": "decimalPattern",
+    "type": "int"
+   }
+  }
+ },
+ "scanForeignCode": {
+  "description": "Anzeige eines fremden QR-Codes",
+  "placeholders": {
+   "code": {
+    "type": "String"
+   }
+  }
+ }
+}

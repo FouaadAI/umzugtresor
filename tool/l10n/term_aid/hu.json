@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Az új cím hivatalos bejelentése a kormányablaknál — általában a beköltözés után 14 napon belül. Utána bejelentkezési igazolást kapsz.",
+  "translation": "lakcímbejelentés"
+ },
+ "betriebskosten": {
+  "context": "Az épület folyamatos költségei, amelyeket a bérbeadó átháríthat a bérlőkre — pl. víz, szemétszállítás, lift, kertgondozás.",
+  "translation": "üzemeltetési költségek"
+ },
+ "bonitaetsauskunft": {
+  "context": "Igazolás arról, hogy a számlákat megbízhatóan fizeted — például SCHUFA-igazolás. A bérbeadók gyakran kérik a jóváhagyás előtt.",
+  "translation": "hitelképességi igazolás"
+ },
+ "buergschaft": {
+  "context": "Egy személy (a kezes) vállalja, hogy helytáll más tartozásaiért — például a szülők a gyermekük bérleti díjáért.",
+  "translation": "kezesség"
+ },
+ "fristsetzung": {
+  "context": "Írásban egyértelmű határidőt szabni valakinek, ameddig valamit el kell végeznie — például a bérbeadónak egy javítást.",
+  "translation": "határidő kitűzése"
+ },
+ "gehaltsnachweis": {
+  "context": "A jövedelmet igazoló dokumentumok, általában az utolsó három fizetési kimutatás. A bérbeadók ezzel ellenőrzik, hogy a bérleti díj vállalható-e.",
+  "translation": "jövedelemigazolás"
+ },
+ "halteverbot": {
+  "context": "Ideiglenes parkolási tilalom a ház előtt, hogy a költöztető autónak legyen helye. Időben kell kérelmezni a rendészeti hivatalnál, és táblákkal kell kijelölni.",
+  "translation": "ideiglenes megállási tilalom"
+ },
+ "hausordnung": {
+  "context": "A házban való együttélés szabályai: csendidőszakok, lépcsőház, szemét, közös helyiségek.",
+  "translation": "házirend"
+ },
+ "indexmiete": {
+  "context": "Olyan bérleti szerződés, amelynél a bérleti díj a hivatalos árindexet (inflációt) követi. Az emelések az általános áralakulást követik.",
+  "translation": "indexált bérleti díj"
+ },
+ "kaltmiete": {
+  "context": "A lakás tiszta bérleti díja mellékköltségek és fűtés nélkül. Ez például a kaució kiszámításának alapja.",
+  "translation": "hideg bérleti díj (alapbér)"
+ },
+ "kaution": {
+  "context": "Pénz, amelyet a bérlő biztosítékként a bérbeadónál hagy — legfeljebb három havi nettó hideg bérleti díj. Kiköltözés után elszámolásra kerül, a maradékot vissza kell fizetni.",
+  "translation": "kaució"
+ },
+ "kautionskonto": {
+  "context": "Olyan számla, amelyen a bérbeadónak a kauciót a saját vagyonától elkülönítve kell tartania.",
+  "translation": "kauciós számla"
+ },
+ "kuendigung": {
+  "context": "A hivatalos nyilatkozat arról, hogy egy szerződésnek véget kell érnie. Lakásoknál írásban és aláírva kell történnie, és határidőben kell megérkeznie.",
+  "translation": "felmondás"
+ },
+ "kuendigungsfrist": {
+  "context": "A felmondás megérkezése és a szerződés vége közötti időszak. Lakásoknál a bérlők számára általában három hónap.",
+  "translation": "felmondási idő"
+ },
+ "maengelanzeige": {
+  "context": "Egy hiba bejelentése a bérbeadónak, lehetőleg írásban, dátummal és fotókkal. Ez a feltétele annak, hogy a hibát kijavítsák.",
+  "translation": "hibabejelentés"
+ },
+ "mieterselbstauskunft": {
+  "context": "Egy nyomtatvány, amelyen a lakáskeresők adatokat adnak meg magukról (foglalkozás, jövedelem, háziállatok). Csak megengedett kérdéseket szabad feltenni.",
+  "translation": "bérlői önnyilatkozat"
+ },
+ "mietminderung": {
+  "context": "Ha a lakásnak jelentős hibája van (pl. hibás fűtés), a bérleti díj bizonyos körülmények között csökkenthető — miután a hibát bejelentették a bérbeadónak.",
+  "translation": "bérletidíj-csökkentés"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "A korábbi bérbeadó igazolása arról, hogy nem áll fenn bérletidíj-tartozás. Az új bérbeadók gyakran kérik.",
+  "translation": "bérletidíj-tartozásmentességi igazolás"
+ },
+ "mietvertrag": {
+  "context": "A bérbeadó és a bérlő közötti szerződés a lakásról: bérleti díj, időtartam, felmondási idők és szabályok szerepelnek benne.",
+  "translation": "bérleti szerződés"
+ },
+ "nachsendeauftrag": {
+  "context": "Megbízás a postánál, hogy a leveleket a régi címről az újra továbbítsák — hasznos a költözés utáni átmeneti időszakban.",
+  "translation": "postai utánküldési kérelem"
+ },
+ "nebenkosten": {
+  "context": "Minden költség, amely a hideg bérleti díjhoz hozzáadódik: fűtés, víz, szemét és további üzemeltetési költségek. Általában havonta, előlegként fizetik, és évente számolják el.",
+  "translation": "mellékköltségek"
+ },
+ "nebenkostenabrechnung": {
+  "context": "A bérbeadó éves elszámolása a mellékköltségekről (pl. víz, szemét, gondnok). Megmutatja, hogy ráfizetés jár-e, vagy túlfizetésed van.",
+  "translation": "mellékköltség-elszámolás"
+ },
+ "schluesseluebergabe": {
+  "context": "Az összes kulcs dokumentált átadása (darabszám és típus) a bérbeadó és a bérlő között — be- és kiköltözéskor.",
+  "translation": "kulcsátadás"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Festés és tapétázás kiköltözéskor. Hogy a bérlőnek kell-e ezt elvégeznie, a szerződéstől és a beköltözéskori állapottól függ — sok kikötés érvénytelen.",
+  "translation": "kozmetikai javítások"
+ },
+ "sperrmuell": {
+  "context": "Nagy tárgyak, amelyek nem férnek a szemetesbe (bútorok, matracok). Az elszállítást a települési hulladékszolgáltatónál kell bejelenteni.",
+  "translation": "lomtalanítás / nagyméretű hulladék"
+ },
+ "staffelmiete": {
+  "context": "Olyan bérleti szerződés, amelynél a bérleti díj rögzített időpontokban rögzített összegekkel emelkedik. Az emelések kezdettől a szerződésben szerepelnek.",
+  "translation": "lépcsős bérleti díj"
+ },
+ "uebergabeprotokoll": {
+  "context": "Olyan dokumentum, amely be- és kiköltözéskor rögzíti a lakás állapotát: helyiségek, hibák, mérőóra-állások, kulcsok — lehetőleg fotókkal és aláírásokkal.",
+  "translation": "átadás-átvételi jegyzőkönyv"
+ },
+ "ummeldung": {
+  "context": "A bejelentett cím módosítása a kormányablaknál, ha Németországon belül költözöl.",
+  "translation": "lakcím-módosítás bejelentése"
+ },
+ "untermiete": {
+  "context": "A bérlő a lakást (vagy egy szobát) továbbadja egy másik személynek. Ehhez általában a bérbeadó engedélye szükséges.",
+  "translation": "albérlet"
+ },
+ "vollmacht": {
+  "context": "Írásos engedély arra, hogy egy másik személy eljárhasson az ember nevében — például a kulcsátadásnál vagy egy szerződés aláírásánál.",
+  "translation": "meghatalmazás"
+ },
+ "warmmiete": {
+  "context": "A teljes bérleti díj a mellékköltségekkel (és általában a fűtéssel) együtt. Ez az az összeg, amelyet havonta ténylegesen fizetni kell.",
+  "translation": "meleg bérleti díj (rezsivel együtt)"
+ },
+ "widerruf": {
+  "context": "Sok, online vagy az ajtóban kötött szerződés esetén 14 napon belül indoklás nélkül el lehet állni.",
+  "translation": "elállás / visszavonás"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Egy nyomtatvány, amellyel a bérbeadó (lakást biztosító) igazolja, hogy beköltöztél. A kormányablaknál történő bejelentkezéshez szükséges.",
+  "translation": "bérbeadói lakcímigazolás"
+ },
+ "zaehlerstand": {
+  "context": "Az áram-, gáz- vagy vízmérőn leolvasott érték. Be- és kiköltözéskor feljegyzik, hogy az elszámolás helyes legyen.",
+  "translation": "mérőóra-állás"
+ }
+}

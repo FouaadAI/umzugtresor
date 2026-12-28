@@ -6,11 +6,13 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n_ext.dart';
 import '../../../app/providers.dart';
 import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
-import '../application/handover_service.dart' show meterTypeLabel;
+import '../../../core/utils/dates.dart';
 import '../domain/preset_data.dart';
+import 'meters_screen.dart' show meterTypeLabelLocalized;
 
 final handoverPresetsProvider = StreamProvider<List<HandoverPresetRow>>((ref) {
   return ref.watch(handoverDaoProvider).watchPresets();
@@ -21,20 +23,18 @@ class HandoverPresetsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final presets = ref.watch(handoverPresetsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Wohnungs-Presets')),
+      appBar: AppBar(title: Text(l10n.handoverPresetsTitle)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showCreateMenu(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('Preset'),
+        label: Text(l10n.handoverPresetAdd),
       ),
       body: AsyncValueView<List<HandoverPresetRow>>(
         value: presets,
-        emptyText: 'Noch keine Presets.\n'
-            'Lege ein Preset an oder erstelle eines aus einer '
-            'bestehenden Übergabe — neue Übergaben werden damit '
-            'mit einem Tipp vorbefüllt.',
+        emptyText: l10n.handoverPresetsEmpty,
         onRetry: () => ref.invalidate(handoverPresetsProvider),
         data: (items) => ListView.builder(
           itemCount: items.length,
@@ -47,8 +47,8 @@ class HandoverPresetsScreen extends ConsumerWidget {
                 leading: const Icon(Icons.home_work_outlined),
                 title: Text(preset.name),
                 subtitle: Text(
-                  '${rooms.length} Räume: ${rooms.join(', ')}'
-                  '${meters.isNotEmpty ? '\n${meters.length} Zähler: ${meters.map((m) => meterTypeLabel(m.type)).join(', ')}' : ''}',
+                  '${l10n.handoverPresetRoomsLine(rooms.length, rooms.join(', '))}'
+                  '${meters.isNotEmpty ? '\n${l10n.handoverPresetMetersLine(meters.length, meters.map((m) => meterTypeLabelLocalized(l10n, m.type)).join(', '))}' : ''}',
                 ),
                 isThreeLine: meters.isNotEmpty,
                 trailing: PopupMenuButton<String>(
@@ -58,10 +58,9 @@ class HandoverPresetsScreen extends ConsumerWidget {
                     } else if (action == 'delete') {
                       final confirmed = await showConfirmDialog(
                         context,
-                        title: 'Preset löschen?',
-                        message:
-                            'Das Preset „${preset.name}“ wird gelöscht. '
-                            'Bereits erstellte Übergaben bleiben unverändert.',
+                        title: context.l10n.handoverPresetDeleteTitle,
+                        message: context.l10n
+                            .handoverPresetDeleteMessage(preset.name),
                       );
                       if (confirmed) {
                         await ref
@@ -70,9 +69,11 @@ class HandoverPresetsScreen extends ConsumerWidget {
                       }
                     }
                   },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'edit', child: Text('Bearbeiten')),
-                    PopupMenuItem(value: 'delete', child: Text('Löschen')),
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                        value: 'edit', child: Text(context.l10n.edit)),
+                    PopupMenuItem(
+                        value: 'delete', child: Text(context.l10n.delete)),
                   ],
                 ),
               ),
@@ -92,14 +93,14 @@ class HandoverPresetsScreen extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.edit_outlined),
-              title: const Text('Manuell anlegen'),
-              subtitle: const Text('Name und Räume eingeben'),
+              title: Text(context.l10n.handoverPresetManual),
+              subtitle: Text(context.l10n.handoverPresetManualSubtitle),
               onTap: () => Navigator.of(context).pop('manual'),
             ),
             ListTile(
               leading: const Icon(Icons.copy_outlined),
-              title: const Text('Aus Übergabe erstellen'),
-              subtitle: const Text('Räume und Zähler einer Übergabe übernehmen'),
+              title: Text(context.l10n.handoverPresetFromHandover),
+              subtitle: Text(context.l10n.handoverPresetFromSubtitle),
               onTap: () => Navigator.of(context).pop('from_handover'),
             ),
           ],
@@ -119,21 +120,21 @@ class HandoverPresetsScreen extends ConsumerWidget {
     final handovers = await dao.watchHandovers().first;
     if (!context.mounted) return;
     if (handovers.isEmpty) {
-      showMessage(context, 'Noch keine Übergabe vorhanden.');
+      showMessage(context, context.l10n.handoverNoHandoverYet);
       return;
     }
     final picked = await showDialog<HandoverRow>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Übergabe wählen'),
+        title: Text(context.l10n.handoverPresetChooseHandover),
         children: [
           for (final h in handovers)
             SimpleDialogOption(
               onPressed: () => Navigator.of(context).pop(h),
               child: Text(
-                '${h.propertyAddress.isEmpty ? '(ohne Adresse)' : h.propertyAddress} · '
-                '${h.type == 'move_in' ? 'Einzug' : 'Auszug'} · '
-                '${formatDateLabel(DateTime.fromMillisecondsSinceEpoch(h.handoverDate))}',
+                '${h.propertyAddress.isEmpty ? context.l10n.handoverNoAddress : h.propertyAddress} · '
+                '${h.type == 'move_in' ? context.l10n.handoverMoveIn : context.l10n.handoverMoveOut} · '
+                '${formatDate(DateTime.fromMillisecondsSinceEpoch(h.handoverDate), context.l10n.localeName)}',
               ),
             ),
         ],
@@ -142,26 +143,27 @@ class HandoverPresetsScreen extends ConsumerWidget {
     if (picked == null || !context.mounted) return;
     final nameController = TextEditingController(
       text: picked.propertyAddress.isEmpty
-          ? 'Preset'
-          : 'Preset: ${picked.propertyAddress}',
+          ? context.l10n.handoverPresetDefaultName
+          : context.l10n.handoverPresetNameFrom(picked.propertyAddress),
     );
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Preset benennen'),
+        title: Text(context.l10n.handoverPresetNameTitle),
         content: TextField(
           controller: nameController,
-          decoration: const InputDecoration(labelText: 'Name des Presets'),
+          decoration:
+              InputDecoration(labelText: context.l10n.handoverPresetNameLabel),
           autofocus: true,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Erstellen'),
+            child: Text(context.l10n.handoverPresetCreate),
           ),
         ],
       ),
@@ -170,7 +172,9 @@ class HandoverPresetsScreen extends ConsumerWidget {
     final name = nameController.text.trim();
     if (name.isEmpty) return;
     await dao.createPresetFromHandover(handoverId: picked.id, name: name);
-    if (context.mounted) showMessage(context, 'Preset „$name“ erstellt.');
+    if (context.mounted) {
+      showMessage(context, context.l10n.handoverPresetCreated(name));
+    }
   }
 
   /// Anlegen (preset == null) oder Bearbeiten von Name + Raumliste.
@@ -189,32 +193,31 @@ class HandoverPresetsScreen extends ConsumerWidget {
     final saved = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(preset == null ? 'Preset anlegen' : 'Preset bearbeiten'),
+        title: Text(preset == null
+            ? context.l10n.handoverPresetCreateTitle
+            : context.l10n.handoverPresetEditTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(labelText: 'Name *'),
+                decoration: InputDecoration(
+                    labelText: context.l10n.handoverPresetNameStarLabel),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: roomsController,
                 maxLines: 6,
-                decoration: const InputDecoration(
-                  labelText: 'Räume (einer pro Zeile)',
-                  hintText: 'Küche\nBad\nFlur',
+                decoration: InputDecoration(
+                  labelText: context.l10n.handoverPresetRoomsLabel,
+                  hintText: context.l10n.handoverPresetRoomsHint,
                 ),
               ),
               if (preset != null)
-                const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Text(
-                    'Zähler des Presets bleiben erhalten. Zähler '
-                    'änderst du am einfachsten über „Aus Übergabe '
-                    'erstellen“.',
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(context.l10n.handoverPresetMetersKept),
                 ),
             ],
           ),
@@ -222,11 +225,11 @@ class HandoverPresetsScreen extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Abbrechen'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Speichern'),
+            child: Text(context.l10n.save),
           ),
         ],
       ),
@@ -234,7 +237,9 @@ class HandoverPresetsScreen extends ConsumerWidget {
     if (saved != true) return;
     final name = nameController.text.trim();
     if (name.isEmpty) {
-      if (context.mounted) showMessage(context, 'Bitte einen Namen eingeben.');
+      if (context.mounted) {
+        showMessage(context, context.l10n.handoverPresetNameRequired);
+      }
       return;
     }
     final rooms = roomsController.text

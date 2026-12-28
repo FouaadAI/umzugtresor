@@ -1,0 +1,138 @@
+{
+ "anmeldung": {
+  "context": "Oficiální registrace nové adresy na občanském úřadě — zpravidla do 14 dnů po nastěhování. Poté obdržíte potvrzení o přihlášení.",
+  "translation": "přihlášení adresy"
+ },
+ "betriebskosten": {
+  "context": "Běžné náklady na budovu, které smí pronajímatel rozúčtovat nájemcům — např. voda, odvoz odpadu, výtah, údržba zahrady.",
+  "translation": "provozní náklady"
+ },
+ "bonitaetsauskunft": {
+  "context": "Doklad, že spolehlivě platíte účty — např. výpis SCHUFA. Pronajímatelé jej často požadují před příslibem.",
+  "translation": "potvrzení o bonitě"
+ },
+ "buergschaft": {
+  "context": "Osoba (ručitel) se zavazuje ručit za dluhy jiného — např. rodiče za nájem svých dětí.",
+  "translation": "ručení"
+ },
+ "fristsetzung": {
+  "context": "Písemně někomu stanovit jasný termín, do kterého musí být něco hotovo — např. pronajímateli pro opravu.",
+  "translation": "stanovení lhůty"
+ },
+ "gehaltsnachweis": {
+  "context": "Doklady o příjmu, většinou poslední tři výplatní pásky. Pronajímatelé jimi ověřují, zda je nájem únosný.",
+  "translation": "doklad o příjmu"
+ },
+ "halteverbot": {
+  "context": "Dočasný zákaz parkování před domem, aby měl stěhovací vůz místo. Musí se včas vyžádat na úřadě pro veřejný pořádek a zřídit značkami.",
+  "translation": "zákaz zastavení"
+ },
+ "hausordnung": {
+  "context": "Pravidla soužití v domě: doby klidu, schodiště, odpad, společné prostory.",
+  "translation": "domovní řád"
+ },
+ "indexmiete": {
+  "context": "Nájemní smlouva, při které se nájem řídí oficiálním cenovým indexem (inflací). Zvýšení sledují obecný vývoj cen.",
+  "translation": "indexovaný nájem"
+ },
+ "kaltmiete": {
+  "context": "Samotný nájem za byt bez vedlejších nákladů a topení. Základ například pro výpočet kauce.",
+  "translation": "čistý nájem (studený nájem)"
+ },
+ "kaution": {
+  "context": "Peníze, které nájemce svěřuje pronajímateli jako jistotu — nejvýše tři čisté nájmy bez vedlejších nákladů. Po vystěhování se vyúčtuje a zbytek musí být vrácen.",
+  "translation": "kauce"
+ },
+ "kautionskonto": {
+  "context": "Účet, na kterém musí pronajímatel uchovávat kauci odděleně od svého vlastního majetku.",
+  "translation": "kauční účet"
+ },
+ "kuendigung": {
+  "context": "Formální prohlášení, že má smlouva skončit. U bytů musí být písemná a podepsaná a musí dorazit v řádné lhůtě.",
+  "translation": "výpověď"
+ },
+ "kuendigungsfrist": {
+  "context": "Doba mezi doručením výpovědi a koncem smlouvy. Pro nájemce u bytů činí zpravidla tři měsíce.",
+  "translation": "výpovědní lhůta"
+ },
+ "maengelanzeige": {
+  "context": "Nahlášení vady pronajímateli, nejlépe písemně s datem a fotografiemi. Je předpokladem k tomu, aby byla vada odstraněna.",
+  "translation": "oznámení vad"
+ },
+ "mieterselbstauskunft": {
+  "context": "Formulář, ve kterém zájemci o nájem uvádějí údaje o sobě (povolání, příjem, domácí zvířata). Smí se ptát pouze na přípustné věci.",
+  "translation": "vlastní prohlášení nájemce"
+ },
+ "mietminderung": {
+  "context": "Pokud má byt závažnou vadu (např. nefunkční topení), smí být nájem za určitých okolností snížen — po nahlášení vady pronajímateli.",
+  "translation": "snížení nájmu"
+ },
+ "mietschuldenfreiheitsbescheinigung": {
+  "context": "Potvrzení dosavadního pronajímatele, že neexistují žádné dluhy na nájmu. Noví pronajímatelé se na něj často ptají.",
+  "translation": "potvrzení o bezdlužnosti na nájmu"
+ },
+ "mietvertrag": {
+  "context": "Smlouva mezi pronajímatelem a nájemcem o bytě: jsou v ní nájem, doba trvání, výpovědní lhůty a pravidla.",
+  "translation": "nájemní smlouva"
+ },
+ "nachsendeauftrag": {
+  "context": "Příkaz u pošty, aby přeposílala dopisy ze staré adresy na novou — vhodné pro přechodné období po stěhování.",
+  "translation": "žádost o přeposílání pošty"
+ },
+ "nebenkosten": {
+  "context": "Všechny náklady, které se připočítávají k čistému nájmu: topení, voda, odpad a další provozní náklady. Obvykle se platí měsíčně jako záloha a vyúčtují se jednou ročně.",
+  "translation": "vedlejší náklady"
+ },
+ "nebenkostenabrechnung": {
+  "context": "Roční vyúčtování pronajímatele za vedlejší náklady (např. voda, odpad, správce domu). Ukazuje, zda vznikne nedoplatek, nebo přeplatek.",
+  "translation": "vyúčtování vedlejších nákladů"
+ },
+ "schluesseluebergabe": {
+  "context": "Zdokumentované předání všech klíčů (počet a druh) mezi pronajímatelem a nájemcem — při nastěhování a vystěhování.",
+  "translation": "předání klíčů"
+ },
+ "schoenheitsreparaturen": {
+  "context": "Malování a tapetování při vystěhování. Zda to musí dělat nájemce, závisí na smlouvě a na stavu při nastěhování — mnoho ustanovení je neúčinných.",
+  "translation": "kosmetické opravy"
+ },
+ "sperrmuell": {
+  "context": "Velké předměty, které se nevejdou do popelnice (nábytek, matrace). Jejich odvoz se hlásí u městských technických služeb.",
+  "translation": "velkoobjemový odpad"
+ },
+ "staffelmiete": {
+  "context": "Nájemní smlouva, při které nájem v pevných termínech roste o pevné částky. Zvýšení jsou ve smlouvě uvedena od samého začátku.",
+  "translation": "stupňovitý nájem"
+ },
+ "uebergabeprotokoll": {
+  "context": "Dokument, který při nastěhování a vystěhování zaznamenává stav bytu: místnosti, vady, stavy měřičů, klíče — nejlépe s fotografiemi a podpisy.",
+  "translation": "předávací protokol"
+ },
+ "ummeldung": {
+  "context": "Změna přihlášené adresy na občanském úřadě, když se stěhujete v rámci Německa.",
+  "translation": "přehlášení adresy"
+ },
+ "untermiete": {
+  "context": "Nájemce pronajímá byt (nebo pokoj) dále další osobě. K tomu je zpravidla potřeba souhlas pronajímatele.",
+  "translation": "podnájem"
+ },
+ "vollmacht": {
+  "context": "Písemné oprávnění, že smí jiná osoba jednat za vás — např. při předání klíčů nebo podpisu smlouvy.",
+  "translation": "plná moc"
+ },
+ "warmmiete": {
+  "context": "Celkový nájem včetně vedlejších nákladů (a většinou topení). Je to částka, která se měsíčně skutečně platí.",
+  "translation": "nájem včetně nákladů (teplý nájem)"
+ },
+ "widerruf": {
+  "context": "U mnoha smluv uzavřených online nebo u dveří lze do 14 dnů odstoupit bez udání důvodu.",
+  "translation": "odstoupení od smlouvy"
+ },
+ "wohnungsgeberbestaetigung": {
+  "context": "Formulář, kterým pronajímatel (poskytovatel bydlení) potvrzuje, že jste se nastěhovali. Je potřeba pro přihlášení adresy na občanském úřadě.",
+  "translation": "potvrzení pronajímatele o bydlení"
+ },
+ "zaehlerstand": {
+  "context": "Odečtená hodnota na měřiči elektřiny, plynu nebo vody. Zapisuje se při nastěhování a vystěhování, aby bylo možné správně vyúčtovat.",
+  "translation": "stav měřiče"
+ }
+}
