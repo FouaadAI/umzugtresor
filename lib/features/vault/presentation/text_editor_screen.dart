@@ -139,6 +139,14 @@ class _TextEditorScreenState extends ConsumerState<TextEditorScreen> {
             ),
           ),
         ),
+        // Transparenz (§10.18): Umfang der Datei live zeigen.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: LiveTextStats(controller: _controller),
+          ),
+        ),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),

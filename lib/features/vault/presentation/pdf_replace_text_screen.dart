@@ -18,6 +18,7 @@ import 'package:flutter/material.dart' hide RelativeRect;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../../app/widgets.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
@@ -511,6 +512,9 @@ class _PdfReplaceTextScreenState extends ConsumerState<PdfReplaceTextScreen> {
               minLines: 1,
               maxLines: 4,
             ),
+            // Transparenz (§10.18): Bei langem Ersatztext den
+            // vollen Umfang zeigen.
+            LiveTextStats(controller: _replacementController, minChars: 80),
             const SizedBox(height: 12),
             Row(
               children: [

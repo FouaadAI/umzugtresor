@@ -873,6 +873,22 @@ class _TemplateFlowScreenState extends ConsumerState<TemplateFlowScreen> {
             ),
           ),
         ),
+        // Transparenz (§10.18): Umfang des Dokumenttexts zeigen und
+        // klar sagen, dass er vollständig übernommen wird.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              LiveTextStats(controller: _textController),
+              const Text(
+                'Es wird immer der vollständige Text in das PDF '
+                'übernommen.',
+                style: TextStyle(fontSize: 12),
+              ),
+            ],
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Row(

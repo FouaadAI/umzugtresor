@@ -29,6 +29,7 @@ import '../../../app/widgets.dart';
 import '../../../core/database/database.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_pro_planner.dart';
+import '../../../core/utils/text_stats.dart';
 import '../application/pdf_pro_service.dart';
 import 'pdf_studio_color.dart';
 import 'saved_signatures_screen.dart';
@@ -218,6 +219,35 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
     return topPt + _elementHeightPt(element) > size.height + 0.5;
   }
 
+  /// Anzahl der umbrochenen Zeilen eines Textblocks bei seiner
+  /// aktuellen Breite und Schrift (Vorschau-Metriken, §10.18).
+  int _wrappedLineCount(_ElementDraft element) {
+    if (element.kind != PdfComposeElementKind.text) return 0;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: element.text,
+        style: _textStyleFor(element, 1),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: _elementWidthPt(element));
+    return painter.computeLineMetrics().length;
+  }
+
+  /// Geschätzte Seitenzahl (§10.18): Wie viele volle Seiten des
+  /// aktuellen Formats der Textblock bei dieser Schriftgröße
+  /// füllen würde. Schätzung über die Zeilenhöhe des Exports
+  /// (Faktor 1,25 wie im Planner) — in der UI mit „ca." markiert.
+  int _estimatedPageCount(_ElementDraft element) {
+    final lines = _wrappedLineCount(element);
+    if (lines == 0) return 0;
+    final size = _pageSizePt;
+    final linesPerPage = (size.height / (element.fontSize * 1.25)).floor();
+    return estimatePageCount(
+      wrappedLines: lines,
+      linesPerPage: linesPerPage,
+    );
+  }
+
   // --- Elemente hinzufügen / bearbeiten ---
 
   Future<({
@@ -267,8 +297,18 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                     border: OutlineInputBorder(),
                   ),
                   minLines: 2,
-                  maxLines: 6,
+                  maxLines: 8,
                   autofocus: true,
+                ),
+                // Transparenz (§10.18): Umfang live zeigen und klar
+                // sagen, dass nichts gekürzt wird.
+                LiveTextStats(controller: textController),
+                const SizedBox(height: 4),
+                const Text(
+                  'Es wird immer der vollständige Text übernommen und '
+                  'exportiert — das Feld zeigt bei langem Text nur '
+                  'einen Ausschnitt.',
+                  style: TextStyle(fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 Row(
@@ -894,6 +934,13 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
               selected: i == _selectedElement,
               leading: Icon(_iconFor(_page.elements[i].kind)),
               title: Text(_labelFor(_page.elements[i])),
+              // Text-Elemente zeigen ihren vollen Umfang als
+              // Untertitel (§10.18) — die Titel-Kürzung auf 24
+              // Zeichen ist nur eine Vorschau, kein Abschneiden.
+              subtitle: _page.elements[i].kind ==
+                      PdfComposeElementKind.text
+                  ? Text(formatTextStats(_page.elements[i].text))
+                  : null,
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -1195,6 +1242,25 @@ class _PdfComposeScreenState extends ConsumerState<PdfComposeScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 8),
+              // Transparenz (§10.18): voller Umfang, Umbruch- und
+              // Seiten-Schätzung und der komplette Text zum Prüfen.
+              Text(
+                formatTextStats(element.text),
+                style: const TextStyle(fontSize: 12),
+              ),
+              Text(
+                'ca. ${_wrappedLineCount(element)} umbrochene Zeilen · '
+                'füllt ca. ${_estimatedPageCount(element)} Seite(n) '
+                'dieses Formats bei dieser Schriftgröße',
+                style: const TextStyle(fontSize: 12),
+              ),
+              const SizedBox(height: 4),
+              ExpandableTextPreview(text: element.text),
+              const Text(
+                'Es wird immer der vollständige Text exportiert.',
+                style: TextStyle(fontSize: 12),
               ),
               if (_textOverflowsPage(element))
                 const Text(

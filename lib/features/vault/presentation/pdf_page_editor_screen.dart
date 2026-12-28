@@ -1429,6 +1429,8 @@ class _TextElementDialogState extends State<_TextElementDialog> {
               maxLines: 6,
               autofocus: true,
             ),
+            // Transparenz (§10.18): Umfang live zeigen.
+            LiveTextStats(controller: _textController),
             const SizedBox(height: 12),
             Row(
               children: [

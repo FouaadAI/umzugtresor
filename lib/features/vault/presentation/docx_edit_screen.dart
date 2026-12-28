@@ -164,6 +164,9 @@ class _DocxEditScreenState extends ConsumerState<DocxEditScreen> {
                   : null,
             ),
           ),
+          // Transparenz (§10.18): Bei langen Absätzen den Umfang
+          // zeigen (kurze Absätze bleiben ohne Zusatzzeile).
+          LiveTextStats(controller: _controllers[i], minChars: 120),
           const SizedBox(height: 12),
         ],
         FilledButton.icon(

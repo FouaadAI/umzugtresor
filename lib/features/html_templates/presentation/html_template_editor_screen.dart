@@ -26,6 +26,7 @@ import '../../../core/templates/template_css.dart';
 import '../../../core/templates/template_engine.dart';
 import '../../../core/templates/template_pdf.dart';
 import '../../../core/templates/template_schema.dart';
+import '../../../core/utils/text_stats.dart';
 import '../application/draft_diff.dart';
 import '../application/html_template_service.dart';
 import 'block_preview.dart';
@@ -534,18 +535,28 @@ class _HtmlTemplateEditorScreenState
         );
       default:
         final controller = _controllers[field.key]!;
+        final isMultiline = field.type == TemplateFieldType.multiline;
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
-          child: TextField(
-            controller: controller,
-            maxLines: field.type == TemplateFieldType.multiline ? 4 : 1,
-            decoration: InputDecoration(
-              labelText: field.label,
-              border: const OutlineInputBorder(),
-              helperText: field.hint,
-              suffixText: field.unit,
-            ),
-            onChanged: (_) => _onFormChanged(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: controller,
+                maxLines: isMultiline ? 4 : 1,
+                decoration: InputDecoration(
+                  labelText: field.label,
+                  border: const OutlineInputBorder(),
+                  helperText: field.hint,
+                  suffixText: field.unit,
+                ),
+                onChanged: (_) => _onFormChanged(),
+              ),
+              // Transparenz (§10.18): Mehrzeilige Formularfelder
+              // zeigen bei langen Texten ihren vollen Umfang.
+              if (isMultiline)
+                LiveTextStats(controller: controller, minChars: 80),
+            ],
           ),
         );
     }
@@ -731,11 +742,27 @@ class _HtmlTemplateEditorScreenState
       child: ListTile(
         leading: Icon(icon),
         title: Text(typeLabel),
-        subtitle: Text(
-          block.plainText.isEmpty ? '—' : block.plainText,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-        ),
+        // Die Vorschau ist gekürzt; der volle Umfang steht als
+        // Kennzahlen-Zeile darunter (§10.18) — nichts geht verloren.
+        subtitle: block.plainText.isEmpty
+            ? const Text('—')
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    block.plainText,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    formatTextStats(block.plainText),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color:
+                              Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                ],
+              ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -787,13 +814,20 @@ class _HtmlTemplateEditorScreenState
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('Liste bearbeiten'),
-            content: TextField(
-              controller: controller,
-              maxLines: 10,
-              decoration: const InputDecoration(
-                hintText: 'Ein Punkt pro Zeile',
-                border: OutlineInputBorder(),
-              ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: controller,
+                  maxLines: 10,
+                  decoration: const InputDecoration(
+                    hintText: 'Ein Punkt pro Zeile',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                LiveTextStats(controller: controller),
+              ],
             ),
             actions: [
               TextButton(
@@ -860,6 +894,11 @@ class _HtmlTemplateEditorScreenState
                   labelText: 'Text',
                   border: OutlineInputBorder(),
                 ),
+              ),
+              // Transparenz (§10.18): Umfang live zeigen.
+              Align(
+                alignment: Alignment.centerLeft,
+                child: LiveTextStats(controller: controller),
               ),
             ],
           ),

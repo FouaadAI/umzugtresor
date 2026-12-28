@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/utils/dates.dart';
 import '../core/utils/money.dart';
+import '../core/utils/text_stats.dart';
 import '../core/utils/user_error.dart';
 
 /// Zeigt einen AsyncValue mit den vier Standardzuständen an.
@@ -152,6 +153,116 @@ class MoneyField extends StatelessWidget {
 /// Initialwert eines MoneyField aus Cent.
 String moneyControllerText(int? cents) =>
     cents == null ? '' : formatCentsDe(cents);
+
+/// Live-Kennzahlen unter einem Freitextfeld (v1.8.1, §10.18):
+/// „1.234 Zeichen · 210 Wörter · 12 Zeilen", bei jeder Eingabe
+/// aktualisiert. Lange Texte wirken in Feldern sonst abgeschnitten,
+/// obwohl sie vollständig gespeichert und exportiert werden — der
+/// Zähler macht den wahren Umfang sichtbar. Mit [minChars] bleibt
+/// die Zeile bei kurzen Texten unsichtbar (z. B. kurze Absätze).
+class LiveTextStats extends StatelessWidget {
+  const LiveTextStats({
+    super.key,
+    required this.controller,
+    this.minChars = 0,
+  });
+
+  final TextEditingController controller;
+
+  /// Erst ab dieser Zeichenanzahl wird die Zeile gezeigt.
+  final int minChars;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        if (value.text.length < minChars) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            formatTextStats(value.text),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Aufklappbare Volltext-Vorschau (v1.8.1, §10.18): Zeigt einen
+/// langen Text zunächst gekürzt und auf Wunsch vollständig in einem
+/// eigenen, scrollbar begrenzten Bereich — damit an jeder Stelle
+/// prüfbar ist, dass der komplette Text vorhanden ist und
+/// exportiert wird, statt nur der sichtbare Ausschnitt.
+class ExpandableTextPreview extends StatefulWidget {
+  const ExpandableTextPreview({
+    super.key,
+    required this.text,
+    this.collapsedLines = 4,
+  });
+
+  final String text;
+
+  /// Zeilen im eingeklappten Zustand.
+  final int collapsedLines;
+
+  @override
+  State<ExpandableTextPreview> createState() => _ExpandableTextPreviewState();
+}
+
+class _ExpandableTextPreviewState extends State<ExpandableTextPreview> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = widget.text;
+    if (text.isEmpty) return const SizedBox.shrink();
+    final lineCount = countLines(text);
+    // Kurze Texte brauchen keinen Klapp-Mechanismus.
+    if (lineCount <= widget.collapsedLines && text.length <= 240) {
+      return Text(text);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (_expanded)
+          Container(
+            constraints: const BoxConstraints(maxHeight: 260),
+            width: double.infinity,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: SingleChildScrollView(
+              child: SelectableText(text),
+            ),
+          )
+        else
+          Text(
+            text,
+            maxLines: widget.collapsedLines,
+            overflow: TextOverflow.ellipsis,
+          ),
+        TextButton.icon(
+          onPressed: () => setState(() => _expanded = !_expanded),
+          icon: Icon(
+            _expanded ? Icons.expand_less : Icons.expand_more,
+            size: 18,
+          ),
+          label: Text(
+            _expanded ? 'Weniger anzeigen' : 'Volltext anzeigen',
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// Abschnittsüberschrift in Listen/Formularen.
 class SectionHeader extends StatelessWidget {
