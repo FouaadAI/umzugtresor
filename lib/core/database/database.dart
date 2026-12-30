@@ -64,6 +64,8 @@ const String createBoxQrIndexSql =
     CancellationPackages,
     RedactionProfiles,
     StampFavorites,
+    ExternalDocuments,
+    ExternalDocumentVersions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -72,7 +74,18 @@ class AppDatabase extends _$AppDatabase {
   /// Aktuelle Schema-Version. Bei jeder Schemaänderung: +1, Migrationsschritt
   /// ergänzen und Migrationstest mit Fixture schreiben (Spezifikation §6.4).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
+
+  /// Ob eine Tabelle bereits existiert (Guard für idempotente
+  /// Migrationsschritte, Spezifikation §10.21): Der v6-Schritt kann so
+  /// gefahrlos erneut laufen, z. B. nach einem abgebrochenen Upgrade.
+  Future<bool> tableExists(String name) async {
+    final rows = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?",
+      variables: [Variable.withString(name)],
+    ).get();
+    return rows.isNotEmpty;
+  }
 
   @override
   MigrationStrategy get migration {
@@ -155,6 +168,19 @@ class AppDatabase extends _$AppDatabase {
           await m.addColumn(boxItems, boxItems.disassemblyNote);
           await m.addColumn(vaultDocuments, vaultDocuments.warrantyUntil);
           await m.addColumn(vaultDocuments, vaultDocuments.guaranteeUntil);
+        }
+        if (from < 6) {
+          // v6 (Dokument- & Tabellen-Paket, Spezifikation §10.21):
+          // Herkunfts- und Versions-Metadaten für extern geöffnete
+          // Dokumente („Öffnen mit…"). Zwei neue Tabellen, rein additiv,
+          // keine Bestandsdaten betroffen. Guard-gesichert: Der Schritt
+          // prüft die Existenz, bevor er anlegt (idempotent).
+          if (!await tableExists('external_documents')) {
+            await m.createTable(externalDocuments);
+          }
+          if (!await tableExists('external_document_versions')) {
+            await m.createTable(externalDocumentVersions);
+          }
         }
       },
       beforeOpen: (details) async {

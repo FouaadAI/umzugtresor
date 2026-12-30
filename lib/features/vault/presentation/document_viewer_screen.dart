@@ -9,7 +9,6 @@
 /// Bilddateien neben dem Dokument werden angezeigt.
 library;
 
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -25,7 +24,9 @@ import '../../../app/widgets.dart';
 import '../../../core/contracts/editor/editor_ports.dart';
 import '../../../core/contracts/editor/rich_document.dart';
 import '../../../core/database/database.dart';
+import '../../../core/docs/csv_document.dart';
 import '../../../core/docs/docx_text.dart';
+import '../../../core/docs/text_codec.dart';
 import '../../../core/export/saf_export.dart';
 import '../../../core/pdf/pdf_raster_tools.dart';
 import '../../../core/utils/dates.dart';
@@ -63,6 +64,10 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
   List<String>? _paragraphs;
   bool _showPreview = false;
 
+  // CSV-/Herkunfts-Zustand (§10.21)
+  CsvTable? _csvTable;
+  ExternalDocumentRow? _external;
+
   // Rich-Text-Zustand (Paket F)
   RichDocument? _richDocument;
 
@@ -77,9 +82,12 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       final service = ref.read(documentFileServiceProvider);
       final doc = await service.loadDocument(widget.id);
       final kind = documentKindOf(doc);
+      final external =
+          await ref.read(externalDocumentDaoProvider).byDocumentId(doc.id);
       setState(() {
         _doc = doc;
         _kind = kind;
+        _external = external;
       });
       switch (kind) {
         case DocumentKind.pdf:
@@ -94,7 +102,12 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
           setState(() => _bytes = bytes);
         case DocumentKind.markdown || DocumentKind.text:
           final bytes = await service.readBytes(doc);
-          setState(() => _text = utf8.decode(bytes));
+          // Kodierungs-bewusst (§10.21): UTF-16/Latin-1-Dateien werden
+          // lesbar statt als Fehler abgelehnt; UTF-8-Verhalten gleich.
+          setState(() => _text = TextCodec.decode(bytes).text);
+        case DocumentKind.csv:
+          final bytes = await service.readBytes(doc);
+          setState(() => _csvTable = parseCsvBytes(bytes));
         case DocumentKind.docx:
           final bytes = await service.readBytes(doc);
           setState(() => _paragraphs = extractDocxParagraphs(bytes));
@@ -111,6 +124,10 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
           break;
       }
     } on FormatException {
+      setState(
+        () => _error = context.l10n.docInvalidUtf8View,
+      );
+    } on TextCodecException {
       setState(
         () => _error = context.l10n.docInvalidUtf8View,
       );
@@ -228,6 +245,24 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             ),
           if (doc != null && isEditableText(doc))
             IconButton(
+              icon: const Icon(Icons.article_outlined),
+              tooltip: l10n.extDocOpenEditor,
+              onPressed: () => context.go('/vault/doc/${doc.id}/text-edit'),
+            ),
+          if (doc != null && isCsvDocument(doc))
+            IconButton(
+              icon: const Icon(Icons.grid_on_outlined),
+              tooltip: l10n.csvEditorTitle,
+              onPressed: () => context.go('/vault/doc/${doc.id}/csv-edit'),
+            ),
+          if (doc != null && _kind == DocumentKind.docx)
+            IconButton(
+              icon: const Icon(Icons.view_list_outlined),
+              tooltip: l10n.docxStructTitle,
+              onPressed: () => context.go('/vault/doc/${doc.id}/struct-edit'),
+            ),
+          if (doc != null && isEditableText(doc))
+            IconButton(
               icon: const Icon(Icons.edit_note_outlined),
               tooltip: l10n.docOpenInRichEditorTooltip,
               onPressed: () =>
@@ -330,6 +365,7 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
       DocumentKind.pdf => _buildPdf(),
       DocumentKind.image => _buildImage(),
       DocumentKind.markdown || DocumentKind.text => _buildText(),
+      DocumentKind.csv => _buildCsv(),
       DocumentKind.docx => _buildDocx(),
       DocumentKind.utdoc => _buildRich(),
       DocumentKind.other => _buildMetadata(),
@@ -464,6 +500,81 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     );
   }
 
+  /// CSV-Vorschau (§10.21): erste Zeilen als Tabelle; die Bearbeitung
+  /// läuft im Grid-Editor (eigene Route).
+  Widget _buildCsv() {
+    final l10n = context.l10n;
+    final table = _csvTable;
+    final doc = _doc;
+    if (table == null || doc == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    const maxPreviewRows = 100;
+    final rows = table.rows.take(maxPreviewRows).toList();
+    final columns = table.columnCount;
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.csvMetaInfo(
+                    table.delimiter == '\t' ? 'Tab' : table.delimiter,
+                    TextCodec.encodingLabel(table.encoding),
+                    table.rows.length,
+                    columns,
+                  ),
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: () => context.go('/vault/doc/${doc.id}/csv-edit'),
+                icon: const Icon(Icons.grid_on_outlined),
+                label: Text(l10n.csvEditorTitle),
+              ),
+            ],
+          ),
+        ),
+        if (table.rows.length > maxPreviewRows)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                l10n.csvPreviewTruncated(maxPreviewRows),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+          ),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SingleChildScrollView(
+              child: DataTable(
+                columns: [
+                  for (var c = 0; c < columns; c++)
+                    DataColumn(label: Text('${c + 1}')),
+                ],
+                rows: [
+                  for (final row in rows)
+                    DataRow(
+                      cells: [
+                        for (var c = 0; c < columns; c++)
+                          DataCell(
+                            Text(c < row.length ? row[c] : ''),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildDocx() {
     final l10n = context.l10n;
     final paragraphs = _paragraphs;
@@ -498,9 +609,19 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
     final doc = _doc!;
     final created = DateTime.fromMillisecondsSinceEpoch(doc.createdAt);
     final updated = DateTime.fromMillisecondsSinceEpoch(doc.updatedAt);
+    final ext = documentExtension(doc);
+    final isLegacy = ext == 'doc' || ext == 'odt';
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (isLegacy)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.warning_amber_outlined),
+              title: Text(l10n.extDocLegacyTitle),
+              subtitle: Text(l10n.extDocLegacyFormat),
+            ),
+          ),
         Card(
           child: ListTile(
             leading: const Icon(Icons.info_outline),
@@ -508,6 +629,27 @@ class _DocumentViewerScreenState extends ConsumerState<DocumentViewerScreen> {
             subtitle: Text(l10n.docNoPreviewSubtitle),
           ),
         ),
+        if (_external != null) ...[
+          ListTile(
+            title: Text(l10n.extDocProvenanceTitle),
+            subtitle: Text(
+              _external!.displayName.isNotEmpty
+                  ? _external!.displayName
+                  : l10n.docUnknown,
+            ),
+          ),
+          ListTile(
+            title: Text(l10n.extDocVersionLabel),
+            subtitle: Text('${_external!.currentVersion}'),
+          ),
+          ListTile(
+            title: Text(l10n.extDocImportedLabel),
+            subtitle: Text(formatDate(
+              DateTime.fromMillisecondsSinceEpoch(_external!.importedAt),
+              l10n.localeName,
+            )),
+          ),
+        ],
         ListTile(title: Text(l10n.docTitlePlain), subtitle: Text(doc.title)),
         ListTile(
           title: Text(l10n.docCategory),

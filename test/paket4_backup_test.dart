@@ -88,7 +88,7 @@ void main() {
     await seedAll();
     final overview = await service.overview();
     expect(overview.appVersion, appVersionName);
-    expect(overview.schemaVersion, 5);
+    expect(overview.schemaVersion, 6);
     expect(overview.databaseBytes, greaterThan(0));
     final move = overview.areaOverview(BackupArea.move);
     expect(move.recordCount, 3); // move + box + item

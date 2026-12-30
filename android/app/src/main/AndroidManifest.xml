@@ -55,6 +55,24 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- „Öffnen mit…" (Spezifikation §10.21): Die App nimmt
+                 TXT/MD/CSV/DOCX/PDF per ACTION_VIEW/ACTION_EDIT
+                 entgegen. Ohne Scheme-Angabe matcht der Filter nur
+                 content://- und file://-URIs; die Brücke in
+                 MainActivity kopiert den Inhalt mit Größenlimit in
+                 den App-Cache (SAF-Prinzip, kein breiter
+                 Speicherzugriff, kein MANAGE_EXTERNAL_STORAGE). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.EDIT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/markdown" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
         </activity>
         <meta-data
             android:name="flutterEmbedding"

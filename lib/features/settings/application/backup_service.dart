@@ -96,6 +96,8 @@ enum BackupArea {
     ],
     BackupArea.vault => const [
       'vault_documents',
+      'external_documents',
+      'external_document_versions',
       'subscriptions',
       'template_documents',
       'custom_reminders',

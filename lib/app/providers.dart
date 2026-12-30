@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
 import '../core/contracts/editor/editor_ports.dart';
+import '../core/database/daos/external_document_dao.dart';
 import '../core/database/daos/handover_dao.dart';
 import '../core/database/daos/ledger_dao.dart';
 import '../core/database/daos/move_dao.dart';
@@ -20,6 +21,7 @@ import '../core/database/database.dart';
 import '../core/editor/docx_export.dart';
 import '../core/editor/markdown_export.dart';
 import '../core/editor/pdf_export.dart';
+import '../core/external/external_document_channel.dart';
 import '../core/contracts/l10n/term_aid.dart';
 import '../core/l10n/app_locales.dart';
 import '../core/l10n/asset_term_aid_port.dart';
@@ -28,6 +30,8 @@ import '../core/media/photo_import_service.dart';
 import '../core/notifications/reminder_scheduler.dart';
 import '../core/update/update_service.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../features/documents/application/document_edit_service.dart';
+import '../features/documents/application/external_document_router.dart';
 import '../features/handover/application/handover_service.dart';
 import '../features/html_templates/application/html_template_service.dart';
 import '../features/settings/application/backup_service.dart';
@@ -110,6 +114,40 @@ final documentFileServiceProvider = Provider<DocumentFileService>(
   (ref) => DocumentFileService(
     mediaStore: ref.watch(mediaStoreProvider),
     dao: ref.watch(vaultDaoProvider),
+  ),
+);
+
+/// Herkunfts-/Versions-Metadaten extern geöffneter Dokumente (§10.21).
+final externalDocumentDaoProvider = Provider<ExternalDocumentDao>(
+  (ref) => ExternalDocumentDao(ref.watch(databaseProvider)),
+);
+
+/// Native „Öffnen mit…"-Brücke (§10.21). In Tests durch einen Fake
+/// ersetzbar; ohne native Seite (Desktop) bleibt sie passiv.
+final externalDocumentChannelProvider = Provider<ExternalDocumentChannel>(
+  (ref) => MethodChannelExternalDocuments(),
+);
+
+/// Zentraler Router für extern geöffnete Dokumente (§10.21).
+final externalDocumentRouterProvider = Provider<ExternalDocumentRouter>(
+  (ref) => ExternalDocumentRouter(
+    channel: ref.watch(externalDocumentChannelProvider),
+    vaultDao: ref.watch(vaultDaoProvider),
+    externalDao: ref.watch(externalDocumentDaoProvider),
+    mediaStore: ref.watch(mediaStoreProvider),
+    searchDao: ref.watch(searchDaoProvider),
+  ),
+);
+
+/// Speicher-Dienst der Dokument-Editoren (§10.21): Tresor-Kopie +
+/// Versionsvermerk + optionales Zurückschreiben in die Quell-URI.
+final documentEditServiceProvider = Provider<DocumentEditService>(
+  (ref) => DocumentEditService(
+    fileService: ref.watch(documentFileServiceProvider),
+    externalDao: ref.watch(externalDocumentDaoProvider),
+    channel: ref.watch(externalDocumentChannelProvider),
+    mediaStore: ref.watch(mediaStoreProvider),
+    searchDao: ref.watch(searchDaoProvider),
   ),
 );
 

@@ -63,6 +63,10 @@ import '../features/vault/presentation/redact_screen.dart';
 import '../features/vault/presentation/subscription_form_screen.dart';
 import '../features/vault/presentation/subscriptions_screen.dart';
 import '../features/vault/presentation/vault_home_screen.dart';
+import '../features/documents/presentation/csv_grid_screen.dart';
+import '../features/documents/presentation/docx_structure_screen.dart';
+import '../features/documents/presentation/external_intent_gate.dart';
+import '../features/documents/presentation/external_text_editor_screen.dart';
 import '../features/html_templates/presentation/html_template_editor_screen.dart';
 import '../features/templates/presentation/template_flow_screen.dart';
 import '../features/templates/presentation/templates_home_screen.dart';
@@ -89,7 +93,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const OnboardingScreen(),
       ),
       ShellRoute(
-        builder: (context, state, child) => AppShell(child: child),
+        builder: (context, state, child) =>
+            AppShell(child: ExternalIntentGate(child: child)),
         routes: [
           GoRoute(
             path: '/',
@@ -301,6 +306,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'docx-edit',
                     builder: (context, state) => DocxEditScreen(
+                        id: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'text-edit',
+                    builder: (context, state) => ExternalTextEditorScreen(
+                        id: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'csv-edit',
+                    builder: (context, state) => CsvGridScreen(
+                        id: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'struct-edit',
+                    builder: (context, state) => DocxStructureScreen(
                         id: state.pathParameters['id']!),
                   ),
                   GoRoute(

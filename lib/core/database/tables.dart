@@ -924,3 +924,68 @@ class StampFavorites extends Table {
   @override
   Set<Column> get primaryKey => {id};
 }
+
+/// Herkunfts-Metadaten eines extern geöffneten Dokuments (Dokument- &
+/// Tabellen-Paket, Spezifikation §10.21): Das Dokument selbst liegt als
+/// normale Zeile in `vault_documents` (Datei im App-Ordner); diese
+/// Tabelle hält Herkunft (Quell-URI aus „Öffnen mit…"), Format und
+/// Schreibstatus. Wird das Tresor-Dokument gelöscht, verschwindet die
+/// Herkunft per CASCADE mit.
+@DataClassName('ExternalDocumentRow')
+class ExternalDocuments extends Table {
+  TextColumn get id => text()();
+
+  /// FK auf das Tresor-Dokument (die eigentliche Datei).
+  TextColumn get documentId =>
+      text().references(VaultDocuments, #id, onDelete: KeyAction.cascade)();
+
+  /// Original-URI (content:// …) der übergebenden App — Herkunftsnachweis,
+  /// wird nie erneut aufgelöst, außer beim ausdrücklichen Zurückschreiben.
+  TextColumn get sourceUri => text()();
+
+  /// Anzeigename aus dem Content-Resolver (kann leer sein).
+  TextColumn get displayName => text().withDefault(const Constant(''))();
+  TextColumn get mimeType => text().withDefault(const Constant(''))();
+
+  /// txt | md | csv | docx | pdf | legacy | other
+  TextColumn get format => text().withDefault(const Constant('other'))();
+  IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
+  TextColumn get sha256 => text().withDefault(const Constant(''))();
+
+  /// Ob ein dauerhaftes Schreibrecht auf die Quell-URI besteht
+  /// (persistierter SAF-Grant) — nur dann bietet die UI „Im Original
+  /// speichern" an.
+  BoolColumn get canWriteBack =>
+      boolean().withDefault(const Constant(false))();
+
+  /// Laufende Versionsnummer (1 = Import, +1 je Speichern).
+  IntColumn get currentVersion => integer().withDefault(const Constant(1))();
+  IntColumn get importedAt => integer()();
+  IntColumn get lastEditedAt => integer().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Versions-Metadaten zu einem externen Dokument (§10.21): je Stand
+/// Hash, Größe, Herkunft der Änderung und Zeitpunkt — bewusst nur
+/// Metadaten, keine Inhaltskopien (die Datei selbst bleibt die eine
+/// Wahrheit im Tresor).
+@DataClassName('ExternalDocumentVersionRow')
+class ExternalDocumentVersions extends Table {
+  TextColumn get id => text()();
+  TextColumn get externalDocumentId => text()
+      .references(ExternalDocuments, #id, onDelete: KeyAction.cascade)();
+
+  /// Versionsnummer (passend zu external_documents.current_version).
+  IntColumn get version => integer()();
+
+  /// imported | edited | saved_back
+  TextColumn get origin => text().withDefault(const Constant('imported'))();
+  TextColumn get sha256 => text().withDefault(const Constant(''))();
+  IntColumn get sizeBytes => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}

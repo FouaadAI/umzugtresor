@@ -13272,7 +13272,7 @@ class HandoverComponentHashRow extends DataClass
   final String id;
   final String handoverId;
 
-  /// room:<roomId> | defect:<defectId> | meter:<meterId> | keys |
+  /// room:[Raum-ID] | defect:[Mangel-ID] | meter:[Zähler-ID] | keys |
   /// signatures | header
   final String componentKey;
   final String hashHex;
@@ -17714,6 +17714,1215 @@ class StampFavoritesCompanion extends UpdateCompanion<StampFavoriteRow> {
   }
 }
 
+class $ExternalDocumentsTable extends ExternalDocuments
+    with TableInfo<$ExternalDocumentsTable, ExternalDocumentRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExternalDocumentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<String> documentId = GeneratedColumn<String>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES vault_documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _sourceUriMeta = const VerificationMeta(
+    'sourceUri',
+  );
+  @override
+  late final GeneratedColumn<String> sourceUri = GeneratedColumn<String>(
+    'source_uri',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _mimeTypeMeta = const VerificationMeta(
+    'mimeType',
+  );
+  @override
+  late final GeneratedColumn<String> mimeType = GeneratedColumn<String>(
+    'mime_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _formatMeta = const VerificationMeta('format');
+  @override
+  late final GeneratedColumn<String> format = GeneratedColumn<String>(
+    'format',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('other'),
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
+  @override
+  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
+    'sha256',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _canWriteBackMeta = const VerificationMeta(
+    'canWriteBack',
+  );
+  @override
+  late final GeneratedColumn<bool> canWriteBack = GeneratedColumn<bool>(
+    'can_write_back',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("can_write_back" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _currentVersionMeta = const VerificationMeta(
+    'currentVersion',
+  );
+  @override
+  late final GeneratedColumn<int> currentVersion = GeneratedColumn<int>(
+    'current_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _importedAtMeta = const VerificationMeta(
+    'importedAt',
+  );
+  @override
+  late final GeneratedColumn<int> importedAt = GeneratedColumn<int>(
+    'imported_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastEditedAtMeta = const VerificationMeta(
+    'lastEditedAt',
+  );
+  @override
+  late final GeneratedColumn<int> lastEditedAt = GeneratedColumn<int>(
+    'last_edited_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    documentId,
+    sourceUri,
+    displayName,
+    mimeType,
+    format,
+    sizeBytes,
+    sha256,
+    canWriteBack,
+    currentVersion,
+    importedAt,
+    lastEditedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'external_documents';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExternalDocumentRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_documentIdMeta);
+    }
+    if (data.containsKey('source_uri')) {
+      context.handle(
+        _sourceUriMeta,
+        sourceUri.isAcceptableOrUnknown(data['source_uri']!, _sourceUriMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceUriMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('mime_type')) {
+      context.handle(
+        _mimeTypeMeta,
+        mimeType.isAcceptableOrUnknown(data['mime_type']!, _mimeTypeMeta),
+      );
+    }
+    if (data.containsKey('format')) {
+      context.handle(
+        _formatMeta,
+        format.isAcceptableOrUnknown(data['format']!, _formatMeta),
+      );
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    }
+    if (data.containsKey('sha256')) {
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
+      );
+    }
+    if (data.containsKey('can_write_back')) {
+      context.handle(
+        _canWriteBackMeta,
+        canWriteBack.isAcceptableOrUnknown(
+          data['can_write_back']!,
+          _canWriteBackMeta,
+        ),
+      );
+    }
+    if (data.containsKey('current_version')) {
+      context.handle(
+        _currentVersionMeta,
+        currentVersion.isAcceptableOrUnknown(
+          data['current_version']!,
+          _currentVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('imported_at')) {
+      context.handle(
+        _importedAtMeta,
+        importedAt.isAcceptableOrUnknown(data['imported_at']!, _importedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_importedAtMeta);
+    }
+    if (data.containsKey('last_edited_at')) {
+      context.handle(
+        _lastEditedAtMeta,
+        lastEditedAt.isAcceptableOrUnknown(
+          data['last_edited_at']!,
+          _lastEditedAtMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExternalDocumentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExternalDocumentRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}document_id'],
+      )!,
+      sourceUri: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_uri'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      mimeType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime_type'],
+      )!,
+      format: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}format'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      )!,
+      sha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sha256'],
+      )!,
+      canWriteBack: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}can_write_back'],
+      )!,
+      currentVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_version'],
+      )!,
+      importedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}imported_at'],
+      )!,
+      lastEditedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_edited_at'],
+      ),
+    );
+  }
+
+  @override
+  $ExternalDocumentsTable createAlias(String alias) {
+    return $ExternalDocumentsTable(attachedDatabase, alias);
+  }
+}
+
+class ExternalDocumentRow extends DataClass
+    implements Insertable<ExternalDocumentRow> {
+  final String id;
+
+  /// FK auf das Tresor-Dokument (die eigentliche Datei).
+  final String documentId;
+
+  /// Original-URI (content:// …) der übergebenden App — Herkunftsnachweis,
+  /// wird nie erneut aufgelöst, außer beim ausdrücklichen Zurückschreiben.
+  final String sourceUri;
+
+  /// Anzeigename aus dem Content-Resolver (kann leer sein).
+  final String displayName;
+  final String mimeType;
+
+  /// txt | md | csv | docx | pdf | legacy | other
+  final String format;
+  final int sizeBytes;
+  final String sha256;
+
+  /// Ob ein dauerhaftes Schreibrecht auf die Quell-URI besteht
+  /// (persistierter SAF-Grant) — nur dann bietet die UI „Im Original
+  /// speichern" an.
+  final bool canWriteBack;
+
+  /// Laufende Versionsnummer (1 = Import, +1 je Speichern).
+  final int currentVersion;
+  final int importedAt;
+  final int? lastEditedAt;
+  const ExternalDocumentRow({
+    required this.id,
+    required this.documentId,
+    required this.sourceUri,
+    required this.displayName,
+    required this.mimeType,
+    required this.format,
+    required this.sizeBytes,
+    required this.sha256,
+    required this.canWriteBack,
+    required this.currentVersion,
+    required this.importedAt,
+    this.lastEditedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['document_id'] = Variable<String>(documentId);
+    map['source_uri'] = Variable<String>(sourceUri);
+    map['display_name'] = Variable<String>(displayName);
+    map['mime_type'] = Variable<String>(mimeType);
+    map['format'] = Variable<String>(format);
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    map['sha256'] = Variable<String>(sha256);
+    map['can_write_back'] = Variable<bool>(canWriteBack);
+    map['current_version'] = Variable<int>(currentVersion);
+    map['imported_at'] = Variable<int>(importedAt);
+    if (!nullToAbsent || lastEditedAt != null) {
+      map['last_edited_at'] = Variable<int>(lastEditedAt);
+    }
+    return map;
+  }
+
+  ExternalDocumentsCompanion toCompanion(bool nullToAbsent) {
+    return ExternalDocumentsCompanion(
+      id: Value(id),
+      documentId: Value(documentId),
+      sourceUri: Value(sourceUri),
+      displayName: Value(displayName),
+      mimeType: Value(mimeType),
+      format: Value(format),
+      sizeBytes: Value(sizeBytes),
+      sha256: Value(sha256),
+      canWriteBack: Value(canWriteBack),
+      currentVersion: Value(currentVersion),
+      importedAt: Value(importedAt),
+      lastEditedAt: lastEditedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastEditedAt),
+    );
+  }
+
+  factory ExternalDocumentRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExternalDocumentRow(
+      id: serializer.fromJson<String>(json['id']),
+      documentId: serializer.fromJson<String>(json['documentId']),
+      sourceUri: serializer.fromJson<String>(json['sourceUri']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      mimeType: serializer.fromJson<String>(json['mimeType']),
+      format: serializer.fromJson<String>(json['format']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      sha256: serializer.fromJson<String>(json['sha256']),
+      canWriteBack: serializer.fromJson<bool>(json['canWriteBack']),
+      currentVersion: serializer.fromJson<int>(json['currentVersion']),
+      importedAt: serializer.fromJson<int>(json['importedAt']),
+      lastEditedAt: serializer.fromJson<int?>(json['lastEditedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'documentId': serializer.toJson<String>(documentId),
+      'sourceUri': serializer.toJson<String>(sourceUri),
+      'displayName': serializer.toJson<String>(displayName),
+      'mimeType': serializer.toJson<String>(mimeType),
+      'format': serializer.toJson<String>(format),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'sha256': serializer.toJson<String>(sha256),
+      'canWriteBack': serializer.toJson<bool>(canWriteBack),
+      'currentVersion': serializer.toJson<int>(currentVersion),
+      'importedAt': serializer.toJson<int>(importedAt),
+      'lastEditedAt': serializer.toJson<int?>(lastEditedAt),
+    };
+  }
+
+  ExternalDocumentRow copyWith({
+    String? id,
+    String? documentId,
+    String? sourceUri,
+    String? displayName,
+    String? mimeType,
+    String? format,
+    int? sizeBytes,
+    String? sha256,
+    bool? canWriteBack,
+    int? currentVersion,
+    int? importedAt,
+    Value<int?> lastEditedAt = const Value.absent(),
+  }) => ExternalDocumentRow(
+    id: id ?? this.id,
+    documentId: documentId ?? this.documentId,
+    sourceUri: sourceUri ?? this.sourceUri,
+    displayName: displayName ?? this.displayName,
+    mimeType: mimeType ?? this.mimeType,
+    format: format ?? this.format,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    sha256: sha256 ?? this.sha256,
+    canWriteBack: canWriteBack ?? this.canWriteBack,
+    currentVersion: currentVersion ?? this.currentVersion,
+    importedAt: importedAt ?? this.importedAt,
+    lastEditedAt: lastEditedAt.present ? lastEditedAt.value : this.lastEditedAt,
+  );
+  ExternalDocumentRow copyWithCompanion(ExternalDocumentsCompanion data) {
+    return ExternalDocumentRow(
+      id: data.id.present ? data.id.value : this.id,
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      sourceUri: data.sourceUri.present ? data.sourceUri.value : this.sourceUri,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      mimeType: data.mimeType.present ? data.mimeType.value : this.mimeType,
+      format: data.format.present ? data.format.value : this.format,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      sha256: data.sha256.present ? data.sha256.value : this.sha256,
+      canWriteBack: data.canWriteBack.present
+          ? data.canWriteBack.value
+          : this.canWriteBack,
+      currentVersion: data.currentVersion.present
+          ? data.currentVersion.value
+          : this.currentVersion,
+      importedAt: data.importedAt.present
+          ? data.importedAt.value
+          : this.importedAt,
+      lastEditedAt: data.lastEditedAt.present
+          ? data.lastEditedAt.value
+          : this.lastEditedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExternalDocumentRow(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('sourceUri: $sourceUri, ')
+          ..write('displayName: $displayName, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('format: $format, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('sha256: $sha256, ')
+          ..write('canWriteBack: $canWriteBack, ')
+          ..write('currentVersion: $currentVersion, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('lastEditedAt: $lastEditedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    documentId,
+    sourceUri,
+    displayName,
+    mimeType,
+    format,
+    sizeBytes,
+    sha256,
+    canWriteBack,
+    currentVersion,
+    importedAt,
+    lastEditedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExternalDocumentRow &&
+          other.id == this.id &&
+          other.documentId == this.documentId &&
+          other.sourceUri == this.sourceUri &&
+          other.displayName == this.displayName &&
+          other.mimeType == this.mimeType &&
+          other.format == this.format &&
+          other.sizeBytes == this.sizeBytes &&
+          other.sha256 == this.sha256 &&
+          other.canWriteBack == this.canWriteBack &&
+          other.currentVersion == this.currentVersion &&
+          other.importedAt == this.importedAt &&
+          other.lastEditedAt == this.lastEditedAt);
+}
+
+class ExternalDocumentsCompanion extends UpdateCompanion<ExternalDocumentRow> {
+  final Value<String> id;
+  final Value<String> documentId;
+  final Value<String> sourceUri;
+  final Value<String> displayName;
+  final Value<String> mimeType;
+  final Value<String> format;
+  final Value<int> sizeBytes;
+  final Value<String> sha256;
+  final Value<bool> canWriteBack;
+  final Value<int> currentVersion;
+  final Value<int> importedAt;
+  final Value<int?> lastEditedAt;
+  final Value<int> rowid;
+  const ExternalDocumentsCompanion({
+    this.id = const Value.absent(),
+    this.documentId = const Value.absent(),
+    this.sourceUri = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.format = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.canWriteBack = const Value.absent(),
+    this.currentVersion = const Value.absent(),
+    this.importedAt = const Value.absent(),
+    this.lastEditedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExternalDocumentsCompanion.insert({
+    required String id,
+    required String documentId,
+    required String sourceUri,
+    this.displayName = const Value.absent(),
+    this.mimeType = const Value.absent(),
+    this.format = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.canWriteBack = const Value.absent(),
+    this.currentVersion = const Value.absent(),
+    required int importedAt,
+    this.lastEditedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       documentId = Value(documentId),
+       sourceUri = Value(sourceUri),
+       importedAt = Value(importedAt);
+  static Insertable<ExternalDocumentRow> custom({
+    Expression<String>? id,
+    Expression<String>? documentId,
+    Expression<String>? sourceUri,
+    Expression<String>? displayName,
+    Expression<String>? mimeType,
+    Expression<String>? format,
+    Expression<int>? sizeBytes,
+    Expression<String>? sha256,
+    Expression<bool>? canWriteBack,
+    Expression<int>? currentVersion,
+    Expression<int>? importedAt,
+    Expression<int>? lastEditedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (documentId != null) 'document_id': documentId,
+      if (sourceUri != null) 'source_uri': sourceUri,
+      if (displayName != null) 'display_name': displayName,
+      if (mimeType != null) 'mime_type': mimeType,
+      if (format != null) 'format': format,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (sha256 != null) 'sha256': sha256,
+      if (canWriteBack != null) 'can_write_back': canWriteBack,
+      if (currentVersion != null) 'current_version': currentVersion,
+      if (importedAt != null) 'imported_at': importedAt,
+      if (lastEditedAt != null) 'last_edited_at': lastEditedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExternalDocumentsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? documentId,
+    Value<String>? sourceUri,
+    Value<String>? displayName,
+    Value<String>? mimeType,
+    Value<String>? format,
+    Value<int>? sizeBytes,
+    Value<String>? sha256,
+    Value<bool>? canWriteBack,
+    Value<int>? currentVersion,
+    Value<int>? importedAt,
+    Value<int?>? lastEditedAt,
+    Value<int>? rowid,
+  }) {
+    return ExternalDocumentsCompanion(
+      id: id ?? this.id,
+      documentId: documentId ?? this.documentId,
+      sourceUri: sourceUri ?? this.sourceUri,
+      displayName: displayName ?? this.displayName,
+      mimeType: mimeType ?? this.mimeType,
+      format: format ?? this.format,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      sha256: sha256 ?? this.sha256,
+      canWriteBack: canWriteBack ?? this.canWriteBack,
+      currentVersion: currentVersion ?? this.currentVersion,
+      importedAt: importedAt ?? this.importedAt,
+      lastEditedAt: lastEditedAt ?? this.lastEditedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (documentId.present) {
+      map['document_id'] = Variable<String>(documentId.value);
+    }
+    if (sourceUri.present) {
+      map['source_uri'] = Variable<String>(sourceUri.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (mimeType.present) {
+      map['mime_type'] = Variable<String>(mimeType.value);
+    }
+    if (format.present) {
+      map['format'] = Variable<String>(format.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (sha256.present) {
+      map['sha256'] = Variable<String>(sha256.value);
+    }
+    if (canWriteBack.present) {
+      map['can_write_back'] = Variable<bool>(canWriteBack.value);
+    }
+    if (currentVersion.present) {
+      map['current_version'] = Variable<int>(currentVersion.value);
+    }
+    if (importedAt.present) {
+      map['imported_at'] = Variable<int>(importedAt.value);
+    }
+    if (lastEditedAt.present) {
+      map['last_edited_at'] = Variable<int>(lastEditedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExternalDocumentsCompanion(')
+          ..write('id: $id, ')
+          ..write('documentId: $documentId, ')
+          ..write('sourceUri: $sourceUri, ')
+          ..write('displayName: $displayName, ')
+          ..write('mimeType: $mimeType, ')
+          ..write('format: $format, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('sha256: $sha256, ')
+          ..write('canWriteBack: $canWriteBack, ')
+          ..write('currentVersion: $currentVersion, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('lastEditedAt: $lastEditedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExternalDocumentVersionsTable extends ExternalDocumentVersions
+    with TableInfo<$ExternalDocumentVersionsTable, ExternalDocumentVersionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExternalDocumentVersionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _externalDocumentIdMeta =
+      const VerificationMeta('externalDocumentId');
+  @override
+  late final GeneratedColumn<String> externalDocumentId =
+      GeneratedColumn<String>(
+        'external_document_id',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES external_documents (id) ON DELETE CASCADE',
+        ),
+      );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originMeta = const VerificationMeta('origin');
+  @override
+  late final GeneratedColumn<String> origin = GeneratedColumn<String>(
+    'origin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('imported'),
+  );
+  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
+  @override
+  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
+    'sha256',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    externalDocumentId,
+    version,
+    origin,
+    sha256,
+    sizeBytes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'external_document_versions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExternalDocumentVersionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('external_document_id')) {
+      context.handle(
+        _externalDocumentIdMeta,
+        externalDocumentId.isAcceptableOrUnknown(
+          data['external_document_id']!,
+          _externalDocumentIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_externalDocumentIdMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('origin')) {
+      context.handle(
+        _originMeta,
+        origin.isAcceptableOrUnknown(data['origin']!, _originMeta),
+      );
+    }
+    if (data.containsKey('sha256')) {
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
+      );
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ExternalDocumentVersionRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExternalDocumentVersionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      externalDocumentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}external_document_id'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      origin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin'],
+      )!,
+      sha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sha256'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ExternalDocumentVersionsTable createAlias(String alias) {
+    return $ExternalDocumentVersionsTable(attachedDatabase, alias);
+  }
+}
+
+class ExternalDocumentVersionRow extends DataClass
+    implements Insertable<ExternalDocumentVersionRow> {
+  final String id;
+  final String externalDocumentId;
+
+  /// Versionsnummer (passend zu external_documents.current_version).
+  final int version;
+
+  /// imported | edited | saved_back
+  final String origin;
+  final String sha256;
+  final int sizeBytes;
+  final int createdAt;
+  const ExternalDocumentVersionRow({
+    required this.id,
+    required this.externalDocumentId,
+    required this.version,
+    required this.origin,
+    required this.sha256,
+    required this.sizeBytes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['external_document_id'] = Variable<String>(externalDocumentId);
+    map['version'] = Variable<int>(version);
+    map['origin'] = Variable<String>(origin);
+    map['sha256'] = Variable<String>(sha256);
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  ExternalDocumentVersionsCompanion toCompanion(bool nullToAbsent) {
+    return ExternalDocumentVersionsCompanion(
+      id: Value(id),
+      externalDocumentId: Value(externalDocumentId),
+      version: Value(version),
+      origin: Value(origin),
+      sha256: Value(sha256),
+      sizeBytes: Value(sizeBytes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ExternalDocumentVersionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExternalDocumentVersionRow(
+      id: serializer.fromJson<String>(json['id']),
+      externalDocumentId: serializer.fromJson<String>(
+        json['externalDocumentId'],
+      ),
+      version: serializer.fromJson<int>(json['version']),
+      origin: serializer.fromJson<String>(json['origin']),
+      sha256: serializer.fromJson<String>(json['sha256']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'externalDocumentId': serializer.toJson<String>(externalDocumentId),
+      'version': serializer.toJson<int>(version),
+      'origin': serializer.toJson<String>(origin),
+      'sha256': serializer.toJson<String>(sha256),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  ExternalDocumentVersionRow copyWith({
+    String? id,
+    String? externalDocumentId,
+    int? version,
+    String? origin,
+    String? sha256,
+    int? sizeBytes,
+    int? createdAt,
+  }) => ExternalDocumentVersionRow(
+    id: id ?? this.id,
+    externalDocumentId: externalDocumentId ?? this.externalDocumentId,
+    version: version ?? this.version,
+    origin: origin ?? this.origin,
+    sha256: sha256 ?? this.sha256,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ExternalDocumentVersionRow copyWithCompanion(
+    ExternalDocumentVersionsCompanion data,
+  ) {
+    return ExternalDocumentVersionRow(
+      id: data.id.present ? data.id.value : this.id,
+      externalDocumentId: data.externalDocumentId.present
+          ? data.externalDocumentId.value
+          : this.externalDocumentId,
+      version: data.version.present ? data.version.value : this.version,
+      origin: data.origin.present ? data.origin.value : this.origin,
+      sha256: data.sha256.present ? data.sha256.value : this.sha256,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExternalDocumentVersionRow(')
+          ..write('id: $id, ')
+          ..write('externalDocumentId: $externalDocumentId, ')
+          ..write('version: $version, ')
+          ..write('origin: $origin, ')
+          ..write('sha256: $sha256, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    externalDocumentId,
+    version,
+    origin,
+    sha256,
+    sizeBytes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExternalDocumentVersionRow &&
+          other.id == this.id &&
+          other.externalDocumentId == this.externalDocumentId &&
+          other.version == this.version &&
+          other.origin == this.origin &&
+          other.sha256 == this.sha256 &&
+          other.sizeBytes == this.sizeBytes &&
+          other.createdAt == this.createdAt);
+}
+
+class ExternalDocumentVersionsCompanion
+    extends UpdateCompanion<ExternalDocumentVersionRow> {
+  final Value<String> id;
+  final Value<String> externalDocumentId;
+  final Value<int> version;
+  final Value<String> origin;
+  final Value<String> sha256;
+  final Value<int> sizeBytes;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const ExternalDocumentVersionsCompanion({
+    this.id = const Value.absent(),
+    this.externalDocumentId = const Value.absent(),
+    this.version = const Value.absent(),
+    this.origin = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExternalDocumentVersionsCompanion.insert({
+    required String id,
+    required String externalDocumentId,
+    required int version,
+    this.origin = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       externalDocumentId = Value(externalDocumentId),
+       version = Value(version),
+       createdAt = Value(createdAt);
+  static Insertable<ExternalDocumentVersionRow> custom({
+    Expression<String>? id,
+    Expression<String>? externalDocumentId,
+    Expression<int>? version,
+    Expression<String>? origin,
+    Expression<String>? sha256,
+    Expression<int>? sizeBytes,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (externalDocumentId != null)
+        'external_document_id': externalDocumentId,
+      if (version != null) 'version': version,
+      if (origin != null) 'origin': origin,
+      if (sha256 != null) 'sha256': sha256,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExternalDocumentVersionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? externalDocumentId,
+    Value<int>? version,
+    Value<String>? origin,
+    Value<String>? sha256,
+    Value<int>? sizeBytes,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return ExternalDocumentVersionsCompanion(
+      id: id ?? this.id,
+      externalDocumentId: externalDocumentId ?? this.externalDocumentId,
+      version: version ?? this.version,
+      origin: origin ?? this.origin,
+      sha256: sha256 ?? this.sha256,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (externalDocumentId.present) {
+      map['external_document_id'] = Variable<String>(externalDocumentId.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (origin.present) {
+      map['origin'] = Variable<String>(origin.value);
+    }
+    if (sha256.present) {
+      map['sha256'] = Variable<String>(sha256.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExternalDocumentVersionsCompanion(')
+          ..write('id: $id, ')
+          ..write('externalDocumentId: $externalDocumentId, ')
+          ..write('version: $version, ')
+          ..write('origin: $origin, ')
+          ..write('sha256: $sha256, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -17763,6 +18972,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RedactionProfilesTable redactionProfiles =
       $RedactionProfilesTable(this);
   late final $StampFavoritesTable stampFavorites = $StampFavoritesTable(this);
+  late final $ExternalDocumentsTable externalDocuments =
+      $ExternalDocumentsTable(this);
+  late final $ExternalDocumentVersionsTable externalDocumentVersions =
+      $ExternalDocumentVersionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -17799,6 +19012,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cancellationPackages,
     redactionProfiles,
     stampFavorites,
+    externalDocuments,
+    externalDocumentVersions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -17978,6 +19193,22 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('cancellation_packages', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'vault_documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('external_documents', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'external_documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('external_document_versions', kind: UpdateKind.delete),
+      ],
     ),
   ]);
 }
@@ -24091,6 +25322,30 @@ final class $$VaultDocumentsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ExternalDocumentsTable, List<ExternalDocumentRow>>
+  _externalDocumentsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.externalDocuments,
+        aliasName: $_aliasNameGenerator(
+          db.vaultDocuments.id,
+          db.externalDocuments.documentId,
+        ),
+      );
+
+  $$ExternalDocumentsTableProcessedTableManager get externalDocumentsRefs {
+    final manager = $$ExternalDocumentsTableTableManager(
+      $_db,
+      $_db.externalDocuments,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _externalDocumentsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$VaultDocumentsTableFilterComposer
@@ -24318,6 +25573,31 @@ class $$VaultDocumentsTableFilterComposer
           }) => $$CancellationPackagesTableFilterComposer(
             $db: $db,
             $table: $db.cancellationPackages,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> externalDocumentsRefs(
+    Expression<bool> Function($$ExternalDocumentsTableFilterComposer f) f,
+  ) {
+    final $$ExternalDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.externalDocuments,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExternalDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.externalDocuments,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -24653,6 +25933,32 @@ class $$VaultDocumentsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> externalDocumentsRefs<T extends Object>(
+    Expression<T> Function($$ExternalDocumentsTableAnnotationComposer a) f,
+  ) {
+    final $$ExternalDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.externalDocuments,
+          getReferencedColumn: (t) => t.documentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ExternalDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.externalDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$VaultDocumentsTableTableManager
@@ -24674,6 +25980,7 @@ class $$VaultDocumentsTableTableManager
             bool depositDocumentsRefs,
             bool moveCasesRefs,
             bool cancellationPackagesRefs,
+            bool externalDocumentsRefs,
           })
         > {
   $$VaultDocumentsTableTableManager(
@@ -24796,6 +26103,7 @@ class $$VaultDocumentsTableTableManager
                 depositDocumentsRefs = false,
                 moveCasesRefs = false,
                 cancellationPackagesRefs = false,
+                externalDocumentsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -24805,6 +26113,7 @@ class $$VaultDocumentsTableTableManager
                     if (depositDocumentsRefs) db.depositDocuments,
                     if (moveCasesRefs) db.moveCases,
                     if (cancellationPackagesRefs) db.cancellationPackages,
+                    if (externalDocumentsRefs) db.externalDocuments,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -24914,6 +26223,27 @@ class $$VaultDocumentsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (externalDocumentsRefs)
+                        await $_getPrefetchedData<
+                          VaultDocumentRow,
+                          $VaultDocumentsTable,
+                          ExternalDocumentRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$VaultDocumentsTableReferences
+                              ._externalDocumentsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$VaultDocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).externalDocumentsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.documentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -24940,6 +26270,7 @@ typedef $$VaultDocumentsTableProcessedTableManager =
         bool depositDocumentsRefs,
         bool moveCasesRefs,
         bool cancellationPackagesRefs,
+        bool externalDocumentsRefs,
       })
     >;
 typedef $$SubscriptionsTableCreateCompanionBuilder =
@@ -31895,6 +33226,990 @@ typedef $$StampFavoritesTableProcessedTableManager =
       StampFavoriteRow,
       PrefetchHooks Function()
     >;
+typedef $$ExternalDocumentsTableCreateCompanionBuilder =
+    ExternalDocumentsCompanion Function({
+      required String id,
+      required String documentId,
+      required String sourceUri,
+      Value<String> displayName,
+      Value<String> mimeType,
+      Value<String> format,
+      Value<int> sizeBytes,
+      Value<String> sha256,
+      Value<bool> canWriteBack,
+      Value<int> currentVersion,
+      required int importedAt,
+      Value<int?> lastEditedAt,
+      Value<int> rowid,
+    });
+typedef $$ExternalDocumentsTableUpdateCompanionBuilder =
+    ExternalDocumentsCompanion Function({
+      Value<String> id,
+      Value<String> documentId,
+      Value<String> sourceUri,
+      Value<String> displayName,
+      Value<String> mimeType,
+      Value<String> format,
+      Value<int> sizeBytes,
+      Value<String> sha256,
+      Value<bool> canWriteBack,
+      Value<int> currentVersion,
+      Value<int> importedAt,
+      Value<int?> lastEditedAt,
+      Value<int> rowid,
+    });
+
+final class $$ExternalDocumentsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ExternalDocumentsTable,
+          ExternalDocumentRow
+        > {
+  $$ExternalDocumentsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $VaultDocumentsTable _documentIdTable(_$AppDatabase db) =>
+      db.vaultDocuments.createAlias(
+        $_aliasNameGenerator(
+          db.externalDocuments.documentId,
+          db.vaultDocuments.id,
+        ),
+      );
+
+  $$VaultDocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<String>('document_id')!;
+
+    final manager = $$VaultDocumentsTableTableManager(
+      $_db,
+      $_db.vaultDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $ExternalDocumentVersionsTable,
+    List<ExternalDocumentVersionRow>
+  >
+  _externalDocumentVersionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.externalDocumentVersions,
+        aliasName: $_aliasNameGenerator(
+          db.externalDocuments.id,
+          db.externalDocumentVersions.externalDocumentId,
+        ),
+      );
+
+  $$ExternalDocumentVersionsTableProcessedTableManager
+  get externalDocumentVersionsRefs {
+    final manager =
+        $$ExternalDocumentVersionsTableTableManager(
+          $_db,
+          $_db.externalDocumentVersions,
+        ).filter(
+          (f) => f.externalDocumentId.id.sqlEquals($_itemColumn<String>('id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _externalDocumentVersionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ExternalDocumentsTableFilterComposer
+    extends Composer<_$AppDatabase, $ExternalDocumentsTable> {
+  $$ExternalDocumentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceUri => $composableBuilder(
+    column: $table.sourceUri,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get format => $composableBuilder(
+    column: $table.format,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get canWriteBack => $composableBuilder(
+    column: $table.canWriteBack,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentVersion => $composableBuilder(
+    column: $table.currentVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastEditedAt => $composableBuilder(
+    column: $table.lastEditedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$VaultDocumentsTableFilterComposer get documentId {
+    final $$VaultDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.vaultDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.vaultDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> externalDocumentVersionsRefs(
+    Expression<bool> Function($$ExternalDocumentVersionsTableFilterComposer f)
+    f,
+  ) {
+    final $$ExternalDocumentVersionsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.externalDocumentVersions,
+          getReferencedColumn: (t) => t.externalDocumentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ExternalDocumentVersionsTableFilterComposer(
+                $db: $db,
+                $table: $db.externalDocumentVersions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$ExternalDocumentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExternalDocumentsTable> {
+  $$ExternalDocumentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceUri => $composableBuilder(
+    column: $table.sourceUri,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mimeType => $composableBuilder(
+    column: $table.mimeType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get format => $composableBuilder(
+    column: $table.format,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get canWriteBack => $composableBuilder(
+    column: $table.canWriteBack,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentVersion => $composableBuilder(
+    column: $table.currentVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastEditedAt => $composableBuilder(
+    column: $table.lastEditedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$VaultDocumentsTableOrderingComposer get documentId {
+    final $$VaultDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.vaultDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.vaultDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExternalDocumentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExternalDocumentsTable> {
+  $$ExternalDocumentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceUri =>
+      $composableBuilder(column: $table.sourceUri, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mimeType =>
+      $composableBuilder(column: $table.mimeType, builder: (column) => column);
+
+  GeneratedColumn<String> get format =>
+      $composableBuilder(column: $table.format, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => column);
+
+  GeneratedColumn<bool> get canWriteBack => $composableBuilder(
+    column: $table.canWriteBack,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get currentVersion => $composableBuilder(
+    column: $table.currentVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get importedAt => $composableBuilder(
+    column: $table.importedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastEditedAt => $composableBuilder(
+    column: $table.lastEditedAt,
+    builder: (column) => column,
+  );
+
+  $$VaultDocumentsTableAnnotationComposer get documentId {
+    final $$VaultDocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.vaultDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultDocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vaultDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> externalDocumentVersionsRefs<T extends Object>(
+    Expression<T> Function($$ExternalDocumentVersionsTableAnnotationComposer a)
+    f,
+  ) {
+    final $$ExternalDocumentVersionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.externalDocumentVersions,
+          getReferencedColumn: (t) => t.externalDocumentId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ExternalDocumentVersionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.externalDocumentVersions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$ExternalDocumentsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExternalDocumentsTable,
+          ExternalDocumentRow,
+          $$ExternalDocumentsTableFilterComposer,
+          $$ExternalDocumentsTableOrderingComposer,
+          $$ExternalDocumentsTableAnnotationComposer,
+          $$ExternalDocumentsTableCreateCompanionBuilder,
+          $$ExternalDocumentsTableUpdateCompanionBuilder,
+          (ExternalDocumentRow, $$ExternalDocumentsTableReferences),
+          ExternalDocumentRow,
+          PrefetchHooks Function({
+            bool documentId,
+            bool externalDocumentVersionsRefs,
+          })
+        > {
+  $$ExternalDocumentsTableTableManager(
+    _$AppDatabase db,
+    $ExternalDocumentsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExternalDocumentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExternalDocumentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExternalDocumentsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> documentId = const Value.absent(),
+                Value<String> sourceUri = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<String> mimeType = const Value.absent(),
+                Value<String> format = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<String> sha256 = const Value.absent(),
+                Value<bool> canWriteBack = const Value.absent(),
+                Value<int> currentVersion = const Value.absent(),
+                Value<int> importedAt = const Value.absent(),
+                Value<int?> lastEditedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExternalDocumentsCompanion(
+                id: id,
+                documentId: documentId,
+                sourceUri: sourceUri,
+                displayName: displayName,
+                mimeType: mimeType,
+                format: format,
+                sizeBytes: sizeBytes,
+                sha256: sha256,
+                canWriteBack: canWriteBack,
+                currentVersion: currentVersion,
+                importedAt: importedAt,
+                lastEditedAt: lastEditedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String documentId,
+                required String sourceUri,
+                Value<String> displayName = const Value.absent(),
+                Value<String> mimeType = const Value.absent(),
+                Value<String> format = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<String> sha256 = const Value.absent(),
+                Value<bool> canWriteBack = const Value.absent(),
+                Value<int> currentVersion = const Value.absent(),
+                required int importedAt,
+                Value<int?> lastEditedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExternalDocumentsCompanion.insert(
+                id: id,
+                documentId: documentId,
+                sourceUri: sourceUri,
+                displayName: displayName,
+                mimeType: mimeType,
+                format: format,
+                sizeBytes: sizeBytes,
+                sha256: sha256,
+                canWriteBack: canWriteBack,
+                currentVersion: currentVersion,
+                importedAt: importedAt,
+                lastEditedAt: lastEditedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ExternalDocumentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({documentId = false, externalDocumentVersionsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (externalDocumentVersionsRefs)
+                      db.externalDocumentVersions,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (documentId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.documentId,
+                                    referencedTable:
+                                        $$ExternalDocumentsTableReferences
+                                            ._documentIdTable(db),
+                                    referencedColumn:
+                                        $$ExternalDocumentsTableReferences
+                                            ._documentIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (externalDocumentVersionsRefs)
+                        await $_getPrefetchedData<
+                          ExternalDocumentRow,
+                          $ExternalDocumentsTable,
+                          ExternalDocumentVersionRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ExternalDocumentsTableReferences
+                              ._externalDocumentVersionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ExternalDocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).externalDocumentVersionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.externalDocumentId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ExternalDocumentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExternalDocumentsTable,
+      ExternalDocumentRow,
+      $$ExternalDocumentsTableFilterComposer,
+      $$ExternalDocumentsTableOrderingComposer,
+      $$ExternalDocumentsTableAnnotationComposer,
+      $$ExternalDocumentsTableCreateCompanionBuilder,
+      $$ExternalDocumentsTableUpdateCompanionBuilder,
+      (ExternalDocumentRow, $$ExternalDocumentsTableReferences),
+      ExternalDocumentRow,
+      PrefetchHooks Function({
+        bool documentId,
+        bool externalDocumentVersionsRefs,
+      })
+    >;
+typedef $$ExternalDocumentVersionsTableCreateCompanionBuilder =
+    ExternalDocumentVersionsCompanion Function({
+      required String id,
+      required String externalDocumentId,
+      required int version,
+      Value<String> origin,
+      Value<String> sha256,
+      Value<int> sizeBytes,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$ExternalDocumentVersionsTableUpdateCompanionBuilder =
+    ExternalDocumentVersionsCompanion Function({
+      Value<String> id,
+      Value<String> externalDocumentId,
+      Value<int> version,
+      Value<String> origin,
+      Value<String> sha256,
+      Value<int> sizeBytes,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+final class $$ExternalDocumentVersionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ExternalDocumentVersionsTable,
+          ExternalDocumentVersionRow
+        > {
+  $$ExternalDocumentVersionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ExternalDocumentsTable _externalDocumentIdTable(_$AppDatabase db) =>
+      db.externalDocuments.createAlias(
+        $_aliasNameGenerator(
+          db.externalDocumentVersions.externalDocumentId,
+          db.externalDocuments.id,
+        ),
+      );
+
+  $$ExternalDocumentsTableProcessedTableManager get externalDocumentId {
+    final $_column = $_itemColumn<String>('external_document_id')!;
+
+    final manager = $$ExternalDocumentsTableTableManager(
+      $_db,
+      $_db.externalDocuments,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_externalDocumentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ExternalDocumentVersionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ExternalDocumentVersionsTable> {
+  $$ExternalDocumentVersionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ExternalDocumentsTableFilterComposer get externalDocumentId {
+    final $$ExternalDocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.externalDocumentId,
+      referencedTable: $db.externalDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExternalDocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.externalDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExternalDocumentVersionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExternalDocumentVersionsTable> {
+  $$ExternalDocumentVersionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get origin => $composableBuilder(
+    column: $table.origin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ExternalDocumentsTableOrderingComposer get externalDocumentId {
+    final $$ExternalDocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.externalDocumentId,
+      referencedTable: $db.externalDocuments,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ExternalDocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.externalDocuments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ExternalDocumentVersionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExternalDocumentVersionsTable> {
+  $$ExternalDocumentVersionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get origin =>
+      $composableBuilder(column: $table.origin, builder: (column) => column);
+
+  GeneratedColumn<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$ExternalDocumentsTableAnnotationComposer get externalDocumentId {
+    final $$ExternalDocumentsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.externalDocumentId,
+          referencedTable: $db.externalDocuments,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ExternalDocumentsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.externalDocuments,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$ExternalDocumentVersionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExternalDocumentVersionsTable,
+          ExternalDocumentVersionRow,
+          $$ExternalDocumentVersionsTableFilterComposer,
+          $$ExternalDocumentVersionsTableOrderingComposer,
+          $$ExternalDocumentVersionsTableAnnotationComposer,
+          $$ExternalDocumentVersionsTableCreateCompanionBuilder,
+          $$ExternalDocumentVersionsTableUpdateCompanionBuilder,
+          (
+            ExternalDocumentVersionRow,
+            $$ExternalDocumentVersionsTableReferences,
+          ),
+          ExternalDocumentVersionRow,
+          PrefetchHooks Function({bool externalDocumentId})
+        > {
+  $$ExternalDocumentVersionsTableTableManager(
+    _$AppDatabase db,
+    $ExternalDocumentVersionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExternalDocumentVersionsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ExternalDocumentVersionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ExternalDocumentVersionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> externalDocumentId = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<String> origin = const Value.absent(),
+                Value<String> sha256 = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExternalDocumentVersionsCompanion(
+                id: id,
+                externalDocumentId: externalDocumentId,
+                version: version,
+                origin: origin,
+                sha256: sha256,
+                sizeBytes: sizeBytes,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String externalDocumentId,
+                required int version,
+                Value<String> origin = const Value.absent(),
+                Value<String> sha256 = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ExternalDocumentVersionsCompanion.insert(
+                id: id,
+                externalDocumentId: externalDocumentId,
+                version: version,
+                origin: origin,
+                sha256: sha256,
+                sizeBytes: sizeBytes,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ExternalDocumentVersionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({externalDocumentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (externalDocumentId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.externalDocumentId,
+                                referencedTable:
+                                    $$ExternalDocumentVersionsTableReferences
+                                        ._externalDocumentIdTable(db),
+                                referencedColumn:
+                                    $$ExternalDocumentVersionsTableReferences
+                                        ._externalDocumentIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ExternalDocumentVersionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExternalDocumentVersionsTable,
+      ExternalDocumentVersionRow,
+      $$ExternalDocumentVersionsTableFilterComposer,
+      $$ExternalDocumentVersionsTableOrderingComposer,
+      $$ExternalDocumentVersionsTableAnnotationComposer,
+      $$ExternalDocumentVersionsTableCreateCompanionBuilder,
+      $$ExternalDocumentVersionsTableUpdateCompanionBuilder,
+      (ExternalDocumentVersionRow, $$ExternalDocumentVersionsTableReferences),
+      ExternalDocumentVersionRow,
+      PrefetchHooks Function({bool externalDocumentId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -31964,4 +34279,11 @@ class $AppDatabaseManager {
       $$RedactionProfilesTableTableManager(_db, _db.redactionProfiles);
   $$StampFavoritesTableTableManager get stampFavorites =>
       $$StampFavoritesTableTableManager(_db, _db.stampFavorites);
+  $$ExternalDocumentsTableTableManager get externalDocuments =>
+      $$ExternalDocumentsTableTableManager(_db, _db.externalDocuments);
+  $$ExternalDocumentVersionsTableTableManager get externalDocumentVersions =>
+      $$ExternalDocumentVersionsTableTableManager(
+        _db,
+        _db.externalDocumentVersions,
+      );
 }

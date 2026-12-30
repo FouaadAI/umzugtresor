@@ -27,7 +27,10 @@ import 'user_message.dart';
 export 'user_message.dart'
     show UserMessageException, keyedOrRawMessage, resolveUserMessage;
 import '../crypto/vault_packer.dart';
+import '../docs/csv_document.dart';
 import '../docs/docx_text.dart';
+import '../docs/safe_zip.dart';
+import '../docs/text_codec.dart';
 import '../media/image_edit.dart';
 import '../media/image_pipeline.dart';
 import '../templates/html_sanitizer.dart';
@@ -62,6 +65,15 @@ String userErrorText(
     return keyedOrRawMessage(l10n, error.messageKey, error.messageArgs, error.message);
   }
   if (error is DocxTextException) {
+    return keyedOrRawMessage(l10n, error.messageKey, error.messageArgs, error.message);
+  }
+  if (error is CsvException) {
+    return keyedOrRawMessage(l10n, error.messageKey, error.messageArgs, error.message);
+  }
+  if (error is TextCodecException) {
+    return keyedOrRawMessage(l10n, error.messageKey, error.messageArgs, error.message);
+  }
+  if (error is ZipGuardException) {
     return keyedOrRawMessage(l10n, error.messageKey, error.messageArgs, error.message);
   }
   if (error is ImageProcessingException) {

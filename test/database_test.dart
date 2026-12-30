@@ -48,6 +48,8 @@ void main() {
       'keys_inventory',
       'ledger_entries',
       'vault_documents',
+      'external_documents',
+      'external_document_versions',
       'subscriptions',
       'saved_signatures',
       'template_documents',
@@ -57,7 +59,7 @@ void main() {
     ]) {
       expect(names, contains(expected), reason: 'Tabelle $expected fehlt');
     }
-    expect(db.schemaVersion, 5);
+    expect(db.schemaVersion, 6);
     // Globaler UNIQUE-Index auf boxes.qr_payload muss existieren (§6.2).
     final indexes = await db
         .customSelect(
@@ -360,7 +362,7 @@ void main() {
         isEmpty);
     // Die Migration läuft weiter bis zur aktuellen Version (v5).
     expect(names, contains('custom_reminders'));
-    expect(migratedDb.schemaVersion, 5);
+    expect(migratedDb.schemaVersion, 6);
   });
 
   test('Migration v3 -> v4 erhält Daten und legt custom_reminders an',
@@ -406,7 +408,7 @@ void main() {
         await migratedVaultDao.customRemindersFor('document', 'd1');
     expect(entries.length, 1);
     expect(entries.first.anchor, 'notice_deadline');
-    expect(migratedDb.schemaVersion, 5);
+    expect(migratedDb.schemaVersion, 6);
   });
 }
 

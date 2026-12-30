@@ -109,6 +109,22 @@ String resolveUserMessage(
       return l10n.errLinkDuplicate;
     case 'errLinkCycle':
       return l10n.errLinkCycle;
+    case 'errCsvUnclosedQuote':
+      return l10n.errCsvUnclosedQuote;
+    case 'errTextOddUtf16Length':
+      return l10n.errTextOddUtf16Length;
+    case 'errZipInvalid':
+      return l10n.errZipInvalid;
+    case 'errZipTooManyEntries':
+      return l10n.errZipTooManyEntries;
+    case 'errZipUnsafeName':
+      return l10n.errZipUnsafeName;
+    case 'errZipEntryTooLarge':
+      return l10n.errZipEntryTooLarge;
+    case 'errZipTooLarge':
+      return l10n.errZipTooLarge;
+    case 'errZipSuspiciousRatio':
+      return l10n.errZipSuspiciousRatio;
     default:
       return l10n.commonGenericError;
   }

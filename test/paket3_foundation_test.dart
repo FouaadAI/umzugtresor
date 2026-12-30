@@ -90,7 +90,7 @@ void main() {
       ]) {
         expect(names, contains(expected), reason: 'Tabelle $expected fehlt');
       }
-      expect(db.schemaVersion, 5);
+      expect(db.schemaVersion, 6);
     });
 
     test('Migration v4 -> v5 erhält Daten und ergänzt Spalten/Tabellen',
@@ -134,7 +134,7 @@ void main() {
       expect(names, contains('status_history'));
       expect(names, contains('redaction_profiles'));
       expect(await migratedDb.select(migratedDb.deposits).get(), isEmpty);
-      expect(migratedDb.schemaVersion, 5);
+      expect(migratedDb.schemaVersion, 6);
     });
 
     test('Kaution: FK-Cascade löscht Verknüpfungen mit der Übergabe',

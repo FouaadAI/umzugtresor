@@ -8,7 +8,7 @@ import 'package:path/path.dart' as p;
 import '../../../core/database/database.dart';
 
 /// Anzeigbarer Dokumenttyp im Viewer.
-enum DocumentKind { pdf, image, markdown, text, docx, utdoc, other }
+enum DocumentKind { pdf, image, markdown, text, csv, docx, utdoc, other }
 
 /// Dateiendung (klein, ohne Punkt) aus dem gespeicherten Pfad.
 String documentExtension(VaultDocumentRow doc) {
@@ -32,6 +32,13 @@ DocumentKind documentKindOf(VaultDocumentRow doc) {
   }
   if (mime == 'text/markdown' || ext == 'md' || ext == 'markdown') {
     return DocumentKind.markdown;
+  }
+  if (mime == 'text/csv' ||
+      mime == 'text/comma-separated-values' ||
+      mime == 'text/tab-separated-values' ||
+      ext == 'csv' ||
+      ext == 'tsv') {
+    return DocumentKind.csv;
   }
   if (mime.startsWith('text/') || ext == 'txt') return DocumentKind.text;
   if (mime.startsWith('image/') ||
@@ -57,6 +64,10 @@ bool isEditableText(VaultDocumentRow doc) {
   final kind = documentKindOf(doc);
   return kind == DocumentKind.markdown || kind == DocumentKind.text;
 }
+
+/// Ob der CSV-Tabellen-Editor (§10.21) für dieses Dokument gilt.
+bool isCsvDocument(VaultDocumentRow doc) =>
+    documentKindOf(doc) == DocumentKind.csv;
 
 /// Ob dieses Dokument ein Rich-Text-Dokument (`.utdoc`, Paket F) ist.
 bool isRichDocument(VaultDocumentRow doc) =>
