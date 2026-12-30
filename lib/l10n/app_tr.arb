@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Aylık/yıllık maliyetler ve fesih süreleri",
   "vaultTitle": "Kasa ve Son Tarihler",
   "vaultTitleRequired": "Lütfen başlık gir",
-  "vaultUnitLabel": "Birim"
+  "vaultUnitLabel": "Birim",
+  "csvAddColumn": "Sütun ekle",
+  "csvAddRow": "Satır ekle",
+  "csvCellTitle": "Hücre {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Sütunu sil",
+  "csvDeleteRow": "Satırı sil",
+  "csvEditorTitle": "Tablo düzenleyici",
+  "csvExportCsv": "CSV olarak dışa aktar",
+  "csvExportPdf": "PDF olarak dışa aktar",
+  "csvFilterHint": "Filtre (satırları filtrele)",
+  "csvFormulaHint": "Not: =, +, - veya @ ile başlayan içerik, dışa aktarırken metin olarak etkisiz hale getirilir.",
+  "csvFormulaWarning": "Bazı hücreler =, +, - veya @ ile başlıyor. Kaydederken ve dışa aktarırken, elektronik tablo programlarının bunları formül olarak çalıştırmaması için metin olarak etkisiz hale getirilirler.",
+  "csvFormulaWarningTitle": "Formül koruması etkin",
+  "csvMetaInfo": "Ayırıcı: {delimiter} · Kodlama: {encoding} · {rows} satır · {cols} sütun",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Önizleme ilk {count} satırla sınırlıdır.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Artan sırala",
+  "csvSortDesc": "Azalan sırala",
+  "csvTooManyCells": "Tabloda {cells} hücre var — düzenleyici en fazla {max} hücreyi destekler.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Ham metni düzenle",
+  "docFind": "Ara",
+  "docFindHint": "Arama metni",
+  "docFindNext": "Sonraki",
+  "docFindPrevious": "Önceki",
+  "docNoMatches": "Eşleşme yok",
+  "docReplace": "Değiştir",
+  "docReplaceAll": "Tümünü değiştir",
+  "docReplaceHint": "Değiştirme",
+  "docReplacedCount": "{count} değiştirme yapıldı.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "DOCX olarak dışa aktar",
+  "docxStructExportPdf": "PDF olarak dışa aktar",
+  "docxStructHeading": "Başlık {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Metnini düzenlemek için bir bloğa dokunun. Biçimlendirme ve resimler korunur.",
+  "docxStructListItem": "Liste öğesi",
+  "docxStructParagraph": "Paragraf",
+  "docxStructTable": "Tablo ({rows} satır, {cols} sütun)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Hücre {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Yapı düzenleyici",
+  "docxStructTooLarge": "Belgede {paragraphs} paragraf var — yapı düzenleyici en fazla {max} paragrafı destekler.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "CSV dosyası kapatılmamış bir tırnak işareti içeriyor.",
+  "errTextOddUtf16Length": "Metin dosyası hasarlı (UTF-16 için tek sayıda bayt).",
+  "errZipEntryTooLarge": "Arşivdeki bir girdi çok büyük.",
+  "errZipInvalid": "Arşiv geçerli bir ZIP değil.",
+  "errZipSuspiciousRatio": "Arşivin şüpheli bir sıkıştırma oranı var ve reddedildi.",
+  "errZipTooLarge": "Arşiv toplamda çok büyük.",
+  "errZipTooManyEntries": "Arşiv çok fazla girdi içeriyor.",
+  "errZipUnsafeName": "Arşiv güvenli olmayan bir dosya adı içeriyor ve reddedildi.",
+  "extDocEncodingInfo": "Kodlama: {encoding} · Satır sonu: {lineEnding} · Sürüm {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "İçe aktarıldı",
+  "extDocLegacyFormat": "Bu eski biçim (.doc/.odt) yalnızca saklanabilir ve paylaşılabilir. Düzenlemek için lütfen önce modern bir biçime (örn. DOCX) dönüştürün.",
+  "extDocLegacyTitle": "Eski biçim — yalnızca görüntüleme",
+  "extDocOpenEditor": "Düzenleyicide aç (kodlama korunur)",
+  "extDocProvenanceTitle": "Köken",
+  "extDocReadFailed": "Dosya okunamadı.",
+  "extDocRedo": "Yinele",
+  "extDocSaveBackFailed": "Aslına geri kaydetme başarısız oldu — kasadaki kopya kaydedildi.",
+  "extDocSaveBackNoGrant": "Aslı için yazma izni yok — kasadaki kopya kaydedildi.",
+  "extDocSaveToOriginal": "Aslına kaydet",
+  "extDocSavedToOriginal": "Aslına ve kasaya kaydedildi.",
+  "extDocTooLarge": "Dosya açılmak için çok büyük.",
+  "extDocTooLargeForEditor": "Dosya düzenleyici için çok büyük.",
+  "extDocUndo": "Geri al",
+  "extDocUnsupported": "Bu biçim yalnızca saklanabilir ve paylaşılabilir.",
+  "extDocVersionLabel": "Sürüm"
 }

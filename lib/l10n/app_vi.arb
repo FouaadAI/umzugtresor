@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Chi phí hằng tháng/hằng năm và thời hạn báo trước chấm dứt",
   "vaultTitle": "Két sắt & Thời hạn",
   "vaultTitleRequired": "Vui lòng nhập tiêu đề",
-  "vaultUnitLabel": "Đơn vị"
+  "vaultUnitLabel": "Đơn vị",
+  "csvAddColumn": "Thêm cột",
+  "csvAddRow": "Thêm hàng",
+  "csvCellTitle": "Ô {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Xóa cột",
+  "csvDeleteRow": "Xóa hàng",
+  "csvEditorTitle": "Trình chỉnh sửa bảng",
+  "csvExportCsv": "Xuất dưới dạng CSV",
+  "csvExportPdf": "Xuất dưới dạng PDF",
+  "csvFilterHint": "Bộ lọc (lọc hàng)",
+  "csvFormulaHint": "Lưu ý: Nội dung bắt đầu bằng =, +, - hoặc @ sẽ được trung hòa dưới dạng văn bản khi xuất.",
+  "csvFormulaWarning": "Một số ô bắt đầu bằng =, +, - hoặc @. Khi lưu và xuất, chúng được trung hòa dưới dạng văn bản để các chương trình bảng tính không thực thi chúng dưới dạng công thức.",
+  "csvFormulaWarningTitle": "Bảo vệ công thức đang bật",
+  "csvMetaInfo": "Dấu phân cách: {delimiter} · Mã hóa: {encoding} · {rows} hàng · {cols} cột",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Bản xem trước bị giới hạn ở {count} hàng đầu tiên.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Sắp xếp tăng dần",
+  "csvSortDesc": "Sắp xếp giảm dần",
+  "csvTooManyCells": "Bảng có {cells} ô — trình chỉnh sửa hỗ trợ tối đa {max} ô.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Chỉnh sửa văn bản thô",
+  "docFind": "Tìm kiếm",
+  "docFindHint": "Văn bản tìm kiếm",
+  "docFindNext": "Tiếp theo",
+  "docFindPrevious": "Trước đó",
+  "docNoMatches": "Không có kết quả phù hợp",
+  "docReplace": "Thay thế",
+  "docReplaceAll": "Thay thế tất cả",
+  "docReplaceHint": "Nội dung thay thế",
+  "docReplacedCount": "Đã thực hiện {count} lần thay thế.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Xuất dưới dạng DOCX",
+  "docxStructExportPdf": "Xuất dưới dạng PDF",
+  "docxStructHeading": "Tiêu đề {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Chạm vào một khối để chỉnh sửa văn bản của nó. Định dạng và hình ảnh được giữ nguyên.",
+  "docxStructListItem": "Mục danh sách",
+  "docxStructParagraph": "Đoạn văn",
+  "docxStructTable": "Bảng ({rows} hàng, {cols} cột)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Ô {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Trình chỉnh sửa cấu trúc",
+  "docxStructTooLarge": "Tài liệu có {paragraphs} đoạn văn — trình chỉnh sửa cấu trúc hỗ trợ tối đa {max} đoạn văn.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "Tệp CSV chứa dấu ngoặc kép chưa đóng.",
+  "errTextOddUtf16Length": "Tệp văn bản bị hỏng (số byte lẻ đối với UTF-16).",
+  "errZipEntryTooLarge": "Một mục trong tệp lưu trữ quá lớn.",
+  "errZipInvalid": "Tệp lưu trữ không phải là ZIP hợp lệ.",
+  "errZipSuspiciousRatio": "Tệp lưu trữ có tỷ lệ nén đáng ngờ và đã bị từ chối.",
+  "errZipTooLarge": "Tệp lưu trữ nhìn chung quá lớn.",
+  "errZipTooManyEntries": "Tệp lưu trữ chứa quá nhiều mục.",
+  "errZipUnsafeName": "Tệp lưu trữ chứa tên tệp không an toàn và đã bị từ chối.",
+  "extDocEncodingInfo": "Mã hóa: {encoding} · Kết thúc dòng: {lineEnding} · Phiên bản {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Đã nhập",
+  "extDocLegacyFormat": "Định dạng cũ này (.doc/.odt) chỉ có thể lưu trữ và chia sẻ. Để chỉnh sửa, hãy chuyển đổi nó sang định dạng hiện đại trước (ví dụ: DOCX).",
+  "extDocLegacyTitle": "Định dạng cũ — chỉ xem",
+  "extDocOpenEditor": "Mở trong trình chỉnh sửa (giữ nguyên mã hóa)",
+  "extDocProvenanceTitle": "Nguồn gốc",
+  "extDocReadFailed": "Không thể đọc tệp.",
+  "extDocRedo": "Làm lại",
+  "extDocSaveBackFailed": "Lưu trở lại bản gốc thất bại — bản sao trong két sắt đã được lưu.",
+  "extDocSaveBackNoGrant": "Không có quyền ghi vào bản gốc — bản sao trong két sắt đã được lưu.",
+  "extDocSaveToOriginal": "Lưu vào bản gốc",
+  "extDocSavedToOriginal": "Đã lưu vào bản gốc và két sắt.",
+  "extDocTooLarge": "Tệp quá lớn để mở.",
+  "extDocTooLargeForEditor": "Tệp quá lớn đối với trình chỉnh sửa.",
+  "extDocUndo": "Hoàn tác",
+  "extDocUnsupported": "Định dạng này chỉ có thể lưu trữ và chia sẻ.",
+  "extDocVersionLabel": "Phiên bản"
 }

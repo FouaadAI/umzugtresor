@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "التكاليف الشهرية/السنوية ومهل إنهاء العقود",
   "vaultTitle": "الخزنة والمواعيد النهائية",
   "vaultTitleRequired": "يرجى إدخال العنوان",
-  "vaultUnitLabel": "الوحدة"
+  "vaultUnitLabel": "الوحدة",
+  "csvAddColumn": "إضافة عمود",
+  "csvAddRow": "إضافة سطر",
+  "csvCellTitle": "خلية {row}، {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "حذف عمود",
+  "csvDeleteRow": "حذف سطر",
+  "csvEditorTitle": "محرر الجدول",
+  "csvExportCsv": "تصدير كـ CSV",
+  "csvExportPdf": "تصدير كـ PDF",
+  "csvFilterHint": "تصفية (تصفية الأسطر)",
+  "csvFormulaHint": "ملاحظة: المحتوى الذي يبدأ بـ =, +, - أو @ يُحيَّد كنص عند التصدير.",
+  "csvFormulaWarning": "تبدأ بعض الخلايا بـ =, +, - أو @. عند الحفظ والتصدير، تُحيَّد كنص حتى لا تنفذها برامج الجداول كصيغ.",
+  "csvFormulaWarningTitle": "حماية الصيغ مفعّلة",
+  "csvMetaInfo": "الفاصل: {delimiter} · الترميز: {encoding} · {rows} أسطر · {cols} أعمدة",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "تقتصر المعاينة على أول {count} أسطر.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "فرز تصاعدي",
+  "csvSortDesc": "فرز تنازلي",
+  "csvTooManyCells": "يحتوي الجدول على {cells} خلية — يدعم المحرر {max} خلية كحد أقصى.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "تحرير النص الخام",
+  "docFind": "بحث",
+  "docFindHint": "نص البحث",
+  "docFindNext": "التالي",
+  "docFindPrevious": "السابق",
+  "docNoMatches": "لا توجد نتائج مطابقة",
+  "docReplace": "استبدال",
+  "docReplaceAll": "استبدال الكل",
+  "docReplaceHint": "الاستبدال",
+  "docReplacedCount": "تم إجراء {count} عمليات استبدال.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "تصدير كـ DOCX",
+  "docxStructExportPdf": "تصدير كـ PDF",
+  "docxStructHeading": "عنوان {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "اضغط على كتلة لتحرير نصها. يتم الحفاظ على التنسيق والصور.",
+  "docxStructListItem": "عنصر قائمة",
+  "docxStructParagraph": "فقرة",
+  "docxStructTable": "جدول ({rows} أسطر، {cols} أعمدة)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "خلية {row}، {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "محرر البنية",
+  "docxStructTooLarge": "يحتوي المستند على {paragraphs} فقرة — يدعم محرر البنية {max} فقرة كحد أقصى.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "يحتوي ملف CSV على علامة اقتباس غير مغلقة.",
+  "errTextOddUtf16Length": "ملف النص تالف (عدد بايتات فردي لـ UTF-16).",
+  "errZipEntryTooLarge": "أحد الإدخالات في الأرشيف كبير جدًا.",
+  "errZipInvalid": "الأرشيف ليس ZIP صالحًا.",
+  "errZipSuspiciousRatio": "نسبة ضغط الأرشيف مشبوهة وتم رفضه.",
+  "errZipTooLarge": "الأرشيف كبير جدًا إجمالًا.",
+  "errZipTooManyEntries": "يحتوي الأرشيف على إدخالات كثيرة جدًا.",
+  "errZipUnsafeName": "يحتوي الأرشيف على اسم ملف غير آمن وتم رفضه.",
+  "extDocEncodingInfo": "الترميز: {encoding} · نهاية السطر: {lineEnding} · الإصدار {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "مستورد",
+  "extDocLegacyFormat": "لا يمكن لهذا التنسيق القديم (.doc/.odt) سوى التخزين والمشاركة. لتحريره، يرجى تحويله أولًا إلى تنسيق حديث (مثل DOCX).",
+  "extDocLegacyTitle": "تنسيق قديم — للعرض فقط",
+  "extDocOpenEditor": "فتح في المحرر (يتم الحفاظ على الترميز)",
+  "extDocProvenanceTitle": "المصدر",
+  "extDocReadFailed": "تعذر قراءة الملف.",
+  "extDocRedo": "إعادة",
+  "extDocSaveBackFailed": "فشل الحفظ في الملف الأصلي — تم حفظ نسخة الخزنة.",
+  "extDocSaveBackNoGrant": "لا إذن بالكتابة في الملف الأصلي — تم حفظ نسخة الخزنة.",
+  "extDocSaveToOriginal": "حفظ في الملف الأصلي",
+  "extDocSavedToOriginal": "تم الحفظ في الملف الأصلي والخزنة.",
+  "extDocTooLarge": "الملف كبير جدًا للفتح.",
+  "extDocTooLargeForEditor": "الملف كبير جدًا للمحرر.",
+  "extDocUndo": "تراجع",
+  "extDocUnsupported": "لا يمكن لهذا التنسيق سوى التخزين والمشاركة.",
+  "extDocVersionLabel": "الإصدار"
 }

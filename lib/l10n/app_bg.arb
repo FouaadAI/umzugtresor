@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Месечни/годишни разходи и срокове за предизвестие",
   "vaultTitle": "Трезор и крайни срокове",
   "vaultTitleRequired": "Моля въведете заглавие",
-  "vaultUnitLabel": "Единица"
+  "vaultUnitLabel": "Единица",
+  "csvAddColumn": "Добавяне на колона",
+  "csvAddRow": "Добавяне на ред",
+  "csvCellTitle": "Клетка {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Изтриване на колона",
+  "csvDeleteRow": "Изтриване на ред",
+  "csvEditorTitle": "Редактор на таблици",
+  "csvExportCsv": "Експортиране като CSV",
+  "csvExportPdf": "Експортиране като PDF",
+  "csvFilterHint": "Филтър (филтриране на редове)",
+  "csvFormulaHint": "Забележка: Съдържание, започващо с =, +, - или @, се неутрализира като текст при експортиране.",
+  "csvFormulaWarning": "Някои клетки започват с =, +, - или @. При записване и експортиране те се неутрализират като текст, така че програмите за електронни таблици да не ги изпълняват като формули.",
+  "csvFormulaWarningTitle": "Защитата от формули е активна",
+  "csvMetaInfo": "Разделител: {delimiter} · Кодиране: {encoding} · {rows} реда · {cols} колони",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Визуализацията е ограничена до първите {count} реда.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Сортиране във възходящ ред",
+  "csvSortDesc": "Сортиране в низходящ ред",
+  "csvTooManyCells": "Таблицата има {cells} клетки — редакторът поддържа най-много {max} клетки.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Редактиране на суров текст",
+  "docFind": "Търсене",
+  "docFindHint": "Текст за търсене",
+  "docFindNext": "Следващ",
+  "docFindPrevious": "Предишен",
+  "docNoMatches": "Няма съвпадения",
+  "docReplace": "Замяна",
+  "docReplaceAll": "Замяна на всички",
+  "docReplaceHint": "Заместване",
+  "docReplacedCount": "Извършени са {count} замени.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Експортиране като DOCX",
+  "docxStructExportPdf": "Експортиране като PDF",
+  "docxStructHeading": "Заглавие {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Докоснете блок, за да редактирате текста му. Форматирането и изображенията се запазват.",
+  "docxStructListItem": "Елемент от списък",
+  "docxStructParagraph": "Абзац",
+  "docxStructTable": "Таблица ({rows} реда, {cols} колони)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Клетка {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Редактор на структура",
+  "docxStructTooLarge": "Документът има {paragraphs} абзаца — редакторът на структура поддържа най-много {max} абзаца.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "Файлът CSV съдържа незатворена кавичка.",
+  "errTextOddUtf16Length": "Текстовият файл е повреден (нечетен брой байтове за UTF-16).",
+  "errZipEntryTooLarge": "Един запис в архива е твърде голям.",
+  "errZipInvalid": "Архивът не е валиден ZIP.",
+  "errZipSuspiciousRatio": "Архивът има подозрително съотношение на компресия и беше отхвърлен.",
+  "errZipTooLarge": "Архивът е твърде голям като цяло.",
+  "errZipTooManyEntries": "Архивът съдържа твърде много записи.",
+  "errZipUnsafeName": "Архивът съдържа небезопасно име на файл и беше отхвърлен.",
+  "extDocEncodingInfo": "Кодиране: {encoding} · Край на ред: {lineEnding} · Версия {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Импортиран",
+  "extDocLegacyFormat": "Този стар формат (.doc/.odt) може само да се съхранява и споделя. За да го редактирате, първо го преобразувайте в модерен формат (напр. DOCX).",
+  "extDocLegacyTitle": "Стар формат — само преглед",
+  "extDocOpenEditor": "Отваряне в редактора (кодирането се запазва)",
+  "extDocProvenanceTitle": "Произход",
+  "extDocReadFailed": "Файлът не можа да бъде прочетен.",
+  "extDocRedo": "Възстановяване",
+  "extDocSaveBackFailed": "Запазването обратно в оригинала не бе успешно — копието в трезора беше запазено.",
+  "extDocSaveBackNoGrant": "Няма разрешение за запис в оригинала — копието в трезора беше запазено.",
+  "extDocSaveToOriginal": "Запазване в оригинала",
+  "extDocSavedToOriginal": "Запазено в оригинала и в трезора.",
+  "extDocTooLarge": "Файлът е твърде голям за отваряне.",
+  "extDocTooLargeForEditor": "Файлът е твърде голям за редактора.",
+  "extDocUndo": "Отмяна",
+  "extDocUnsupported": "Този формат може само да се съхранява и споделя.",
+  "extDocVersionLabel": "Версия"
 }

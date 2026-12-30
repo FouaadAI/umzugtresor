@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "هزینه‌های ماهانه/سالانه و مهلت‌های فسخ",
   "vaultTitle": "گاوصندوق و مهلت‌ها",
   "vaultTitleRequired": "لطفاً عنوان وارد کنید",
-  "vaultUnitLabel": "واحد"
+  "vaultUnitLabel": "واحد",
+  "csvAddColumn": "افزودن ستون",
+  "csvAddRow": "افزودن ردیف",
+  "csvCellTitle": "خانه {row}، {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "حذف ستون",
+  "csvDeleteRow": "حذف ردیف",
+  "csvEditorTitle": "ویرایشگر جدول",
+  "csvExportCsv": "خروجی به‌صورت CSV",
+  "csvExportPdf": "خروجی به‌صورت PDF",
+  "csvFilterHint": "فیلتر (فیلتر کردن ردیف‌ها)",
+  "csvFormulaHint": "توجه: محتوایی که با =، +، - یا @ شروع می‌شود، هنگام خروجی گرفتن به‌صورت متن خنثی می‌شود.",
+  "csvFormulaWarning": "برخی خانه‌ها با =، +، - یا @ شروع می‌شوند. هنگام ذخیره و خروجی گرفتن، آن‌ها به‌صورت متن خنثی می‌شوند تا برنامه‌های صفحه‌گسترده آن‌ها را به‌عنوان فرمول اجرا نکنند.",
+  "csvFormulaWarningTitle": "محافظت از فرمول فعال است",
+  "csvMetaInfo": "جداکننده: {delimiter} · رمزگذاری: {encoding} · {rows} ردیف · {cols} ستون",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "پیش‌نمایش به {count} ردیف اول محدود است.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "مرتب‌سازی صعودی",
+  "csvSortDesc": "مرتب‌سازی نزولی",
+  "csvTooManyCells": "جدول {cells} خانه دارد — ویرایشگر حداکثر {max} خانه را پشتیبانی می‌کند.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "ویرایش متن خام",
+  "docFind": "جستجو",
+  "docFindHint": "متن جستجو",
+  "docFindNext": "بعدی",
+  "docFindPrevious": "قبلی",
+  "docNoMatches": "موردی یافت نشد",
+  "docReplace": "جایگزینی",
+  "docReplaceAll": "جایگزینی همه",
+  "docReplaceHint": "جایگزین",
+  "docReplacedCount": "{count} جایگزینی انجام شد.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "خروجی به‌صورت DOCX",
+  "docxStructExportPdf": "خروجی به‌صورت PDF",
+  "docxStructHeading": "عنوان {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "برای ویرایش متن یک بلوک، روی آن ضربه بزنید. قالب‌بندی و تصاویر حفظ می‌شوند.",
+  "docxStructListItem": "مورد فهرست",
+  "docxStructParagraph": "پاراگراف",
+  "docxStructTable": "جدول ({rows} ردیف، {cols} ستون)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "خانه {row}، {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "ویرایشگر ساختار",
+  "docxStructTooLarge": "سند {paragraphs} پاراگراف دارد — ویرایشگر ساختار حداکثر {max} پاراگراف را پشتیبانی می‌کند.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "فایل CSV دارای یک علامت نقل‌قول بسته‌نشده است.",
+  "errTextOddUtf16Length": "فایل متنی آسیب دیده است (تعداد بایت فرد برای UTF-16).",
+  "errZipEntryTooLarge": "یکی از موارد موجود در بایگانی بیش از حد بزرگ است.",
+  "errZipInvalid": "بایگانی یک ZIP معتبر نیست.",
+  "errZipSuspiciousRatio": "بایگانی نسبت فشرده‌سازی مشکوکی دارد و رد شد.",
+  "errZipTooLarge": "بایگانی در مجموع بیش از حد بزرگ است.",
+  "errZipTooManyEntries": "بایگانی موارد زیادی دارد.",
+  "errZipUnsafeName": "بایگانی دارای نام فایل ناامن است و رد شد.",
+  "extDocEncodingInfo": "رمزگذاری: {encoding} · پایان خط: {lineEnding} · نسخه {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "وارد شده",
+  "extDocLegacyFormat": "این قالب قدیمی (.doc/.odt) فقط قابل ذخیره و اشتراک‌گذاری است. برای ویرایش آن، ابتدا آن را به یک قالب مدرن (مثلاً DOCX) تبدیل کنید.",
+  "extDocLegacyTitle": "قالب قدیمی — فقط نمایش",
+  "extDocOpenEditor": "باز کردن در ویرایشگر (رمزگذاری حفظ می‌شود)",
+  "extDocProvenanceTitle": "مبدأ",
+  "extDocReadFailed": "فایل قابل خواندن نبود.",
+  "extDocRedo": "انجام دوباره",
+  "extDocSaveBackFailed": "ذخیره در فایل اصلی ناموفق بود — نسخه گاوصندوق ذخیره شد.",
+  "extDocSaveBackNoGrant": "مجوز نوشتن برای فایل اصلی وجود ندارد — نسخه گاوصندوق ذخیره شد.",
+  "extDocSaveToOriginal": "ذخیره در فایل اصلی",
+  "extDocSavedToOriginal": "در فایل اصلی و گاوصندوق ذخیره شد.",
+  "extDocTooLarge": "فایل برای باز کردن بیش از حد بزرگ است.",
+  "extDocTooLargeForEditor": "فایل برای ویرایشگر بیش از حد بزرگ است.",
+  "extDocUndo": "برگرداندن",
+  "extDocUnsupported": "این قالب فقط قابل ذخیره و اشتراک‌گذاری است.",
+  "extDocVersionLabel": "نسخه"
 }

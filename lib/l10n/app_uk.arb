@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Місячні/річні витрати та строки попередження про розірвання",
   "vaultTitle": "Сховище та строки",
   "vaultTitleRequired": "Введіть назву",
-  "vaultUnitLabel": "Одиниця"
+  "vaultUnitLabel": "Одиниця",
+  "csvAddColumn": "Додати стовпець",
+  "csvAddRow": "Додати рядок",
+  "csvCellTitle": "Комірка {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Видалити стовпець",
+  "csvDeleteRow": "Видалити рядок",
+  "csvEditorTitle": "Редактор таблиць",
+  "csvExportCsv": "Експортувати як CSV",
+  "csvExportPdf": "Експортувати як PDF",
+  "csvFilterHint": "Фільтр (фільтрувати рядки)",
+  "csvFormulaHint": "Примітка: Вміст, що починається з =, +, - або @, під час експорту нейтралізується як текст.",
+  "csvFormulaWarning": "Деякі комірки починаються з =, +, - або @. Під час збереження та експорту вони нейтралізуються як текст, щоб програми електронних таблиць не виконували їх як формули.",
+  "csvFormulaWarningTitle": "Захист від формул активний",
+  "csvMetaInfo": "Роздільник: {delimiter} · Кодування: {encoding} · {rows} рядків · {cols} стовпців",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Попередній перегляд обмежено першими {count} рядками.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Сортувати за зростанням",
+  "csvSortDesc": "Сортувати за спаданням",
+  "csvTooManyCells": "Таблиця має {cells} комірок — редактор підтримує щонайбільше {max} комірок.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Редагувати необроблений текст",
+  "docFind": "Пошук",
+  "docFindHint": "Текст для пошуку",
+  "docFindNext": "Далі",
+  "docFindPrevious": "Назад",
+  "docNoMatches": "Немає збігів",
+  "docReplace": "Замінити",
+  "docReplaceAll": "Замінити все",
+  "docReplaceHint": "Заміна",
+  "docReplacedCount": "Виконано {count} замін.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Експортувати як DOCX",
+  "docxStructExportPdf": "Експортувати як PDF",
+  "docxStructHeading": "Заголовок {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Торкніться блоку, щоб змінити його текст. Форматування та зображення зберігаються.",
+  "docxStructListItem": "Елемент списку",
+  "docxStructParagraph": "Абзац",
+  "docxStructTable": "Таблиця ({rows} рядків, {cols} стовпців)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Комірка {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Редактор структури",
+  "docxStructTooLarge": "Документ має {paragraphs} абзаців — редактор структури підтримує щонайбільше {max} абзаців.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "Файл CSV містить незакриту лапку.",
+  "errTextOddUtf16Length": "Текстовий файл пошкоджено (непарна кількість байтів для UTF-16).",
+  "errZipEntryTooLarge": "Один запис в архіві занадто великий.",
+  "errZipInvalid": "Архів не є дійсним ZIP.",
+  "errZipSuspiciousRatio": "Архів має підозрілий коефіцієнт стиснення, і його було відхилено.",
+  "errZipTooLarge": "Архів загалом занадто великий.",
+  "errZipTooManyEntries": "Архів містить занадто багато записів.",
+  "errZipUnsafeName": "Архів містить небезпечне ім'я файлу, і його було відхилено.",
+  "extDocEncodingInfo": "Кодування: {encoding} · Кінець рядка: {lineEnding} · Версія {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Імпортовано",
+  "extDocLegacyFormat": "Цей застарілий формат (.doc/.odt) можна лише зберігати та надсилати. Щоб змінити його, спочатку перетворіть його на сучасний формат (наприклад, DOCX).",
+  "extDocLegacyTitle": "Застарілий формат — лише перегляд",
+  "extDocOpenEditor": "Відкрити в редакторі (кодування зберігається)",
+  "extDocProvenanceTitle": "Походження",
+  "extDocReadFailed": "Не вдалося прочитати файл.",
+  "extDocRedo": "Повторити",
+  "extDocSaveBackFailed": "Збереження назад в оригінал не вдалося — збережено копію у сховищі.",
+  "extDocSaveBackNoGrant": "Немає дозволу на запис в оригінал — збережено копію у сховищі.",
+  "extDocSaveToOriginal": "Зберегти в оригінал",
+  "extDocSavedToOriginal": "Збережено в оригінал і у сховище.",
+  "extDocTooLarge": "Файл занадто великий для відкриття.",
+  "extDocTooLargeForEditor": "Файл занадто великий для редактора.",
+  "extDocUndo": "Скасувати",
+  "extDocUnsupported": "Цей формат можна лише зберігати та надсилати.",
+  "extDocVersionLabel": "Версія"
 }

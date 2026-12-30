@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Kostot mujore/vjetore dhe afatet e njoftimit për ndërprerje",
   "vaultTitle": "Kasaforta & Afatet",
   "vaultTitleRequired": "Shkruaj një titull",
-  "vaultUnitLabel": "Njësia"
+  "vaultUnitLabel": "Njësia",
+  "csvAddColumn": "Shto kolonë",
+  "csvAddRow": "Shto rresht",
+  "csvCellTitle": "Qeliza {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Fshi kolonën",
+  "csvDeleteRow": "Fshi rreshtin",
+  "csvEditorTitle": "Redaktori i tabelave",
+  "csvExportCsv": "Eksporto si CSV",
+  "csvExportPdf": "Eksporto si PDF",
+  "csvFilterHint": "Filtri (filtro rreshtat)",
+  "csvFormulaHint": "Shënim: Përmbajtja që fillon me =, +, - ose @ neutralizohet si tekst gjatë eksportit.",
+  "csvFormulaWarning": "Disa qeliza fillojnë me =, +, - ose @. Gjatë ruajtjes dhe eksportit, ato neutralizohen si tekst në mënyrë që programet e fletëllogaritjeve të mos i ekzekutojnë si formula.",
+  "csvFormulaWarningTitle": "Mbrojtja e formulave është aktive",
+  "csvMetaInfo": "Ndarësi: {delimiter} · Kodimi: {encoding} · {rows} rreshta · {cols} kolona",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Parapamja është e kufizuar në {count} rreshtat e parë.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Rendit në rritje",
+  "csvSortDesc": "Rendit në zbritje",
+  "csvTooManyCells": "Tabela ka {cells} qeliza — redaktori mbështet më së shumti {max} qeliza.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Redakto tekstin e papërpunuar",
+  "docFind": "Kërko",
+  "docFindHint": "Teksti i kërkimit",
+  "docFindNext": "Tjetri",
+  "docFindPrevious": "I mëparshmi",
+  "docNoMatches": "Asnjë përputhje",
+  "docReplace": "Zëvendëso",
+  "docReplaceAll": "Zëvendëso të gjitha",
+  "docReplaceHint": "Zëvendësimi",
+  "docReplacedCount": "U kryen {count} zëvendësime.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Eksporto si DOCX",
+  "docxStructExportPdf": "Eksporto si PDF",
+  "docxStructHeading": "Titulli {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Prekni një bllok për të redaktuar tekstin e tij. Formatimi dhe imazhet ruhen.",
+  "docxStructListItem": "Element liste",
+  "docxStructParagraph": "Paragraf",
+  "docxStructTable": "Tabela ({rows} rreshta, {cols} kolona)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Qeliza {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Redaktori i strukturës",
+  "docxStructTooLarge": "Dokumenti ka {paragraphs} paragrafë — redaktori i strukturës mbështet më së shumti {max} paragrafë.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "Skedari CSV përmban një thonjëz të pambyllur.",
+  "errTextOddUtf16Length": "Skedari i tekstit është i dëmtuar (numër tek bajtësh për UTF-16).",
+  "errZipEntryTooLarge": "Një hyrje në arkiv është shumë e madhe.",
+  "errZipInvalid": "Arkivi nuk është një ZIP i vlefshëm.",
+  "errZipSuspiciousRatio": "Arkivi ka një raport kompresimi të dyshimtë dhe u refuzua.",
+  "errZipTooLarge": "Arkivi është shumë i madh në total.",
+  "errZipTooManyEntries": "Arkivi përmban shumë hyrje.",
+  "errZipUnsafeName": "Arkivi përmban një emër skedari të pasigurt dhe u refuzua.",
+  "extDocEncodingInfo": "Kodimi: {encoding} · Fundi i rreshtit: {lineEnding} · Versioni {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Importuar",
+  "extDocLegacyFormat": "Ky format i vjetër (.doc/.odt) mund të ruhet dhe të ndahet vetëm. Për ta redaktuar, fillimisht konvertojeni në një format modern (p.sh. DOCX).",
+  "extDocLegacyTitle": "Format i vjetër — vetëm shikim",
+  "extDocOpenEditor": "Hap në redaktor (kodimi ruhet)",
+  "extDocProvenanceTitle": "Origjina",
+  "extDocReadFailed": "Skedari nuk mund të lexohej.",
+  "extDocRedo": "Ribëj",
+  "extDocSaveBackFailed": "Ruajtja mbrapsht në origjinal dështoi — kopja në kasafortë u ruajt.",
+  "extDocSaveBackNoGrant": "Nuk ka leje shkrimi për origjinalin — kopja në kasafortë u ruajt.",
+  "extDocSaveToOriginal": "Ruaj në origjinal",
+  "extDocSavedToOriginal": "U ruajt në origjinal dhe në kasafortë.",
+  "extDocTooLarge": "Skedari është shumë i madh për t'u hapur.",
+  "extDocTooLargeForEditor": "Skedari është shumë i madh për redaktorin.",
+  "extDocUndo": "Zhbëj",
+  "extDocUnsupported": "Ky format mund të ruhet dhe të ndahet vetëm.",
+  "extDocVersionLabel": "Versioni"
 }

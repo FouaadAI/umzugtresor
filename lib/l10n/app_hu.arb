@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Havi/éves költségek és felmondási idők",
   "vaultTitle": "Széf és határidők",
   "vaultTitleRequired": "Kérlek, adj meg egy címet",
-  "vaultUnitLabel": "Egység"
+  "vaultUnitLabel": "Egység",
+  "csvAddColumn": "Oszlop hozzáadása",
+  "csvAddRow": "Sor hozzáadása",
+  "csvCellTitle": "Cella {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Oszlop törlése",
+  "csvDeleteRow": "Sor törlése",
+  "csvEditorTitle": "Táblázatszerkesztő",
+  "csvExportCsv": "Exportálás CSV-ként",
+  "csvExportPdf": "Exportálás PDF-ként",
+  "csvFilterHint": "Szűrő (sorok szűrése)",
+  "csvFormulaHint": "Megjegyzés: A =, +, - vagy @ jellel kezdődő tartalom exportáláskor szövegként semlegesítődik.",
+  "csvFormulaWarning": "Néhány cella =, +, - vagy @ jellel kezdődik. Mentéskor és exportáláskor szövegként semlegesítődnek, hogy a táblázatkezelő programok ne hajtsák végre őket képletként.",
+  "csvFormulaWarningTitle": "Képletvédelem aktív",
+  "csvMetaInfo": "Elválasztó: {delimiter} · Kódolás: {encoding} · {rows} sor · {cols} oszlop",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Az előnézet az első {count} sorra korlátozódik.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Növekvő rendezés",
+  "csvSortDesc": "Csökkenő rendezés",
+  "csvTooManyCells": "A táblázat {cells} cellát tartalmaz — a szerkesztő legfeljebb {max} cellát támogat.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Nyers szöveg szerkesztése",
+  "docFind": "Keresés",
+  "docFindHint": "Keresendő szöveg",
+  "docFindNext": "Következő",
+  "docFindPrevious": "Előző",
+  "docNoMatches": "Nincs találat",
+  "docReplace": "Csere",
+  "docReplaceAll": "Összes cseréje",
+  "docReplaceHint": "Helyettesítő szöveg",
+  "docReplacedCount": "{count} csere történt.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Exportálás DOCX-ként",
+  "docxStructExportPdf": "Exportálás PDF-ként",
+  "docxStructHeading": "{level}. szintű címsor",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Érintsen meg egy blokkot a szövegének szerkesztéséhez. A formázás és a képek megmaradnak.",
+  "docxStructListItem": "Listaelem",
+  "docxStructParagraph": "Bekezdés",
+  "docxStructTable": "Táblázat ({rows} sor, {cols} oszlop)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Cella {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Struktúraszerkesztő",
+  "docxStructTooLarge": "A dokumentum {paragraphs} bekezdést tartalmaz — a struktúraszerkesztő legfeljebb {max} bekezdést támogat.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "A CSV-fájl lezáratlan idézőjelet tartalmaz.",
+  "errTextOddUtf16Length": "A szövegfájl sérült (páratlan bájtszám az UTF-16-hoz).",
+  "errZipEntryTooLarge": "Az archívum egyik bejegyzése túl nagy.",
+  "errZipInvalid": "Az archívum nem érvényes ZIP.",
+  "errZipSuspiciousRatio": "Az archívum tömörítési aránya gyanús, ezért elutasításra került.",
+  "errZipTooLarge": "Az archívum összességében túl nagy.",
+  "errZipTooManyEntries": "Az archívum túl sok bejegyzést tartalmaz.",
+  "errZipUnsafeName": "Az archívum nem biztonságos fájlnevet tartalmaz, és elutasításra került.",
+  "extDocEncodingInfo": "Kódolás: {encoding} · Sorvég: {lineEnding} · Verzió {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Importálva",
+  "extDocLegacyFormat": "Ez a régi formátum (.doc/.odt) csak tárolható és megosztható. A szerkesztéshez először alakítsa át modern formátumra (pl. DOCX).",
+  "extDocLegacyTitle": "Régi formátum — csak megtekintés",
+  "extDocOpenEditor": "Megnyitás a szerkesztőben (a kódolás megmarad)",
+  "extDocProvenanceTitle": "Származás",
+  "extDocReadFailed": "A fájlt nem sikerült beolvasni.",
+  "extDocRedo": "Újra",
+  "extDocSaveBackFailed": "Az eredetibe történő mentés sikertelen — a széfben lévő másolat lett elmentve.",
+  "extDocSaveBackNoGrant": "Nincs írási engedély az eredetihez — a széfben lévő másolat lett elmentve.",
+  "extDocSaveToOriginal": "Mentés az eredetibe",
+  "extDocSavedToOriginal": "Mentve az eredetibe és a széfbe.",
+  "extDocTooLarge": "A fájl túl nagy a megnyitáshoz.",
+  "extDocTooLargeForEditor": "A fájl túl nagy a szerkesztő számára.",
+  "extDocUndo": "Visszavonás",
+  "extDocUnsupported": "Ez a formátum csak tárolható és megosztható.",
+  "extDocVersionLabel": "Verzió"
 }

@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Mesečni/godišnji troškovi i otkazni rokovi",
   "vaultTitle": "Trezor i rokovi",
   "vaultTitleRequired": "Unesi naslov",
-  "vaultUnitLabel": "Jedinica"
+  "vaultUnitLabel": "Jedinica",
+  "csvAddColumn": "Dodaj kolonu",
+  "csvAddRow": "Dodaj red",
+  "csvCellTitle": "Ćelija {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Izbriši kolonu",
+  "csvDeleteRow": "Izbriši red",
+  "csvEditorTitle": "Uređivač tabela",
+  "csvExportCsv": "Izvezi kao CSV",
+  "csvExportPdf": "Izvezi kao PDF",
+  "csvFilterHint": "Filter (filtriraj redove)",
+  "csvFormulaHint": "Napomena: Sadržaj koji počinje sa =, +, - ili @ neutrališe se kao tekst pri izvozu.",
+  "csvFormulaWarning": "Neke ćelije počinju sa =, +, - ili @. Prilikom čuvanja i izvoza neutrališu se kao tekst kako ih programi za tabele ne bi izvršili kao formule.",
+  "csvFormulaWarningTitle": "Zaštita od formula je aktivna",
+  "csvMetaInfo": "Razdelnik: {delimiter} · Kodiranje: {encoding} · {rows} redova · {cols} kolona",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Pregled je ograničen na prvih {count} redova.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Sortiraj rastuće",
+  "csvSortDesc": "Sortiraj opadajuće",
+  "csvTooManyCells": "Tabela ima {cells} ćelija — uređivač podržava najviše {max} ćelija.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Uredi sirovi tekst",
+  "docFind": "Pretraga",
+  "docFindHint": "Tekst za pretragu",
+  "docFindNext": "Sledeće",
+  "docFindPrevious": "Prethodno",
+  "docNoMatches": "Nema podudaranja",
+  "docReplace": "Zameni",
+  "docReplaceAll": "Zameni sve",
+  "docReplaceHint": "Zamena",
+  "docReplacedCount": "Izvršeno je {count} zamena.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Izvezi kao DOCX",
+  "docxStructExportPdf": "Izvezi kao PDF",
+  "docxStructHeading": "Naslov {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Dodirnite blok da biste izmenili njegov tekst. Formatiranje i slike se čuvaju.",
+  "docxStructListItem": "Stavka liste",
+  "docxStructParagraph": "Pasus",
+  "docxStructTable": "Tabela ({rows} redova, {cols} kolona)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Ćelija {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Uređivač strukture",
+  "docxStructTooLarge": "Dokument ima {paragraphs} pasusa — uređivač strukture podržava najviše {max} pasusa.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "CSV fajl sadrži nezatvoren navodnik.",
+  "errTextOddUtf16Length": "Tekstualni fajl je oštećen (neparan broj bajtova za UTF-16).",
+  "errZipEntryTooLarge": "Jedan unos u arhivi je prevelik.",
+  "errZipInvalid": "Arhiva nije važeći ZIP.",
+  "errZipSuspiciousRatio": "Arhiva ima sumnjiv odnos kompresije i odbijena je.",
+  "errZipTooLarge": "Arhiva je ukupno prevelika.",
+  "errZipTooManyEntries": "Arhiva sadrži previše unosa.",
+  "errZipUnsafeName": "Arhiva sadrži nebezbedan naziv fajla i odbijena je.",
+  "extDocEncodingInfo": "Kodiranje: {encoding} · Kraj reda: {lineEnding} · Verzija {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Uvezeno",
+  "extDocLegacyFormat": "Ovaj stari format (.doc/.odt) može samo da se sačuva i deli. Da biste ga izmenili, prvo ga pretvorite u moderan format (npr. DOCX).",
+  "extDocLegacyTitle": "Stari format — samo prikaz",
+  "extDocOpenEditor": "Otvori u uređivaču (kodiranje se zadržava)",
+  "extDocProvenanceTitle": "Poreklo",
+  "extDocReadFailed": "Fajl nije mogao da se pročita.",
+  "extDocRedo": "Ponovi",
+  "extDocSaveBackFailed": "Čuvanje nazad u original nije uspelo — sačuvana je kopija u trezoru.",
+  "extDocSaveBackNoGrant": "Nema dozvole za upis u original — sačuvana je kopija u trezoru.",
+  "extDocSaveToOriginal": "Sačuvaj u original",
+  "extDocSavedToOriginal": "Sačuvano u original i u trezor.",
+  "extDocTooLarge": "Fajl je prevelik za otvaranje.",
+  "extDocTooLargeForEditor": "Fajl je prevelik za uređivač.",
+  "extDocUndo": "Poništi",
+  "extDocUnsupported": "Ovaj format može samo da se sačuva i deli.",
+  "extDocVersionLabel": "Verzija"
 }

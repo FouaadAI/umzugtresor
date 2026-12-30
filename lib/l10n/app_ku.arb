@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Mesrefên mehane/salane û maweyên betalkirinê",
   "vaultTitle": "Qase & Maweyên Dawî",
   "vaultTitleRequired": "Ji kerema xwe sernavekî binivîse",
-  "vaultUnitLabel": "Yekîne"
+  "vaultUnitLabel": "Yekîne",
+  "csvAddColumn": "Stûnekê zêde bike",
+  "csvAddRow": "Rêzekê zêde bike",
+  "csvCellTitle": "Xane {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Stûnê jê bibe",
+  "csvDeleteRow": "Rêzê jê bibe",
+  "csvEditorTitle": "Edîtorê tabloyê",
+  "csvExportCsv": "Wek CSV hinarde bike",
+  "csvExportPdf": "Wek PDF hinarde bike",
+  "csvFilterHint": "Parzûn (rêzan parzûn bike)",
+  "csvFormulaHint": "Têbînî: Naveroka ku bi =, +, - an @ dest pê dike, di hinardekirinê de wek nivîs tê bêbandorkirin.",
+  "csvFormulaWarning": "Hin xane bi =, +, - an @ dest pê dikin. Di tomarkirin û hinardekirinê de, ew wek nivîs tên bêbandorkirin da ku bernameyên tabloyan wan wek formul nexebitînin.",
+  "csvFormulaWarningTitle": "Parastina formulê çalak e",
+  "csvMetaInfo": "Veqetîner: {delimiter} · Kodkirin: {encoding} · {rows} rêz · {cols} stûn",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Pêşdîtin bi {count} rêzên pêşîn ve sînorkirî ye.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Bi zêdebûnê rêz bike",
+  "csvSortDesc": "Bi kêmbûnê rêz bike",
+  "csvTooManyCells": "Tablo {cells} xane dihewîne — edîtor herî zêde {max} xane piştgirî dike.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Nivîsa xav biguherîne",
+  "docFind": "Lêgerîn",
+  "docFindHint": "Nivîsa lêgerînê",
+  "docFindNext": "Pêş",
+  "docFindPrevious": "Paş",
+  "docNoMatches": "Tu lihevhatin tune",
+  "docReplace": "Biguhere",
+  "docReplaceAll": "Hemûyan biguhere",
+  "docReplaceHint": "Veguherîn",
+  "docReplacedCount": "{count} guherîn hatin kirin.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Wek DOCX hinarde bike",
+  "docxStructExportPdf": "Wek PDF hinarde bike",
+  "docxStructHeading": "Sernav {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Ji bo guherandina nivîsa blokekê lê bide. Format û wêne tên parastin.",
+  "docxStructListItem": "Tişta lîsteyê",
+  "docxStructParagraph": "Paragraf",
+  "docxStructTable": "Tablo ({rows} rêz, {cols} stûn)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Xane {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Edîtorê strûkturê",
+  "docxStructTooLarge": "Belge {paragraphs} paragraf dihewîne — edîtorê strûkturê herî zêde {max} paragraf piştgirî dike.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "Pelê CSV nîşaneke gotinê ya negirtî dihewîne.",
+  "errTextOddUtf16Length": "Pelê nivîsê xerabûyî ye (hejmara baytan a tak ji bo UTF-16).",
+  "errZipEntryTooLarge": "Tiştek di arşîvê de pir mezin e.",
+  "errZipInvalid": "Arşîv ZIPeke derbasdar nîne.",
+  "errZipSuspiciousRatio": "Arşîv rêjeyeke zextkirinê ya bi guman heye û hat redkirin.",
+  "errZipTooLarge": "Arşîv bi giştî pir mezin e.",
+  "errZipTooManyEntries": "Arşîv pir tiştan dihewîne.",
+  "errZipUnsafeName": "Arşîv navekî pelê yê ne ewle dihewîne û hat redkirin.",
+  "extDocEncodingInfo": "Kodkirin: {encoding} · Dawiya rêzê: {lineEnding} · Guherto {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Hawirdekirî",
+  "extDocLegacyFormat": "Ev formata kevn (.doc/.odt) tenê dikare bê tomarkirin û parvekirin. Ji bo guherandina wê, pêşî wê biguherîne formata modern (mînak DOCX).",
+  "extDocLegacyTitle": "Formata kevn — tenê dîtin",
+  "extDocOpenEditor": "Di edîtorê de veke (kodkirin tê parastin)",
+  "extDocProvenanceTitle": "Çavkanî",
+  "extDocReadFailed": "Pel nehat xwendin.",
+  "extDocRedo": "Dubare bike",
+  "extDocSaveBackFailed": "Tomarkirina vegerê ya di eslî de serneket — kopiya qaseyê hat tomarkirin.",
+  "extDocSaveBackNoGrant": "Destûra nivîsandinê ji bo eslî tune — kopiya qaseyê hat tomarkirin.",
+  "extDocSaveToOriginal": "Di eslî de tomar bike",
+  "extDocSavedToOriginal": "Di eslî û di qaseyê de hat tomarkirin.",
+  "extDocTooLarge": "Pel ji bo vekirinê pir mezin e.",
+  "extDocTooLargeForEditor": "Pel ji bo edîtorê pir mezin e.",
+  "extDocUndo": "Paşve bigire",
+  "extDocUnsupported": "Ev format tenê dikare bê tomarkirin û parvekirin.",
+  "extDocVersionLabel": "Guherto"
 }

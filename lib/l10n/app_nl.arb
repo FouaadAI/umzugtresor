@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Maand-/jaarkosten en opzegtermijnen",
   "vaultTitle": "Kluis & deadlines",
   "vaultTitleRequired": "Voer een titel in",
-  "vaultUnitLabel": "Eenheid"
+  "vaultUnitLabel": "Eenheid",
+  "csvAddColumn": "Kolom toevoegen",
+  "csvAddRow": "Rij toevoegen",
+  "csvCellTitle": "Cel {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Kolom verwijderen",
+  "csvDeleteRow": "Rij verwijderen",
+  "csvEditorTitle": "Tabeleditor",
+  "csvExportCsv": "Exporteren als CSV",
+  "csvExportPdf": "Exporteren als PDF",
+  "csvFilterHint": "Filter (rijen filteren)",
+  "csvFormulaHint": "Opmerking: Inhoud die begint met =, +, - of @ wordt bij het exporteren als tekst geneutraliseerd.",
+  "csvFormulaWarning": "Sommige cellen beginnen met =, +, - of @. Bij het opslaan en exporteren worden ze als tekst geneutraliseerd, zodat spreadsheetprogramma's ze niet als formules uitvoeren.",
+  "csvFormulaWarningTitle": "Formulebeveiliging actief",
+  "csvMetaInfo": "Scheidingsteken: {delimiter} · Codering: {encoding} · {rows} rijen · {cols} kolommen",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Het voorbeeld is beperkt tot de eerste {count} rijen.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Oplopend sorteren",
+  "csvSortDesc": "Aflopend sorteren",
+  "csvTooManyCells": "De tabel heeft {cells} cellen — de editor ondersteunt maximaal {max} cellen.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Ruwe tekst bewerken",
+  "docFind": "Zoeken",
+  "docFindHint": "Zoektekst",
+  "docFindNext": "Volgende",
+  "docFindPrevious": "Vorige",
+  "docNoMatches": "Geen overeenkomsten",
+  "docReplace": "Vervangen",
+  "docReplaceAll": "Alles vervangen",
+  "docReplaceHint": "Vervanging",
+  "docReplacedCount": "{count} vervangingen uitgevoerd.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Exporteren als DOCX",
+  "docxStructExportPdf": "Exporteren als PDF",
+  "docxStructHeading": "Kop {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Tik op een blok om de tekst ervan te bewerken. Opmaak en afbeeldingen blijven behouden.",
+  "docxStructListItem": "Lijstitem",
+  "docxStructParagraph": "Alinea",
+  "docxStructTable": "Tabel ({rows} rijen, {cols} kolommen)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Cel {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Structuureditor",
+  "docxStructTooLarge": "Het document heeft {paragraphs} alinea's — de structuureditor ondersteunt maximaal {max} alinea's.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "Het CSV-bestand bevat een niet-gesloten aanhalingsteken.",
+  "errTextOddUtf16Length": "Het tekstbestand is beschadigd (oneven aantal bytes voor UTF-16).",
+  "errZipEntryTooLarge": "Een item in het archief is te groot.",
+  "errZipInvalid": "Het archief is geen geldige ZIP.",
+  "errZipSuspiciousRatio": "Het archief heeft een verdachte compressieverhouding en is geweigerd.",
+  "errZipTooLarge": "Het archief is in totaal te groot.",
+  "errZipTooManyEntries": "Het archief bevat te veel items.",
+  "errZipUnsafeName": "Het archief bevat een onveilige bestandsnaam en is geweigerd.",
+  "extDocEncodingInfo": "Codering: {encoding} · Regeleinde: {lineEnding} · Versie {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Geïmporteerd",
+  "extDocLegacyFormat": "Dit oudere formaat (.doc/.odt) kan alleen worden opgeslagen en gedeeld. Om het te bewerken, converteer het eerst naar een modern formaat (bijv. DOCX).",
+  "extDocLegacyTitle": "Ouder formaat — alleen weergeven",
+  "extDocOpenEditor": "Openen in editor (codering blijft behouden)",
+  "extDocProvenanceTitle": "Herkomst",
+  "extDocReadFailed": "Het bestand kon niet worden gelezen.",
+  "extDocRedo": "Opnieuw uitvoeren",
+  "extDocSaveBackFailed": "Terug opslaan naar het origineel is mislukt — de kluiskopie is opgeslagen.",
+  "extDocSaveBackNoGrant": "Geen schrijfrechten voor het origineel — de kluiskopie is opgeslagen.",
+  "extDocSaveToOriginal": "Opslaan naar origineel",
+  "extDocSavedToOriginal": "Opgeslagen in het origineel en de kluis.",
+  "extDocTooLarge": "Het bestand is te groot om te openen.",
+  "extDocTooLargeForEditor": "Het bestand is te groot voor de editor.",
+  "extDocUndo": "Ongedaan maken",
+  "extDocUnsupported": "Dit formaat kan alleen worden opgeslagen en gedeeld.",
+  "extDocVersionLabel": "Versie"
 }

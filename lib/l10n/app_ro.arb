@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Costuri lunare/anuale și termene de preaviz",
   "vaultTitle": "Seif și termene limită",
   "vaultTitleRequired": "Vă rugăm să introduceți titlul",
-  "vaultUnitLabel": "Unitate"
+  "vaultUnitLabel": "Unitate",
+  "csvAddColumn": "Adăugați o coloană",
+  "csvAddRow": "Adăugați un rând",
+  "csvCellTitle": "Celulă {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Ștergeți coloana",
+  "csvDeleteRow": "Ștergeți rândul",
+  "csvEditorTitle": "Editor de tabele",
+  "csvExportCsv": "Exportați ca CSV",
+  "csvExportPdf": "Exportați ca PDF",
+  "csvFilterHint": "Filtru (filtrați rândurile)",
+  "csvFormulaHint": "Notă: Conținutul care începe cu =, +, - sau @ este neutralizat ca text la export.",
+  "csvFormulaWarning": "Unele celule încep cu =, +, - sau @. La salvare și export, acestea sunt neutralizate ca text, astfel încât programele de calcul tabelar să nu le execute ca formule.",
+  "csvFormulaWarningTitle": "Protecția formulelor este activă",
+  "csvMetaInfo": "Delimitator: {delimiter} · Codificare: {encoding} · {rows} rânduri · {cols} coloane",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Previzualizarea este limitată la primele {count} rânduri.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Sortare crescătoare",
+  "csvSortDesc": "Sortare descrescătoare",
+  "csvTooManyCells": "Tabelul are {cells} celule — editorul acceptă cel mult {max} celule.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Editați textul brut",
+  "docFind": "Căutare",
+  "docFindHint": "Text de căutare",
+  "docFindNext": "Următorul",
+  "docFindPrevious": "Anteriorul",
+  "docNoMatches": "Nicio potrivire",
+  "docReplace": "Înlocuiți",
+  "docReplaceAll": "Înlocuiți tot",
+  "docReplaceHint": "Înlocuire",
+  "docReplacedCount": "Au fost efectuate {count} înlocuiri.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Exportați ca DOCX",
+  "docxStructExportPdf": "Exportați ca PDF",
+  "docxStructHeading": "Titlu {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Atingeți un bloc pentru a-i edita textul. Formatarea și imaginile sunt păstrate.",
+  "docxStructListItem": "Element de listă",
+  "docxStructParagraph": "Paragraf",
+  "docxStructTable": "Tabel ({rows} rânduri, {cols} coloane)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Celulă {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Editor de structură",
+  "docxStructTooLarge": "Documentul are {paragraphs} paragrafe — editorul de structură acceptă cel mult {max} paragrafe.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "Fișierul CSV conține o ghilimea neînchisă.",
+  "errTextOddUtf16Length": "Fișierul text este deteriorat (număr impar de octeți pentru UTF-16).",
+  "errZipEntryTooLarge": "O intrare din arhivă este prea mare.",
+  "errZipInvalid": "Arhiva nu este un ZIP valid.",
+  "errZipSuspiciousRatio": "Arhiva are un raport de compresie suspect și a fost respinsă.",
+  "errZipTooLarge": "Arhiva este prea mare în total.",
+  "errZipTooManyEntries": "Arhiva conține prea multe intrări.",
+  "errZipUnsafeName": "Arhiva conține un nume de fișier nesigur și a fost respinsă.",
+  "extDocEncodingInfo": "Codificare: {encoding} · Sfârșit de linie: {lineEnding} · Versiunea {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Importat",
+  "extDocLegacyFormat": "Acest format vechi (.doc/.odt) poate fi doar stocat și partajat. Pentru a-l edita, convertiți-l mai întâi într-un format modern (de ex. DOCX).",
+  "extDocLegacyTitle": "Format vechi — doar vizualizare",
+  "extDocOpenEditor": "Deschideți în editor (codificarea este păstrată)",
+  "extDocProvenanceTitle": "Origine",
+  "extDocReadFailed": "Fișierul nu a putut fi citit.",
+  "extDocRedo": "Repetați",
+  "extDocSaveBackFailed": "Salvarea înapoi în original a eșuat — copia din seif a fost salvată.",
+  "extDocSaveBackNoGrant": "Fără permisiune de scriere pentru original — copia din seif a fost salvată.",
+  "extDocSaveToOriginal": "Salvați în original",
+  "extDocSavedToOriginal": "Salvat în original și în seif.",
+  "extDocTooLarge": "Fișierul este prea mare pentru a fi deschis.",
+  "extDocTooLargeForEditor": "Fișierul este prea mare pentru editor.",
+  "extDocUndo": "Anulați",
+  "extDocUnsupported": "Acest format poate fi doar stocat și partajat.",
+  "extDocVersionLabel": "Versiune"
 }

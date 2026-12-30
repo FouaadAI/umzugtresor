@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Costi mensili/annuali e termini di preavviso",
   "vaultTitle": "Cassaforte e scadenze",
   "vaultTitleRequired": "Inserisci un titolo",
-  "vaultUnitLabel": "Unità"
+  "vaultUnitLabel": "Unità",
+  "csvAddColumn": "Aggiungi colonna",
+  "csvAddRow": "Aggiungi riga",
+  "csvCellTitle": "Cella {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Elimina colonna",
+  "csvDeleteRow": "Elimina riga",
+  "csvEditorTitle": "Editor di tabelle",
+  "csvExportCsv": "Esporta come CSV",
+  "csvExportPdf": "Esporta come PDF",
+  "csvFilterHint": "Filtro (filtra righe)",
+  "csvFormulaHint": "Nota: i contenuti che iniziano con =, +, - o @ vengono neutralizzati come testo durante l'esportazione.",
+  "csvFormulaWarning": "Alcune celle iniziano con =, +, - o @. Durante il salvataggio e l'esportazione, vengono neutralizzate come testo in modo che i programmi per fogli di calcolo non le eseguano come formule.",
+  "csvFormulaWarningTitle": "Protezione formule attiva",
+  "csvMetaInfo": "Delimitatore: {delimiter} · Codifica: {encoding} · {rows} righe · {cols} colonne",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "L'anteprima è limitata alle prime {count} righe.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Ordine crescente",
+  "csvSortDesc": "Ordine decrescente",
+  "csvTooManyCells": "La tabella ha {cells} celle — l'editor supporta al massimo {max} celle.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Modifica testo grezzo",
+  "docFind": "Trova",
+  "docFindHint": "Testo da cercare",
+  "docFindNext": "Successivo",
+  "docFindPrevious": "Precedente",
+  "docNoMatches": "Nessuna corrispondenza",
+  "docReplace": "Sostituisci",
+  "docReplaceAll": "Sostituisci tutto",
+  "docReplaceHint": "Sostituzione",
+  "docReplacedCount": "{count} sostituzioni effettuate.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Esporta come DOCX",
+  "docxStructExportPdf": "Esporta come PDF",
+  "docxStructHeading": "Titolo {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Tocca un blocco per modificarne il testo. La formattazione e le immagini vengono conservate.",
+  "docxStructListItem": "Elemento di elenco",
+  "docxStructParagraph": "Paragrafo",
+  "docxStructTable": "Tabella ({rows} righe, {cols} colonne)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Cella {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Editor di struttura",
+  "docxStructTooLarge": "Il documento ha {paragraphs} paragrafi — l'editor di struttura supporta al massimo {max} paragrafi.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "Il file CSV contiene una virgoletta non chiusa.",
+  "errTextOddUtf16Length": "Il file di testo è danneggiato (numero dispari di byte per UTF-16).",
+  "errZipEntryTooLarge": "Una voce dell'archivio è troppo grande.",
+  "errZipInvalid": "L'archivio non è un ZIP valido.",
+  "errZipSuspiciousRatio": "L'archivio ha un rapporto di compressione sospetto ed è stato rifiutato.",
+  "errZipTooLarge": "L'archivio è complessivamente troppo grande.",
+  "errZipTooManyEntries": "L'archivio contiene troppe voci.",
+  "errZipUnsafeName": "L'archivio contiene un nome file non sicuro ed è stato rifiutato.",
+  "extDocEncodingInfo": "Codifica: {encoding} · Fine riga: {lineEnding} · Versione {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Importato",
+  "extDocLegacyFormat": "Questo formato legacy (.doc/.odt) può solo essere archiviato e condiviso. Per modificarlo, convertilo prima in un formato moderno (ad es. DOCX).",
+  "extDocLegacyTitle": "Formato legacy — solo visualizzazione",
+  "extDocOpenEditor": "Apri nell'editor (codifica preservata)",
+  "extDocProvenanceTitle": "Origine",
+  "extDocReadFailed": "Impossibile leggere il file.",
+  "extDocRedo": "Ripeti",
+  "extDocSaveBackFailed": "Il salvataggio nell'originale non è riuscito — è stata salvata la copia nella cassaforte.",
+  "extDocSaveBackNoGrant": "Nessun permesso di scrittura per l'originale — è stata salvata la copia nella cassaforte.",
+  "extDocSaveToOriginal": "Salva nell'originale",
+  "extDocSavedToOriginal": "Salvato nell'originale e nella cassaforte.",
+  "extDocTooLarge": "Il file è troppo grande per essere aperto.",
+  "extDocTooLargeForEditor": "Il file è troppo grande per l'editor.",
+  "extDocUndo": "Annulla",
+  "extDocUnsupported": "Questo formato può solo essere archiviato e condiviso.",
+  "extDocVersionLabel": "Versione"
 }

@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Месячные/годовые расходы и сроки уведомления о расторжении",
   "vaultTitle": "Хранилище и сроки",
   "vaultTitleRequired": "Введи заголовок",
-  "vaultUnitLabel": "Единица"
+  "vaultUnitLabel": "Единица",
+  "csvAddColumn": "Добавить столбец",
+  "csvAddRow": "Добавить строку",
+  "csvCellTitle": "Ячейка {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Удалить столбец",
+  "csvDeleteRow": "Удалить строку",
+  "csvEditorTitle": "Редактор таблиц",
+  "csvExportCsv": "Экспортировать как CSV",
+  "csvExportPdf": "Экспортировать как PDF",
+  "csvFilterHint": "Фильтр (фильтровать строки)",
+  "csvFormulaHint": "Примечание: Содержимое, начинающееся с =, +, - или @, при экспорте нейтрализуется как текст.",
+  "csvFormulaWarning": "Некоторые ячейки начинаются с =, +, - или @. При сохранении и экспорте они нейтрализуются как текст, чтобы табличные программы не выполняли их как формулы.",
+  "csvFormulaWarningTitle": "Защита от формул активна",
+  "csvMetaInfo": "Разделитель: {delimiter} · Кодировка: {encoding} · {rows} строк · {cols} столбцов",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Предпросмотр ограничен первыми {count} строками.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Сортировать по возрастанию",
+  "csvSortDesc": "Сортировать по убыванию",
+  "csvTooManyCells": "В таблице {cells} ячеек — редактор поддерживает не более {max} ячеек.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Редактировать необработанный текст",
+  "docFind": "Поиск",
+  "docFindHint": "Текст для поиска",
+  "docFindNext": "Далее",
+  "docFindPrevious": "Назад",
+  "docNoMatches": "Нет совпадений",
+  "docReplace": "Заменить",
+  "docReplaceAll": "Заменить все",
+  "docReplaceHint": "Замена",
+  "docReplacedCount": "Выполнено {count} замен.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Экспортировать как DOCX",
+  "docxStructExportPdf": "Экспортировать как PDF",
+  "docxStructHeading": "Заголовок {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Нажмите на блок, чтобы изменить его текст. Форматирование и изображения сохраняются.",
+  "docxStructListItem": "Элемент списка",
+  "docxStructParagraph": "Абзац",
+  "docxStructTable": "Таблица ({rows} строк, {cols} столбцов)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Ячейка {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Редактор структуры",
+  "docxStructTooLarge": "В документе {paragraphs} абзацев — редактор структуры поддерживает не более {max} абзацев.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "Файл CSV содержит незакрытую кавычку.",
+  "errTextOddUtf16Length": "Текстовый файл повреждён (нечётное количество байтов для UTF-16).",
+  "errZipEntryTooLarge": "Одна запись в архиве слишком большая.",
+  "errZipInvalid": "Архив не является допустимым ZIP.",
+  "errZipSuspiciousRatio": "У архива подозрительный коэффициент сжатия, и он был отклонён.",
+  "errZipTooLarge": "Архив в целом слишком большой.",
+  "errZipTooManyEntries": "Архив содержит слишком много записей.",
+  "errZipUnsafeName": "Архив содержит небезопасное имя файла и был отклонён.",
+  "extDocEncodingInfo": "Кодировка: {encoding} · Конец строки: {lineEnding} · Версия {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Импортировано",
+  "extDocLegacyFormat": "Этот устаревший формат (.doc/.odt) можно только хранить и передавать. Чтобы изменить его, сначала преобразуйте его в современный формат (например, DOCX).",
+  "extDocLegacyTitle": "Устаревший формат — только просмотр",
+  "extDocOpenEditor": "Открыть в редакторе (кодировка сохраняется)",
+  "extDocProvenanceTitle": "Происхождение",
+  "extDocReadFailed": "Не удалось прочитать файл.",
+  "extDocRedo": "Повторить",
+  "extDocSaveBackFailed": "Сохранение обратно в оригинал не удалось — сохранена копия в хранилище.",
+  "extDocSaveBackNoGrant": "Нет разрешения на запись в оригинал — сохранена копия в хранилище.",
+  "extDocSaveToOriginal": "Сохранить в оригинал",
+  "extDocSavedToOriginal": "Сохранено в оригинал и в хранилище.",
+  "extDocTooLarge": "Файл слишком большой для открытия.",
+  "extDocTooLargeForEditor": "Файл слишком большой для редактора.",
+  "extDocUndo": "Отменить",
+  "extDocUnsupported": "Этот формат можно только хранить и передавать.",
+  "extDocVersionLabel": "Версия"
 }

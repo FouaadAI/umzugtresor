@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "თვიური/წლიური ხარჯები და შეწყვეტის ვადები",
   "vaultTitle": "სეიფი და ვადები",
   "vaultTitleRequired": "გთხოვთ, შეიყვანოთ სათაური",
-  "vaultUnitLabel": "ერთეული"
+  "vaultUnitLabel": "ერთეული",
+  "csvAddColumn": "სვეტის დამატება",
+  "csvAddRow": "სტრიქონის დამატება",
+  "csvCellTitle": "უჯრა {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "სვეტის წაშლა",
+  "csvDeleteRow": "სტრიქონის წაშლა",
+  "csvEditorTitle": "ცხრილის რედაქტორი",
+  "csvExportCsv": "CSV-ად ექსპორტი",
+  "csvExportPdf": "PDF-ად ექსპორტი",
+  "csvFilterHint": "ფილტრი (სტრიქონების გაფილტვრა)",
+  "csvFormulaHint": "შენიშვნა: შიგთავსი, რომელიც იწყება =, +, - ან @-ით, ექსპორტისას ტექსტად ნეიტრალიზდება.",
+  "csvFormulaWarning": "ზოგიერთი უჯრა იწყება =, +, - ან @-ით. შენახვისა და ექსპორტისას ისინი ტექსტად ნეიტრალიზდება, რათა ცხრილების პროგრამებმა ისინი ფორმულებად არ შეასრულონ.",
+  "csvFormulaWarningTitle": "ფორმულების დაცვა აქტიურია",
+  "csvMetaInfo": "გამყოფი: {delimiter} · კოდირება: {encoding} · {rows} სტრიქონი · {cols} სვეტი",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "წინასწარი ნახვა შეზღუდულია პირველი {count} სტრიქონით.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "დახარისხება ზრდადობით",
+  "csvSortDesc": "დახარისხება კლებადობით",
+  "csvTooManyCells": "ცხრილს აქვს {cells} უჯრა — რედაქტორი მხარს უჭერს მაქსიმუმ {max} უჯრას.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "ნედლი ტექსტის რედაქტირება",
+  "docFind": "ძიება",
+  "docFindHint": "საძიებო ტექსტი",
+  "docFindNext": "შემდეგი",
+  "docFindPrevious": "წინა",
+  "docNoMatches": "შესაბამისობა არ მოიძებნა",
+  "docReplace": "ჩანაცვლება",
+  "docReplaceAll": "ყველას ჩანაცვლება",
+  "docReplaceHint": "ჩანაცვლება",
+  "docReplacedCount": "შესრულდა {count} ჩანაცვლება.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "DOCX-ად ექსპორტი",
+  "docxStructExportPdf": "PDF-ად ექსპორტი",
+  "docxStructHeading": "სათაური {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "შეეხეთ ბლოკს მისი ტექსტის რედაქტირებისთვის. ფორმატირება და სურათები შენარჩუნდება.",
+  "docxStructListItem": "სიის ელემენტი",
+  "docxStructParagraph": "აბზაცი",
+  "docxStructTable": "ცხრილი ({rows} სტრიქონი, {cols} სვეტი)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "უჯრა {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "სტრუქტურის რედაქტორი",
+  "docxStructTooLarge": "დოკუმენტს აქვს {paragraphs} აბზაცი — სტრუქტურის რედაქტორი მხარს უჭერს მაქსიმუმ {max} აბზაცს.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "CSV ფაილი შეიცავს დაუხურავ ბრჭყალს.",
+  "errTextOddUtf16Length": "ტექსტური ფაილი დაზიანებულია (ბაიტების კენტი რაოდენობა UTF-16-ისთვის).",
+  "errZipEntryTooLarge": "არქივის ერთი ჩანაწერი ძალიან დიდია.",
+  "errZipInvalid": "არქივი არ არის სწორი ZIP.",
+  "errZipSuspiciousRatio": "არქივს აქვს საეჭვო შეკუმშვის კოეფიციენტი და უარყოფილია.",
+  "errZipTooLarge": "არქივი საერთოდ ძალიან დიდია.",
+  "errZipTooManyEntries": "არქივი შეიცავს ძალიან ბევრ ჩანაწერს.",
+  "errZipUnsafeName": "არქივი შეიცავს ფაილის სახიფათო სახელს და უარყოფილია.",
+  "extDocEncodingInfo": "კოდირება: {encoding} · სტრიქონის დასასრული: {lineEnding} · ვერსია {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "იმპორტირებული",
+  "extDocLegacyFormat": "ეს მოძველებული ფორმატი (.doc/.odt) მხოლოდ შენახვა და გაზიარება შეიძლება. მის რედაქტირებისთვის ჯერ გადაიყვანეთ თანამედროვე ფორმატში (მაგ. DOCX).",
+  "extDocLegacyTitle": "მოძველებული ფორმატი — მხოლოდ ნახვა",
+  "extDocOpenEditor": "რედაქტორში გახსნა (კოდირება შენარჩუნდება)",
+  "extDocProvenanceTitle": "წარმოშობა",
+  "extDocReadFailed": "ფაილის წაკითხვა ვერ მოხერხდა.",
+  "extDocRedo": "გამეორება",
+  "extDocSaveBackFailed": "ორიგინალში დაბრუნებით შენახვა ვერ მოხერხდა — სეიფის ასლი შენახულია.",
+  "extDocSaveBackNoGrant": "ორიგინალზე ჩაწერის ნებართვა არ არის — სეიფის ასლი შენახულია.",
+  "extDocSaveToOriginal": "ორიგინალში შენახვა",
+  "extDocSavedToOriginal": "შენახულია ორიგინალსა და სეიფში.",
+  "extDocTooLarge": "ფაილი ძალიან დიდია გასახსნელად.",
+  "extDocTooLargeForEditor": "ფაილი ძალიან დიდია რედაქტორისთვის.",
+  "extDocUndo": "გაუქმება",
+  "extDocUnsupported": "ეს ფორმატი მხოლოდ შენახვა და გაზიარება შეიძლება.",
+  "extDocVersionLabel": "ვერსია"
 }

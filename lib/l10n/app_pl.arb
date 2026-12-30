@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Koszty miesięczne/roczne i okresy wypowiedzenia",
   "vaultTitle": "Sejf i terminy",
   "vaultTitleRequired": "Wprowadź tytuł",
-  "vaultUnitLabel": "Jednostka"
+  "vaultUnitLabel": "Jednostka",
+  "csvAddColumn": "Dodaj kolumnę",
+  "csvAddRow": "Dodaj wiersz",
+  "csvCellTitle": "Komórka {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Usuń kolumnę",
+  "csvDeleteRow": "Usuń wiersz",
+  "csvEditorTitle": "Edytor tabel",
+  "csvExportCsv": "Eksportuj jako CSV",
+  "csvExportPdf": "Eksportuj jako PDF",
+  "csvFilterHint": "Filtr (filtruj wiersze)",
+  "csvFormulaHint": "Uwaga: Treść zaczynająca się od =, +, - lub @ jest podczas eksportu neutralizowana jako tekst.",
+  "csvFormulaWarning": "Niektóre komórki zaczynają się od =, +, - lub @. Podczas zapisywania i eksportu są neutralizowane jako tekst, aby programy arkuszy kalkulacyjnych nie wykonywały ich jako formuł.",
+  "csvFormulaWarningTitle": "Ochrona formuł aktywna",
+  "csvMetaInfo": "Separator: {delimiter} · Kodowanie: {encoding} · {rows} wierszy · {cols} kolumn",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Podgląd ograniczony do pierwszych {count} wierszy.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Sortuj rosnąco",
+  "csvSortDesc": "Sortuj malejąco",
+  "csvTooManyCells": "Tabela ma {cells} komórek — edytor obsługuje maksymalnie {max} komórek.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Edytuj surowy tekst",
+  "docFind": "Szukaj",
+  "docFindHint": "Szukany tekst",
+  "docFindNext": "Następny",
+  "docFindPrevious": "Poprzedni",
+  "docNoMatches": "Brak dopasowań",
+  "docReplace": "Zamień",
+  "docReplaceAll": "Zamień wszystko",
+  "docReplaceHint": "Tekst zastępczy",
+  "docReplacedCount": "Wykonano {count} zamian.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Eksportuj jako DOCX",
+  "docxStructExportPdf": "Eksportuj jako PDF",
+  "docxStructHeading": "Nagłówek {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Dotknij bloku, aby edytować jego tekst. Formatowanie i obrazy zostaną zachowane.",
+  "docxStructListItem": "Element listy",
+  "docxStructParagraph": "Akapit",
+  "docxStructTable": "Tabela ({rows} wierszy, {cols} kolumn)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Komórka {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Edytor struktury",
+  "docxStructTooLarge": "Dokument ma {paragraphs} akapitów — edytor struktury obsługuje maksymalnie {max} akapitów.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "Plik CSV zawiera niedomknięty cudzysłów.",
+  "errTextOddUtf16Length": "Plik tekstowy jest uszkodzony (nieparzysta liczba bajtów dla UTF-16).",
+  "errZipEntryTooLarge": "Jeden wpis w archiwum jest zbyt duży.",
+  "errZipInvalid": "Archiwum nie jest prawidłowym plikiem ZIP.",
+  "errZipSuspiciousRatio": "Archiwum ma podejrzany współczynnik kompresji i zostało odrzucone.",
+  "errZipTooLarge": "Archiwum jest łącznie zbyt duże.",
+  "errZipTooManyEntries": "Archiwum zawiera zbyt wiele wpisów.",
+  "errZipUnsafeName": "Archiwum zawiera niebezpieczną nazwę pliku i zostało odrzucone.",
+  "extDocEncodingInfo": "Kodowanie: {encoding} · Koniec wiersza: {lineEnding} · Wersja {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Zaimportowano",
+  "extDocLegacyFormat": "Ten starszy format (.doc/.odt) można tylko zapisywać i udostępniać. Aby go edytować, najpierw przekonwertuj go na nowoczesny format (np. DOCX).",
+  "extDocLegacyTitle": "Starszy format — tylko podgląd",
+  "extDocOpenEditor": "Otwórz w edytorze (kodowanie zostanie zachowane)",
+  "extDocProvenanceTitle": "Pochodzenie",
+  "extDocReadFailed": "Nie udało się odczytać pliku.",
+  "extDocRedo": "Ponów",
+  "extDocSaveBackFailed": "Zapisanie z powrotem do oryginału nie powiodło się — zapisano kopię w sejfie.",
+  "extDocSaveBackNoGrant": "Brak uprawnień do zapisu w oryginale — zapisano kopię w sejfie.",
+  "extDocSaveToOriginal": "Zapisz w oryginale",
+  "extDocSavedToOriginal": "Zapisano w oryginale i w sejfie.",
+  "extDocTooLarge": "Plik jest zbyt duży, aby go otworzyć.",
+  "extDocTooLargeForEditor": "Plik jest zbyt duży dla edytora.",
+  "extDocUndo": "Cofnij",
+  "extDocUnsupported": "Ten format można tylko zapisywać i udostępniać.",
+  "extDocVersionLabel": "Wersja"
 }

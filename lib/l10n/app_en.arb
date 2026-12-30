@@ -1753,5 +1753,183 @@
   "vaultSubsTileSubtitle": "Monthly/yearly costs and notice periods",
   "vaultTitle": "Vault & Deadlines",
   "vaultTitleRequired": "Please enter a title",
-  "vaultUnitLabel": "Unit"
+  "vaultUnitLabel": "Unit",
+  "csvAddColumn": "Add column",
+  "csvAddRow": "Add row",
+  "csvCellTitle": "Cell {row}, {col}",
+  "@csvCellTitle": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvDeleteColumn": "Delete column",
+  "csvDeleteRow": "Delete row",
+  "csvEditorTitle": "Table editor",
+  "csvExportCsv": "Export as CSV",
+  "csvExportPdf": "Export as PDF",
+  "csvFilterHint": "Filter (filter rows)",
+  "csvFormulaHint": "Note: Content starting with =, +, - or @ is neutralized as text on export.",
+  "csvFormulaWarning": "Some cells start with =, +, - or @. When saving and exporting, they are neutralized as text so spreadsheet programs do not execute them as formulas.",
+  "csvFormulaWarningTitle": "Formula protection active",
+  "csvMetaInfo": "Delimiter: {delimiter} · Encoding: {encoding} · {rows} rows · {cols} columns",
+  "@csvMetaInfo": {
+    "placeholders": {
+      "delimiter": {
+        "type": "String"
+      },
+      "encoding": {
+        "type": "String"
+      },
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvPreviewTruncated": "Preview limited to the first {count} rows.",
+  "@csvPreviewTruncated": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "csvSortAsc": "Sort ascending",
+  "csvSortDesc": "Sort descending",
+  "csvTooManyCells": "The table has {cells} cells — the editor supports at most {max} cells.",
+  "@csvTooManyCells": {
+    "placeholders": {
+      "cells": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docEditRaw": "Edit raw text",
+  "docFind": "Find",
+  "docFindHint": "Search text",
+  "docFindNext": "Next",
+  "docFindPrevious": "Previous",
+  "docNoMatches": "No matches",
+  "docReplace": "Replace",
+  "docReplaceAll": "Replace all",
+  "docReplaceHint": "Replacement",
+  "docReplacedCount": "{count} replacements made.",
+  "@docReplacedCount": {
+    "placeholders": {
+      "count": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructExportDocx": "Export as DOCX",
+  "docxStructExportPdf": "Export as PDF",
+  "docxStructHeading": "Heading {level}",
+  "@docxStructHeading": {
+    "placeholders": {
+      "level": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructHint": "Tap a block to edit its text. Formatting and images are preserved.",
+  "docxStructListItem": "List item",
+  "docxStructParagraph": "Paragraph",
+  "docxStructTable": "Table ({rows} rows, {cols} columns)",
+  "@docxStructTable": {
+    "placeholders": {
+      "rows": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "cols": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructCell": "Cell {row}, {col}",
+  "@docxStructCell": {
+    "placeholders": {
+      "row": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "col": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "docxStructTitle": "Structure editor",
+  "docxStructTooLarge": "The document has {paragraphs} paragraphs — the structure editor supports at most {max} paragraphs.",
+  "@docxStructTooLarge": {
+    "placeholders": {
+      "paragraphs": {
+        "format": "decimalPattern",
+        "type": "int"
+      },
+      "max": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "errCsvUnclosedQuote": "The CSV file contains an unclosed quote.",
+  "errTextOddUtf16Length": "The text file is damaged (odd byte count for UTF-16).",
+  "errZipEntryTooLarge": "An entry in the archive is too large.",
+  "errZipInvalid": "The archive is not a valid ZIP.",
+  "errZipSuspiciousRatio": "The archive has a suspicious compression ratio and was rejected.",
+  "errZipTooLarge": "The archive is too large overall.",
+  "errZipTooManyEntries": "The archive contains too many entries.",
+  "errZipUnsafeName": "The archive contains an unsafe file name and was rejected.",
+  "extDocEncodingInfo": "Encoding: {encoding} · Line ending: {lineEnding} · Version {version}",
+  "@extDocEncodingInfo": {
+    "placeholders": {
+      "encoding": {
+        "type": "String"
+      },
+      "lineEnding": {
+        "type": "String"
+      },
+      "version": {
+        "format": "decimalPattern",
+        "type": "int"
+      }
+    }
+  },
+  "extDocImportedLabel": "Imported",
+  "extDocLegacyFormat": "This legacy format (.doc/.odt) can only be stored and shared. To edit it, please convert it to a modern format first (e.g. DOCX).",
+  "extDocLegacyTitle": "Legacy format — view only",
+  "extDocOpenEditor": "Open in editor (encoding preserved)",
+  "extDocProvenanceTitle": "Origin",
+  "extDocReadFailed": "The file could not be read.",
+  "extDocRedo": "Redo",
+  "extDocSaveBackFailed": "Saving back to the original failed — the vault copy was saved.",
+  "extDocSaveBackNoGrant": "No write permission for the original — the vault copy was saved.",
+  "extDocSaveToOriginal": "Save to original",
+  "extDocSavedToOriginal": "Saved to the original and the vault.",
+  "extDocTooLarge": "The file is too large to open.",
+  "extDocTooLargeForEditor": "The file is too large for the editor.",
+  "extDocUndo": "Undo",
+  "extDocUnsupported": "This format can only be stored and shared.",
+  "extDocVersionLabel": "Version"
 }
