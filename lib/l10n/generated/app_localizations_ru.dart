@@ -7081,4 +7081,288 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Единица';
+
+  @override
+  String get csvAddColumn => 'Добавить столбец';
+
+  @override
+  String get csvAddRow => 'Добавить строку';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Ячейка $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Удалить столбец';
+
+  @override
+  String get csvDeleteRow => 'Удалить строку';
+
+  @override
+  String get csvEditorTitle => 'Редактор таблиц';
+
+  @override
+  String get csvExportCsv => 'Экспортировать как CSV';
+
+  @override
+  String get csvExportPdf => 'Экспортировать как PDF';
+
+  @override
+  String get csvFilterHint => 'Фильтр (фильтровать строки)';
+
+  @override
+  String get csvFormulaHint =>
+      'Примечание: Содержимое, начинающееся с =, +, - или @, при экспорте нейтрализуется как текст.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Некоторые ячейки начинаются с =, +, - или @. При сохранении и экспорте они нейтрализуются как текст, чтобы табличные программы не выполняли их как формулы.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Защита от формул активна';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Разделитель: $delimiter · Кодировка: $encoding · $rowsString строк · $colsString столбцов';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Предпросмотр ограничен первыми $countString строками.';
+  }
+
+  @override
+  String get csvSortAsc => 'Сортировать по возрастанию';
+
+  @override
+  String get csvSortDesc => 'Сортировать по убыванию';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'В таблице $cellsString ячеек — редактор поддерживает не более $maxString ячеек.';
+  }
+
+  @override
+  String get docEditRaw => 'Редактировать необработанный текст';
+
+  @override
+  String get docFind => 'Поиск';
+
+  @override
+  String get docFindHint => 'Текст для поиска';
+
+  @override
+  String get docFindNext => 'Далее';
+
+  @override
+  String get docFindPrevious => 'Назад';
+
+  @override
+  String get docNoMatches => 'Нет совпадений';
+
+  @override
+  String get docReplace => 'Заменить';
+
+  @override
+  String get docReplaceAll => 'Заменить все';
+
+  @override
+  String get docReplaceHint => 'Замена';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Выполнено $countString замен.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Экспортировать как DOCX';
+
+  @override
+  String get docxStructExportPdf => 'Экспортировать как PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Заголовок $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Нажмите на блок, чтобы изменить его текст. Форматирование и изображения сохраняются.';
+
+  @override
+  String get docxStructListItem => 'Элемент списка';
+
+  @override
+  String get docxStructParagraph => 'Абзац';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Таблица ($rowsString строк, $colsString столбцов)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Ячейка $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Редактор структуры';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'В документе $paragraphsString абзацев — редактор структуры поддерживает не более $maxString абзацев.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote => 'Файл CSV содержит незакрытую кавычку.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Текстовый файл повреждён (нечётное количество байтов для UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge => 'Одна запись в архиве слишком большая.';
+
+  @override
+  String get errZipInvalid => 'Архив не является допустимым ZIP.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'У архива подозрительный коэффициент сжатия, и он был отклонён.';
+
+  @override
+  String get errZipTooLarge => 'Архив в целом слишком большой.';
+
+  @override
+  String get errZipTooManyEntries => 'Архив содержит слишком много записей.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Архив содержит небезопасное имя файла и был отклонён.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Кодировка: $encoding · Конец строки: $lineEnding · Версия $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Импортировано';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Этот устаревший формат (.doc/.odt) можно только хранить и передавать. Чтобы изменить его, сначала преобразуйте его в современный формат (например, DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Устаревший формат — только просмотр';
+
+  @override
+  String get extDocOpenEditor => 'Открыть в редакторе (кодировка сохраняется)';
+
+  @override
+  String get extDocProvenanceTitle => 'Происхождение';
+
+  @override
+  String get extDocReadFailed => 'Не удалось прочитать файл.';
+
+  @override
+  String get extDocRedo => 'Повторить';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Сохранение обратно в оригинал не удалось — сохранена копия в хранилище.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Нет разрешения на запись в оригинал — сохранена копия в хранилище.';
+
+  @override
+  String get extDocSaveToOriginal => 'Сохранить в оригинал';
+
+  @override
+  String get extDocSavedToOriginal => 'Сохранено в оригинал и в хранилище.';
+
+  @override
+  String get extDocTooLarge => 'Файл слишком большой для открытия.';
+
+  @override
+  String get extDocTooLargeForEditor => 'Файл слишком большой для редактора.';
+
+  @override
+  String get extDocUndo => 'Отменить';
+
+  @override
+  String get extDocUnsupported =>
+      'Этот формат можно только хранить и передавать.';
+
+  @override
+  String get extDocVersionLabel => 'Версия';
 }

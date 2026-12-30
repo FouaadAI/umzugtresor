@@ -6957,4 +6957,288 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Đơn vị';
+
+  @override
+  String get csvAddColumn => 'Thêm cột';
+
+  @override
+  String get csvAddRow => 'Thêm hàng';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Ô $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Xóa cột';
+
+  @override
+  String get csvDeleteRow => 'Xóa hàng';
+
+  @override
+  String get csvEditorTitle => 'Trình chỉnh sửa bảng';
+
+  @override
+  String get csvExportCsv => 'Xuất dưới dạng CSV';
+
+  @override
+  String get csvExportPdf => 'Xuất dưới dạng PDF';
+
+  @override
+  String get csvFilterHint => 'Bộ lọc (lọc hàng)';
+
+  @override
+  String get csvFormulaHint =>
+      'Lưu ý: Nội dung bắt đầu bằng =, +, - hoặc @ sẽ được trung hòa dưới dạng văn bản khi xuất.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Một số ô bắt đầu bằng =, +, - hoặc @. Khi lưu và xuất, chúng được trung hòa dưới dạng văn bản để các chương trình bảng tính không thực thi chúng dưới dạng công thức.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Bảo vệ công thức đang bật';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Dấu phân cách: $delimiter · Mã hóa: $encoding · $rowsString hàng · $colsString cột';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Bản xem trước bị giới hạn ở $countString hàng đầu tiên.';
+  }
+
+  @override
+  String get csvSortAsc => 'Sắp xếp tăng dần';
+
+  @override
+  String get csvSortDesc => 'Sắp xếp giảm dần';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Bảng có $cellsString ô — trình chỉnh sửa hỗ trợ tối đa $maxString ô.';
+  }
+
+  @override
+  String get docEditRaw => 'Chỉnh sửa văn bản thô';
+
+  @override
+  String get docFind => 'Tìm kiếm';
+
+  @override
+  String get docFindHint => 'Văn bản tìm kiếm';
+
+  @override
+  String get docFindNext => 'Tiếp theo';
+
+  @override
+  String get docFindPrevious => 'Trước đó';
+
+  @override
+  String get docNoMatches => 'Không có kết quả phù hợp';
+
+  @override
+  String get docReplace => 'Thay thế';
+
+  @override
+  String get docReplaceAll => 'Thay thế tất cả';
+
+  @override
+  String get docReplaceHint => 'Nội dung thay thế';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Đã thực hiện $countString lần thay thế.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Xuất dưới dạng DOCX';
+
+  @override
+  String get docxStructExportPdf => 'Xuất dưới dạng PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Tiêu đề $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Chạm vào một khối để chỉnh sửa văn bản của nó. Định dạng và hình ảnh được giữ nguyên.';
+
+  @override
+  String get docxStructListItem => 'Mục danh sách';
+
+  @override
+  String get docxStructParagraph => 'Đoạn văn';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Bảng ($rowsString hàng, $colsString cột)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Ô $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Trình chỉnh sửa cấu trúc';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Tài liệu có $paragraphsString đoạn văn — trình chỉnh sửa cấu trúc hỗ trợ tối đa $maxString đoạn văn.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote => 'Tệp CSV chứa dấu ngoặc kép chưa đóng.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Tệp văn bản bị hỏng (số byte lẻ đối với UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge => 'Một mục trong tệp lưu trữ quá lớn.';
+
+  @override
+  String get errZipInvalid => 'Tệp lưu trữ không phải là ZIP hợp lệ.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Tệp lưu trữ có tỷ lệ nén đáng ngờ và đã bị từ chối.';
+
+  @override
+  String get errZipTooLarge => 'Tệp lưu trữ nhìn chung quá lớn.';
+
+  @override
+  String get errZipTooManyEntries => 'Tệp lưu trữ chứa quá nhiều mục.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Tệp lưu trữ chứa tên tệp không an toàn và đã bị từ chối.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Mã hóa: $encoding · Kết thúc dòng: $lineEnding · Phiên bản $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Đã nhập';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Định dạng cũ này (.doc/.odt) chỉ có thể lưu trữ và chia sẻ. Để chỉnh sửa, hãy chuyển đổi nó sang định dạng hiện đại trước (ví dụ: DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Định dạng cũ — chỉ xem';
+
+  @override
+  String get extDocOpenEditor => 'Mở trong trình chỉnh sửa (giữ nguyên mã hóa)';
+
+  @override
+  String get extDocProvenanceTitle => 'Nguồn gốc';
+
+  @override
+  String get extDocReadFailed => 'Không thể đọc tệp.';
+
+  @override
+  String get extDocRedo => 'Làm lại';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Lưu trở lại bản gốc thất bại — bản sao trong két sắt đã được lưu.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Không có quyền ghi vào bản gốc — bản sao trong két sắt đã được lưu.';
+
+  @override
+  String get extDocSaveToOriginal => 'Lưu vào bản gốc';
+
+  @override
+  String get extDocSavedToOriginal => 'Đã lưu vào bản gốc và két sắt.';
+
+  @override
+  String get extDocTooLarge => 'Tệp quá lớn để mở.';
+
+  @override
+  String get extDocTooLargeForEditor => 'Tệp quá lớn đối với trình chỉnh sửa.';
+
+  @override
+  String get extDocUndo => 'Hoàn tác';
+
+  @override
+  String get extDocUnsupported =>
+      'Định dạng này chỉ có thể lưu trữ và chia sẻ.';
+
+  @override
+  String get extDocVersionLabel => 'Phiên bản';
 }

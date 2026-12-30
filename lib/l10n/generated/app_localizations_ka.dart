@@ -6981,4 +6981,288 @@ class AppLocalizationsKa extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'ერთეული';
+
+  @override
+  String get csvAddColumn => 'სვეტის დამატება';
+
+  @override
+  String get csvAddRow => 'სტრიქონის დამატება';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'უჯრა $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'სვეტის წაშლა';
+
+  @override
+  String get csvDeleteRow => 'სტრიქონის წაშლა';
+
+  @override
+  String get csvEditorTitle => 'ცხრილის რედაქტორი';
+
+  @override
+  String get csvExportCsv => 'CSV-ად ექსპორტი';
+
+  @override
+  String get csvExportPdf => 'PDF-ად ექსპორტი';
+
+  @override
+  String get csvFilterHint => 'ფილტრი (სტრიქონების გაფილტვრა)';
+
+  @override
+  String get csvFormulaHint =>
+      'შენიშვნა: შიგთავსი, რომელიც იწყება =, +, - ან @-ით, ექსპორტისას ტექსტად ნეიტრალიზდება.';
+
+  @override
+  String get csvFormulaWarning =>
+      'ზოგიერთი უჯრა იწყება =, +, - ან @-ით. შენახვისა და ექსპორტისას ისინი ტექსტად ნეიტრალიზდება, რათა ცხრილების პროგრამებმა ისინი ფორმულებად არ შეასრულონ.';
+
+  @override
+  String get csvFormulaWarningTitle => 'ფორმულების დაცვა აქტიურია';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'გამყოფი: $delimiter · კოდირება: $encoding · $rowsString სტრიქონი · $colsString სვეტი';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'წინასწარი ნახვა შეზღუდულია პირველი $countString სტრიქონით.';
+  }
+
+  @override
+  String get csvSortAsc => 'დახარისხება ზრდადობით';
+
+  @override
+  String get csvSortDesc => 'დახარისხება კლებადობით';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'ცხრილს აქვს $cellsString უჯრა — რედაქტორი მხარს უჭერს მაქსიმუმ $maxString უჯრას.';
+  }
+
+  @override
+  String get docEditRaw => 'ნედლი ტექსტის რედაქტირება';
+
+  @override
+  String get docFind => 'ძიება';
+
+  @override
+  String get docFindHint => 'საძიებო ტექსტი';
+
+  @override
+  String get docFindNext => 'შემდეგი';
+
+  @override
+  String get docFindPrevious => 'წინა';
+
+  @override
+  String get docNoMatches => 'შესაბამისობა არ მოიძებნა';
+
+  @override
+  String get docReplace => 'ჩანაცვლება';
+
+  @override
+  String get docReplaceAll => 'ყველას ჩანაცვლება';
+
+  @override
+  String get docReplaceHint => 'ჩანაცვლება';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'შესრულდა $countString ჩანაცვლება.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'DOCX-ად ექსპორტი';
+
+  @override
+  String get docxStructExportPdf => 'PDF-ად ექსპორტი';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'სათაური $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'შეეხეთ ბლოკს მისი ტექსტის რედაქტირებისთვის. ფორმატირება და სურათები შენარჩუნდება.';
+
+  @override
+  String get docxStructListItem => 'სიის ელემენტი';
+
+  @override
+  String get docxStructParagraph => 'აბზაცი';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'ცხრილი ($rowsString სტრიქონი, $colsString სვეტი)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'უჯრა $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'სტრუქტურის რედაქტორი';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'დოკუმენტს აქვს $paragraphsString აბზაცი — სტრუქტურის რედაქტორი მხარს უჭერს მაქსიმუმ $maxString აბზაცს.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote => 'CSV ფაილი შეიცავს დაუხურავ ბრჭყალს.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'ტექსტური ფაილი დაზიანებულია (ბაიტების კენტი რაოდენობა UTF-16-ისთვის).';
+
+  @override
+  String get errZipEntryTooLarge => 'არქივის ერთი ჩანაწერი ძალიან დიდია.';
+
+  @override
+  String get errZipInvalid => 'არქივი არ არის სწორი ZIP.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'არქივს აქვს საეჭვო შეკუმშვის კოეფიციენტი და უარყოფილია.';
+
+  @override
+  String get errZipTooLarge => 'არქივი საერთოდ ძალიან დიდია.';
+
+  @override
+  String get errZipTooManyEntries => 'არქივი შეიცავს ძალიან ბევრ ჩანაწერს.';
+
+  @override
+  String get errZipUnsafeName =>
+      'არქივი შეიცავს ფაილის სახიფათო სახელს და უარყოფილია.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'კოდირება: $encoding · სტრიქონის დასასრული: $lineEnding · ვერსია $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'იმპორტირებული';
+
+  @override
+  String get extDocLegacyFormat =>
+      'ეს მოძველებული ფორმატი (.doc/.odt) მხოლოდ შენახვა და გაზიარება შეიძლება. მის რედაქტირებისთვის ჯერ გადაიყვანეთ თანამედროვე ფორმატში (მაგ. DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'მოძველებული ფორმატი — მხოლოდ ნახვა';
+
+  @override
+  String get extDocOpenEditor => 'რედაქტორში გახსნა (კოდირება შენარჩუნდება)';
+
+  @override
+  String get extDocProvenanceTitle => 'წარმოშობა';
+
+  @override
+  String get extDocReadFailed => 'ფაილის წაკითხვა ვერ მოხერხდა.';
+
+  @override
+  String get extDocRedo => 'გამეორება';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'ორიგინალში დაბრუნებით შენახვა ვერ მოხერხდა — სეიფის ასლი შენახულია.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'ორიგინალზე ჩაწერის ნებართვა არ არის — სეიფის ასლი შენახულია.';
+
+  @override
+  String get extDocSaveToOriginal => 'ორიგინალში შენახვა';
+
+  @override
+  String get extDocSavedToOriginal => 'შენახულია ორიგინალსა და სეიფში.';
+
+  @override
+  String get extDocTooLarge => 'ფაილი ძალიან დიდია გასახსნელად.';
+
+  @override
+  String get extDocTooLargeForEditor => 'ფაილი ძალიან დიდია რედაქტორისთვის.';
+
+  @override
+  String get extDocUndo => 'გაუქმება';
+
+  @override
+  String get extDocUnsupported =>
+      'ეს ფორმატი მხოლოდ შენახვა და გაზიარება შეიძლება.';
+
+  @override
+  String get extDocVersionLabel => 'ვერსია';
 }

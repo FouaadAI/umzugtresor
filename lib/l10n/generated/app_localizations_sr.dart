@@ -7012,6 +7012,289 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Jedinica';
+
+  @override
+  String get csvAddColumn => 'Dodaj kolonu';
+
+  @override
+  String get csvAddRow => 'Dodaj red';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Ćelija $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Izbriši kolonu';
+
+  @override
+  String get csvDeleteRow => 'Izbriši red';
+
+  @override
+  String get csvEditorTitle => 'Uređivač tabela';
+
+  @override
+  String get csvExportCsv => 'Izvezi kao CSV';
+
+  @override
+  String get csvExportPdf => 'Izvezi kao PDF';
+
+  @override
+  String get csvFilterHint => 'Filter (filtriraj redove)';
+
+  @override
+  String get csvFormulaHint =>
+      'Napomena: Sadržaj koji počinje sa =, +, - ili @ neutrališe se kao tekst pri izvozu.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Neke ćelije počinju sa =, +, - ili @. Prilikom čuvanja i izvoza neutrališu se kao tekst kako ih programi za tabele ne bi izvršili kao formule.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Zaštita od formula je aktivna';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Razdelnik: $delimiter · Kodiranje: $encoding · $rowsString redova · $colsString kolona';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pregled je ograničen na prvih $countString redova.';
+  }
+
+  @override
+  String get csvSortAsc => 'Sortiraj rastuće';
+
+  @override
+  String get csvSortDesc => 'Sortiraj opadajuće';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Tabela ima $cellsString ćelija — uređivač podržava najviše $maxString ćelija.';
+  }
+
+  @override
+  String get docEditRaw => 'Uredi sirovi tekst';
+
+  @override
+  String get docFind => 'Pretraga';
+
+  @override
+  String get docFindHint => 'Tekst za pretragu';
+
+  @override
+  String get docFindNext => 'Sledeće';
+
+  @override
+  String get docFindPrevious => 'Prethodno';
+
+  @override
+  String get docNoMatches => 'Nema podudaranja';
+
+  @override
+  String get docReplace => 'Zameni';
+
+  @override
+  String get docReplaceAll => 'Zameni sve';
+
+  @override
+  String get docReplaceHint => 'Zamena';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Izvršeno je $countString zamena.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Izvezi kao DOCX';
+
+  @override
+  String get docxStructExportPdf => 'Izvezi kao PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Naslov $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Dodirnite blok da biste izmenili njegov tekst. Formatiranje i slike se čuvaju.';
+
+  @override
+  String get docxStructListItem => 'Stavka liste';
+
+  @override
+  String get docxStructParagraph => 'Pasus';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Tabela ($rowsString redova, $colsString kolona)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Ćelija $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Uređivač strukture';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Dokument ima $paragraphsString pasusa — uređivač strukture podržava najviše $maxString pasusa.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote => 'CSV fajl sadrži nezatvoren navodnik.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Tekstualni fajl je oštećen (neparan broj bajtova za UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge => 'Jedan unos u arhivi je prevelik.';
+
+  @override
+  String get errZipInvalid => 'Arhiva nije važeći ZIP.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Arhiva ima sumnjiv odnos kompresije i odbijena je.';
+
+  @override
+  String get errZipTooLarge => 'Arhiva je ukupno prevelika.';
+
+  @override
+  String get errZipTooManyEntries => 'Arhiva sadrži previše unosa.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Arhiva sadrži nebezbedan naziv fajla i odbijena je.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Kodiranje: $encoding · Kraj reda: $lineEnding · Verzija $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Uvezeno';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Ovaj stari format (.doc/.odt) može samo da se sačuva i deli. Da biste ga izmenili, prvo ga pretvorite u moderan format (npr. DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Stari format — samo prikaz';
+
+  @override
+  String get extDocOpenEditor => 'Otvori u uređivaču (kodiranje se zadržava)';
+
+  @override
+  String get extDocProvenanceTitle => 'Poreklo';
+
+  @override
+  String get extDocReadFailed => 'Fajl nije mogao da se pročita.';
+
+  @override
+  String get extDocRedo => 'Ponovi';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Čuvanje nazad u original nije uspelo — sačuvana je kopija u trezoru.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Nema dozvole za upis u original — sačuvana je kopija u trezoru.';
+
+  @override
+  String get extDocSaveToOriginal => 'Sačuvaj u original';
+
+  @override
+  String get extDocSavedToOriginal => 'Sačuvano u original i u trezor.';
+
+  @override
+  String get extDocTooLarge => 'Fajl je prevelik za otvaranje.';
+
+  @override
+  String get extDocTooLargeForEditor => 'Fajl je prevelik za uređivač.';
+
+  @override
+  String get extDocUndo => 'Poništi';
+
+  @override
+  String get extDocUnsupported => 'Ovaj format može samo da se sačuva i deli.';
+
+  @override
+  String get extDocVersionLabel => 'Verzija';
 }
 
 /// The translations for Serbian, using the Latin script (`sr_Latn`).
@@ -14022,4 +14305,287 @@ class AppLocalizationsSrLatn extends AppLocalizationsSr {
 
   @override
   String get vaultUnitLabel => 'Jedinica';
+
+  @override
+  String get csvAddColumn => 'Dodaj kolonu';
+
+  @override
+  String get csvAddRow => 'Dodaj red';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Ćelija $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Izbriši kolonu';
+
+  @override
+  String get csvDeleteRow => 'Izbriši red';
+
+  @override
+  String get csvEditorTitle => 'Uređivač tabela';
+
+  @override
+  String get csvExportCsv => 'Izvezi kao CSV';
+
+  @override
+  String get csvExportPdf => 'Izvezi kao PDF';
+
+  @override
+  String get csvFilterHint => 'Filter (filtriraj redove)';
+
+  @override
+  String get csvFormulaHint =>
+      'Napomena: Sadržaj koji počinje sa =, +, - ili @ neutrališe se kao tekst pri izvozu.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Neke ćelije počinju sa =, +, - ili @. Prilikom čuvanja i izvoza neutrališu se kao tekst kako ih programi za tabele ne bi izvršili kao formule.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Zaštita od formula je aktivna';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Razdelnik: $delimiter · Kodiranje: $encoding · $rowsString redova · $colsString kolona';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pregled je ograničen na prvih $countString redova.';
+  }
+
+  @override
+  String get csvSortAsc => 'Sortiraj rastuće';
+
+  @override
+  String get csvSortDesc => 'Sortiraj opadajuće';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Tabela ima $cellsString ćelija — uređivač podržava najviše $maxString ćelija.';
+  }
+
+  @override
+  String get docEditRaw => 'Uredi sirovi tekst';
+
+  @override
+  String get docFind => 'Pretraga';
+
+  @override
+  String get docFindHint => 'Tekst za pretragu';
+
+  @override
+  String get docFindNext => 'Sledeće';
+
+  @override
+  String get docFindPrevious => 'Prethodno';
+
+  @override
+  String get docNoMatches => 'Nema podudaranja';
+
+  @override
+  String get docReplace => 'Zameni';
+
+  @override
+  String get docReplaceAll => 'Zameni sve';
+
+  @override
+  String get docReplaceHint => 'Zamena';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Izvršeno je $countString zamena.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Izvezi kao DOCX';
+
+  @override
+  String get docxStructExportPdf => 'Izvezi kao PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Naslov $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Dodirnite blok da biste izmenili njegov tekst. Formatiranje i slike se čuvaju.';
+
+  @override
+  String get docxStructListItem => 'Stavka liste';
+
+  @override
+  String get docxStructParagraph => 'Pasus';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Tabela ($rowsString redova, $colsString kolona)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Ćelija $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Uređivač strukture';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Dokument ima $paragraphsString pasusa — uređivač strukture podržava najviše $maxString pasusa.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote => 'CSV fajl sadrži nezatvoren navodnik.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Tekstualni fajl je oštećen (neparan broj bajtova za UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge => 'Jedan unos u arhivi je prevelik.';
+
+  @override
+  String get errZipInvalid => 'Arhiva nije važeći ZIP.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Arhiva ima sumnjiv odnos kompresije i odbijena je.';
+
+  @override
+  String get errZipTooLarge => 'Arhiva je ukupno prevelika.';
+
+  @override
+  String get errZipTooManyEntries => 'Arhiva sadrži previše unosa.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Arhiva sadrži nebezbedan naziv fajla i odbijena je.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Kodiranje: $encoding · Kraj reda: $lineEnding · Verzija $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Uvezeno';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Ovaj stari format (.doc/.odt) može samo da se sačuva i deli. Da biste ga izmenili, prvo ga pretvorite u moderan format (npr. DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Stari format — samo prikaz';
+
+  @override
+  String get extDocOpenEditor => 'Otvori u uređivaču (kodiranje se zadržava)';
+
+  @override
+  String get extDocProvenanceTitle => 'Poreklo';
+
+  @override
+  String get extDocReadFailed => 'Fajl nije mogao da se pročita.';
+
+  @override
+  String get extDocRedo => 'Ponovi';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Čuvanje nazad u original nije uspelo — sačuvana je kopija u trezoru.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Nema dozvole za upis u original — sačuvana je kopija u trezoru.';
+
+  @override
+  String get extDocSaveToOriginal => 'Sačuvaj u original';
+
+  @override
+  String get extDocSavedToOriginal => 'Sačuvano u original i u trezor.';
+
+  @override
+  String get extDocTooLarge => 'Fajl je prevelik za otvaranje.';
+
+  @override
+  String get extDocTooLargeForEditor => 'Fajl je prevelik za uređivač.';
+
+  @override
+  String get extDocUndo => 'Poništi';
+
+  @override
+  String get extDocUnsupported => 'Ovaj format može samo da se sačuva i deli.';
+
+  @override
+  String get extDocVersionLabel => 'Verzija';
 }

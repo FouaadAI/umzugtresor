@@ -7071,4 +7071,289 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Одиниця';
+
+  @override
+  String get csvAddColumn => 'Додати стовпець';
+
+  @override
+  String get csvAddRow => 'Додати рядок';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Комірка $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Видалити стовпець';
+
+  @override
+  String get csvDeleteRow => 'Видалити рядок';
+
+  @override
+  String get csvEditorTitle => 'Редактор таблиць';
+
+  @override
+  String get csvExportCsv => 'Експортувати як CSV';
+
+  @override
+  String get csvExportPdf => 'Експортувати як PDF';
+
+  @override
+  String get csvFilterHint => 'Фільтр (фільтрувати рядки)';
+
+  @override
+  String get csvFormulaHint =>
+      'Примітка: Вміст, що починається з =, +, - або @, під час експорту нейтралізується як текст.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Деякі комірки починаються з =, +, - або @. Під час збереження та експорту вони нейтралізуються як текст, щоб програми електронних таблиць не виконували їх як формули.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Захист від формул активний';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Роздільник: $delimiter · Кодування: $encoding · $rowsString рядків · $colsString стовпців';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Попередній перегляд обмежено першими $countString рядками.';
+  }
+
+  @override
+  String get csvSortAsc => 'Сортувати за зростанням';
+
+  @override
+  String get csvSortDesc => 'Сортувати за спаданням';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Таблиця має $cellsString комірок — редактор підтримує щонайбільше $maxString комірок.';
+  }
+
+  @override
+  String get docEditRaw => 'Редагувати необроблений текст';
+
+  @override
+  String get docFind => 'Пошук';
+
+  @override
+  String get docFindHint => 'Текст для пошуку';
+
+  @override
+  String get docFindNext => 'Далі';
+
+  @override
+  String get docFindPrevious => 'Назад';
+
+  @override
+  String get docNoMatches => 'Немає збігів';
+
+  @override
+  String get docReplace => 'Замінити';
+
+  @override
+  String get docReplaceAll => 'Замінити все';
+
+  @override
+  String get docReplaceHint => 'Заміна';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Виконано $countString замін.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Експортувати як DOCX';
+
+  @override
+  String get docxStructExportPdf => 'Експортувати як PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Заголовок $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Торкніться блоку, щоб змінити його текст. Форматування та зображення зберігаються.';
+
+  @override
+  String get docxStructListItem => 'Елемент списку';
+
+  @override
+  String get docxStructParagraph => 'Абзац';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Таблиця ($rowsString рядків, $colsString стовпців)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Комірка $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Редактор структури';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Документ має $paragraphsString абзаців — редактор структури підтримує щонайбільше $maxString абзаців.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote => 'Файл CSV містить незакриту лапку.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Текстовий файл пошкоджено (непарна кількість байтів для UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge => 'Один запис в архіві занадто великий.';
+
+  @override
+  String get errZipInvalid => 'Архів не є дійсним ZIP.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Архів має підозрілий коефіцієнт стиснення, і його було відхилено.';
+
+  @override
+  String get errZipTooLarge => 'Архів загалом занадто великий.';
+
+  @override
+  String get errZipTooManyEntries => 'Архів містить занадто багато записів.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Архів містить небезпечне ім\'я файлу, і його було відхилено.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Кодування: $encoding · Кінець рядка: $lineEnding · Версія $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Імпортовано';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Цей застарілий формат (.doc/.odt) можна лише зберігати та надсилати. Щоб змінити його, спочатку перетворіть його на сучасний формат (наприклад, DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Застарілий формат — лише перегляд';
+
+  @override
+  String get extDocOpenEditor =>
+      'Відкрити в редакторі (кодування зберігається)';
+
+  @override
+  String get extDocProvenanceTitle => 'Походження';
+
+  @override
+  String get extDocReadFailed => 'Не вдалося прочитати файл.';
+
+  @override
+  String get extDocRedo => 'Повторити';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Збереження назад в оригінал не вдалося — збережено копію у сховищі.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Немає дозволу на запис в оригінал — збережено копію у сховищі.';
+
+  @override
+  String get extDocSaveToOriginal => 'Зберегти в оригінал';
+
+  @override
+  String get extDocSavedToOriginal => 'Збережено в оригінал і у сховище.';
+
+  @override
+  String get extDocTooLarge => 'Файл занадто великий для відкриття.';
+
+  @override
+  String get extDocTooLargeForEditor => 'Файл занадто великий для редактора.';
+
+  @override
+  String get extDocUndo => 'Скасувати';
+
+  @override
+  String get extDocUnsupported =>
+      'Цей формат можна лише зберігати та надсилати.';
+
+  @override
+  String get extDocVersionLabel => 'Версія';
 }

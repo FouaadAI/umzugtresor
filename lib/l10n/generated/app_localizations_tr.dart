@@ -6953,4 +6953,289 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Birim';
+
+  @override
+  String get csvAddColumn => 'Sütun ekle';
+
+  @override
+  String get csvAddRow => 'Satır ekle';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Hücre $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Sütunu sil';
+
+  @override
+  String get csvDeleteRow => 'Satırı sil';
+
+  @override
+  String get csvEditorTitle => 'Tablo düzenleyici';
+
+  @override
+  String get csvExportCsv => 'CSV olarak dışa aktar';
+
+  @override
+  String get csvExportPdf => 'PDF olarak dışa aktar';
+
+  @override
+  String get csvFilterHint => 'Filtre (satırları filtrele)';
+
+  @override
+  String get csvFormulaHint =>
+      'Not: =, +, - veya @ ile başlayan içerik, dışa aktarırken metin olarak etkisiz hale getirilir.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Bazı hücreler =, +, - veya @ ile başlıyor. Kaydederken ve dışa aktarırken, elektronik tablo programlarının bunları formül olarak çalıştırmaması için metin olarak etkisiz hale getirilirler.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Formül koruması etkin';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Ayırıcı: $delimiter · Kodlama: $encoding · $rowsString satır · $colsString sütun';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Önizleme ilk $countString satırla sınırlıdır.';
+  }
+
+  @override
+  String get csvSortAsc => 'Artan sırala';
+
+  @override
+  String get csvSortDesc => 'Azalan sırala';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Tabloda $cellsString hücre var — düzenleyici en fazla $maxString hücreyi destekler.';
+  }
+
+  @override
+  String get docEditRaw => 'Ham metni düzenle';
+
+  @override
+  String get docFind => 'Ara';
+
+  @override
+  String get docFindHint => 'Arama metni';
+
+  @override
+  String get docFindNext => 'Sonraki';
+
+  @override
+  String get docFindPrevious => 'Önceki';
+
+  @override
+  String get docNoMatches => 'Eşleşme yok';
+
+  @override
+  String get docReplace => 'Değiştir';
+
+  @override
+  String get docReplaceAll => 'Tümünü değiştir';
+
+  @override
+  String get docReplaceHint => 'Değiştirme';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString değiştirme yapıldı.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'DOCX olarak dışa aktar';
+
+  @override
+  String get docxStructExportPdf => 'PDF olarak dışa aktar';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Başlık $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Metnini düzenlemek için bir bloğa dokunun. Biçimlendirme ve resimler korunur.';
+
+  @override
+  String get docxStructListItem => 'Liste öğesi';
+
+  @override
+  String get docxStructParagraph => 'Paragraf';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Tablo ($rowsString satır, $colsString sütun)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Hücre $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Yapı düzenleyici';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Belgede $paragraphsString paragraf var — yapı düzenleyici en fazla $maxString paragrafı destekler.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote =>
+      'CSV dosyası kapatılmamış bir tırnak işareti içeriyor.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Metin dosyası hasarlı (UTF-16 için tek sayıda bayt).';
+
+  @override
+  String get errZipEntryTooLarge => 'Arşivdeki bir girdi çok büyük.';
+
+  @override
+  String get errZipInvalid => 'Arşiv geçerli bir ZIP değil.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Arşivin şüpheli bir sıkıştırma oranı var ve reddedildi.';
+
+  @override
+  String get errZipTooLarge => 'Arşiv toplamda çok büyük.';
+
+  @override
+  String get errZipTooManyEntries => 'Arşiv çok fazla girdi içeriyor.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Arşiv güvenli olmayan bir dosya adı içeriyor ve reddedildi.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Kodlama: $encoding · Satır sonu: $lineEnding · Sürüm $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'İçe aktarıldı';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Bu eski biçim (.doc/.odt) yalnızca saklanabilir ve paylaşılabilir. Düzenlemek için lütfen önce modern bir biçime (örn. DOCX) dönüştürün.';
+
+  @override
+  String get extDocLegacyTitle => 'Eski biçim — yalnızca görüntüleme';
+
+  @override
+  String get extDocOpenEditor => 'Düzenleyicide aç (kodlama korunur)';
+
+  @override
+  String get extDocProvenanceTitle => 'Köken';
+
+  @override
+  String get extDocReadFailed => 'Dosya okunamadı.';
+
+  @override
+  String get extDocRedo => 'Yinele';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Aslına geri kaydetme başarısız oldu — kasadaki kopya kaydedildi.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Aslı için yazma izni yok — kasadaki kopya kaydedildi.';
+
+  @override
+  String get extDocSaveToOriginal => 'Aslına kaydet';
+
+  @override
+  String get extDocSavedToOriginal => 'Aslına ve kasaya kaydedildi.';
+
+  @override
+  String get extDocTooLarge => 'Dosya açılmak için çok büyük.';
+
+  @override
+  String get extDocTooLargeForEditor => 'Dosya düzenleyici için çok büyük.';
+
+  @override
+  String get extDocUndo => 'Geri al';
+
+  @override
+  String get extDocUnsupported =>
+      'Bu biçim yalnızca saklanabilir ve paylaşılabilir.';
+
+  @override
+  String get extDocVersionLabel => 'Sürüm';
 }

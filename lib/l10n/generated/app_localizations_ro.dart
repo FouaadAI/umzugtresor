@@ -7056,4 +7056,291 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Unitate';
+
+  @override
+  String get csvAddColumn => 'Adăugați o coloană';
+
+  @override
+  String get csvAddRow => 'Adăugați un rând';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Celulă $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Ștergeți coloana';
+
+  @override
+  String get csvDeleteRow => 'Ștergeți rândul';
+
+  @override
+  String get csvEditorTitle => 'Editor de tabele';
+
+  @override
+  String get csvExportCsv => 'Exportați ca CSV';
+
+  @override
+  String get csvExportPdf => 'Exportați ca PDF';
+
+  @override
+  String get csvFilterHint => 'Filtru (filtrați rândurile)';
+
+  @override
+  String get csvFormulaHint =>
+      'Notă: Conținutul care începe cu =, +, - sau @ este neutralizat ca text la export.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Unele celule încep cu =, +, - sau @. La salvare și export, acestea sunt neutralizate ca text, astfel încât programele de calcul tabelar să nu le execute ca formule.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Protecția formulelor este activă';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Delimitator: $delimiter · Codificare: $encoding · $rowsString rânduri · $colsString coloane';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Previzualizarea este limitată la primele $countString rânduri.';
+  }
+
+  @override
+  String get csvSortAsc => 'Sortare crescătoare';
+
+  @override
+  String get csvSortDesc => 'Sortare descrescătoare';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Tabelul are $cellsString celule — editorul acceptă cel mult $maxString celule.';
+  }
+
+  @override
+  String get docEditRaw => 'Editați textul brut';
+
+  @override
+  String get docFind => 'Căutare';
+
+  @override
+  String get docFindHint => 'Text de căutare';
+
+  @override
+  String get docFindNext => 'Următorul';
+
+  @override
+  String get docFindPrevious => 'Anteriorul';
+
+  @override
+  String get docNoMatches => 'Nicio potrivire';
+
+  @override
+  String get docReplace => 'Înlocuiți';
+
+  @override
+  String get docReplaceAll => 'Înlocuiți tot';
+
+  @override
+  String get docReplaceHint => 'Înlocuire';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Au fost efectuate $countString înlocuiri.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Exportați ca DOCX';
+
+  @override
+  String get docxStructExportPdf => 'Exportați ca PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Titlu $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Atingeți un bloc pentru a-i edita textul. Formatarea și imaginile sunt păstrate.';
+
+  @override
+  String get docxStructListItem => 'Element de listă';
+
+  @override
+  String get docxStructParagraph => 'Paragraf';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Tabel ($rowsString rânduri, $colsString coloane)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Celulă $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Editor de structură';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Documentul are $paragraphsString paragrafe — editorul de structură acceptă cel mult $maxString paragrafe.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote =>
+      'Fișierul CSV conține o ghilimea neînchisă.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Fișierul text este deteriorat (număr impar de octeți pentru UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge => 'O intrare din arhivă este prea mare.';
+
+  @override
+  String get errZipInvalid => 'Arhiva nu este un ZIP valid.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Arhiva are un raport de compresie suspect și a fost respinsă.';
+
+  @override
+  String get errZipTooLarge => 'Arhiva este prea mare în total.';
+
+  @override
+  String get errZipTooManyEntries => 'Arhiva conține prea multe intrări.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Arhiva conține un nume de fișier nesigur și a fost respinsă.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Codificare: $encoding · Sfârșit de linie: $lineEnding · Versiunea $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Importat';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Acest format vechi (.doc/.odt) poate fi doar stocat și partajat. Pentru a-l edita, convertiți-l mai întâi într-un format modern (de ex. DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Format vechi — doar vizualizare';
+
+  @override
+  String get extDocOpenEditor =>
+      'Deschideți în editor (codificarea este păstrată)';
+
+  @override
+  String get extDocProvenanceTitle => 'Origine';
+
+  @override
+  String get extDocReadFailed => 'Fișierul nu a putut fi citit.';
+
+  @override
+  String get extDocRedo => 'Repetați';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Salvarea înapoi în original a eșuat — copia din seif a fost salvată.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Fără permisiune de scriere pentru original — copia din seif a fost salvată.';
+
+  @override
+  String get extDocSaveToOriginal => 'Salvați în original';
+
+  @override
+  String get extDocSavedToOriginal => 'Salvat în original și în seif.';
+
+  @override
+  String get extDocTooLarge => 'Fișierul este prea mare pentru a fi deschis.';
+
+  @override
+  String get extDocTooLargeForEditor =>
+      'Fișierul este prea mare pentru editor.';
+
+  @override
+  String get extDocUndo => 'Anulați';
+
+  @override
+  String get extDocUnsupported =>
+      'Acest format poate fi doar stocat și partajat.';
+
+  @override
+  String get extDocVersionLabel => 'Versiune';
 }

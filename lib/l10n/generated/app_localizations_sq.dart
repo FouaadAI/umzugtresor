@@ -7005,4 +7005,290 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Njësia';
+
+  @override
+  String get csvAddColumn => 'Shto kolonë';
+
+  @override
+  String get csvAddRow => 'Shto rresht';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Qeliza $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Fshi kolonën';
+
+  @override
+  String get csvDeleteRow => 'Fshi rreshtin';
+
+  @override
+  String get csvEditorTitle => 'Redaktori i tabelave';
+
+  @override
+  String get csvExportCsv => 'Eksporto si CSV';
+
+  @override
+  String get csvExportPdf => 'Eksporto si PDF';
+
+  @override
+  String get csvFilterHint => 'Filtri (filtro rreshtat)';
+
+  @override
+  String get csvFormulaHint =>
+      'Shënim: Përmbajtja që fillon me =, +, - ose @ neutralizohet si tekst gjatë eksportit.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Disa qeliza fillojnë me =, +, - ose @. Gjatë ruajtjes dhe eksportit, ato neutralizohen si tekst në mënyrë që programet e fletëllogaritjeve të mos i ekzekutojnë si formula.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Mbrojtja e formulave është aktive';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Ndarësi: $delimiter · Kodimi: $encoding · $rowsString rreshta · $colsString kolona';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Parapamja është e kufizuar në $countString rreshtat e parë.';
+  }
+
+  @override
+  String get csvSortAsc => 'Rendit në rritje';
+
+  @override
+  String get csvSortDesc => 'Rendit në zbritje';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Tabela ka $cellsString qeliza — redaktori mbështet më së shumti $maxString qeliza.';
+  }
+
+  @override
+  String get docEditRaw => 'Redakto tekstin e papërpunuar';
+
+  @override
+  String get docFind => 'Kërko';
+
+  @override
+  String get docFindHint => 'Teksti i kërkimit';
+
+  @override
+  String get docFindNext => 'Tjetri';
+
+  @override
+  String get docFindPrevious => 'I mëparshmi';
+
+  @override
+  String get docNoMatches => 'Asnjë përputhje';
+
+  @override
+  String get docReplace => 'Zëvendëso';
+
+  @override
+  String get docReplaceAll => 'Zëvendëso të gjitha';
+
+  @override
+  String get docReplaceHint => 'Zëvendësimi';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'U kryen $countString zëvendësime.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Eksporto si DOCX';
+
+  @override
+  String get docxStructExportPdf => 'Eksporto si PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Titulli $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Prekni një bllok për të redaktuar tekstin e tij. Formatimi dhe imazhet ruhen.';
+
+  @override
+  String get docxStructListItem => 'Element liste';
+
+  @override
+  String get docxStructParagraph => 'Paragraf';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Tabela ($rowsString rreshta, $colsString kolona)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Qeliza $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Redaktori i strukturës';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Dokumenti ka $paragraphsString paragrafë — redaktori i strukturës mbështet më së shumti $maxString paragrafë.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote =>
+      'Skedari CSV përmban një thonjëz të pambyllur.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Skedari i tekstit është i dëmtuar (numër tek bajtësh për UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge => 'Një hyrje në arkiv është shumë e madhe.';
+
+  @override
+  String get errZipInvalid => 'Arkivi nuk është një ZIP i vlefshëm.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Arkivi ka një raport kompresimi të dyshimtë dhe u refuzua.';
+
+  @override
+  String get errZipTooLarge => 'Arkivi është shumë i madh në total.';
+
+  @override
+  String get errZipTooManyEntries => 'Arkivi përmban shumë hyrje.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Arkivi përmban një emër skedari të pasigurt dhe u refuzua.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Kodimi: $encoding · Fundi i rreshtit: $lineEnding · Versioni $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Importuar';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Ky format i vjetër (.doc/.odt) mund të ruhet dhe të ndahet vetëm. Për ta redaktuar, fillimisht konvertojeni në një format modern (p.sh. DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Format i vjetër — vetëm shikim';
+
+  @override
+  String get extDocOpenEditor => 'Hap në redaktor (kodimi ruhet)';
+
+  @override
+  String get extDocProvenanceTitle => 'Origjina';
+
+  @override
+  String get extDocReadFailed => 'Skedari nuk mund të lexohej.';
+
+  @override
+  String get extDocRedo => 'Ribëj';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Ruajtja mbrapsht në origjinal dështoi — kopja në kasafortë u ruajt.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Nuk ka leje shkrimi për origjinalin — kopja në kasafortë u ruajt.';
+
+  @override
+  String get extDocSaveToOriginal => 'Ruaj në origjinal';
+
+  @override
+  String get extDocSavedToOriginal => 'U ruajt në origjinal dhe në kasafortë.';
+
+  @override
+  String get extDocTooLarge => 'Skedari është shumë i madh për t\'u hapur.';
+
+  @override
+  String get extDocTooLargeForEditor =>
+      'Skedari është shumë i madh për redaktorin.';
+
+  @override
+  String get extDocUndo => 'Zhbëj';
+
+  @override
+  String get extDocUnsupported =>
+      'Ky format mund të ruhet dhe të ndahet vetëm.';
+
+  @override
+  String get extDocVersionLabel => 'Versioni';
 }

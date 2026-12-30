@@ -6982,4 +6982,289 @@ class AppLocalizationsKu extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Yekîne';
+
+  @override
+  String get csvAddColumn => 'Stûnekê zêde bike';
+
+  @override
+  String get csvAddRow => 'Rêzekê zêde bike';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Xane $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Stûnê jê bibe';
+
+  @override
+  String get csvDeleteRow => 'Rêzê jê bibe';
+
+  @override
+  String get csvEditorTitle => 'Edîtorê tabloyê';
+
+  @override
+  String get csvExportCsv => 'Wek CSV hinarde bike';
+
+  @override
+  String get csvExportPdf => 'Wek PDF hinarde bike';
+
+  @override
+  String get csvFilterHint => 'Parzûn (rêzan parzûn bike)';
+
+  @override
+  String get csvFormulaHint =>
+      'Têbînî: Naveroka ku bi =, +, - an @ dest pê dike, di hinardekirinê de wek nivîs tê bêbandorkirin.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Hin xane bi =, +, - an @ dest pê dikin. Di tomarkirin û hinardekirinê de, ew wek nivîs tên bêbandorkirin da ku bernameyên tabloyan wan wek formul nexebitînin.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Parastina formulê çalak e';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Veqetîner: $delimiter · Kodkirin: $encoding · $rowsString rêz · $colsString stûn';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Pêşdîtin bi $countString rêzên pêşîn ve sînorkirî ye.';
+  }
+
+  @override
+  String get csvSortAsc => 'Bi zêdebûnê rêz bike';
+
+  @override
+  String get csvSortDesc => 'Bi kêmbûnê rêz bike';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Tablo $cellsString xane dihewîne — edîtor herî zêde $maxString xane piştgirî dike.';
+  }
+
+  @override
+  String get docEditRaw => 'Nivîsa xav biguherîne';
+
+  @override
+  String get docFind => 'Lêgerîn';
+
+  @override
+  String get docFindHint => 'Nivîsa lêgerînê';
+
+  @override
+  String get docFindNext => 'Pêş';
+
+  @override
+  String get docFindPrevious => 'Paş';
+
+  @override
+  String get docNoMatches => 'Tu lihevhatin tune';
+
+  @override
+  String get docReplace => 'Biguhere';
+
+  @override
+  String get docReplaceAll => 'Hemûyan biguhere';
+
+  @override
+  String get docReplaceHint => 'Veguherîn';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString guherîn hatin kirin.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Wek DOCX hinarde bike';
+
+  @override
+  String get docxStructExportPdf => 'Wek PDF hinarde bike';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Sernav $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Ji bo guherandina nivîsa blokekê lê bide. Format û wêne tên parastin.';
+
+  @override
+  String get docxStructListItem => 'Tişta lîsteyê';
+
+  @override
+  String get docxStructParagraph => 'Paragraf';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Tablo ($rowsString rêz, $colsString stûn)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Xane $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Edîtorê strûkturê';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Belge $paragraphsString paragraf dihewîne — edîtorê strûkturê herî zêde $maxString paragraf piştgirî dike.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote =>
+      'Pelê CSV nîşaneke gotinê ya negirtî dihewîne.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Pelê nivîsê xerabûyî ye (hejmara baytan a tak ji bo UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge => 'Tiştek di arşîvê de pir mezin e.';
+
+  @override
+  String get errZipInvalid => 'Arşîv ZIPeke derbasdar nîne.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Arşîv rêjeyeke zextkirinê ya bi guman heye û hat redkirin.';
+
+  @override
+  String get errZipTooLarge => 'Arşîv bi giştî pir mezin e.';
+
+  @override
+  String get errZipTooManyEntries => 'Arşîv pir tiştan dihewîne.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Arşîv navekî pelê yê ne ewle dihewîne û hat redkirin.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Kodkirin: $encoding · Dawiya rêzê: $lineEnding · Guherto $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Hawirdekirî';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Ev formata kevn (.doc/.odt) tenê dikare bê tomarkirin û parvekirin. Ji bo guherandina wê, pêşî wê biguherîne formata modern (mînak DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Formata kevn — tenê dîtin';
+
+  @override
+  String get extDocOpenEditor => 'Di edîtorê de veke (kodkirin tê parastin)';
+
+  @override
+  String get extDocProvenanceTitle => 'Çavkanî';
+
+  @override
+  String get extDocReadFailed => 'Pel nehat xwendin.';
+
+  @override
+  String get extDocRedo => 'Dubare bike';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Tomarkirina vegerê ya di eslî de serneket — kopiya qaseyê hat tomarkirin.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Destûra nivîsandinê ji bo eslî tune — kopiya qaseyê hat tomarkirin.';
+
+  @override
+  String get extDocSaveToOriginal => 'Di eslî de tomar bike';
+
+  @override
+  String get extDocSavedToOriginal => 'Di eslî û di qaseyê de hat tomarkirin.';
+
+  @override
+  String get extDocTooLarge => 'Pel ji bo vekirinê pir mezin e.';
+
+  @override
+  String get extDocTooLargeForEditor => 'Pel ji bo edîtorê pir mezin e.';
+
+  @override
+  String get extDocUndo => 'Paşve bigire';
+
+  @override
+  String get extDocUnsupported =>
+      'Ev format tenê dikare bê tomarkirin û parvekirin.';
+
+  @override
+  String get extDocVersionLabel => 'Guherto';
 }
