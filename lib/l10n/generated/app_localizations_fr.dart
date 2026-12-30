@@ -7037,4 +7037,293 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Unité';
+
+  @override
+  String get csvAddColumn => 'Ajouter une colonne';
+
+  @override
+  String get csvAddRow => 'Ajouter une ligne';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Cellule $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Supprimer la colonne';
+
+  @override
+  String get csvDeleteRow => 'Supprimer la ligne';
+
+  @override
+  String get csvEditorTitle => 'Éditeur de tableaux';
+
+  @override
+  String get csvExportCsv => 'Exporter en CSV';
+
+  @override
+  String get csvExportPdf => 'Exporter en PDF';
+
+  @override
+  String get csvFilterHint => 'Filtre (filtrer les lignes)';
+
+  @override
+  String get csvFormulaHint =>
+      'Remarque : le contenu commençant par =, +, - ou @ est neutralisé en tant que texte lors de l\'exportation.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Certaines cellules commencent par =, +, - ou @. Lors de l\'enregistrement et de l\'exportation, elles sont neutralisées en tant que texte afin que les tableurs ne les exécutent pas comme des formules.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Protection contre les formules active';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Séparateur : $delimiter · Encodage : $encoding · $rowsString lignes · $colsString colonnes';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'L\'aperçu est limité aux $countString premières lignes.';
+  }
+
+  @override
+  String get csvSortAsc => 'Trier par ordre croissant';
+
+  @override
+  String get csvSortDesc => 'Trier par ordre décroissant';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Le tableau contient $cellsString cellules — l\'éditeur prend en charge au maximum $maxString cellules.';
+  }
+
+  @override
+  String get docEditRaw => 'Modifier le texte brut';
+
+  @override
+  String get docFind => 'Rechercher';
+
+  @override
+  String get docFindHint => 'Texte de recherche';
+
+  @override
+  String get docFindNext => 'Suivant';
+
+  @override
+  String get docFindPrevious => 'Précédent';
+
+  @override
+  String get docNoMatches => 'Aucune correspondance';
+
+  @override
+  String get docReplace => 'Remplacer';
+
+  @override
+  String get docReplaceAll => 'Tout remplacer';
+
+  @override
+  String get docReplaceHint => 'Remplacement';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString remplacements effectués.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Exporter en DOCX';
+
+  @override
+  String get docxStructExportPdf => 'Exporter en PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Titre $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Touchez un bloc pour modifier son texte. La mise en forme et les images sont conservées.';
+
+  @override
+  String get docxStructListItem => 'Élément de liste';
+
+  @override
+  String get docxStructParagraph => 'Paragraphe';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Tableau ($rowsString lignes, $colsString colonnes)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Cellule $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Éditeur de structure';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Le document contient $paragraphsString paragraphes — l\'éditeur de structure prend en charge au maximum $maxString paragraphes.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote =>
+      'Le fichier CSV contient un guillemet non fermé.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Le fichier texte est endommagé (nombre impair d\'octets pour UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge =>
+      'Une entrée de l\'archive est trop volumineuse.';
+
+  @override
+  String get errZipInvalid => 'L\'archive n\'est pas un ZIP valide.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'L\'archive présente un taux de compression suspect et a été rejetée.';
+
+  @override
+  String get errZipTooLarge => 'L\'archive est globalement trop volumineuse.';
+
+  @override
+  String get errZipTooManyEntries => 'L\'archive contient trop d\'entrées.';
+
+  @override
+  String get errZipUnsafeName =>
+      'L\'archive contient un nom de fichier dangereux et a été rejetée.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Encodage : $encoding · Fin de ligne : $lineEnding · Version $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Importé';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Cet ancien format (.doc/.odt) peut uniquement être stocké et partagé. Pour le modifier, convertissez-le d\'abord dans un format moderne (p. ex. DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Ancien format — affichage uniquement';
+
+  @override
+  String get extDocOpenEditor => 'Ouvrir dans l\'éditeur (encodage conservé)';
+
+  @override
+  String get extDocProvenanceTitle => 'Origine';
+
+  @override
+  String get extDocReadFailed => 'Le fichier n\'a pas pu être lu.';
+
+  @override
+  String get extDocRedo => 'Rétablir';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'L\'enregistrement dans l\'original a échoué — la copie du coffre-fort a été enregistrée.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Aucune autorisation d\'écriture pour l\'original — la copie du coffre-fort a été enregistrée.';
+
+  @override
+  String get extDocSaveToOriginal => 'Enregistrer dans l\'original';
+
+  @override
+  String get extDocSavedToOriginal =>
+      'Enregistré dans l\'original et dans le coffre-fort.';
+
+  @override
+  String get extDocTooLarge =>
+      'Le fichier est trop volumineux pour être ouvert.';
+
+  @override
+  String get extDocTooLargeForEditor =>
+      'Le fichier est trop volumineux pour l\'éditeur.';
+
+  @override
+  String get extDocUndo => 'Annuler';
+
+  @override
+  String get extDocUnsupported =>
+      'Ce format peut uniquement être stocké et partagé.';
+
+  @override
+  String get extDocVersionLabel => 'Version';
 }

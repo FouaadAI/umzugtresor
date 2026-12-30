@@ -6995,4 +6995,291 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Egység';
+
+  @override
+  String get csvAddColumn => 'Oszlop hozzáadása';
+
+  @override
+  String get csvAddRow => 'Sor hozzáadása';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Cella $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Oszlop törlése';
+
+  @override
+  String get csvDeleteRow => 'Sor törlése';
+
+  @override
+  String get csvEditorTitle => 'Táblázatszerkesztő';
+
+  @override
+  String get csvExportCsv => 'Exportálás CSV-ként';
+
+  @override
+  String get csvExportPdf => 'Exportálás PDF-ként';
+
+  @override
+  String get csvFilterHint => 'Szűrő (sorok szűrése)';
+
+  @override
+  String get csvFormulaHint =>
+      'Megjegyzés: A =, +, - vagy @ jellel kezdődő tartalom exportáláskor szövegként semlegesítődik.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Néhány cella =, +, - vagy @ jellel kezdődik. Mentéskor és exportáláskor szövegként semlegesítődnek, hogy a táblázatkezelő programok ne hajtsák végre őket képletként.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Képletvédelem aktív';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Elválasztó: $delimiter · Kódolás: $encoding · $rowsString sor · $colsString oszlop';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Az előnézet az első $countString sorra korlátozódik.';
+  }
+
+  @override
+  String get csvSortAsc => 'Növekvő rendezés';
+
+  @override
+  String get csvSortDesc => 'Csökkenő rendezés';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'A táblázat $cellsString cellát tartalmaz — a szerkesztő legfeljebb $maxString cellát támogat.';
+  }
+
+  @override
+  String get docEditRaw => 'Nyers szöveg szerkesztése';
+
+  @override
+  String get docFind => 'Keresés';
+
+  @override
+  String get docFindHint => 'Keresendő szöveg';
+
+  @override
+  String get docFindNext => 'Következő';
+
+  @override
+  String get docFindPrevious => 'Előző';
+
+  @override
+  String get docNoMatches => 'Nincs találat';
+
+  @override
+  String get docReplace => 'Csere';
+
+  @override
+  String get docReplaceAll => 'Összes cseréje';
+
+  @override
+  String get docReplaceHint => 'Helyettesítő szöveg';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString csere történt.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Exportálás DOCX-ként';
+
+  @override
+  String get docxStructExportPdf => 'Exportálás PDF-ként';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return '$levelString. szintű címsor';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Érintsen meg egy blokkot a szövegének szerkesztéséhez. A formázás és a képek megmaradnak.';
+
+  @override
+  String get docxStructListItem => 'Listaelem';
+
+  @override
+  String get docxStructParagraph => 'Bekezdés';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Táblázat ($rowsString sor, $colsString oszlop)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Cella $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Struktúraszerkesztő';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'A dokumentum $paragraphsString bekezdést tartalmaz — a struktúraszerkesztő legfeljebb $maxString bekezdést támogat.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote =>
+      'A CSV-fájl lezáratlan idézőjelet tartalmaz.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'A szövegfájl sérült (páratlan bájtszám az UTF-16-hoz).';
+
+  @override
+  String get errZipEntryTooLarge => 'Az archívum egyik bejegyzése túl nagy.';
+
+  @override
+  String get errZipInvalid => 'Az archívum nem érvényes ZIP.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Az archívum tömörítési aránya gyanús, ezért elutasításra került.';
+
+  @override
+  String get errZipTooLarge => 'Az archívum összességében túl nagy.';
+
+  @override
+  String get errZipTooManyEntries =>
+      'Az archívum túl sok bejegyzést tartalmaz.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Az archívum nem biztonságos fájlnevet tartalmaz, és elutasításra került.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Kódolás: $encoding · Sorvég: $lineEnding · Verzió $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Importálva';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Ez a régi formátum (.doc/.odt) csak tárolható és megosztható. A szerkesztéshez először alakítsa át modern formátumra (pl. DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Régi formátum — csak megtekintés';
+
+  @override
+  String get extDocOpenEditor =>
+      'Megnyitás a szerkesztőben (a kódolás megmarad)';
+
+  @override
+  String get extDocProvenanceTitle => 'Származás';
+
+  @override
+  String get extDocReadFailed => 'A fájlt nem sikerült beolvasni.';
+
+  @override
+  String get extDocRedo => 'Újra';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Az eredetibe történő mentés sikertelen — a széfben lévő másolat lett elmentve.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Nincs írási engedély az eredetihez — a széfben lévő másolat lett elmentve.';
+
+  @override
+  String get extDocSaveToOriginal => 'Mentés az eredetibe';
+
+  @override
+  String get extDocSavedToOriginal => 'Mentve az eredetibe és a széfbe.';
+
+  @override
+  String get extDocTooLarge => 'A fájl túl nagy a megnyitáshoz.';
+
+  @override
+  String get extDocTooLargeForEditor => 'A fájl túl nagy a szerkesztő számára.';
+
+  @override
+  String get extDocUndo => 'Visszavonás';
+
+  @override
+  String get extDocUnsupported =>
+      'Ez a formátum csak tárolható és megosztható.';
+
+  @override
+  String get extDocVersionLabel => 'Verzió';
 }

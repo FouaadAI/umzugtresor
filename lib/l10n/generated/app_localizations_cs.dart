@@ -7000,4 +7000,288 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Jednotka';
+
+  @override
+  String get csvAddColumn => 'Přidat sloupec';
+
+  @override
+  String get csvAddRow => 'Přidat řádek';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Buňka $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Odstranit sloupec';
+
+  @override
+  String get csvDeleteRow => 'Odstranit řádek';
+
+  @override
+  String get csvEditorTitle => 'Editor tabulek';
+
+  @override
+  String get csvExportCsv => 'Exportovat jako CSV';
+
+  @override
+  String get csvExportPdf => 'Exportovat jako PDF';
+
+  @override
+  String get csvFilterHint => 'Filtr (filtrovat řádky)';
+
+  @override
+  String get csvFormulaHint =>
+      'Poznámka: Obsah začínající znaky =, +, - nebo @ je při exportu neutralizován jako text.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Některé buňky začínají znaky =, +, - nebo @. Při ukládání a exportu jsou neutralizovány jako text, aby je tabulkové programy nespouštěly jako vzorce.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Ochrana před vzorci je aktivní';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Oddělovač: $delimiter · Kódování: $encoding · $rowsString řádků · $colsString sloupců';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Náhled je omezen na prvních $countString řádků.';
+  }
+
+  @override
+  String get csvSortAsc => 'Seřadit vzestupně';
+
+  @override
+  String get csvSortDesc => 'Seřadit sestupně';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Tabulka má $cellsString buněk — editor podporuje nejvýše $maxString buněk.';
+  }
+
+  @override
+  String get docEditRaw => 'Upravit surový text';
+
+  @override
+  String get docFind => 'Hledat';
+
+  @override
+  String get docFindHint => 'Hledaný text';
+
+  @override
+  String get docFindNext => 'Další';
+
+  @override
+  String get docFindPrevious => 'Předchozí';
+
+  @override
+  String get docNoMatches => 'Žádné shody';
+
+  @override
+  String get docReplace => 'Nahradit';
+
+  @override
+  String get docReplaceAll => 'Nahradit vše';
+
+  @override
+  String get docReplaceHint => 'Náhrada';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Bylo provedeno $countString nahrazení.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Exportovat jako DOCX';
+
+  @override
+  String get docxStructExportPdf => 'Exportovat jako PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Nadpis $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Klepnutím na blok upravíte jeho text. Formátování a obrázky zůstanou zachovány.';
+
+  @override
+  String get docxStructListItem => 'Položka seznamu';
+
+  @override
+  String get docxStructParagraph => 'Odstavec';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Tabulka ($rowsString řádků, $colsString sloupců)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Buňka $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Editor struktury';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Dokument má $paragraphsString odstavců — editor struktury podporuje nejvýše $maxString odstavců.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote => 'Soubor CSV obsahuje neuzavřenou uvozovku.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Textový soubor je poškozený (lichý počet bajtů pro UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge => 'Položka v archivu je příliš velká.';
+
+  @override
+  String get errZipInvalid => 'Archiv není platný ZIP.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Archiv má podezřelý kompresní poměr a byl odmítnut.';
+
+  @override
+  String get errZipTooLarge => 'Archiv je celkově příliš velký.';
+
+  @override
+  String get errZipTooManyEntries => 'Archiv obsahuje příliš mnoho položek.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Archiv obsahuje nebezpečný název souboru a byl odmítnut.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Kódování: $encoding · Konec řádku: $lineEnding · Verze $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Importováno';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Tento starší formát (.doc/.odt) lze pouze ukládat a sdílet. Chcete-li jej upravit, převeďte jej nejprve do moderního formátu (např. DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Starší formát — pouze zobrazení';
+
+  @override
+  String get extDocOpenEditor =>
+      'Otevřít v editoru (kódování zůstane zachováno)';
+
+  @override
+  String get extDocProvenanceTitle => 'Původ';
+
+  @override
+  String get extDocReadFailed => 'Soubor se nepodařilo přečíst.';
+
+  @override
+  String get extDocRedo => 'Znovu';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Uložení zpět do originálu se nezdařilo — byla uložena kopie v trezoru.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Chybí oprávnění k zápisu do originálu — byla uložena kopie v trezoru.';
+
+  @override
+  String get extDocSaveToOriginal => 'Uložit do originálu';
+
+  @override
+  String get extDocSavedToOriginal => 'Uloženo do originálu i do trezoru.';
+
+  @override
+  String get extDocTooLarge => 'Soubor je příliš velký na otevření.';
+
+  @override
+  String get extDocTooLargeForEditor => 'Soubor je příliš velký pro editor.';
+
+  @override
+  String get extDocUndo => 'Zpět';
+
+  @override
+  String get extDocUnsupported => 'Tento formát lze pouze ukládat a sdílet.';
+
+  @override
+  String get extDocVersionLabel => 'Verze';
 }

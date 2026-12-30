@@ -6925,4 +6925,289 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'واحد';
+
+  @override
+  String get csvAddColumn => 'افزودن ستون';
+
+  @override
+  String get csvAddRow => 'افزودن ردیف';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'خانه $rowString، $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'حذف ستون';
+
+  @override
+  String get csvDeleteRow => 'حذف ردیف';
+
+  @override
+  String get csvEditorTitle => 'ویرایشگر جدول';
+
+  @override
+  String get csvExportCsv => 'خروجی به‌صورت CSV';
+
+  @override
+  String get csvExportPdf => 'خروجی به‌صورت PDF';
+
+  @override
+  String get csvFilterHint => 'فیلتر (فیلتر کردن ردیف‌ها)';
+
+  @override
+  String get csvFormulaHint =>
+      'توجه: محتوایی که با =، +، - یا @ شروع می‌شود، هنگام خروجی گرفتن به‌صورت متن خنثی می‌شود.';
+
+  @override
+  String get csvFormulaWarning =>
+      'برخی خانه‌ها با =، +، - یا @ شروع می‌شوند. هنگام ذخیره و خروجی گرفتن، آن‌ها به‌صورت متن خنثی می‌شوند تا برنامه‌های صفحه‌گسترده آن‌ها را به‌عنوان فرمول اجرا نکنند.';
+
+  @override
+  String get csvFormulaWarningTitle => 'محافظت از فرمول فعال است';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'جداکننده: $delimiter · رمزگذاری: $encoding · $rowsString ردیف · $colsString ستون';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'پیش‌نمایش به $countString ردیف اول محدود است.';
+  }
+
+  @override
+  String get csvSortAsc => 'مرتب‌سازی صعودی';
+
+  @override
+  String get csvSortDesc => 'مرتب‌سازی نزولی';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'جدول $cellsString خانه دارد — ویرایشگر حداکثر $maxString خانه را پشتیبانی می‌کند.';
+  }
+
+  @override
+  String get docEditRaw => 'ویرایش متن خام';
+
+  @override
+  String get docFind => 'جستجو';
+
+  @override
+  String get docFindHint => 'متن جستجو';
+
+  @override
+  String get docFindNext => 'بعدی';
+
+  @override
+  String get docFindPrevious => 'قبلی';
+
+  @override
+  String get docNoMatches => 'موردی یافت نشد';
+
+  @override
+  String get docReplace => 'جایگزینی';
+
+  @override
+  String get docReplaceAll => 'جایگزینی همه';
+
+  @override
+  String get docReplaceHint => 'جایگزین';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString جایگزینی انجام شد.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'خروجی به‌صورت DOCX';
+
+  @override
+  String get docxStructExportPdf => 'خروجی به‌صورت PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'عنوان $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'برای ویرایش متن یک بلوک، روی آن ضربه بزنید. قالب‌بندی و تصاویر حفظ می‌شوند.';
+
+  @override
+  String get docxStructListItem => 'مورد فهرست';
+
+  @override
+  String get docxStructParagraph => 'پاراگراف';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'جدول ($rowsString ردیف، $colsString ستون)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'خانه $rowString، $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'ویرایشگر ساختار';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'سند $paragraphsString پاراگراف دارد — ویرایشگر ساختار حداکثر $maxString پاراگراف را پشتیبانی می‌کند.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote =>
+      'فایل CSV دارای یک علامت نقل‌قول بسته‌نشده است.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'فایل متنی آسیب دیده است (تعداد بایت فرد برای UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge =>
+      'یکی از موارد موجود در بایگانی بیش از حد بزرگ است.';
+
+  @override
+  String get errZipInvalid => 'بایگانی یک ZIP معتبر نیست.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'بایگانی نسبت فشرده‌سازی مشکوکی دارد و رد شد.';
+
+  @override
+  String get errZipTooLarge => 'بایگانی در مجموع بیش از حد بزرگ است.';
+
+  @override
+  String get errZipTooManyEntries => 'بایگانی موارد زیادی دارد.';
+
+  @override
+  String get errZipUnsafeName => 'بایگانی دارای نام فایل ناامن است و رد شد.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'رمزگذاری: $encoding · پایان خط: $lineEnding · نسخه $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'وارد شده';
+
+  @override
+  String get extDocLegacyFormat =>
+      'این قالب قدیمی (.doc/.odt) فقط قابل ذخیره و اشتراک‌گذاری است. برای ویرایش آن، ابتدا آن را به یک قالب مدرن (مثلاً DOCX) تبدیل کنید.';
+
+  @override
+  String get extDocLegacyTitle => 'قالب قدیمی — فقط نمایش';
+
+  @override
+  String get extDocOpenEditor => 'باز کردن در ویرایشگر (رمزگذاری حفظ می‌شود)';
+
+  @override
+  String get extDocProvenanceTitle => 'مبدأ';
+
+  @override
+  String get extDocReadFailed => 'فایل قابل خواندن نبود.';
+
+  @override
+  String get extDocRedo => 'انجام دوباره';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'ذخیره در فایل اصلی ناموفق بود — نسخه گاوصندوق ذخیره شد.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'مجوز نوشتن برای فایل اصلی وجود ندارد — نسخه گاوصندوق ذخیره شد.';
+
+  @override
+  String get extDocSaveToOriginal => 'ذخیره در فایل اصلی';
+
+  @override
+  String get extDocSavedToOriginal => 'در فایل اصلی و گاوصندوق ذخیره شد.';
+
+  @override
+  String get extDocTooLarge => 'فایل برای باز کردن بیش از حد بزرگ است.';
+
+  @override
+  String get extDocTooLargeForEditor =>
+      'فایل برای ویرایشگر بیش از حد بزرگ است.';
+
+  @override
+  String get extDocUndo => 'برگرداندن';
+
+  @override
+  String get extDocUnsupported => 'این قالب فقط قابل ذخیره و اشتراک‌گذاری است.';
+
+  @override
+  String get extDocVersionLabel => 'نسخه';
 }

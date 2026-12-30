@@ -10674,6 +10674,378 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Einheit'**
   String get vaultUnitLabel;
+
+  /// No description provided for @csvAddColumn.
+  ///
+  /// In de, this message translates to:
+  /// **'Spalte hinzufügen'**
+  String get csvAddColumn;
+
+  /// No description provided for @csvAddRow.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeile hinzufügen'**
+  String get csvAddRow;
+
+  /// No description provided for @csvCellTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Zelle {row}, {col}'**
+  String csvCellTitle(int row, int col);
+
+  /// No description provided for @csvDeleteColumn.
+  ///
+  /// In de, this message translates to:
+  /// **'Spalte löschen'**
+  String get csvDeleteColumn;
+
+  /// No description provided for @csvDeleteRow.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeile löschen'**
+  String get csvDeleteRow;
+
+  /// No description provided for @csvEditorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tabellen-Editor'**
+  String get csvEditorTitle;
+
+  /// No description provided for @csvExportCsv.
+  ///
+  /// In de, this message translates to:
+  /// **'Als CSV exportieren'**
+  String get csvExportCsv;
+
+  /// No description provided for @csvExportPdf.
+  ///
+  /// In de, this message translates to:
+  /// **'Als PDF exportieren'**
+  String get csvExportPdf;
+
+  /// No description provided for @csvFilterHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter (Zeilen filtern)'**
+  String get csvFilterHint;
+
+  /// No description provided for @csvFormulaHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweis: Beginnt der Inhalt mit =, +, - oder @, wird er beim Export als Text neutralisiert.'**
+  String get csvFormulaHint;
+
+  /// No description provided for @csvFormulaWarning.
+  ///
+  /// In de, this message translates to:
+  /// **'Einige Zellen beginnen mit =, +, - oder @. Beim Speichern und Exportieren werden sie als Text neutralisiert, damit Tabellenprogramme sie nicht als Formel ausführen.'**
+  String get csvFormulaWarning;
+
+  /// No description provided for @csvFormulaWarningTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Formel-Schutz aktiv'**
+  String get csvFormulaWarningTitle;
+
+  /// No description provided for @csvMetaInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Trennzeichen: {delimiter} · Kodierung: {encoding} · {rows} Zeilen · {cols} Spalten'**
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols);
+
+  /// No description provided for @csvPreviewTruncated.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschau auf die ersten {count} Zeilen begrenzt.'**
+  String csvPreviewTruncated(int count);
+
+  /// No description provided for @csvSortAsc.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufsteigend sortieren'**
+  String get csvSortAsc;
+
+  /// No description provided for @csvSortDesc.
+  ///
+  /// In de, this message translates to:
+  /// **'Absteigend sortieren'**
+  String get csvSortDesc;
+
+  /// No description provided for @csvTooManyCells.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Tabelle hat {cells} Zellen — der Editor unterstützt höchstens {max} Zellen.'**
+  String csvTooManyCells(int cells, int max);
+
+  /// No description provided for @docEditRaw.
+  ///
+  /// In de, this message translates to:
+  /// **'Rohtext bearbeiten'**
+  String get docEditRaw;
+
+  /// No description provided for @docFind.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchen'**
+  String get docFind;
+
+  /// No description provided for @docFindHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchtext'**
+  String get docFindHint;
+
+  /// No description provided for @docFindNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get docFindNext;
+
+  /// No description provided for @docFindPrevious.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get docFindPrevious;
+
+  /// No description provided for @docNoMatches.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Treffer'**
+  String get docNoMatches;
+
+  /// No description provided for @docReplace.
+  ///
+  /// In de, this message translates to:
+  /// **'Ersetzen'**
+  String get docReplace;
+
+  /// No description provided for @docReplaceAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle ersetzen'**
+  String get docReplaceAll;
+
+  /// No description provided for @docReplaceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ersetzung'**
+  String get docReplaceHint;
+
+  /// No description provided for @docReplacedCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Ersetzungen vorgenommen.'**
+  String docReplacedCount(int count);
+
+  /// No description provided for @docxStructExportDocx.
+  ///
+  /// In de, this message translates to:
+  /// **'Als DOCX exportieren'**
+  String get docxStructExportDocx;
+
+  /// No description provided for @docxStructExportPdf.
+  ///
+  /// In de, this message translates to:
+  /// **'Als PDF exportieren'**
+  String get docxStructExportPdf;
+
+  /// No description provided for @docxStructHeading.
+  ///
+  /// In de, this message translates to:
+  /// **'Überschrift {level}'**
+  String docxStructHeading(int level);
+
+  /// No description provided for @docxStructHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf einen Block, um seinen Text zu ändern. Formatierung und Bilder bleiben erhalten.'**
+  String get docxStructHint;
+
+  /// No description provided for @docxStructListItem.
+  ///
+  /// In de, this message translates to:
+  /// **'Listeneintrag'**
+  String get docxStructListItem;
+
+  /// No description provided for @docxStructParagraph.
+  ///
+  /// In de, this message translates to:
+  /// **'Absatz'**
+  String get docxStructParagraph;
+
+  /// No description provided for @docxStructTable.
+  ///
+  /// In de, this message translates to:
+  /// **'Tabelle ({rows} Zeilen, {cols} Spalten)'**
+  String docxStructTable(int rows, int cols);
+
+  /// No description provided for @docxStructCell.
+  ///
+  /// In de, this message translates to:
+  /// **'Zelle {row}, {col}'**
+  String docxStructCell(int row, int col);
+
+  /// No description provided for @docxStructTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Struktur-Editor'**
+  String get docxStructTitle;
+
+  /// No description provided for @docxStructTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Dokument hat {paragraphs} Absätze — der Struktur-Editor unterstützt höchstens {max} Absätze.'**
+  String docxStructTooLarge(int paragraphs, int max);
+
+  /// No description provided for @errCsvUnclosedQuote.
+  ///
+  /// In de, this message translates to:
+  /// **'Die CSV-Datei enthält ein nicht geschlossenes Anführungszeichen.'**
+  String get errCsvUnclosedQuote;
+
+  /// No description provided for @errTextOddUtf16Length.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Textdatei ist beschädigt (ungerade Byte-Anzahl für UTF-16).'**
+  String get errTextOddUtf16Length;
+
+  /// No description provided for @errZipEntryTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Eintrag im Archiv ist zu groß.'**
+  String get errZipEntryTooLarge;
+
+  /// No description provided for @errZipInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Archiv ist kein gültiges ZIP.'**
+  String get errZipInvalid;
+
+  /// No description provided for @errZipSuspiciousRatio.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Archiv hat ein verdächtiges Kompressionsverhältnis und wurde abgelehnt.'**
+  String get errZipSuspiciousRatio;
+
+  /// No description provided for @errZipTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Archiv ist insgesamt zu groß.'**
+  String get errZipTooLarge;
+
+  /// No description provided for @errZipTooManyEntries.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Archiv enthält zu viele Einträge.'**
+  String get errZipTooManyEntries;
+
+  /// No description provided for @errZipUnsafeName.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Archiv enthält einen unsicheren Dateinamen und wurde abgelehnt.'**
+  String get errZipUnsafeName;
+
+  /// No description provided for @extDocEncodingInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Kodierung: {encoding} · Zeilenende: {lineEnding} · Version {version}'**
+  String extDocEncodingInfo(String encoding, String lineEnding, int version);
+
+  /// No description provided for @extDocImportedLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Importiert'**
+  String get extDocImportedLabel;
+
+  /// No description provided for @extDocLegacyFormat.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses alte Format (.doc/.odt) kann nur gespeichert und weitergegeben werden. Zum Bearbeiten bitte zuerst in ein modernes Format umwandeln (z. B. DOCX).'**
+  String get extDocLegacyFormat;
+
+  /// No description provided for @extDocLegacyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Altes Format — nur Anzeige'**
+  String get extDocLegacyTitle;
+
+  /// No description provided for @extDocOpenEditor.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Editor öffnen (Kodierung bleibt erhalten)'**
+  String get extDocOpenEditor;
+
+  /// No description provided for @extDocProvenanceTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Herkunft'**
+  String get extDocProvenanceTitle;
+
+  /// No description provided for @extDocReadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei konnte nicht gelesen werden.'**
+  String get extDocReadFailed;
+
+  /// No description provided for @extDocRedo.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederholen'**
+  String get extDocRedo;
+
+  /// No description provided for @extDocSaveBackFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurückspeichern ins Original ist fehlgeschlagen — die Tresor-Kopie wurde gespeichert.'**
+  String get extDocSaveBackFailed;
+
+  /// No description provided for @extDocSaveBackNoGrant.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Schreibberechtigung für das Original — die Tresor-Kopie wurde gespeichert.'**
+  String get extDocSaveBackNoGrant;
+
+  /// No description provided for @extDocSaveToOriginal.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Original speichern'**
+  String get extDocSaveToOriginal;
+
+  /// No description provided for @extDocSavedToOriginal.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Original und im Tresor gespeichert.'**
+  String get extDocSavedToOriginal;
+
+  /// No description provided for @extDocTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist zu groß zum Öffnen.'**
+  String get extDocTooLarge;
+
+  /// No description provided for @extDocTooLargeForEditor.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist zu groß für den Editor.'**
+  String get extDocTooLargeForEditor;
+
+  /// No description provided for @extDocUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get extDocUndo;
+
+  /// No description provided for @extDocUnsupported.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Format kann nur gespeichert und weitergegeben werden.'**
+  String get extDocUnsupported;
+
+  /// No description provided for @extDocVersionLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Version'**
+  String get extDocVersionLabel;
 }
 
 class _AppLocalizationsDelegate

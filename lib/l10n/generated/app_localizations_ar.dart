@@ -7056,4 +7056,285 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'الوحدة';
+
+  @override
+  String get csvAddColumn => 'إضافة عمود';
+
+  @override
+  String get csvAddRow => 'إضافة سطر';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'خلية $rowString، $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'حذف عمود';
+
+  @override
+  String get csvDeleteRow => 'حذف سطر';
+
+  @override
+  String get csvEditorTitle => 'محرر الجدول';
+
+  @override
+  String get csvExportCsv => 'تصدير كـ CSV';
+
+  @override
+  String get csvExportPdf => 'تصدير كـ PDF';
+
+  @override
+  String get csvFilterHint => 'تصفية (تصفية الأسطر)';
+
+  @override
+  String get csvFormulaHint =>
+      'ملاحظة: المحتوى الذي يبدأ بـ =, +, - أو @ يُحيَّد كنص عند التصدير.';
+
+  @override
+  String get csvFormulaWarning =>
+      'تبدأ بعض الخلايا بـ =, +, - أو @. عند الحفظ والتصدير، تُحيَّد كنص حتى لا تنفذها برامج الجداول كصيغ.';
+
+  @override
+  String get csvFormulaWarningTitle => 'حماية الصيغ مفعّلة';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'الفاصل: $delimiter · الترميز: $encoding · $rowsString أسطر · $colsString أعمدة';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'تقتصر المعاينة على أول $countString أسطر.';
+  }
+
+  @override
+  String get csvSortAsc => 'فرز تصاعدي';
+
+  @override
+  String get csvSortDesc => 'فرز تنازلي';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'يحتوي الجدول على $cellsString خلية — يدعم المحرر $maxString خلية كحد أقصى.';
+  }
+
+  @override
+  String get docEditRaw => 'تحرير النص الخام';
+
+  @override
+  String get docFind => 'بحث';
+
+  @override
+  String get docFindHint => 'نص البحث';
+
+  @override
+  String get docFindNext => 'التالي';
+
+  @override
+  String get docFindPrevious => 'السابق';
+
+  @override
+  String get docNoMatches => 'لا توجد نتائج مطابقة';
+
+  @override
+  String get docReplace => 'استبدال';
+
+  @override
+  String get docReplaceAll => 'استبدال الكل';
+
+  @override
+  String get docReplaceHint => 'الاستبدال';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'تم إجراء $countString عمليات استبدال.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'تصدير كـ DOCX';
+
+  @override
+  String get docxStructExportPdf => 'تصدير كـ PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'عنوان $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'اضغط على كتلة لتحرير نصها. يتم الحفاظ على التنسيق والصور.';
+
+  @override
+  String get docxStructListItem => 'عنصر قائمة';
+
+  @override
+  String get docxStructParagraph => 'فقرة';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'جدول ($rowsString أسطر، $colsString أعمدة)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'خلية $rowString، $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'محرر البنية';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'يحتوي المستند على $paragraphsString فقرة — يدعم محرر البنية $maxString فقرة كحد أقصى.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote => 'يحتوي ملف CSV على علامة اقتباس غير مغلقة.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'ملف النص تالف (عدد بايتات فردي لـ UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge => 'أحد الإدخالات في الأرشيف كبير جدًا.';
+
+  @override
+  String get errZipInvalid => 'الأرشيف ليس ZIP صالحًا.';
+
+  @override
+  String get errZipSuspiciousRatio => 'نسبة ضغط الأرشيف مشبوهة وتم رفضه.';
+
+  @override
+  String get errZipTooLarge => 'الأرشيف كبير جدًا إجمالًا.';
+
+  @override
+  String get errZipTooManyEntries => 'يحتوي الأرشيف على إدخالات كثيرة جدًا.';
+
+  @override
+  String get errZipUnsafeName => 'يحتوي الأرشيف على اسم ملف غير آمن وتم رفضه.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'الترميز: $encoding · نهاية السطر: $lineEnding · الإصدار $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'مستورد';
+
+  @override
+  String get extDocLegacyFormat =>
+      'لا يمكن لهذا التنسيق القديم (.doc/.odt) سوى التخزين والمشاركة. لتحريره، يرجى تحويله أولًا إلى تنسيق حديث (مثل DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'تنسيق قديم — للعرض فقط';
+
+  @override
+  String get extDocOpenEditor => 'فتح في المحرر (يتم الحفاظ على الترميز)';
+
+  @override
+  String get extDocProvenanceTitle => 'المصدر';
+
+  @override
+  String get extDocReadFailed => 'تعذر قراءة الملف.';
+
+  @override
+  String get extDocRedo => 'إعادة';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'فشل الحفظ في الملف الأصلي — تم حفظ نسخة الخزنة.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'لا إذن بالكتابة في الملف الأصلي — تم حفظ نسخة الخزنة.';
+
+  @override
+  String get extDocSaveToOriginal => 'حفظ في الملف الأصلي';
+
+  @override
+  String get extDocSavedToOriginal => 'تم الحفظ في الملف الأصلي والخزنة.';
+
+  @override
+  String get extDocTooLarge => 'الملف كبير جدًا للفتح.';
+
+  @override
+  String get extDocTooLargeForEditor => 'الملف كبير جدًا للمحرر.';
+
+  @override
+  String get extDocUndo => 'تراجع';
+
+  @override
+  String get extDocUnsupported => 'لا يمكن لهذا التنسيق سوى التخزين والمشاركة.';
+
+  @override
+  String get extDocVersionLabel => 'الإصدار';
 }

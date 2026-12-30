@@ -7037,4 +7037,294 @@ class AppLocalizationsEl extends AppLocalizations {
 
   @override
   String get vaultUnitLabel => 'Μονάδα';
+
+  @override
+  String get csvAddColumn => 'Προσθήκη στήλης';
+
+  @override
+  String get csvAddRow => 'Προσθήκη γραμμής';
+
+  @override
+  String csvCellTitle(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Κελί $rowString, $colString';
+  }
+
+  @override
+  String get csvDeleteColumn => 'Διαγραφή στήλης';
+
+  @override
+  String get csvDeleteRow => 'Διαγραφή γραμμής';
+
+  @override
+  String get csvEditorTitle => 'Επεξεργαστής πινάκων';
+
+  @override
+  String get csvExportCsv => 'Εξαγωγή ως CSV';
+
+  @override
+  String get csvExportPdf => 'Εξαγωγή ως PDF';
+
+  @override
+  String get csvFilterHint => 'Φίλτρο (φιλτράρισμα γραμμών)';
+
+  @override
+  String get csvFormulaHint =>
+      'Σημείωση: Το περιεχόμενο που ξεκινά με =, +, - ή @ εξουδετερώνεται ως κείμενο κατά την εξαγωγή.';
+
+  @override
+  String get csvFormulaWarning =>
+      'Ορισμένα κελιά ξεκινούν με =, +, - ή @. Κατά την αποθήκευση και την εξαγωγή, εξουδετερώνονται ως κείμενο, ώστε τα προγράμματα υπολογιστικών φύλλων να μην τα εκτελούν ως τύπους.';
+
+  @override
+  String get csvFormulaWarningTitle => 'Η προστασία τύπων είναι ενεργή';
+
+  @override
+  String csvMetaInfo(String delimiter, String encoding, int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Διαχωριστικό: $delimiter · Κωδικοποίηση: $encoding · $rowsString γραμμές · $colsString στήλες';
+  }
+
+  @override
+  String csvPreviewTruncated(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Η προεπισκόπηση περιορίζεται στις πρώτες $countString γραμμές.';
+  }
+
+  @override
+  String get csvSortAsc => 'Αύξουσα ταξινόμηση';
+
+  @override
+  String get csvSortDesc => 'Φθίνουσα ταξινόμηση';
+
+  @override
+  String csvTooManyCells(int cells, int max) {
+    final intl.NumberFormat cellsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String cellsString = cellsNumberFormat.format(cells);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Ο πίνακας έχει $cellsString κελιά — ο επεξεργαστής υποστηρίζει το πολύ $maxString κελιά.';
+  }
+
+  @override
+  String get docEditRaw => 'Επεξεργασία ακατέργαστου κειμένου';
+
+  @override
+  String get docFind => 'Αναζήτηση';
+
+  @override
+  String get docFindHint => 'Κείμενο αναζήτησης';
+
+  @override
+  String get docFindNext => 'Επόμενο';
+
+  @override
+  String get docFindPrevious => 'Προηγούμενο';
+
+  @override
+  String get docNoMatches => 'Καμία αντιστοιχία';
+
+  @override
+  String get docReplace => 'Αντικατάσταση';
+
+  @override
+  String get docReplaceAll => 'Αντικατάσταση όλων';
+
+  @override
+  String get docReplaceHint => 'Αντικατάσταση';
+
+  @override
+  String docReplacedCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Πραγματοποιήθηκαν $countString αντικαταστάσεις.';
+  }
+
+  @override
+  String get docxStructExportDocx => 'Εξαγωγή ως DOCX';
+
+  @override
+  String get docxStructExportPdf => 'Εξαγωγή ως PDF';
+
+  @override
+  String docxStructHeading(int level) {
+    final intl.NumberFormat levelNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String levelString = levelNumberFormat.format(level);
+
+    return 'Επικεφαλίδα $levelString';
+  }
+
+  @override
+  String get docxStructHint =>
+      'Πατήστε ένα μπλοκ για να επεξεργαστείτε το κείμενό του. Η μορφοποίηση και οι εικόνες διατηρούνται.';
+
+  @override
+  String get docxStructListItem => 'Στοιχείο λίστας';
+
+  @override
+  String get docxStructParagraph => 'Παράγραφος';
+
+  @override
+  String docxStructTable(int rows, int cols) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+    final intl.NumberFormat colsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colsString = colsNumberFormat.format(cols);
+
+    return 'Πίνακας ($rowsString γραμμές, $colsString στήλες)';
+  }
+
+  @override
+  String docxStructCell(int row, int col) {
+    final intl.NumberFormat rowNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowString = rowNumberFormat.format(row);
+    final intl.NumberFormat colNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String colString = colNumberFormat.format(col);
+
+    return 'Κελί $rowString, $colString';
+  }
+
+  @override
+  String get docxStructTitle => 'Επεξεργαστής δομής';
+
+  @override
+  String docxStructTooLarge(int paragraphs, int max) {
+    final intl.NumberFormat paragraphsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String paragraphsString = paragraphsNumberFormat.format(paragraphs);
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Το έγγραφο έχει $paragraphsString παραγράφους — ο επεξεργαστής δομής υποστηρίζει το πολύ $maxString παραγράφους.';
+  }
+
+  @override
+  String get errCsvUnclosedQuote =>
+      'Το αρχείο CSV περιέχει ένα εισαγωγικό που δεν έχει κλείσει.';
+
+  @override
+  String get errTextOddUtf16Length =>
+      'Το αρχείο κειμένου είναι κατεστραμμένο (μονός αριθμός byte για UTF-16).';
+
+  @override
+  String get errZipEntryTooLarge =>
+      'Μια καταχώριση στο αρχείο είναι πολύ μεγάλη.';
+
+  @override
+  String get errZipInvalid => 'Το αρχείο δεν είναι έγκυρο ZIP.';
+
+  @override
+  String get errZipSuspiciousRatio =>
+      'Το αρχείο έχει ύποπτο λόγο συμπίεσης και απορρίφθηκε.';
+
+  @override
+  String get errZipTooLarge => 'Το αρχείο είναι συνολικά πολύ μεγάλο.';
+
+  @override
+  String get errZipTooManyEntries =>
+      'Το αρχείο περιέχει πάρα πολλές καταχωρίσεις.';
+
+  @override
+  String get errZipUnsafeName =>
+      'Το αρχείο περιέχει μη ασφαλές όνομα αρχείου και απορρίφθηκε.';
+
+  @override
+  String extDocEncodingInfo(String encoding, String lineEnding, int version) {
+    final intl.NumberFormat versionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String versionString = versionNumberFormat.format(version);
+
+    return 'Κωδικοποίηση: $encoding · Τέλος γραμμής: $lineEnding · Έκδοση $versionString';
+  }
+
+  @override
+  String get extDocImportedLabel => 'Εισαγόμενο';
+
+  @override
+  String get extDocLegacyFormat =>
+      'Αυτή η παλαιού τύπου μορφή (.doc/.odt) μπορεί μόνο να αποθηκευτεί και να κοινοποιηθεί. Για να την επεξεργαστείτε, μετατρέψτε την πρώτα σε σύγχρονη μορφή (π.χ. DOCX).';
+
+  @override
+  String get extDocLegacyTitle => 'Παλαιού τύπου μορφή — μόνο προβολή';
+
+  @override
+  String get extDocOpenEditor =>
+      'Άνοιγμα στον επεξεργαστή (η κωδικοποίηση διατηρείται)';
+
+  @override
+  String get extDocProvenanceTitle => 'Προέλευση';
+
+  @override
+  String get extDocReadFailed => 'Δεν ήταν δυνατή η ανάγνωση του αρχείου.';
+
+  @override
+  String get extDocRedo => 'Επανάληψη';
+
+  @override
+  String get extDocSaveBackFailed =>
+      'Η αποθήκευση πίσω στο πρωτότυπο απέτυχε — αποθηκεύτηκε το αντίγραφο του θησαυροφυλακίου.';
+
+  @override
+  String get extDocSaveBackNoGrant =>
+      'Δεν υπάρχει δικαίωμα εγγραφής στο πρωτότυπο — αποθηκεύτηκε το αντίγραφο του θησαυροφυλακίου.';
+
+  @override
+  String get extDocSaveToOriginal => 'Αποθήκευση στο πρωτότυπο';
+
+  @override
+  String get extDocSavedToOriginal =>
+      'Αποθηκεύτηκε στο πρωτότυπο και στο θησαυροφυλάκιο.';
+
+  @override
+  String get extDocTooLarge => 'Το αρχείο είναι πολύ μεγάλο για άνοιγμα.';
+
+  @override
+  String get extDocTooLargeForEditor =>
+      'Το αρχείο είναι πολύ μεγάλο για τον επεξεργαστή.';
+
+  @override
+  String get extDocUndo => 'Αναίρεση';
+
+  @override
+  String get extDocUnsupported =>
+      'Αυτή η μορφή μπορεί μόνο να αποθηκευτεί και να κοινοποιηθεί.';
+
+  @override
+  String get extDocVersionLabel => 'Έκδοση';
 }
